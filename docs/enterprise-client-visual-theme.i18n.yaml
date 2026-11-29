@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for enterprise-client-visual-theme.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/enterprise-client-visual-theme.md
+/enterprise-client-visual-theme-requirements:
+  en: 4007b69f380313c3
+  zh: e27f14310296fa5a
+/enterprise-client-visual-theme-requirements/design-direction:
+  en: f46829d4a6003813
+  zh: c0979fd87b1afaae
+/enterprise-client-visual-theme-requirements/theme-inheritance:
+  en: 32c18c95a89827b5
+  zh: adf351449fd86520
+/enterprise-client-visual-theme-requirements/typography-radius-and-line-weights:
+  en: ca5d8369ecbcd280
+  zh: c1ca72473bbc7811
+/enterprise-client-visual-theme-requirements/brand-layer:
+  en: d9ffce26739222fe
+  zh: 16924c378ab7ba94
+/enterprise-client-visual-theme-requirements/login-screen:
+  en: 39faafa3fb2de1d0
+  zh: 7a4a037641e04bac
+/enterprise-client-visual-theme-requirements/session-gate-and-offline-states:
+  en: 0cacb316b6bfcc83
+  zh: 4e830aba6e48078c
+/enterprise-client-visual-theme-requirements/model-picker:
+  en: b779b0b313de4b98
+  zh: 0cd399d85f453239
+/enterprise-client-visual-theme-requirements/telemetry-status:
+  en: 987c72a4abe6030d
+  zh: e6aa344811bb5343
+/enterprise-client-visual-theme-requirements/policy-and-account:
+  en: 8b77c560f7bd61cd
+  zh: 3aece46066fd95d9
+/enterprise-client-visual-theme-requirements/motion-and-feedback:
+  en: 0d366fe777ea797f
+  zh: bf7fee2b5195310e
+/enterprise-client-visual-theme-requirements/accessibility-and-i18n:
+  en: ace1ec1c0498fd15
+  zh: d0a577c28bda1f9b
+/enterprise-client-visual-theme-requirements/verification:
+  en: 3f2c2da58dee8216
+  zh: 3ee49066ee577dae
+/enterprise-client-visual-theme-requirements/prohibited:
+  en: d613dd46b7f441d2
+  zh: d925ce4b608a4d0b

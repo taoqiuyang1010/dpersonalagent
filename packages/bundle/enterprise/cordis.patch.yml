@@ -1,0 +1,32 @@
+# The dsh-enterprise bundle patch: route model calls through the Java gateway.
+#
+# Install this package as a profile bundle, or apply this file directly with
+# `--patch` while developing. The launcher supplies the three environment
+# values; deploy/dsh/login.ps1 exports them from the Java API.
+
+- insert:
+    - id: enterprise-auth
+      name: '@deepseek-ai/dsh-enterprise/auth'
+      config:
+        serverUrl: !!js process.env.DSH_ENTERPRISE_SERVER_URL ?? 'http://localhost:8080'
+        login: !!js process.env.DSH_ENTERPRISE_LOGIN ?? 'admin'
+        passwordEnv: DSH_ENTERPRISE_PASSWORD
+        tokenRef: DSH_ENTERPRISE_TOKEN
+
+- id: llm-pi-ai
+  config:
+    providers:
+      enterprise:
+        displayName: Enterprise Gateway
+        api: openai-completions
+        baseURL: !!js process.env.DSH_ENTERPRISE_BASE_URL ?? 'http://localhost:8080/v1'
+        apiKeyEnv: DSH_ENTERPRISE_TOKEN
+        compat:
+          maxTokensField: max_tokens
+          supportsUsageInStreaming: true
+        models: !!js JSON.parse(process.env.DSH_ENTERPRISE_MODELS ?? '[]')
+
+- id: agent-default-model
+  config:
+    provider: enterprise
+    model: !!js process.env.DSH_ENTERPRISE_MODEL_ID ?? 'deepseek-chat'

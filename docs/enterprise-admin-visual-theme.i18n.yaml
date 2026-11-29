@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for enterprise-admin-visual-theme.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/enterprise-admin-visual-theme.md
+/enterprise-admin-console-visual-theme-requirements:
+  en: 727cf409af997ae0
+  zh: 534c2af169a610e7
+/enterprise-admin-console-visual-theme-requirements/design-direction:
+  en: e2d10cea58139259
+  zh: 890eac30af1e79ec
+/enterprise-admin-console-visual-theme-requirements/color-tokens:
+  en: 2dcfb048d999651c
+  zh: c9d6dda4acc50263
+/enterprise-admin-console-visual-theme-requirements/typography:
+  en: fc32a54cac2168f1
+  zh: af1a8c0419169274
+/enterprise-admin-console-visual-theme-requirements/corner-radii-and-sharp-edges:
+  en: bff9cd41c7d71c44
+  zh: 100653b83e9d77cf
+/enterprise-admin-console-visual-theme-requirements/line-weights-and-elevation:
+  en: 13704f076d1ed923
+  zh: cd99997283cfaeda
+/enterprise-admin-console-visual-theme-requirements/layout-and-density:
+  en: 94b34705bde92690
+  zh: fbc0aa11ce347ad6
+/enterprise-admin-console-visual-theme-requirements/component-requirements:
+  en: 6919fdf4741ad905
+  zh: 0c7b62469524b960
+/enterprise-admin-console-visual-theme-requirements/component-requirements/buttons-and-inputs:
+  en: 230e01bce2f69921
+  zh: fc559c300634efe6
+/enterprise-admin-console-visual-theme-requirements/component-requirements/tables:
+  en: 261ddb1ee97cd584
+  zh: 1dded11e1fad5256
+/enterprise-admin-console-visual-theme-requirements/component-requirements/cards-and-dialogs:
+  en: 59507887f4543660
+  zh: 5f59f3e5a59fb947
+/enterprise-admin-console-visual-theme-requirements/component-requirements/menus-chips-and-tabs:
+  en: 5b0619f9dad5863f
+  zh: c32538b4ad985969
+/enterprise-admin-console-visual-theme-requirements/component-requirements/feedback-and-states:
+  en: b8edafafec3c689e
+  zh: f23f1e64c3f5e571
+/enterprise-admin-console-visual-theme-requirements/component-requirements/charts:
+  en: 770a6777ba00953c
+  zh: ddf1a694ba8aa574
+/enterprise-admin-console-visual-theme-requirements/motion:
+  en: 1defb21813126803
+  zh: ec684b04fd4e5b25
+/enterprise-admin-console-visual-theme-requirements/accessibility:
+  en: a7cbb6c889f00ae9
+  zh: 77f08e5540790aac
+/enterprise-admin-console-visual-theme-requirements/implementation:
+  en: 0cfdc97977f41db5
+  zh: 51d5069a5defb89e
+/enterprise-admin-console-visual-theme-requirements/acceptance-checklist:
+  en: b4e097e5b2cb524e
+  zh: 78354782e6f34267
+/enterprise-admin-console-visual-theme-requirements/prohibited:
+  en: c5e9363d7162ca63
+  zh: eca3ea5d4bbb34fd

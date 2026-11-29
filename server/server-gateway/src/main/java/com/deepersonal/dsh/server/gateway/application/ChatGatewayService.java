@@ -1,0 +1,299 @@
+package com.deepersonal.dsh.server.gateway.application;
+
+import com.deepersonal.dsh.server.gateway.api.GatewayException;
+import com.deepersonal.dsh.server.model.application.ModelAccessService;
+import com.deepersonal.dsh.server.model.application.ModelUsageService;
+import com.deepersonal.dsh.server.model.application.SecretCipher;
+import com.deepersonal.dsh.server.model.domain.TokenUsage;
+import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
+import com.deepersonal.dsh.server.model.infrastructure.ModelRow;
+import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import jakarta.annotation.PreDestroy;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+/** Streams OpenAI-compatible chat completions through an enabled provider. */
+@Service
+public class ChatGatewayService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(ChatGatewayService.class);
+  private static final Set<String> STREAMING_KINDS = Set.of("DEEPSEEK", "OPENAI");
+
+  private final ModelMapper models;
+  private final ProviderMapper providers;
+  private final ModelAccessService accessService;
+  private final ModelUsageService usageService;
+  private final SecretCipher secretCipher;
+  private final ObjectMapper objectMapper;
+  private final HttpClient client = HttpClient.newBuilder()
+      .connectTimeout(Duration.ofSeconds(10))
+      .build();
+  private final ExecutorService executor = Executors.newFixedThreadPool(16, runnable -> {
+    Thread thread = new Thread(runnable, "chat-gateway");
+    thread.setDaemon(true);
+    return thread;
+  });
+
+  /**
+   * Creates the service.
+   *
+   * @param models model mapper
+   * @param providers provider mapper
+   * @param accessService access-rule service
+   * @param usageService usage service
+   * @param secretCipher provider-secret cipher
+   * @param objectMapper JSON mapper
+   */
+  public ChatGatewayService(
+      ModelMapper models,
+      ProviderMapper providers,
+      ModelAccessService accessService,
+      ModelUsageService usageService,
+      SecretCipher secretCipher,
+      ObjectMapper objectMapper) {
+    this.models = models;
+    this.providers = providers;
+    this.accessService = accessService;
+    this.usageService = usageService;
+    this.secretCipher = secretCipher;
+    this.objectMapper = objectMapper;
+  }
+
+  /**
+   * Validates a request and starts an SSE stream.
+   *
+   * @param body OpenAI-compatible request body
+   * @param jwt authenticated client token
+   * @return SSE emitter
+   */
+  public SseEmitter stream(JsonNode body, Jwt jwt) {
+    if (body == null || !body.isObject()) {
+      throw new GatewayException(HttpStatus.BAD_REQUEST, "chat_body_invalid", "Request body must be an object");
+    }
+    String modelId = body.path("model").asString("");
+    if (modelId.isBlank()) {
+      throw new GatewayException(HttpStatus.BAD_REQUEST, "chat_model_missing", "model is required");
+    }
+    if (!body.path("stream").asBoolean(false)) {
+      throw new GatewayException(
+          HttpStatus.BAD_REQUEST, "chat_stream_required", "stream=true is required");
+    }
+    JsonNode messages = body.path("messages");
+    if (!messages.isArray() || messages.isEmpty()) {
+      throw new GatewayException(
+          HttpStatus.BAD_REQUEST, "chat_messages_missing", "messages must be a non-empty array");
+    }
+
+    String orgId = jwt.getClaimAsString("org_id");
+    String userId = jwt.getSubject();
+    java.util.List<String> roles = jwt.getClaimAsStringList("roles");
+    ModelRow model = models.findById(modelId);
+    if (model == null || !model.isEnabled()) {
+      throw new GatewayException(HttpStatus.NOT_FOUND, "chat_model_not_found", "Model not found");
+    }
+    ProviderRow provider = providers.findById(model.getProviderId());
+    if (provider == null || !provider.isEnabled() || !provider.getOrgId().equals(orgId)) {
+      throw new GatewayException(HttpStatus.NOT_FOUND, "chat_provider_not_found", "Provider not found");
+    }
+    Set<String> allowed = accessService.allowedModelIds(orgId, userId, roles);
+    if (allowed != null && !allowed.contains(modelId)) {
+      throw new GatewayException(HttpStatus.FORBIDDEN, "chat_model_forbidden", "Model is not allowed");
+    }
+    Long quota = accessService.effectiveQuota(orgId, userId, roles, modelId);
+    if (quota != null && usageService.totalTokens(orgId, userId, modelId) >= quota) {
+      throw new GatewayException(
+          HttpStatus.TOO_MANY_REQUESTS, "chat_quota_exceeded", "Token quota exceeded");
+    }
+    if (!STREAMING_KINDS.contains(provider.getKind())) {
+      throw new GatewayException(
+          HttpStatus.NOT_IMPLEMENTED,
+          "chat_provider_unsupported",
+          "Provider kind is not supported by the streaming gateway yet");
+    }
+    if (provider.getApiKeyCiphertext() == null || provider.getApiKeyCiphertext().isBlank()) {
+      throw new GatewayException(
+          HttpStatus.INTERNAL_SERVER_ERROR, "chat_provider_key_missing", "Provider key is missing");
+    }
+
+    String apiKey = secretCipher.decrypt(provider.getApiKeyCiphertext());
+    ObjectNode upstream = ((ObjectNode) body).deepCopy();
+    upstream.put("model", model.getUpstreamName());
+    upstream.put("stream", true);
+    ObjectNode streamOptions = upstream.get("stream_options") instanceof ObjectNode existing
+        ? existing
+        : upstream.putObject("stream_options");
+    streamOptions.put("include_usage", true);
+    String payload = objectMapper.writeValueAsString(upstream);
+    URI uri = URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/chat/completions");
+
+    SseEmitter emitter = new SseEmitter(Duration.ofMinutes(5).toMillis());
+    AtomicBoolean closed = new AtomicBoolean(false);
+    AtomicReference<Future<?>> task = new AtomicReference<>();
+    emitter.onCompletion(() -> {
+      closed.set(true);
+      cancel(task);
+    });
+    emitter.onTimeout(() -> {
+      closed.set(true);
+      cancel(task);
+      emitter.complete();
+    });
+    emitter.onError(error -> {
+      closed.set(true);
+      cancel(task);
+    });
+
+    Future<?> future = executor.submit(
+        () -> forward(emitter, closed, uri, apiKey, payload, orgId, userId, modelId));
+    task.set(future);
+    return emitter;
+  }
+
+  private void forward(
+      SseEmitter emitter,
+      AtomicBoolean closed,
+      URI uri,
+      String apiKey,
+      String payload,
+      String orgId,
+      String userId,
+      String modelId) {
+    try {
+      TokenUsage usage = null;
+      HttpRequest request = HttpRequest.newBuilder(uri)
+          .timeout(Duration.ofMinutes(5))
+          .header("Authorization", "Bearer " + apiKey)
+          .header("Content-Type", "application/json")
+          .header("Accept", "text/event-stream")
+          .POST(HttpRequest.BodyPublishers.ofString(payload))
+          .build();
+      HttpResponse<Stream<String>> response =
+          client.send(request, HttpResponse.BodyHandlers.ofLines());
+      try (Stream<String> lines = response.body()) {
+        if (response.statusCode() >= 400) {
+          String error = lines.collect(Collectors.joining("\n"));
+          sendError(emitter, "chat_upstream_error", truncate(error));
+          emitter.complete();
+          return;
+        }
+        Iterator<String> iterator = lines.iterator();
+        while (iterator.hasNext() && !closed.get()) {
+          String line = iterator.next();
+          if (!line.startsWith("data:")) {
+            continue;
+          }
+          String data = line.substring(5).trim();
+          if (data.isEmpty()) {
+            continue;
+          }
+          TokenUsage parsed = parseUsage(data);
+          if (parsed != null) {
+            usage = parsed;
+          }
+          emitter.send(SseEmitter.event().data(data));
+          if ("[DONE]".equals(data)) {
+            break;
+          }
+        }
+        if (!closed.get()) {
+          recordUsage(orgId, userId, modelId, usage);
+          emitter.complete();
+        }
+      }
+    } catch (InterruptedException error) {
+      Thread.currentThread().interrupt();
+      fail(emitter, "chat_interrupted", "Upstream request was interrupted");
+    } catch (Exception error) {
+      fail(emitter, "chat_upstream_failed", safeMessage(error));
+    }
+  }
+
+  private void recordUsage(String orgId, String userId, String modelId, TokenUsage usage) {
+    try {
+      usageService.record(orgId, userId, modelId, usage);
+    } catch (Exception error) {
+      LOG.warn("Unable to record model usage for {}: {}", modelId, error.getMessage());
+    }
+  }
+
+  private TokenUsage parseUsage(String data) {
+    if ("[DONE]".equals(data)) {
+      return null;
+    }
+    try {
+      JsonNode usage = objectMapper.readTree(data).path("usage");
+      if (!usage.isObject()) {
+        return null;
+      }
+      return new TokenUsage(
+          usage.path("prompt_tokens").asLong(0),
+          usage.path("completion_tokens").asLong(0),
+          usage.path("total_tokens").asLong(0));
+    } catch (Exception error) {
+      return null;
+    }
+  }
+
+  private void fail(SseEmitter emitter, String code, String message) {
+    try {
+      sendError(emitter, code, message);
+      emitter.complete();
+    } catch (Exception ignored) {
+      emitter.completeWithError(new IllegalStateException(message));
+    }
+  }
+
+  private void sendError(SseEmitter emitter, String code, String message) throws IOException {
+    String json = objectMapper.writeValueAsString(
+        Map.of("error", Map.of("code", code, "message", message)));
+    emitter.send(SseEmitter.event().name("error").data(json));
+  }
+
+  private static void cancel(AtomicReference<Future<?>> task) {
+    Future<?> future = task.get();
+    if (future != null) {
+      future.cancel(true);
+    }
+  }
+
+  private static String safeMessage(Exception error) {
+    return error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+  }
+
+  private static String truncate(String value) {
+    if (value == null) {
+      return "";
+    }
+    return value.length() <= 2000 ? value : value.substring(0, 2000);
+  }
+
+  /** Stops gateway workers on shutdown. */
+  @PreDestroy
+  public void shutdown() {
+    executor.shutdownNow();
+  }
+}

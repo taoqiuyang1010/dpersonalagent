@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.deepersonal</groupId>
+  <artifactId>server-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>deepersonal-server</name>
+  <description>Deepersonal enterprise personal-agent server</description>
+
+  <modules>
+    <module>server-common</module>
+    <module>server-identity</module>
+    <module>server-directory</module>
+    <module>server-model</module>
+    <module>server-gateway</module>
+    <module>server-telemetry</module>
+    <module>server-audit</module>
+    <module>server-app</module>
+  </modules>
+
+  <properties>
+    <java.version>17</java.version>
+    <springdoc.version>3.2.1</springdoc.version>
+    <mybatis-spring-boot.version>4.1.0</mybatis-spring-boot.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mybatis.spring.boot</groupId>
+        <artifactId>mybatis-spring-boot-starter</artifactId>
+        <version>${mybatis-spring-boot.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>

@@ -1,0 +1,24 @@
+{
+  "name": "@deepseek-ai/dsh-enterprise",
+  "description": "Enterprise personal-agent bundle: route dsh model calls through the Java enterprise gateway",
+  "version": "0.2.3-alpha.2",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./auth": "./src/auth.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "src"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

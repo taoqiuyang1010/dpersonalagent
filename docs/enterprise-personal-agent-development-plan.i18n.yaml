@@ -1,0 +1,103 @@
+# Bilingual-pair consistency record for enterprise-personal-agent-development-plan.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/enterprise-personal-agent-development-plan.md
+/enterprise-personal-agent-three-end-development-plan:
+  en: 189e8620f9764e3d
+  zh: 8c65d9dce27a801f
+/enterprise-personal-agent-three-end-development-plan/three-end-stack:
+  en: 25111cb6e5b9f151
+  zh: 1754641bfc9646be
+/enterprise-personal-agent-three-end-development-plan/client-development:
+  en: c36de3276247380d
+  zh: 9221b92b12e69cb3
+/enterprise-personal-agent-three-end-development-plan/client-development/plugin-packages:
+  en: f7e0363994afaf0f
+  zh: 8baaf462109320b3
+/enterprise-personal-agent-three-end-development-plan/client-development/dependencies:
+  en: 9b76c26476f21c98
+  zh: 3663b70e43c939c3
+/enterprise-personal-agent-three-end-development-plan/client-development/build-and-test:
+  en: 9b7e71545c7f8997
+  zh: daf6797e77c96d4b
+/enterprise-personal-agent-three-end-development-plan/server-development:
+  en: 91881ab3332a26ab
+  zh: dbff1c78a24b71d5
+/enterprise-personal-agent-three-end-development-plan/server-development/maven-project-structure:
+  en: 59bcf1006032c410
+  zh: dfa56253a6cef407
+/enterprise-personal-agent-three-end-development-plan/server-development/core-dependencies:
+  en: 1aa9d9d48fb5456d
+  zh: c1f8e53d68b0da14
+/enterprise-personal-agent-three-end-development-plan/server-development/test-dependencies:
+  en: 55a06a3fb3514f58
+  zh: b639d254ee909787
+/enterprise-personal-agent-three-end-development-plan/server-development/layering-and-mybatis-conventions:
+  en: 260e56f0241aad19
+  zh: d9c5a554294b55ea
+/enterprise-personal-agent-three-end-development-plan/server-development/model-gateway-implementation:
+  en: f88cb83150afacf6
+  zh: 67c8c57663480303
+/enterprise-personal-agent-three-end-development-plan/server-development/telemetry-ingestion-implementation:
+  en: dd13a95a7a280a39
+  zh: 57e5751dc46dd9f2
+/enterprise-personal-agent-three-end-development-plan/server-development/build-and-quality:
+  en: 44592788d4fbfb99
+  zh: 5e48c6ae3a52f8a8
+/enterprise-personal-agent-three-end-development-plan/admin-console-development:
+  en: 58d0594a0ec90a0d
+  zh: 70da694ea0225a82
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/project-structure:
+  en: be6bd35507de14fa
+  zh: 9e56483855f24652
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/vue-3-and-vuetify-conventions:
+  en: 63e34addf55b4047
+  zh: bd338591ddeb2ce4
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/web-dependencies:
+  en: 01972edf03c71919
+  zh: e4d07f8945b4d70b
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/pages-and-features:
+  en: cf356c0d118e0ae1
+  zh: 657a864fc1493807
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/state-routing-and-api-access:
+  en: 6a01b588bf7ee8c4
+  zh: 8d1b22a6872fcded
+/enterprise-personal-agent-three-end-development-plan/admin-console-development/testing:
+  en: 974edfe07ea71b6e
+  zh: 5f47b88a09f5be6a
+/enterprise-personal-agent-three-end-development-plan/directory-and-naming-rules:
+  en: da6c3886dcd0312e
+  zh: 34c87f184b515162
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style:
+  en: 20e6c77d114bf585
+  zh: cec5de4e20bcaf0c
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style/sizing-contract:
+  en: 63180a6076b0d215
+  zh: 20ef21d720505db1
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style/layout-and-density:
+  en: 8defebc58de52fdc
+  zh: 052e841e9c0975b4
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style/materials-and-line-weights:
+  en: 51c2f08bacb1d04c
+  zh: e697faa3a3d67d11
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style/icons-charts-and-accessibility:
+  en: 463b5b1cf308e074
+  zh: 37edbe1807bc60bb
+/enterprise-personal-agent-three-end-development-plan/theme-and-visual-style/brand-and-implementation:
+  en: 93aa2b0acf04bd93
+  zh: 05da839f42434f43
+/enterprise-personal-agent-three-end-development-plan/contracts-and-code-generation:
+  en: ee71747057bcf602
+  zh: 41988bf7054b3833
+/enterprise-personal-agent-three-end-development-plan/quality-gates:
+  en: 035a0c6d9423f7fb
+  zh: 70f2a61f5c75da51
+/enterprise-personal-agent-three-end-development-plan/build-and-local-development:
+  en: 2fcfe51dc97f8017
+  zh: 376091d594ce88a1
+/enterprise-personal-agent-three-end-development-plan/delivery-plan:
+  en: a02b184b91a2f15c
+  zh: 47fd7768828aefa5
+/enterprise-personal-agent-three-end-development-plan/risks-and-open-questions:
+  en: 79ce1bbe12e461f8
+  zh: 0c2400331e46b903

@@ -63,9 +63,9 @@ describe('profile package metadata service', () => {
     const bundleDir = join(profileDir, 'node_modules', 'extra')
     const privateDir = join(bundleDir, 'node_modules', 'metadata-lib')
     file(join(bundleDir, 'package.json'), JSON.stringify({
-      name: 'extra', version: '1.0.0', dependencies: { 'metadata-lib': '1.0.0' }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+      name: 'extra', version: '1.0.0', dependencies: { 'metadata-lib': '1.0.0' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
-    file(join(bundleDir, 'cordis.patch.yml'), '[]\n')
+    file(join(bundleDir, 'deepersonal.patch.yml'), '[]\n')
     const parentURL = pathToFileURL(join(profileDir, 'caller.mjs')).href
     const ctx = new Context()
     contexts.push(ctx)
@@ -344,9 +344,9 @@ it.each(['installation', 'bundle'] as const)('exposes installed optional depende
   const profileDir = join(root, 'profiles', 'test')
   initProfile(profileDir, ['optional-bundle'])
   const bundleDir = join(profileDir, 'node_modules', 'optional-bundle')
-  const bundleManifest = { name: 'optional-bundle', version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }
+  const bundleManifest = { name: 'optional-bundle', version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }
   file(join(bundleDir, 'package.json'), JSON.stringify(bundleManifest))
-  file(join(bundleDir, 'cordis.patch.yml'), '[]\n')
+  file(join(bundleDir, 'deepersonal.patch.yml'), '[]\n')
   const anchor = scope === 'installation' ? installAnchor : join(bundleDir, 'package.json')
   file(anchor, JSON.stringify({ ...JSON.parse(readFileSync(anchor, 'utf8')) as object,
     optionalDependencies: { 'metadata-lib': '*', 'absent-platform': '*' },

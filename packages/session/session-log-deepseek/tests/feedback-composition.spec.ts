@@ -51,7 +51,7 @@ async function boot(
     ['@deepersonal/deepseek-llm-api-extensions', DeepSeekLlmApiExtensions],
     ['@deepersonal/session-log-deepseek', SessionLogDeepSeek],
   ])
-  const config = join(root, 'cordis.yml')
+  const config = join(root, 'deepersonal.yml')
   await writeFile(config, JSON.stringify([...modules.keys()].map(name => ({
     name,
     ...name === '@deepersonal/session-persistence-jsonl'

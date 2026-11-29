@@ -39,7 +39,7 @@ function packageSetProject(): {
   const dshBody = Buffer.from('dsh')
   const baseBody = Buffer.from('base')
   const hostBody = Buffer.from('host')
-  const dsh = record('@deepersonal/app', 'dsh.tgz', dshBody)
+  const dsh = record('@deepersonal/app', 'deepersonal.tgz', dshBody)
   const base = record('@deepersonal/base', 'dsh-base.tgz', baseBody)
   const host = record('@deepersonal/desktop-host', 'dsh-desktop-host.tgz', hostBody)
   writeFileSync(join(packageDir, dsh.file), dshBody)
@@ -84,7 +84,7 @@ describe('desktop core package set', () => {
   })
 
   it('rejects registry resolutions for names supplied by the local package set', () => {
-    const dsh = record('@deepersonal/app', 'dsh.tgz', Buffer.from('dsh'))
+    const dsh = record('@deepersonal/app', 'deepersonal.tgz', Buffer.from('dsh'))
     const host = record('@deepersonal/desktop-host', 'host.tgz', Buffer.from('host'))
     const packageSet = parseDesktopCorePackageSet({ schemaVersion: 1, packages: [dsh, host] })
     expect(() => {

@@ -2,7 +2,7 @@
  * Shared boot glue for `dsh` profiles, including the CLI packaged by the Python runtime wheel: load the gitignored
  * `.env`, install the fail-loud Loader guards, resolve the config path (snapshot-aware), load the
  * optional user patch layers from the Harness home (`~/.deepersonal`), expose its path resolver to
- * config expressions, and drive the Cordis Loader against a leaf `cordis.yml` until the tree settles.
+ * config expressions, and drive the Cordis Loader against a leaf `deepersonal.yml` until the tree settles.
  * @module @deepersonal/app-boot
  */
 
@@ -97,8 +97,8 @@ export { ResolutionRestartRequired } from './profile-resolution/resolver.ts'
 export const ENV_FILENAME = '.deepersonal.env'
 
 /**
- * Resolve the config to boot. Replay swaps a `cordis.yml` basename for
- * `cordis.snapshot.yml` in the same directory; every other mode keeps the path.
+ * Resolve the config to boot. Replay swaps a `deepersonal.yml` basename for
+ * `deepersonal.snapshot.yml` in the same directory; every other mode keeps the path.
  * @param configPath - the requested config path (absolute, or relative to `cwd`).
  * @param snapshotMode - the bin's `$DEEPERSONAL_SNAPSHOT` value; only `'replay'` swaps the
  *   basename.
@@ -111,7 +111,7 @@ export function resolveConfigPath(
   const absolute = resolve(cwd, configPath)
   if (snapshotMode !== 'replay') return absolute
   const dir = dirname(absolute)
-  const replayName = basename(absolute).replace(/cordis\.ya?ml$/, 'cordis.snapshot.yml')
+  const replayName = basename(absolute).replace(/cordis\.ya?ml$/, 'deepersonal.snapshot.yml')
   return resolve(dir, replayName)
 }
 
@@ -548,7 +548,7 @@ export function loadOptionalPatches(binName: string, file: string): PatchOptions
 }
 
 /**
- * Load a required overlay patch list: a bundle's `cordis.patch.yml` or a
+ * Load a required overlay patch list: a bundle's `deepersonal.patch.yml` or a
  * `--patch <path>` overlay. Same file format as {@link loadOptionalPatches},
  * but a missing file throws, because the caller named this file — its absence
  * is a misconfiguration, not "no overlay".

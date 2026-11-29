@@ -31,7 +31,7 @@ afterEach(async () => {
 
 async function loadYaml(lines: readonly string[]): Promise<Context> {
   root = await mkdtemp(join(tmpdir(), 'dsh-session-turn-outline-loader-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...lines, ''].join('\n'))
 
   context = new Context()

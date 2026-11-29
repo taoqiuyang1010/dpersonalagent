@@ -79,9 +79,9 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 
 ### 待决问题
 
-- `dsh.apis` 和 `dsh.requires` 成员的名称。
+- `deepersonal.apis` 和 `deepersonal.requires` 成员的名称。
 - DSH 1.0 之前按时间计算的弃用期长度。
-- Python SDK 方法、SDK JSON-RPC 协议和 `cordis.yml` 配置字段是否纳入同一套级别，以及协议是否需要独立版本。
+- Python SDK 方法、SDK JSON-RPC 协议和 `deepersonal.yml` 配置字段是否纳入同一套级别，以及协议是否需要独立版本。
 - 报告生成方式：API Extractor，还是基于 [scripts/verify-export-jsdoc.ts](../../../../scripts/verify-export-jsdoc.ts) 的导出遍历和 [scripts/jsdoc.ts](../../../../scripts/jsdoc.ts) 的标签解析生成的转储。
 - lint 工具形式：基于同一导出遍历的独立发布检查器、非类型感知的近似实现，或上游 oxlint 规则。
 

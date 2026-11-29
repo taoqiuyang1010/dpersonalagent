@@ -2,7 +2,7 @@
 
 [English](config.md) | 中文
 
-让你的插件接受用户在 `cordis.yml` 中传入的配置。
+让你的插件接受用户在 `deepersonal.yml` 中传入的配置。
 
 ## 定义 Config 类型
 
@@ -31,7 +31,7 @@ export function apply(ctx: Context, config: Config) {
 }
 ```
 
-在 `scratch-plugin/cordis.yml` 新插入的本地插件行中添加配置：
+在 `scratch-plugin/deepersonal.yml` 新插入的本地插件行中添加配置：
 
 ```yaml
 - insert:
@@ -89,7 +89,7 @@ export interface Config {
 }
 ```
 
-检验标准：能否在 `cordis.yml` 中改变这个值，而不需要修改代码？
+检验标准：能否在 `deepersonal.yml` 中改变这个值，而不需要修改代码？
 
 ### 配置错误要响亮
 
@@ -97,7 +97,7 @@ export interface Config {
 
 ## 配合 HMR
 
-配置变更会触发插件热替换：修改 `cordis.yml` 中某个插件的 `config` 后，框架会卸载旧实例并加载新实例。由于注册都属于 effect 并会自动清理，替换后不会保留旧实例的注册。
+配置变更会触发插件热替换：修改 `deepersonal.yml` 中某个插件的 `config` 后，框架会卸载旧实例并加载新实例。由于注册都属于 effect 并会自动清理，替换后不会保留旧实例的注册。
 
 ## 下一步
 

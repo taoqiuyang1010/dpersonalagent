@@ -23,8 +23,8 @@ const builtBin = join(repoRoot, 'apps/cli/lib/bin.js')
 const webDist = join(repoRoot, 'apps/web/dist/index.html')
 // Full-text session search ships off (`openAt: never` on both layers): the
 // base patch carries the default, and the web restatement must not re-enable it.
-const baseConfigPath = join(repoRoot, 'packages/bundle/base/cordis.patch.yml')
-const webConfigPath = join(repoRoot, 'packages/bundle/web-app/cordis.patch.yml')
+const baseConfigPath = join(repoRoot, 'packages/bundle/base/deepersonal.patch.yml')
+const webConfigPath = join(repoRoot, 'packages/bundle/web-app/deepersonal.patch.yml')
 const requireBuiltArtifacts = process.env.DEEPERSONAL_REQUIRE_BUILT_CLI_SMOKE === '1'
 
 interface ConfigRow {

@@ -123,7 +123,7 @@ ctx.llm.registerAdapter(['my-provider'], adapter)
 
 第一个参数是该适配器处理的提供方路由列表。`GenerateOptions.provider` 选择已注册的适配器，`GenerateOptions.model` 则传入由适配器拥有、无需在生命周期启动时注册的模型 id。适配器能够向选择器公布模型选项时，请覆写 `listModels()`。
 
-## 在 cordis.yml 中使用
+## 在 deepersonal.yml 中使用
 
 ```yaml
 - id: my-llm

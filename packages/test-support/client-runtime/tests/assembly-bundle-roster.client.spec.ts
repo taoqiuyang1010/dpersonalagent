@@ -58,7 +58,7 @@ class Scratch {
   }
 
   bundle(name: string, patch: string): void {
-    this.pkg(name, { dsh: { bundle: { patch: './cordis.patch.yml' } } }, { 'cordis.patch.yml': patch })
+    this.pkg(name, { dsh: { bundle: { patch: './deepersonal.patch.yml' } } }, { 'deepersonal.patch.yml': patch })
   }
 
   web(name: string, client: Record<string, unknown> = {}): void {
@@ -80,9 +80,9 @@ describe('bundleRoster on a scratch installation', () => {
     const bundle = join(linked.root, 'workspace', 'bundle')
     mkdirSync(bundle, { recursive: true })
     writeFileSync(join(bundle, 'package.json'), JSON.stringify({
-      name: '@t/self', dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } },
+      name: '@t/self', dsh: { bundle: { patch: './deepersonal.patch.yml' }, client: { platform: 'web' } },
     }))
-    writeFileSync(join(bundle, 'cordis.patch.yml'), "- insert:\n    - name: '@t/self'\n")
+    writeFileSync(join(bundle, 'deepersonal.patch.yml'), "- insert:\n    - name: '@t/self'\n")
     mkdirSync(join(linked.root, 'app', 'node_modules', '@t'), { recursive: true })
     symlinkSync(bundle, join(linked.root, 'app', 'node_modules', '@t', 'self'), 'junction')
     expect(linked.roster(['@t/self'])).toEqual(['@t/self'])
@@ -92,9 +92,9 @@ describe('bundleRoster on a scratch installation', () => {
     const anchored = new Scratch()
     onTestFinished(() => { rmSync(anchored.root, { recursive: true, force: true }) })
     writeFileSync(anchored.anchor, JSON.stringify({
-      name: '@t/self', dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } },
+      name: '@t/self', dsh: { bundle: { patch: './deepersonal.patch.yml' }, client: { platform: 'web' } },
     }))
-    writeFileSync(join(anchored.root, 'app', 'cordis.patch.yml'), "- insert:\n    - name: '@t/self'\n")
+    writeFileSync(join(anchored.root, 'app', 'deepersonal.patch.yml'), "- insert:\n    - name: '@t/self'\n")
     anchored.bundle('@t/self', '- insert: []\n')
     expect(anchored.roster(['@t/self'])).toEqual(['@t/self'])
   })
@@ -105,8 +105,8 @@ describe('bundleRoster on a scratch installation', () => {
     const bundle = join(linked.root, 'workspace', 'bundle')
     const dependency = join(bundle, 'node_modules', '@t', 'theme')
     mkdirSync(dependency, { recursive: true })
-    writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: '@t/linked', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-    writeFileSync(join(bundle, 'cordis.patch.yml'), "- insert:\n    - id: theme\n      name: '@t/theme'\n")
+    writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: '@t/linked', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+    writeFileSync(join(bundle, 'deepersonal.patch.yml'), "- insert:\n    - id: theme\n      name: '@t/theme'\n")
     writeFileSync(join(dependency, 'package.json'), JSON.stringify({ name: '@t/theme', dsh: { client: { platform: 'web' } } }))
     linked.pkg('@t/theme', {})
     symlinkSync(bundle, join(linked.root, 'app', 'node_modules', '@t', 'linked'), 'junction')
@@ -337,8 +337,8 @@ it('exhausts uneven linked-bundle search paths before reporting a missing plugin
   onTestFinished(() => { rmSync(scratch.root, { recursive: true, force: true }) })
   const bundle = join(scratch.root, 'workspace', 'nested', 'deeper', 'bundle')
   mkdirSync(bundle, { recursive: true })
-  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: '@t/deep', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-  writeFileSync(join(bundle, 'cordis.patch.yml'), "- insert:\n    - id: missing\n      name: '@t/absent'\n")
+  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: '@t/deep', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+  writeFileSync(join(bundle, 'deepersonal.patch.yml'), "- insert:\n    - id: missing\n      name: '@t/absent'\n")
   scratch.bundle('@t/base', '- insert: []\n')
   symlinkSync(bundle, join(scratch.root, 'app', 'node_modules', '@t', 'deep'), 'junction')
   expect(() => scratch.roster(['@t/base', '@t/deep'])).toThrow('cannot resolve plugin package @t/absent')

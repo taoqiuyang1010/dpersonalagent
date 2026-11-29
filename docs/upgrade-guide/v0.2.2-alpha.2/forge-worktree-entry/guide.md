@@ -15,9 +15,9 @@ Existing profiles are not migrated automatically. A selected `@deepersonal/exper
 
 ## Migration
 
-1. Stop Web or quit Desktop. Back up `$DEEPERSONAL_HOME/profiles/<name>/package.json` and its sibling `cordis.patch.yml`. Use `~/.deepersonal` when `DEEPERSONAL_HOME` is unset; the standard profile names are `web` and `desktop`. For a custom profile, use its name.
-2. Edit `dsh.profile.bundles` in that `package.json`. Remove every `@deepersonal/experimental-tool-worktree` entry. To keep worktree support through the unified switch, add `@deepersonal/experimental-forge-bundle` once; if it is already selected, keep that entry. To disable both features, remove both bundle names. Preserve all other entries and fields.
-3. Keep existing `cordis.patch.yml` overrides: the `worktree`, `tool-worktree`, and `optional-forge-panel` ids are unchanged. To use the Forge panel without exposing the model tool, add or update this entry in the existing patch list:
+1. Stop Web or quit Desktop. Back up `$DEEPERSONAL_HOME/profiles/<name>/package.json` and its sibling `deepersonal.patch.yml`. Use `~/.deepersonal` when `DEEPERSONAL_HOME` is unset; the standard profile names are `web` and `desktop`. For a custom profile, use its name.
+2. Edit `deepersonal.profile.bundles` in that `package.json`. Remove every `@deepersonal/experimental-tool-worktree` entry. To keep worktree support through the unified switch, add `@deepersonal/experimental-forge-bundle` once; if it is already selected, keep that entry. To disable both features, remove both bundle names. Preserve all other entries and fields.
+3. Keep existing `deepersonal.patch.yml` overrides: the `worktree`, `tool-worktree`, and `optional-forge-panel` ids are unchanged. To use the Forge panel without exposing the model tool, add or update this entry in the existing patch list:
 
    ```yaml
    - id: tool-worktree

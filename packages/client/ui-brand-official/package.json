@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/client-ui-brand-official",
-  "description": "Official DeepSeek Harness brand artwork and click-triggered home background",
+  "description": "Official Deepersonal brand artwork and click-triggered home background",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

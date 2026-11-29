@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/harness-dev-context",
-  "description": "Model context naming the DeepSeek Harness checkout and Web GUI URL without letting either change the system prompt",
+  "description": "Model context naming the Deepersonal checkout and Web GUI URL without letting either change the system prompt",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

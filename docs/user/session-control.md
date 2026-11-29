@@ -25,7 +25,7 @@ Enable `session_send_message` in a Web profile when an Agent needs to send instr
 
 The tool is disabled by default. Enabling it allows any Agent that sees it, including a subagent, to address any ordinary Session that the Web Session controller can open, including Sessions outside its current Workspace or cwd.
 
-Append this patch to `$DEEPERSONAL_HOME/profiles/<profile>/cordis.patch.yml` of a Web profile, preserving existing entries. If `DEEPERSONAL_HOME` is unset, use `~/.deepersonal`:
+Append this patch to `$DEEPERSONAL_HOME/profiles/<profile>/deepersonal.patch.yml` of a Web profile, preserving existing entries. If `DEEPERSONAL_HOME` is unset, use `~/.deepersonal`:
 
 ```yaml
 - id: tool-session-control

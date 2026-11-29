@@ -17,7 +17,7 @@ DSH 已为另外两个生态提供桥接：为 Claude Code 与 Codex 编写的 s
 ### 包与组合
 
 - `@deepersonal/experimental-pi-extensions` 是 Host 包，提供 `ctx.piExtensions`。`@deepersonal/experimental-client-ui-pi-extensions` 是 Web 包。两者都不是可选 bundle；与 Claude Code mods 桥接一样，由一个按需启用的 overlay 组合它们。
-- cordis.yml 的一行指定一个扩展来源：一个文件、一个含 `index.ts` 或 `index.js` 的目录，或一个在 `package.json` 中列出 `pi.extensions` 的 Pi 包目录。该行同时携带扩展的 flag 值。行的顺序就是 Pi 的加载顺序，也是其 handler 的分发顺序。
+- deepersonal.yml 的一行指定一个扩展来源：一个文件、一个含 `index.ts` 或 `index.js` 的目录，或一个在 `package.json` 中列出 `pi.extensions` 的 Pi 包目录。该行同时携带扩展的 flag 值。行的顺序就是 Pi 的加载顺序，也是其 handler 的分发顺序。
 - 桥接不扫描 `~/.pi` 或 `.pi`，不安装包，也不判定项目信任。Pi 包中的 skill、提示词模板与主题不会被加载。
 
 ### 加载与执行
@@ -127,7 +127,7 @@ Pi 扩展在 `session_start` 时根据自己此前写入的内容重建状态。
 - Pi 以 MIT 许可发布的示例扩展原样提交为 fixture，且只提交有测试覆盖的那些。在使用 mock 模型的真实 agent loop 中：权限扩展拒绝一次工具调用，模型看到原因；模型调用扩展工具，其 `details` 在恢复的 Session 中仍然存在；扩展命令可以运行；扩展替换某个轮次的系统提示词；resume 之后，`appendEntry` 的状态在 `session_start` 时被重建。
 - subagent 的工具调用到达它自己运行时的 handler。
 - 被映射的 DSH 工具参数变化时，工具转换测试失败。
-- Loader 组合测试从 cordis.yml 启动桥接，释放测试表明桥接卸载时每项注册都被移除。
+- Loader 组合测试从 deepersonal.yml 启动桥接，释放测试表明桥接卸载时每项注册都被移除。
 - 一个录制的 Session 快照覆盖一次被扩展拒绝的工具调用和一次扩展工具调用。
 - `docs/subsystems/pi-extensions.md` 列出每个事件与成员及其状态，以及每一处行为差异。
 - 新包的 `src/` 覆盖率为 100%，`doc-sync` 通过。

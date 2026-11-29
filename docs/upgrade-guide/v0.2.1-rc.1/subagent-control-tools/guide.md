@@ -17,7 +17,7 @@ The Host `/model-selection-settings` service records authorization during Agent 
 
 ## Migration
 
-1. In custom `cordis.yml`, patches, or direct plugin configuration, rename `modelSelectionSettings: true` to `modelSelection: true`. Set `modelDiscovery: true` on one delegation instance per tool scope that needs `list_subagent_models`; multiple discovery owners in one scope fail registration.
+1. In custom `deepersonal.yml`, patches, or direct plugin configuration, rename `modelSelectionSettings: true` to `modelSelection: true`. Set `modelDiscovery: true` on one delegation instance per tool scope that needs `list_subagent_models`; multiple discovery owners in one scope fail registration.
 2. Mount `@deepersonal/tool-subagent/model-selection-settings` in the Host before creating Agents when custom compositions need user-authorized alternative routes. Supply its required `sessions` and `sessionProjections` services. If its setting is enabled, supply a non-empty allowed-model list. Direct `apply(ctx, config)` callers no longer pass a Session argument.
 3. Replace `/list-agents` rows with one `@deepersonal/tool-subagent-control` row per tool scope, or remove them if that row already exists. Remove patches targeting the retired `tool-subagent-list-agents` row. Disabling the shared control row now disables all three tools; use tool restrictions to hide individual tools.
 4. Create a fresh Session and verify one definition of each requested tool. Discovery must return authorized routes when the preference is enabled, or only the parent route otherwise; explicit unauthorized delegation must fail. Unload the discovery-owning instance and verify that its discovery tool disappears.

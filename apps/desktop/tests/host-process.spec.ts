@@ -432,7 +432,7 @@ process.send({ type: 'starting', runId: randomUUID() })
   })
 
   it('keeps the Host\'s inspected error separate from the message it reports', async () => {
-    const diagnostic = "Error: startup failed\\n    at boot (lib/index.js:3:9) {\\n  code: 'ENOENT',\\n  path: '/profile/cordis.yml'\\n}"
+    const diagnostic = "Error: startup failed\\n    at boot (lib/index.js:3:9) {\\n  code: 'ENOENT',\\n  path: '/profile/deepersonal.yml'\\n}"
     const failures: Error[] = []
     const host = hostProcess(projectWithHost(
       `process.send({ type: 'fatal', message: 'startup failed', diagnostic: ${JSON.stringify(diagnostic)} }); process.disconnect()`,

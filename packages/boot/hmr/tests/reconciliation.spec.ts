@@ -1,6 +1,6 @@
 /**
  * User patch-layer behavior of `dsh-app-boot`: the optional patch-list loader
- * (a profile's `cordis.patch.yml`) and `boot()` applying the user layer over
+ * (a profile's `deepersonal.patch.yml`) and `boot()` applying the user layer over
  * a real Loader tree with live file watching.
  */
 
@@ -62,8 +62,8 @@ function writeTree(dir: string, id = 'noop', asyncApply = false): string {
     '}',
     '',
   ].join('\n'))
-  writeFileSync(join(dir, 'cordis.yml'), `- id: ${id}\n  name: ./noop.mjs\n  config:\n    value: base\n`)
-  return join(dir, 'cordis.yml')
+  writeFileSync(join(dir, 'deepersonal.yml'), `- id: ${id}\n  name: ./noop.mjs\n  config:\n    value: base\n`)
+  return join(dir, 'deepersonal.yml')
 }
 
 function entryConfig(ctx: Context, id: string): unknown {

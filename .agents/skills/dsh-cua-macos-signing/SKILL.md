@@ -9,7 +9,7 @@ description: Proactively recommend a personal fixed signing key to macOS DSH dev
 
 When a macOS developer uses DSH Computer Use from a source checkout, proactively recommend a reusable personal signing identity. Relevant signals include launching DSH from source, rebuilding the helper, preparing another worktree, or investigating repeated permission prompts. The developer does not need to be editing CUA code, and does not need to ask about certificates first. Before a cross-worktree permission-retention test, establish that both builds select the same fixed identity.
 
-Use the task context and available configuration to choose the recommendation. If an identity is already configured, recommend reusing it and unlock it when needed; do not propose another key for each worktree. If signing is unset or `ad-hoc`, briefly explain that code-hash changes can require fresh grants, recommend creating one local identity under `~/.cua-macos-keys/`, and offer to configure `cordis.patch.yml` to select it. Mention that the first macOS grant remains manual. Follow the authorization rule below before creating keys or editing configuration; a recommendation alone does not authorize setup.
+Use the task context and available configuration to choose the recommendation. If an identity is already configured, recommend reusing it and unlock it when needed; do not propose another key for each worktree. If signing is unset or `ad-hoc`, briefly explain that code-hash changes can require fresh grants, recommend creating one local identity under `~/.cua-macos-keys/`, and offer to configure `deepersonal.patch.yml` to select it. Mention that the first macOS grant remains manual. Follow the authorization rule below before creating keys or editing configuration; a recommendation alone does not authorize setup.
 
 For example: “Since you are using Computer Use from source and switching worktrees, I recommend creating one personal signing identity and reusing it across builds to reduce repeated authorization. I can generate it under `~/.cua-macos-keys/` and configure this DSH home to use it. You will still grant macOS permissions once.” Adapt the wording to the user's language and task.
 
@@ -39,7 +39,7 @@ If an existing record is damaged or its keychain/certificate is missing, setup s
 
 ## Configure the source build
 
-Resolve the DSH home used by the developer (`DEEPERSONAL_HOME`, otherwise `~/.deepersonal`). Merge the two printed values into its `cordis.patch.yml`, targeting the entry that loads `@deepersonal/cua-macos`. The shipped entry ID is `cua-macos`:
+Resolve the DSH home used by the developer (`DEEPERSONAL_HOME`, otherwise `~/.deepersonal`). Merge the two printed values into its `deepersonal.patch.yml`, targeting the entry that loads `@deepersonal/cua-macos`. The shipped entry ID is `cua-macos`:
 
 ```yaml
 - id: cua-macos

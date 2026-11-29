@@ -603,11 +603,11 @@ function productionExternals(manifest: PackageManifest): readonly RegExp[] {
 }
 
 /**
- * Module-table specifiers one `dsh.client` declaration requests. Matching is
+ * Module-table specifiers one `deepersonal.client` declaration requests. Matching is
  * exact, never normalized: a package declares the specifier its own code
  * imports, and the loader keys static entries the same way.
  * @param subject - package name, used in diagnostics.
- * @param declaration - the package's `dsh.client` object.
+ * @param declaration - the package's `deepersonal.client` object.
  * @returns the requested specifiers, empty when the package declares none.
  * @throws {Error} when `external` is not a string array.
  */
@@ -615,14 +615,14 @@ export function requestedExternals(
   subject: string,
   declaration: { readonly external?: unknown },
 ): ReadonlySet<string> {
-  return new Set(optionalStringArray(subject, 'dsh.client.external', declaration.external) ?? [])
+  return new Set(optionalStringArray(subject, 'deepersonal.client.external', declaration.external) ?? [])
 }
 
 /**
  * Module-table specifiers one package requests. The shell baseline is implicit
- * for every dynamic bundle; `dsh.client.external` only adds package-specific
+ * for every dynamic bundle; `deepersonal.client.external` only adds package-specific
  * dynamic rows or subpaths.
- * @param manifest - the package's own manifest, whose `dsh.client` declaration adds requests.
+ * @param manifest - the package's own manifest, whose `deepersonal.client` declaration adds requests.
  * @returns the baseline plus the package's explicit requests.
  */
 function clientExternals(manifest: PackageManifest): ReadonlySet<string> {

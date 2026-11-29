@@ -31,7 +31,7 @@
     "./types": {
       "types": "./lib/types/share-api-types.d.ts"
     },
-    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./deepersonal.patch.yml": "./deepersonal.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
@@ -41,7 +41,7 @@
     "locale/*.json",
     "lib/index.js",
     "lib/client.js",
-    "cordis.patch.yml",
+    "deepersonal.patch.yml",
     "lib/owner-gateway/cli.js",
     "lib/retry-backoff-*.js",
     "lib/types/**/*.d.ts",
@@ -157,7 +157,7 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml",
+      "patch": "./deepersonal.patch.yml",
       "listedByDefault": false
     },
     "client": {

@@ -363,7 +363,7 @@ function profileArgs(
 
 /** Derive the replay-only sibling patch selected by the former app-bin swap. */
 function replayPatchPath(source: string): string {
-  const replayName = basename(source).replace(/cordis\.ya?ml$/, 'cordis.snapshot.yml')
+  const replayName = basename(source).replace(/cordis\.ya?ml$/, 'deepersonal.snapshot.yml')
   return resolve(dirname(source), replayName)
 }
 

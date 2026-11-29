@@ -12,7 +12,7 @@ describe('Inspector profile bundle', () => {
       dependencies: Record<string, string>
     }
     expect(manifest.publishConfig.access).toBe('public')
-    expect(manifest.deepersonal.bundle.patch).toBe('./cordis.patch.yml')
+    expect(manifest.deepersonal.bundle.patch).toBe('./deepersonal.patch.yml')
     expect(manifest.dependencies).toEqual({
       '@deepersonal/experimental-client-ui-stats': 'workspace:*',
       '@deepersonal/experimental-inspector': 'workspace:*',

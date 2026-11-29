@@ -34,13 +34,13 @@ function withRoot(ctx: Context, rows: unknown[] = []): Context {
 }
 describe('resolveConfigPath', () => {
   it('resolves relative to the given cwd outside replay mode', () => {
-    expect(resolveConfigPath('./cordis.yml', undefined, `${sep}base`)).toBe(resolve(`${sep}base`, 'cordis.yml'))
+    expect(resolveConfigPath('./deepersonal.yml', undefined, `${sep}base`)).toBe(resolve(`${sep}base`, 'deepersonal.yml'))
     expect(resolveConfigPath('conf/app.yaml', 'record', `${sep}base`)).toBe(resolve(`${sep}base`, 'conf/app.yaml'))
   })
 
-  it('swaps a cordis.yml/.yaml basename for cordis.snapshot.yml in replay mode', () => {
-    expect(resolveConfigPath('./cordis.yml', 'replay', `${sep}base`)).toBe(resolve(`${sep}base`, 'cordis.snapshot.yml'))
-    expect(resolveConfigPath('deep/cordis.yaml', 'replay', `${sep}base`)).toBe(resolve(`${sep}base`, 'deep/cordis.snapshot.yml'))
+  it('swaps a deepersonal.yml/.yaml basename for deepersonal.snapshot.yml in replay mode', () => {
+    expect(resolveConfigPath('./deepersonal.yml', 'replay', `${sep}base`)).toBe(resolve(`${sep}base`, 'deepersonal.snapshot.yml'))
+    expect(resolveConfigPath('deep/deepersonal.yaml', 'replay', `${sep}base`)).toBe(resolve(`${sep}base`, 'deep/deepersonal.snapshot.yml'))
   })
 
   it('leaves a non-cordis basename alone in replay mode and defaults cwd to the process cwd', () => {
@@ -838,7 +838,7 @@ describe('auditStartupEntries', () => {
       outcome: { kind: 'pending' as const, missing: ['webStartup'] },
     }]
     const error = new StartupError('waiting for webStartup', entries)
-    const startup = { configurationPath: '/private/cordis.yml', messages: [
+    const startup = { configurationPath: '/private/deepersonal.yml', messages: [
       { ts: 1, name: 'loader', type: 'warn', args: ['raw diagnostic argument'] },
     ] }
     error.startup = startup
@@ -847,11 +847,11 @@ describe('auditStartupEntries', () => {
     const output = inspect(error)
     expect(output).toContain('waiting for webStartup')
     expect(output).not.toContain('connection.mjs')
-    expect(output).not.toContain('/private/cordis.yml')
+    expect(output).not.toContain('/private/deepersonal.yml')
     expect(output).not.toContain('raw diagnostic argument')
     const full = inspect(error, { showHidden: true, depth: null })
     expect(full).toContain('connection.mjs')
-    expect(full).toContain('/private/cordis.yml')
+    expect(full).toContain('/private/deepersonal.yml')
     expect(full).toContain('raw diagnostic argument')
   })
 
@@ -931,7 +931,7 @@ describe('loadOverlayPatches', () => {
 describe('boot', () => {
   it('retains import errors and inactive-entry metadata after disposing the startup tree', async () => {
     const dir = tmp()
-    const config = join(dir, 'cordis.yml')
+    const config = join(dir, 'deepersonal.yml')
     writeFileSync(config, '- id: webserver\n  name: ./missing.mjs\n')
     const failure = await boot(NAME, config).catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(StartupError)
@@ -958,7 +958,7 @@ describe('boot', () => {
         })
       }
     `)
-    const config = join(dir, 'cordis.yml')
+    const config = join(dir, 'deepersonal.yml')
     writeFileSync(config, '- id: cleanup\n  name: ./cleanup.mjs\n- id: webserver\n  name: ./missing.mjs\n')
     let root!: Context
     const failure = await boot(NAME, config, undefined, (ctx) => {
@@ -982,7 +982,7 @@ describe('boot', () => {
 
   it('stops collecting startup diagnostics after a successful boot', async () => {
     const dir = tmp()
-    const config = join(dir, 'cordis.yml')
+    const config = join(dir, 'deepersonal.yml')
     writeFileSync(config, '[]\n')
     let exporters = 0
     const messages: unknown[][] = []
@@ -1004,8 +1004,8 @@ describe('boot', () => {
   it('boots a leaf config through the real Loader and settles the tree', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'noop.mjs'), 'export const name = "noop"\nexport function apply() {}\n')
-    writeFileSync(join(dir, 'cordis.yml'), '- id: noop\n  name: ./noop.mjs\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: noop\n  name: ./noop.mjs\n')
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       const entries = [...ctx.loader.entries()]
       expect(entries.some(entry => entry.options.name === './noop.mjs' && entry.fiber !== undefined)).toBe(true)
@@ -1052,9 +1052,9 @@ describe('boot', () => {
       '- id: relative',
       "  name: './relative.mjs'",
     ]
-    const configOwnedPath = join(dir, 'config-owned.cordis.yml')
+    const configOwnedPath = join(dir, 'config-owned.deepersonal.yml')
     writeFileSync(configOwnedPath, [...entries, ''].join('\n'))
-    const hostOwnedPath = join(dir, 'host-owned.cordis.yml')
+    const hostOwnedPath = join(dir, 'host-owned.deepersonal.yml')
     writeFileSync(hostOwnedPath, [
       ...entries,
       '- id: absolute',
@@ -1084,9 +1084,9 @@ describe('boot', () => {
   it('runs host preparation before the Loader tree mounts', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'noop.mjs'), 'export const name = "noop"\nexport function apply() {}\n')
-    writeFileSync(join(dir, 'cordis.yml'), '- id: noop\n  name: ./noop.mjs\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: noop\n  name: ./noop.mjs\n')
     const prepared: Context[] = []
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), undefined, (hostCtx) => {
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), undefined, (hostCtx) => {
       expect(hostCtx.loader).toBeDefined()
       expect([...hostCtx.loader.entries()]).toEqual([])
       prepared.push(hostCtx)
@@ -1110,7 +1110,7 @@ describe('boot', () => {
       '}',
       '',
     ].join('\n'))
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: capture',
       '  name: ./capture.mjs',
       '  config:',
@@ -1120,7 +1120,7 @@ describe('boot', () => {
     ].join('\n'))
     let ctx: Context | undefined
     try {
-      ctx = await boot(NAME, join(dir, 'cordis.yml'))
+      ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
       expect(ctx.get('capturedPath')).toBe(join(dshHome, 'sessions'))
       expect(ctx.get('capturedStatePath')).toBe(join(dshHome, 'state', 'capture'))
     } finally {
@@ -1147,21 +1147,21 @@ describe('boot', () => {
       'export function apply() {}',
       '',
     ].join('\n'))
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: exiting',
       '  name: ./exiting.mjs',
       '- id: delayed',
       '  name: ./delayed.mjs',
       '',
     ].join('\n'))
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     expect(ctx.get('loader')).toBeUndefined()
   })
 
   it('returns when disposal completes before root entry creation returns', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), [], (ctx) => {
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), [], (ctx) => {
       const create = ctx.loader.create.bind(ctx.loader)
       vi.spyOn(ctx.loader, 'create').mockImplementation(async (...args) => {
         const id = await create(...args)
@@ -1174,7 +1174,7 @@ describe('boot', () => {
 
   it('keeps successful entries and warns about optional import, config, disabled, sync apply, async apply, and dependency failures', async () => {
     const dir = tmp()
-    const configPath = join(dir, 'cordis.yml')
+    const configPath = join(dir, 'deepersonal.yml')
     const config = [
       '- id: good',
       '  name: ./good.mjs',
@@ -1236,7 +1236,7 @@ describe('boot', () => {
     ['non-array', 'entries: []\n', 'top-level array'],
   ])('rejects a %s root configuration', async (_kind, content, message) => {
     const dir = tmp()
-    const configPath = join(dir, 'cordis.yml')
+    const configPath = join(dir, 'deepersonal.yml')
     if (content !== undefined) writeFileSync(configPath, content)
     let ctx: Context | undefined
     try {
@@ -1257,9 +1257,9 @@ describe('boot', () => {
   ])('disposes startup after a required %s failure', async (_kind, source, config, message) => {
     const dir = tmp()
     if (source !== undefined) writeFileSync(join(dir, 'required.mjs'), source)
-    writeFileSync(join(dir, 'cordis.yml'), `- id: webserver\n  name: ./required.mjs\n${config}`)
+    writeFileSync(join(dir, 'deepersonal.yml'), `- id: webserver\n  name: ./required.mjs\n${config}`)
     let disposed = false
-    await expect(boot(NAME, join(dir, 'cordis.yml'), undefined, (ctx) => {
+    await expect(boot(NAME, join(dir, 'deepersonal.yml'), undefined, (ctx) => {
       ctx.effect(() => () => { disposed = true })
     })).rejects.toThrow(message)
     expect(disposed).toBe(true)
@@ -1276,7 +1276,7 @@ describe('boot', () => {
       '',
     ].join('\n'))
     writeFileSync(join(dir, 'required-failure.mjs'), 'export function apply() { throw new Error("required apply failure") }\n')
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: good',
       '  name: ./good.mjs',
       '- id: webserver',
@@ -1284,7 +1284,7 @@ describe('boot', () => {
       '',
     ].join('\n'))
 
-    await expect(boot(NAME, join(dir, 'cordis.yml'))).rejects.toThrow(new RegExp([
+    await expect(boot(NAME, join(dir, 'deepersonal.yml'))).rejects.toThrow(new RegExp([
       'startup failed: 1 required plugin did not activate',
       String.raw`webserver \(required\)`,
       'required apply failure',
@@ -1298,7 +1298,7 @@ describe('boot', () => {
     const dir = tmp()
     const deepest = new Error('stackless deep failure')
     delete (deepest as { stack?: string }).stack
-    await expect(boot(NAME, join(dir, 'cordis.yml'), undefined, () => {
+    await expect(boot(NAME, join(dir, 'deepersonal.yml'), undefined, () => {
       throw new Error('wrapped setup failure', { cause: deepest })
     })).rejects.toThrow(
       `${NAME}: host preparation failed: wrapped setup failure\nstackless deep failure`,
@@ -1306,7 +1306,7 @@ describe('boot', () => {
   })
 
   it('reports a non-Error rejection from host preparation', async () => {
-    await expect(boot(NAME, join(tmp(), 'cordis.yml'), [], () => {
+    await expect(boot(NAME, join(tmp(), 'deepersonal.yml'), [], () => {
       throw 'host refused'
     })).rejects.toThrow(`${NAME}: host preparation failed: host refused`)
   })
@@ -1323,7 +1323,7 @@ describe('boot', () => {
       },
     })
     const dispose = vi.fn()
-    await expect(boot(NAME, join(tmp(), 'cordis.yml'), [], (ctx) => {
+    await expect(boot(NAME, join(tmp(), 'deepersonal.yml'), [], (ctx) => {
       ctx.effect(() => dispose)
       throw failure
     })).rejects.toThrow(`${NAME}: host preparation failed: cyclic setup failure`)
@@ -1338,7 +1338,7 @@ describe('boot', () => {
     ], 'aggregate activation failure')
     delete (aggregate as { stack?: string }).stack
     try {
-      await boot(NAME, join(dir, 'cordis.yml'), undefined, () => {
+      await boot(NAME, join(dir, 'deepersonal.yml'), undefined, () => {
         throw new Error('wrapped aggregate failure', { cause: aggregate })
       })
       expect.fail('boot should reject the aggregate activation failure')

@@ -18,9 +18,9 @@ function fixture() {
   writeFileSync(anchor, JSON.stringify({ name: '@deepersonal/app', version, dependencies: { '@deepersonal/app-boot': 'workspace:*' } }))
   const directory = join(root, 'packages', 'relocated', 'native-provider')
   mkdirSync(join(directory, 'lib'), { recursive: true })
-  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name, version, main: 'lib/index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name, version, main: 'lib/index.js', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
   writeFileSync(join(directory, 'lib', 'index.js'), 'export function apply() {}\n')
-  writeFileSync(join(directory, 'cordis.patch.yml'), '[]\n')
+  writeFileSync(join(directory, 'deepersonal.patch.yml'), '[]\n')
   return { root, anchor, directory }
 }
 
@@ -93,7 +93,7 @@ it.each(['missing-main', 'missing-output', 'directory-output'])('refuses an unbu
 
 it.each(['missing', 'directory'])('refuses an unavailable bundle patch: %s', (kind) => {
   const { anchor, directory } = fixture()
-  const patch = join(directory, 'cordis.patch.yml')
+  const patch = join(directory, 'deepersonal.patch.yml')
   rmSync(patch)
   if (kind === 'directory') mkdirSync(patch)
   expect(() => officialBundleInstallTarget(name, anchor, version)).toThrow('bundle patch')

@@ -1,5 +1,5 @@
 /**
- * Real-composition proof: a cordis.yml loaded by the vendored Loader applies
+ * Real-composition proof: a deepersonal.yml loaded by the vendored Loader applies
  * spill-local configuration and completes its fiber-owned startup cleanup.
  */
 
@@ -26,7 +26,7 @@ afterEach(async () => {
   root = undefined
 })
 
-describe('spill-local real Loader composition through cordis.yml', () => {
+describe('spill-local real Loader composition through deepersonal.yml', () => {
   it('loads cleanupPeriodDays and prunes only expired session contents', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-spill-loader-'))
     const oldDir = sessionDir(root, 'old-session')
@@ -41,7 +41,7 @@ describe('spill-local real Loader composition through cordis.yml', () => {
     await utimes(old, (now - 40 * DAY_MS) / 1000, (now - 40 * DAY_MS) / 1000)
     await utimes(fresh, (now - DAY_MS) / 1000, (now - DAY_MS) / 1000)
 
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/spill-local'",
       '  config:',

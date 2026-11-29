@@ -8,17 +8,17 @@
   "exports": {
     ".": "./src/index.js",
     "./auth": "./src/auth.js",
-    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./deepersonal.patch.yml": "./deepersonal.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
-    "cordis.patch.yml",
+    "deepersonal.patch.yml",
     "src"
   ],
   "license": "MIT",
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./deepersonal.patch.yml"
     }
   }
 }

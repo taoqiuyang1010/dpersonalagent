@@ -14,6 +14,6 @@ Profile patches that target the removed `optional-terminal-bash` or `optional-te
 
 ## Migration
 
-1. In your profile patch (`cordis.patch.yml`), remove entries for the ids `optional-terminal-bash` and `optional-terminal-pwsh`. To tune the new backend, target `optional-terminal-panel` with [its configuration fields](../../../../packages/experimental/terminal-panel/README.md#use-this-package), for example `config: { timeoutMs: 60000 }` or `config: { readUserTerminals: false }`.
+1. In your profile patch (`deepersonal.patch.yml`), remove entries for the ids `optional-terminal-bash` and `optional-terminal-pwsh`. To tune the new backend, target `optional-terminal-panel` with [its configuration fields](../../../../packages/experimental/terminal-panel/README.md#use-this-package), for example `config: { timeoutMs: 60000 }` or `config: { readUserTerminals: false }`.
 2. For headless use, mount `@deepersonal/terminal`, `@deepersonal/terminal-bash` and `@deepersonal/tool-terminal` in your own patch instead of enabling the bundle.
-3. Confirm the migration by keeping `@deepersonal/experimental-terminal-bundle` in `dsh.profile.bundles` of `$DEEPERSONAL_HOME/profiles/<name>/package.json`, restarting that profile, and asking the Agent to open a terminal: a tab with an **Agent** badge appears in the sidebar.
+3. Confirm the migration by keeping `@deepersonal/experimental-terminal-bundle` in `deepersonal.profile.bundles` of `$DEEPERSONAL_HOME/profiles/<name>/package.json`, restarting that profile, and asking the Agent to open a terminal: a tab with an **Agent** badge appears in the sidebar.

@@ -18,14 +18,14 @@ it('saves language and provider preferences without remounting and restores them
     const bundle = join(dir, 'node_modules', 'test-bundle')
     mkdirSync(bundle, { recursive: true })
     writeFileSync(join(home, 'package.json'), '{"name":"test-installation"}\n')
-    writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-bundle', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
-    writeFileSync(join(bundle, 'cordis.patch.yml'), readFileSync(new URL('./fixtures/selection.patch.yml', import.meta.url)))
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-bundle', version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+    writeFileSync(join(bundle, 'deepersonal.patch.yml'), readFileSync(new URL('./fixtures/selection.patch.yml', import.meta.url)))
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     const profile: ProfileContext = {
-      name: 'test', startedBundles: ['test-bundle'], dir, patchPath: join(dir, 'cordis.patch.yml'),
+      name: 'test', startedBundles: ['test-bundle'], dir, patchPath: join(dir, 'deepersonal.patch.yml'),
       installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
     }
-    const start = () => boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (root) => {
+    const start = () => boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (root) => {
       root.provide('profileContext', profile)
       Object.assign(root.loader.builtins, { editor: ConfigEditor, settings: Settings, speech: SpeechToText })
     })

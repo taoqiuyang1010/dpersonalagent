@@ -1,4 +1,4 @@
-# Keyless counterpart to subagent-durability-failure.cordis.yml: replace the
+# Keyless counterpart to subagent-durability-failure.deepersonal.yml: replace the
 # live adapter with replay and fail the provider-owned final child checkpoint.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'

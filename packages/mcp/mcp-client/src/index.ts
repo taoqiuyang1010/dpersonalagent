@@ -2,7 +2,7 @@
  * MCP client bridge plugin: connects to an external MCP server and registers
  * its tools on `ctx.tools` under server-qualified public names
  * (`mcp__<serverName>__<rawName>`). Each plugin instance connects to one MCP
- * server; load multiple instances in `cordis.yml` for multiple servers. A
+ * server; load multiple instances in `deepersonal.yml` for multiple servers. A
  * plugin that manages servers, such as the MCP manager, creates its own
  * `McpClientHost` to validate, mount, probe, and authorize them.
  *
@@ -172,7 +172,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     if (names.has(config.serverName)) {
       throw new Error(
-        `mcp-client: serverName "${config.serverName}" is already in use by another mcp-client instance — pick a unique serverName in cordis.yml`,
+        `mcp-client: serverName "${config.serverName}" is already in use by another mcp-client instance — pick a unique serverName in deepersonal.yml`,
       )
     }
     names.add(config.serverName)

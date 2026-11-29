@@ -63,7 +63,7 @@ describe('runProfile with an application-owned profile', () => {
     })
     if (stage === 'composition') vi.mocked(createRuntimeResolution).mockRejectedValueOnce(failure)
     const profile: Profile = { skippedBundles: [],
-      name: 'desktop', dir: home, patchPath: join(home, 'cordis.patch.yml'),
+      name: 'desktop', dir: home, patchPath: join(home, 'deepersonal.patch.yml'),
       patches: [], layers: [],
     }
     try {
@@ -116,13 +116,13 @@ describe('runProfile with an application-owned profile', () => {
       await setup?.(ctx)
       return ctx
     })
-    const homePatch = join(home, 'cordis.patch.yml')
+    const homePatch = join(home, 'deepersonal.patch.yml')
     const profilePatch = join(home, 'profile.patch.yml')
     const overlay = join(home, 'desktop.patch.yml')
     writeFileSync(homePatch, '- id: target\n  config: { home: true, priority: home }\n')
     writeFileSync(profilePatch, '- id: target\n  config: { profile: true, priority: profile }\n')
     writeFileSync(overlay, '- id: target\n  config: { overlay: true, priority: overlay }\n')
-    writeFileSync(join(home, 'cordis.yml'), '- id: stale\n')
+    writeFileSync(join(home, 'deepersonal.yml'), '- id: stale\n')
     const profile: Profile = { skippedBundles: [],
       name: 'desktop', dir: home, patchPath: profilePatch,
       patches: [{ id: 'target', config: { profile: true, priority: 'profile' } }],
@@ -151,7 +151,7 @@ describe('runProfile with an application-owned profile', () => {
       const requireFromProfile = createRequire(join(home, 'package.json'))
       expect(requireFromProfile('test-runtime')).toBe('installation')
       expect(requireFromProfile('test-local')).toBe('profile')
-      expect(readFileSync(join(home, 'cordis.yml'), 'utf8')).not.toContain('stale')
+      expect(readFileSync(join(home, 'deepersonal.yml'), 'utf8')).not.toContain('stale')
       expect(ctx.cmdlineArgs!.get()).toEqual(['--port', '0', '--no-open'])
       const ready = vi.fn()
       ctx.appReady!.onReady(ready)
@@ -205,7 +205,7 @@ describe('profile User-Agent suffix', () => {
       return Promise.reject(failure)
     })
     const profile: Profile = { skippedBundles: [],
-      name: 'my web', dir: home, patchPath: join(home, 'cordis.patch.yml'), patches: [], layers: [],
+      name: 'my web', dir: home, patchPath: join(home, 'deepersonal.patch.yml'), patches: [], layers: [],
     }
     await expect(runProfile({
       environment: createLaunchEnvironmentSnapshot([]), profile: 'my web', patchFiles: [], args: [],

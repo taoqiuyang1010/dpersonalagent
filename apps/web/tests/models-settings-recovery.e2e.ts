@@ -27,7 +27,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), 'dsh-models-recovery-'))
     await mkdir(join(home, 'profiles', 'scaffold'), { recursive: true })
-    await writeFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), [
+    await writeFile(join(home, 'profiles', 'scaffold', 'deepersonal.patch.yml'), [
       '- id: llm-pi-ai', '  config:', '    providers:', '      openrouter:', '        models:',
       '          - id: "111"', '      zai: {}', '      acme-gateway:',
       '        baseURL: https://gateway.example/v1', '        models:', '          - id: "custom-model"', '',
@@ -72,7 +72,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     await dialog.getByLabel('提供商', { exact: true }).selectOption('minimax-cn')
     await dialog.getByRole('button', { name: '保存', exact: true }).click()
     await dialog.getByText('已保存 minimax-cn。', { exact: true }).waitFor()
-    expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toContain('minimax-cn: {}')
+    expect(await readFile(join(home, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8')).toContain('minimax-cn: {}')
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(1)
   })
 
@@ -81,15 +81,15 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     await dialog.getByRole('button', { name: '编辑 openrouter', exact: true }).click()
     await dialog.getByText('自定义设置', { exact: true }).click()
     await dialog.getByLabel('API 地址', { exact: true }).fill('https://gateway.example/v1')
-    const before = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
+    const before = await readFile(join(home, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8')
     await dialog.getByRole('button', { name: '保存', exact: true }).click()
     await expect.poll(() => dialog.getByText(FAILURE, { exact: true }).count()).toBe(2)
-    expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toBe(before)
+    expect(await readFile(join(home, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8')).toBe(before)
     await dialog.getByRole('button', { name: '删除模型 1', exact: true }).click()
     await dialog.getByRole('button', { name: '保存', exact: true }).click()
     await dialog.getByText('已保存 openrouter。', { exact: true }).waitFor()
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(0)
-    const repaired = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
+    const repaired = await readFile(join(home, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8')
     expect(repaired).not.toContain('111')
     expect(repaired).toContain('baseURL: https://gateway.example/v1')
     expect(tripwire.pageErrors).toEqual([])

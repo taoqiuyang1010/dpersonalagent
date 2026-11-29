@@ -18,7 +18,7 @@ The `desktop` subdirectory groups shell configuration without relocating existin
 
 ## Alternatives considered
 
-**Put every preference in Cordis.** This requires a working Host. Reading `cordis.patch.yml` directly in Electron duplicates configuration evaluation; a patch alone omits plugin defaults and other configuration layers.
+**Put every preference in Cordis.** This requires a working Host. Reading `deepersonal.patch.yml` directly in Electron duplicates configuration evaluation; a patch alone omits plugin defaults and other configuration layers.
 
 **Move every setting shown in Desktop.** Interface placement does not imply a Host-independent requirement. This splits shared Web/Desktop preferences and moves configuration away from its consuming plugins.
 

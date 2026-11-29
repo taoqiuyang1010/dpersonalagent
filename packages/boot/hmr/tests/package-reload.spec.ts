@@ -49,10 +49,10 @@ export function apply(ctx, config = {}) {
 function addon(dir: string, version: string, source = plugin(version), mode?: string): void {
   const root = join(dir, 'node_modules', 'addon')
   file(join(root, 'package.json'), JSON.stringify({
-    name: 'addon', version, type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'addon', version, type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   file(join(root, 'index.mjs'), source)
-  file(join(root, 'cordis.patch.yml'), `- insert:\n    - id: addon\n      name: addon\n${mode === undefined ? '' : `      config: { mode: ${mode} }\n`}`)
+  file(join(root, 'deepersonal.patch.yml'), `- insert:\n    - id: addon\n      name: addon\n${mode === undefined ? '' : `      config: { mode: ${mode} }\n`}`)
 }
 
 function shared(dir: string, value: number): void {
@@ -64,20 +64,20 @@ function shared(dir: string, value: number): void {
 function other(dir: string): void {
   const root = join(dir, 'node_modules', 'other')
   file(join(root, 'package.json'), JSON.stringify({
-    name: 'other', version: '1.0.0', type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'other', version: '1.0.0', type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   file(join(root, 'index.mjs'), `export function apply(ctx) {
   ctx.get('reloadTrace').push('start:other')
   ctx.effect(() => () => { ctx.get('reloadTrace').push('stop:other') })
 }
 `)
-  file(join(root, 'cordis.patch.yml'), '- insert:\n    - id: other\n      name: other\n')
+  file(join(root, 'deepersonal.patch.yml'), '- insert:\n    - id: other\n      name: other\n')
 }
 
 function commonjs(dir: string, value: number): void {
   const root = join(dir, 'node_modules', 'cjs-addon')
   file(join(root, 'package.json'), JSON.stringify({
-    name: 'cjs-addon', version: '1.0.0', main: './index.cjs', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'cjs-addon', version: '1.0.0', main: './index.cjs', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   file(join(root, 'index.cjs'), `const { value } = require('./helper.cjs')
 exports.apply = (ctx) => {
@@ -86,7 +86,7 @@ exports.apply = (ctx) => {
 }
 `)
   file(join(root, 'helper.cjs'), `exports.value = ${String(value)}\n`)
-  file(join(root, 'cordis.patch.yml'), '- insert:\n    - id: cjs-addon\n      name: cjs-addon\n')
+  file(join(root, 'deepersonal.patch.yml'), '- insert:\n    - id: cjs-addon\n      name: cjs-addon\n')
 }
 
 /** Date every file below `dir` an hour back, as for packages installed before the application started. */
@@ -100,14 +100,14 @@ function age(dir: string): void {
 function linked(home: string, dir: string, value: number): string {
   const target = join(home, 'work', 'linked')
   file(join(target, 'package.json'), JSON.stringify({
-    name: '@local/linked', version: '1.0.0', type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: '@local/linked', version: '1.0.0', type: 'module', exports: './index.mjs', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   file(join(target, 'index.mjs'), `export function apply(ctx) {
   ctx.get('reloadTrace').push('start:linked:${String(value)}')
   ctx.effect(() => () => { ctx.get('reloadTrace').push('stop:linked') })
 }
 `)
-  file(join(target, 'cordis.patch.yml'), '- insert:\n    - id: linked\n      name: "@local/linked"\n')
+  file(join(target, 'deepersonal.patch.yml'), '- insert:\n    - id: linked\n      name: "@local/linked"\n')
   const link = join(dir, 'node_modules', '@local', 'linked')
   mkdirSync(dirname(link), { recursive: true })
   if (lstatSync(link, { throwIfNoEntry: false }) !== undefined) unlinkSync(link)
@@ -119,7 +119,7 @@ async function fixture(bundles = ['addon', 'other'], before?: (home: string, dir
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'hmr-package-reload-')))
   const dir = join(home, 'profiles', 'test')
   initProfile(dir, bundles)
-  writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+  writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
   addon(dir, '1')
   shared(dir, 1)
   other(dir)
@@ -128,7 +128,7 @@ async function fixture(bundles = ['addon', 'other'], before?: (home: string, dir
   age(home)
   await before?.(home, dir)
   const profile: ProfileContext = {
-    name: 'test', dir, patchPath: join(dir, 'cordis.patch.yml'), home, cwd: home,
+    name: 'test', dir, patchPath: join(dir, 'deepersonal.patch.yml'), home, cwd: home,
     installAnchor: join(home, 'package.json'), startedBundles: bundles, overlayPaths: [], telemetryDisabledEnv: undefined,
   }
   writeFileSync(profile.patchPath, JSON.stringify([{ insert: [
@@ -138,7 +138,7 @@ async function fixture(bundles = ['addon', 'other'], before?: (home: string, dir
   const trace: string[] = []
   let commit: (() => void) | undefined
   const firstWatcher = watchers.length
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (host) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (host) => {
     host.provide('profileContext', profile)
     host.provide('reloadTrace', trace)
     host.provide('appReady', { onReady(listener) { commit = listener; return () => { commit = undefined } } })
@@ -208,7 +208,7 @@ it('links an entry inserted by the upgraded bundle to the current files of a cha
   file(extra, `import { value } from 'shared-lib'
 export function apply(ctx) { ctx.get('reloadTrace').push('start:extra:' + value) }
 `)
-  file(join(f.dir, 'node_modules', 'addon', 'cordis.patch.yml'), '- insert:\n    - id: addon\n      name: addon\n    - id: extra\n      name: ./extra.mjs\n')
+  file(join(f.dir, 'node_modules', 'addon', 'deepersonal.patch.yml'), '- insert:\n    - id: addon\n      name: addon\n    - id: extra\n      name: ./extra.mjs\n')
   await expect(f.reconcile()).resolves.toEqual({ warnings: [], pending: [] })
   expect(f.trace.toSorted()).toEqual(['start:1:2:-', 'start:extra:2', 'stop:1'])
 })
@@ -370,13 +370,13 @@ it('restores the composition while the resolution waits for a restart', async ()
   f.trace.length = 0
   resolution(f.ctx, table('/packages/addon-2'), () => { throw new ResolutionRestartRequired('installation mapping changed') })
   f.select(['addon'])
-  const config = readFileSync(join(f.dir, 'cordis.yml'), 'utf8')
+  const config = readFileSync(join(f.dir, 'deepersonal.yml'), 'utf8')
   await expect(f.reconcile()).resolves.toEqual({ warnings: [], pending: [], restartReason: 'package-moved' })
   // The row the generation drops stops before the publication and starts again once it is rejected.
   expect(f.trace).toEqual(['stop:other', 'start:other'])
   // Stopping and restoring rows leaves the profile's configuration file as it was.
   await new Promise(resolve => setTimeout(resolve, 50))
-  expect(readFileSync(join(f.dir, 'cordis.yml'), 'utf8')).toBe(config)
+  expect(readFileSync(join(f.dir, 'deepersonal.yml'), 'utf8')).toBe(config)
 })
 
 it('waits for a dropped row to finish disposing, and keeps a stopped kept row stopped, until the resolution publishes', async () => {
@@ -665,7 +665,7 @@ it('does not start the new code of a plugin its new bundle patch disables', asyn
   const f = await fixture()
   f.trace.length = 0
   addon(f.dir, '2', plugin('2'))
-  file(join(f.dir, 'node_modules', 'addon', 'cordis.patch.yml'), '- insert:\n    - id: addon\n      name: addon\n      disabled: true\n')
+  file(join(f.dir, 'node_modules', 'addon', 'deepersonal.patch.yml'), '- insert:\n    - id: addon\n      name: addon\n      disabled: true\n')
   await expect(f.reconcile()).resolves.toEqual({ warnings: [], pending: [] })
   expect(f.trace).toEqual(['stop:1'])
 })
@@ -882,7 +882,7 @@ it('replaces running plugins before reporting a recomposition failure', async ()
   const f = await fixture()
   f.trace.length = 0
   shared(f.dir, 2)
-  writeFileSync(join(f.dir, 'cordis.patch.yml'), JSON.stringify([{ insert: [
+  writeFileSync(join(f.dir, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [
     { id: 'timer', name: 'cordis:timer' },
     { id: 'hmr', name: 'cordis:hmr', config: { root: [] } },
     { id: 'broken', name: './missing.mjs' },
@@ -1202,11 +1202,11 @@ it.each(['disabled', 'removed', 'incompatible', 'dynamic'] as const)('never eval
   if (kind === 'incompatible') {
     const path = join(f.dir, 'node_modules', 'addon', 'package.json')
     file(path, JSON.stringify({ name: 'addon', version: '2.0.0', type: 'module', exports: './index.mjs',
-      peerDependencies: { '@deepersonal/app': '<0.0.0' }, dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+      peerDependencies: { '@deepersonal/app': '<0.0.0' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
   } else if (kind === 'removed') {
     f.select(['other'])
   } else {
-    file(join(f.dir, 'node_modules', 'addon', 'cordis.patch.yml'),
+    file(join(f.dir, 'node_modules', 'addon', 'deepersonal.patch.yml'),
       `- insert:\n    - id: addon\n      name: addon\n      disabled: ${kind === 'dynamic' ? '!!js "true"' : 'true'}\n`)
   }
   f.trace.length = 0
@@ -1223,7 +1223,7 @@ it('restarts both CommonJS requirers of a changed shared child', async () => {
   const f = await fixture(['cjs-addon'], async (_home, dir) => {
     const root = join(dir, 'node_modules', 'other')
     file(join(root, 'package.json'), JSON.stringify({ name: 'other', version: '1.0.0', main: './index.cjs',
-      dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
     file(join(root, 'index.cjs'), `const helper = require('../cjs-addon/helper.cjs')
 exports.apply = ctx => {
   ctx.get('reloadTrace').push('start:second:' + helper.value)
@@ -1242,7 +1242,7 @@ exports.apply = ctx => {
 
 it('replaces a row whose disabling is an expression', async () => {
   const f = await fixture(undefined, async (_home, dir) => {
-    file(join(dir, 'node_modules', 'addon', 'cordis.patch.yml'),
+    file(join(dir, 'node_modules', 'addon', 'deepersonal.patch.yml'),
       '- insert:\n    - id: addon\n      name: addon\n      disabled: !!js "false"\n')
   })
   f.trace.length = 0
@@ -1269,7 +1269,7 @@ it.each(['group', 'include'] as const)('replaces the children of a nested %s', a
   const f = await fixture(['addon'], async (_home, dir) => {
     const config = join(dir, 'nested.yml')
     file(config, '- id: child\n  name: addon\n')
-    file(join(dir, 'node_modules', 'addon', 'cordis.patch.yml'), JSON.stringify([{ insert: [kind === 'group'
+    file(join(dir, 'node_modules', 'addon', 'deepersonal.patch.yml'), JSON.stringify([{ insert: [kind === 'group'
       ? { id: 'nested', name: 'cordis:group', config: [{ id: 'child', name: 'addon' }] }
       : { id: 'nested', name: 'cordis:include', config: { path: pathToFileURL(config).href } }] }]))
   })

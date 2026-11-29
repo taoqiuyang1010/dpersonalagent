@@ -1,6 +1,6 @@
 import { executeToolFixture } from '@deepersonal/tool-testkit'
 // Proves `allowParallelInProgress` is real configurability and not a constant:
-// the flag is set in a cordis.yml booted through the real Loader, and both faces
+// the flag is set in a deepersonal.yml booted through the real Loader, and both faces
 // it controls — the model-facing description and the accepted input — follow it.
 import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -53,13 +53,13 @@ function resultText(result: { content: { type: string; text?: string }[] }): str
 }
 
 /**
- * Boot a cordis.yml carrying the given tool-todo config block.
+ * Boot a deepersonal.yml carrying the given tool-todo config block.
  * @param configLines - YAML lines nested under the tool's `config:` key.
  * @returns the booted context.
  */
 async function boot(configLines: readonly string[]): Promise<Context> {
   root = await mkdtemp(join(tmpdir(), 'dsh-todo-loader-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/agent'",
     "- name: '@deepersonal/system-prompt'",
@@ -102,7 +102,7 @@ const PARALLEL_TODOS = [
   { content: 'run subagent b', status: 'in_progress' },
 ]
 
-describe('tool-todo real Loader composition through cordis.yml', () => {
+describe('tool-todo real Loader composition through deepersonal.yml', () => {
   it('allowParallelInProgress: false narrows the description and rejects a parallel write', async () => {
     const ctx = await boot(['    allowParallelInProgress: false'])
     const description = ctx.tools.schemas().find(s => s.name === 'todo_write')?.description ?? ''

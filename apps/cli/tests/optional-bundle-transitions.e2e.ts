@@ -88,8 +88,8 @@ describe.skipIf(!existsSync(join(root, 'apps/cli/lib/bin.js')))('Official option
     const cmdline = require(join(root, 'packages/boot/cmdline/lib/index.js')) as typeof import('@deepersonal/cmdline')
     const directory = join(home, 'profiles', 'web')
     app.initProfile(directory, ['@deepersonal/base', '@deepersonal/web-app'])
-    await writeFile(join(directory, 'cordis.yml'), '[]\n')
-    await writeFile(join(directory, 'cordis.patch.yml'), JSON.stringify([
+    await writeFile(join(directory, 'deepersonal.yml'), '[]\n')
+    await writeFile(join(directory, 'deepersonal.patch.yml'), JSON.stringify([
       { id: 'agent-default-model', config: { provider: 'bundle-test', model: 'scripted' } },
     ]))
     const profile = app.loadProfileDirectory('bundle-test', directory, installAnchor)
@@ -100,7 +100,7 @@ describe.skipIf(!existsSync(join(root, 'apps/cli/lib/bin.js')))('Official option
     const resolution = await app.createRuntimeResolution({ installAnchor, home, profile })
     const listeners = new Set<() => void>()
     let ready = false
-    ctx = await app.boot('bundle-test', join(directory, 'cordis.yml'), app.readProfilePatches('bundle-test', profileContext), async (owner) => {
+    ctx = await app.boot('bundle-test', join(directory, 'deepersonal.yml'), app.readProfilePatches('bundle-test', profileContext), async (owner) => {
       owner.provide('profileContext', profileContext)
       owner.provide('appReady', { onReady: (listener) => {
         if (ready) { listener(); return () => {} }

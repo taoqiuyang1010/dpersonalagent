@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/launch-environment",
-  "description": "Immutable DeepSeek Harness launch environment that records which layer supplied each value",
+  "description": "Immutable Deepersonal launch environment that records which layer supplied each value",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

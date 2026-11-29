@@ -314,7 +314,7 @@ SPA 通过 `POST /api/admin/auth/login` 登录；Java 返回十五分钟访问�
 ### 品牌与实现
 
 - `VITE_BRAND_NAME`、`VITE_BRAND_LOGO`、`VITE_BRAND_PRIMARY` 配置部署品牌；默认是中性名称 "Enterprise Console"，而不是上游产品名。
-- 产品可以描述为 built on DSH，但不得以暗示官方背书的方式使用 DeepSeek Harness 名称或 logo，遵循仓库品牌规范。
+- 产品可以描述为 built on DSH，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo，遵循仓库品牌规范。
 - 明暗主题在 `src/plugins/vuetify.ts` 中定义一次；圆角、细线、字体在该文件映射为 CSS 变量，功能组件只消费变量。
 - 主题变更需要 1280 px 与 1920 px 两种主题的截图；没有验证深色模式的新页面不算完成。
 

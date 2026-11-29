@@ -73,7 +73,7 @@ afterEach(async () => {
   root = undefined
 })
 
-it('loads browser tools from cordis.yml, logs browser results, and admits the screenshot', async () => {
+it('loads browser tools from deepersonal.yml, logs browser results, and admits the screenshot', async () => {
   resetFixture()
   root = await mkdtemp(join(tmpdir(), 'dsh-stagehand-composition-'))
   const modules = new Map<string, unknown>([
@@ -90,7 +90,7 @@ it('loads browser tools from cordis.yml, logs browser results, and admits the sc
     ['@deepersonal/browser-use', BrowserUseRegistry],
     ['@deepersonal/experimental-browser-use-stagehand-native', Provider],
   ])
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...modules.keys()].flatMap(name => [
     `- name: '${name}'`,
     ...name === '@deepersonal/attachment-local' ? ['  config:', `    dshHome: ${JSON.stringify(root)}`] : [],

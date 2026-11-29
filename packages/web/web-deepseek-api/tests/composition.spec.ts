@@ -1,5 +1,5 @@
 /**
- * Real Loader composition: the DeepSeek model routes, the web seam, and this plugin boot from a `cordis.yml`, so the
+ * Real Loader composition: the DeepSeek model routes, the web seam, and this plugin boot from a `deepersonal.yml`, so the
  * API-key and account endpoints and the key come from the route entries the Loader activated. Only the network and the account service
  * are stubbed.
  */
@@ -68,7 +68,7 @@ async function bootComposition(
     if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DEEPERSONAL_HOME')
     else process.env.DEEPERSONAL_HOME = previousHome
   })
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, JSON.stringify([
     { id: 'llm', name: '@deepersonal/llm' },
     { id: 'deepseek-auth', name: '@deepersonal/deepseek-auth' },

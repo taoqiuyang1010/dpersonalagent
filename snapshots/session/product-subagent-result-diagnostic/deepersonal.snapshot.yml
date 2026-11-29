@@ -1,4 +1,4 @@
-# Keyless twin of subagent-result-diagnostic.cordis.yml: keep the same test
+# Keyless twin of subagent-result-diagnostic.deepersonal.yml: keep the same test
 # provider/tool and replace only the external model adapter.
 - insert:
     - id: llm-replay

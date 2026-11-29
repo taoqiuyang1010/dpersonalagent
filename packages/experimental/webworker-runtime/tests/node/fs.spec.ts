@@ -52,44 +52,44 @@ const throws = (label: string, run: () => unknown, code: string): void => {
 }
 
 fs.mkdirSync('/dsh/config', { recursive: true })
-fs.writeFileSync('/dsh/config/cordis.yml', '- id: timer\n')
-check('readFileSync utf8', fs.readFileSync('/dsh/config/cordis.yml', 'utf8'), '- id: timer\n')
-check('readFileSync options object', fs.readFileSync('/dsh/config/cordis.yml', { encoding: 'utf8' }), '- id: timer\n')
-check('readFileSync bytes length', (fs.readFileSync('/dsh/config/cordis.yml') as Uint8Array).byteLength, 12)
-check('readFileSync is Buffer', Buffer.isBuffer(fs.readFileSync('/dsh/config/cordis.yml')), true)
-check('existsSync true', fs.existsSync('/dsh/config/cordis.yml'), true)
+fs.writeFileSync('/dsh/config/deepersonal.yml', '- id: timer\n')
+check('readFileSync utf8', fs.readFileSync('/dsh/config/deepersonal.yml', 'utf8'), '- id: timer\n')
+check('readFileSync options object', fs.readFileSync('/dsh/config/deepersonal.yml', { encoding: 'utf8' }), '- id: timer\n')
+check('readFileSync bytes length', (fs.readFileSync('/dsh/config/deepersonal.yml') as Uint8Array).byteLength, 12)
+check('readFileSync is Buffer', Buffer.isBuffer(fs.readFileSync('/dsh/config/deepersonal.yml')), true)
+check('existsSync true', fs.existsSync('/dsh/config/deepersonal.yml'), true)
 check('existsSync false', fs.existsSync('/dsh/nope'), false)
-check('statSync isFile', fs.statSync('/dsh/config/cordis.yml').isFile(), true)
-check('statSync size', fs.statSync('/dsh/config/cordis.yml').size, 12)
+check('statSync isFile', fs.statSync('/dsh/config/deepersonal.yml').isFile(), true)
+check('statSync size', fs.statSync('/dsh/config/deepersonal.yml').size, 12)
 check('statSync dir', fs.statSync('/dsh/config').isDirectory(), true)
-check('realpathSync', fs.realpathSync('/dsh/config/../config/cordis.yml'), '/dsh/config/cordis.yml')
+check('realpathSync', fs.realpathSync('/dsh/config/../config/deepersonal.yml'), '/dsh/config/deepersonal.yml')
 
 test('native realpath supports the filesystem provider promise wrapper', async () => {
   expect(fs.default.realpath).toBe(fs.realpath)
   const resolveNative = promisify(fs.realpath.native)
-  expect(await resolveNative('/dsh/config/../config/cordis.yml')).toBe('/dsh/config/cordis.yml')
+  expect(await resolveNative('/dsh/config/../config/deepersonal.yml')).toBe('/dsh/config/deepersonal.yml')
   await expect(resolveNative('/dsh/missing-realpath')).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
 test('callback realpath settles after the current call returns', async () => {
   let returned = false
   const completion = new Promise<unknown>((resolve) => {
-    fs.realpath('/dsh/config/cordis.yml', (error, path) => { resolve({ error, path, returned }) })
+    fs.realpath('/dsh/config/deepersonal.yml', (error, path) => { resolve({ error, path, returned }) })
   })
   returned = true
-  expect(await completion).toEqual({ error: null, path: '/dsh/config/cordis.yml', returned: true })
+  expect(await completion).toEqual({ error: null, path: '/dsh/config/deepersonal.yml', returned: true })
 })
 
-fs.appendFileSync('/dsh/config/cordis.yml', '- id: llm\n')
-check('appendFileSync', fs.readFileSync('/dsh/config/cordis.yml', 'utf8'), '- id: timer\n- id: llm\n')
+fs.appendFileSync('/dsh/config/deepersonal.yml', '- id: llm\n')
+check('appendFileSync', fs.readFileSync('/dsh/config/deepersonal.yml', 'utf8'), '- id: timer\n- id: llm\n')
 
 fs.mkdirSync('/dsh/config/agent-presets/standard', { recursive: true })
 fs.writeFileSync('/dsh/config/agent-presets/standard/SKILL.md', '# skill\n')
-check('readdirSync names', fs.readdirSync('/dsh/config'), ['agent-presets', 'cordis.yml'])
+check('readdirSync names', fs.readdirSync('/dsh/config'), ['agent-presets', 'deepersonal.yml'])
 const entries = fs.readdirSync('/dsh/config', { withFileTypes: true }) as fs.Dirent[]
 check('readdirSync withFileTypes', entries.map(entry => [entry.name, entry.isFile(), entry.isDirectory()]), [
   ['agent-presets', false, true],
-  ['cordis.yml', true, false],
+  ['deepersonal.yml', true, false],
 ])
 check('Dirent parentPath', entries[0]!.parentPath, '/dsh/config')
 
@@ -156,7 +156,7 @@ await truncHandle.truncate(4)
 await truncHandle.close()
 check('handle.truncate cuts the tail', fs.readFileSync('/dsh/log-handle.jsonl', 'utf8'), 'repl')
 
-check('promises.readFile', await fsp.readFile('/dsh/config/cordis.yml', 'utf8'), '- id: timer\n- id: llm\n')
+check('promises.readFile', await fsp.readFile('/dsh/config/deepersonal.yml', 'utf8'), '- id: timer\n- id: llm\n')
 await fsp.writeFile('/dsh/promise.txt', 'p')
 check('promises.writeFile', fs.readFileSync('/dsh/promise.txt', 'utf8'), 'p')
 check('promises.stat', (await fsp.stat('/dsh/promise.txt')).isFile(), true)

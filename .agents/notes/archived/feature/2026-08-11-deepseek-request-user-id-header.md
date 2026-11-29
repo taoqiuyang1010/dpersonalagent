@@ -32,7 +32,7 @@ Both headers are model-hidden HTTP metadata sent to the resolved `baseURL`. The 
 | Rejected | Reason |
 |---|---|
 | Add the id to generic `attributionHeaders()` | That helper is provider-neutral and static; a per-user value there would reach unrelated providers and violate its app-identity privacy contract |
-| Configure a fixed custom header in `cordis.yml` | Deployment configuration cannot derive the current session id and would expose a stable identity as mutable config instead of using its owning runtime contract |
+| Configure a fixed custom header in `deepersonal.yml` | Deployment configuration cannot derive the current session id and would expose a stable identity as mutable config instead of using its owning runtime contract |
 | Mint a DeepSeek-specific user id | Provider requests could not correlate with telemetry and feedback for the same harness home |
 | Disable the header with telemetry sharing | Provider request identity and telemetry export have different recipients and purposes; one switch would hide the actual privacy boundary |
 | Put the id in OpenAI-compatible `user` or `metadata` request fields | Body fields can affect provider schema, logging, caching, tokenization, or model-visible reconstruction; HTTP metadata preserves the intended boundary |

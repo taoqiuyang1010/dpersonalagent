@@ -42,7 +42,7 @@ import type {} from '@deepersonal/token-meter'
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const { boot } = createRequire(import.meta.url)(join(REPO_ROOT, 'packages/boot/app-boot/lib/index.js')) as typeof import('@deepersonal/app-boot')
 /** The shipped Web surface: the dsh-base and dsh-web-app bundle patches over an empty profile. */
-const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
+const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/deepersonal.patch.yml')
 const WEB_BUNDLE = join(REPO_ROOT, 'packages/bundle/web-app')
 const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).deepersonal.bundle)
 const webPatches = (label: string): PatchOptions[] => WEB_PATCHES.flatMap(file => loadOverlayPatches(label, file))
@@ -189,7 +189,7 @@ async function bootWeb(
     name: surface,
     dir: profileDir,
     layers: [],
-    patchPath: join(profileDir, 'cordis.patch.yml'),
+    patchPath: join(profileDir, 'deepersonal.patch.yml'),
     patches: [],
   }
   let bundlePatches: PatchOptions[] = [
@@ -209,13 +209,13 @@ async function bootWeb(
   const fixtureName = 'dsh-web-presets-defaults'
   const fixtureDir = join(profileDir, 'node_modules', fixtureName)
   await mkdir(fixtureDir, { recursive: true })
-  await writeFile(join(fixtureDir, 'package.json'), JSON.stringify({ name: fixtureName, version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
-  await writeFile(join(fixtureDir, 'cordis.patch.yml'), JSON.stringify(overrides))
+  await writeFile(join(fixtureDir, 'package.json'), JSON.stringify({ name: fixtureName, version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+  await writeFile(join(fixtureDir, 'deepersonal.patch.yml'), JSON.stringify(overrides))
   const manifest = JSON.parse(await readFile(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
   manifest.deepersonal.profile.bundles.push(fixtureName)
   await writeFile(join(profileDir, 'package.json'), JSON.stringify(manifest))
   const resolution = await createRuntimeResolution({ installAnchor: INSTALL_ANCHOR, home, profile })
-  const rootConfig = join(profileDir, 'cordis.yml')
+  const rootConfig = join(profileDir, 'deepersonal.yml')
   await writeFile(rootConfig, '[]\n')
   return await boot('dsh-test', rootConfig, [...bundlePatches, ...overrides], async (bootCtx) => {
     bootCtx.provide('profileContext', { name: surface, dir: profileDir, patchPath: profile.patchPath,
@@ -705,7 +705,7 @@ describe('the shipped Web composition', () => {
         const standardPrefix = standardPersona.find(section => section.name === 'deployment:persona-prefix')
         expect(standardPrefix?.text).toMatch(/^You are a coding agent powered by the .+ model\.$/u)
         expect(cordisPersona).toEqual(standardPersona.map(section => section.name === 'deployment:persona-prefix'
-          ? { ...section, text: `${section.text} You help the user customize DeepSeek Harness itself.` }
+          ? { ...section, text: `${section.text} You help the user customize Deepersonal itself.` }
           : section))
         const definition = composeEntries([webPatches('Creator persona')])
           .find(row => row.id === 'preset-cordis')!.config as import('@deepersonal/agent-preset-registry').PresetDefinition

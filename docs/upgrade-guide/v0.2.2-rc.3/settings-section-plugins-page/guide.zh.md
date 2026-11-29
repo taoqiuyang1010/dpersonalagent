@@ -13,7 +13,7 @@ description: "删除「设置 → 内置插件」、它的两个包和 `settings
 
 ## 迁移
 
-1. 从 profile manifest 和 `cordis.yml` 中删除指向这两个已删除包的条目。
+1. 从 profile manifest 和 `deepersonal.yml` 中删除指向这两个已删除包的条目。
 2. 把 `settings.plugins.tab` 贡献改为 `settings.section` 页面，或 `plugins.bundle.config` 等插件页面 slot。
 3. 调用 `close()` 后必须离开设置的 `settings.section` 页面（例如启动 Session 之后）需要自行导航，因为在插件页面上 `close()` 只回到上一个视图。
 4. 在插件页面打开该插件的 bundle，确认其设置页出现在那里（该行或 bundle 注册了自己的配置时除外）和设置中。

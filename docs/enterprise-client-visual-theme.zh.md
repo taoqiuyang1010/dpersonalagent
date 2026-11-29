@@ -48,7 +48,7 @@
 - 企业 profile 提供 `brandName`、`brandLogoLight`、`brandLogoDark` 与 `brandPrimary`；资源随企业 bundle 交付，而不是远程 URL。
 - 品牌 chrome 只出现在登录页、标题栏徽标、关于页与账户菜单底部；不替换对话画布、工具卡片或消息样式。
 - `brandPrimary` 只能用于登录主操作与品牌标记；DSH 语义 token 保持其已验收的对比度。
-- 产品可以声明 built on DSH，但不得以暗示官方背书的方式使用 DeepSeek Harness 名称或 logo。
+- 产品可以声明 built on DSH，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo。
 - 标题栏 logo 为 24 px，登录页为 32 px 或 40 px，四周留白等于 logo 高度的一半。
 - 对话内容背后不得出现品牌水印，品牌色也不得用于消息气泡。
 

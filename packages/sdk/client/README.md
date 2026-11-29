@@ -1,5 +1,5 @@
 ---
-description: "The TypeScript SDK client for callers that spawn a DeepSeek Harness runtime subprocess and drive agent turns over stdio JSON-RPC: the DeepSeekHarness run API and the lower-level HarnessClient."
+description: "The TypeScript SDK client for callers that spawn a Deepersonal runtime subprocess and drive agent turns over stdio JSON-RPC: the DeepSeekHarness run API and the lower-level HarnessClient."
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-sdk-client` lets TypeScript programs drive a complete DeepSeek Harness runtime over stdio JSON-RPC. Use `run()` for ordinary text, supported slash commands, and image content blocks, and `onNotification` to observe its notifications. `HarnessClient` provides direct protocol access. Callers may provide `dshBin`; otherwise the client resolves the same-version `@deepersonal/app` executable. The client owns the subprocess, reports typed failures, and reaps it on `close()` or `await using`.
+`dsh-sdk-client` lets TypeScript programs drive a complete Deepersonal runtime over stdio JSON-RPC. Use `run()` for ordinary text, supported slash commands, and image content blocks, and `onNotification` to observe its notifications. `HarnessClient` provides direct protocol access. Callers may provide `dshBin`; otherwise the client resolves the same-version `@deepersonal/app` executable. The client owns the subprocess, reports typed failures, and reaps it on `close()` or `await using`.
 
 ## Table of Contents
 
@@ -71,7 +71,7 @@ import type { ReasoningEffortId } from '@deepersonal/llm/types'
 await using harness = new DeepSeekHarness({
   profile: 'sdk',
   dshHome: '/absolute/path/to/dsh-home',
-  patches: ['./automation.cordis.yml'],
+  patches: ['./automation.deepersonal.yml'],
   provider: 'deepseek-official',
   model: 'deepseek-v4-flash',
   reasoningEffort: brandString<ReasoningEffortId>('max'),

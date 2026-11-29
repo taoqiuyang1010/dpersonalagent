@@ -1,4 +1,4 @@
-# Keyless replay counterpart to cordis.yml.
+# Keyless replay counterpart to deepersonal.yml.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true

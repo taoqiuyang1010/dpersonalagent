@@ -31,8 +31,8 @@ async function fixture(beforeWatch?: (profile: ProfileContext) => void, overlays
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'hmr-profile-')))
   const dir = join(home, 'profiles', 'test')
   initProfile(dir, [])
-  writeFileSync(join(dir, 'cordis.yml'), '[]\n')
-  const homePatch = join(home, 'cordis.patch.yml')
+  writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
+  const homePatch = join(home, 'deepersonal.patch.yml')
   const overlayPaths = overlays.map((overlay, index) => {
     if (typeof overlay === 'string') {
       const path = join(home, `overlay-${index}.yml`)
@@ -44,10 +44,10 @@ async function fixture(beforeWatch?: (profile: ProfileContext) => void, overlays
     // A directory junction aliases the home patch on every platform without file-symlink privileges.
     const alias = join(home, `alias-${index}`)
     symlinkSync(home, alias, 'junction')
-    return join(alias, 'cordis.patch.yml')
+    return join(alias, 'deepersonal.patch.yml')
   })
   const profile: ProfileContext = {
-    name: 'test', dir, patchPath: join(dir, 'cordis.patch.yml'), home, cwd: home,
+    name: 'test', dir, patchPath: join(dir, 'deepersonal.patch.yml'), home, cwd: home,
     installAnchor: join(home, 'package.json'), startedBundles: [], overlayPaths, telemetryDisabledEnv: undefined,
   }
   const rows = [{ insert: [
@@ -58,7 +58,7 @@ async function fixture(beforeWatch?: (profile: ProfileContext) => void, overlays
   writeFileSync(profile.patchPath, JSON.stringify(rows))
   let commit: (() => void) | undefined
   const start = watchers.length
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (host) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (host) => {
     beforeWatch?.(profile)
     host.provide('profileContext', profile)
     host.provide('appReady', { onReady(listener) { commit = listener; return () => { commit = undefined } } })
@@ -90,7 +90,7 @@ it('waits for application readiness and applies profile, home and manifest chang
   f.commit()
   await drained
   expect(f.ctx.get('profileProbe')).toBe('edited')
-  const homePatch = join(f.home, 'cordis.patch.yml')
+  const homePatch = join(f.home, 'deepersonal.patch.yml')
   writeFileSync(homePatch, '- id: probe\n  config: { value: home }\n')
   f.emit(1, homePatch)
   await f.drain()
@@ -133,8 +133,8 @@ it('ignores dependency-only manifest changes and reloads a changed bundle list',
   expect(update).not.toHaveBeenCalled()
   const packageDir = join(f.dir, 'node_modules', 'added')
   mkdirSync(packageDir, { recursive: true })
-  writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ name: 'added', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-  writeFileSync(join(packageDir, 'cordis.patch.yml'), '- insert:\n    - id: bundled\n      name: cordis:probe\n      disabled: true\n')
+  writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ name: 'added', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+  writeFileSync(join(packageDir, 'deepersonal.patch.yml'), '- insert:\n    - id: bundled\n      name: cordis:probe\n      disabled: true\n')
   manifest.deepersonal!.profile!.bundles = ['added']
   writeFileSync(manifestPath, JSON.stringify(manifest))
   f.emit(2, manifestPath)
@@ -234,9 +234,9 @@ it('applies edited --patch overlays above profile and home patches in argv order
   f.emit(3, second!)
   await f.drain()
   expect(f.ctx.get('profileProbe')).toBe('second')
-  writeFileSync(join(f.home, 'cordis.patch.yml'), '- id: probe\n  config: { value: home }\n')
+  writeFileSync(join(f.home, 'deepersonal.patch.yml'), '- id: probe\n  config: { value: home }\n')
   writeFileSync(second!, '[]\n')
-  f.emit(1, join(f.home, 'cordis.patch.yml'))
+  f.emit(1, join(f.home, 'deepersonal.patch.yml'))
   await f.drain()
   expect(f.ctx.get('profileProbe')).toBe('first')
   writeFileSync(first!, '[]\n')
@@ -265,7 +265,7 @@ it('keeps the running configuration when an overlay file disappears and recovers
 it('watches a home patch also named by repeated or linked-directory overlays once', async () => {
   const f = await fixture(undefined, [{ home: 'path' }, { home: 'path' }, { home: 'link' }])
   f.commit()
-  const homePatch = join(f.home, 'cordis.patch.yml')
+  const homePatch = join(f.home, 'deepersonal.patch.yml')
   writeFileSync(homePatch, '- id: probe\n  config: { value: home }\n')
   f.emit(1, homePatch)
   await f.drain()

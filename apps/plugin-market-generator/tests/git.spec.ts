@@ -42,7 +42,7 @@ function repository() {
   return { dir, git, write, commit }
 }
 
-const bundle = (name: string, version: string, extra: object = {}) => JSON.stringify({ name, version, dsh: { bundle: { patch: './cordis.patch.yml' } }, ...extra })
+const bundle = (name: string, version: string, extra: object = {}) => JSON.stringify({ name, version, dsh: { bundle: { patch: './deepersonal.patch.yml' } }, ...extra })
 
 /**
  * Configure Git for the generator through a private home directory: the https REPOSITORY is routed to the fixture, protocol

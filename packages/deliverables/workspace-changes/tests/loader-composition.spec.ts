@@ -32,7 +32,7 @@ describe('real Loader composition', () => {
   it('loads the shipped rows and records a turn’s changes', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-workspace-changes-loader-'))
     const cwd = join(root, 'ws')
-    await writeFile(join(root, 'cordis.yml'), [
+    await writeFile(join(root, 'deepersonal.yml'), [
       "- name: '@deepersonal/session'",
       "- name: '@deepersonal/subprocess-local'",
       "- name: '@deepersonal/fs-local'",
@@ -56,7 +56,7 @@ describe('real Loader composition', () => {
         return modules.get(specifier)
       },
     } as unknown as NonNullable<typeof context.loader.internal>
-    await context.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(join(root, 'cordis.yml')).href } })
+    await context.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(join(root, 'deepersonal.yml')).href } })
     await context.loader.await()
     const unloaded = [...context.loader.entries()]
       .filter(entry => entry.fiber === undefined && !entry.disabled)

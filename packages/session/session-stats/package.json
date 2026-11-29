@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/session-stats",
-  "description": "Whole-log conversation counts and wall times projection (sessionStats) for the DeepSeek Harness",
+  "description": "Whole-log conversation counts and wall times projection (sessionStats) for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

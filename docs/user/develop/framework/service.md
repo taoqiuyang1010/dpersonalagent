@@ -110,7 +110,7 @@ This prevents a plugin from calling a service that no longer exists.
 
 ## Service isolation
 
-`cordis.yml` can isolate services so separate plugin groups see separate instances of the same service:
+`deepersonal.yml` can isolate services so separate plugin groups see separate instances of the same service:
 
 ```yaml
 - id: group-a

@@ -42,11 +42,11 @@ async function main(): Promise<void> {
   const projectDir = process.argv[3] as string
   // Set before the launch-environment snapshot and profile evaluation; empty means the payload sits beside the runtime directory.
   process.env.DEEPERSONAL_PRIMARY_RUNTIME = process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
-  const installAnchor = join(runtimeDir, 'node_modules', '@deepersonal', 'dsh', 'package.json')
-  const profile = loadProfileDirectory('dsh', projectDir, installAnchor)
-  reportSkippedBundles('dsh', profile)
+  const installAnchor = join(runtimeDir, 'node_modules', '@deepersonal', 'app', 'package.json')
+  const profile = loadProfileDirectory('deepersonal', projectDir, installAnchor)
+  reportSkippedBundles('deepersonal', profile)
   const application = runProfile({
-    environment: loadLayeredEnv('dsh'),
+    environment: loadLayeredEnv('deepersonal'),
     profile: 'desktop',
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],

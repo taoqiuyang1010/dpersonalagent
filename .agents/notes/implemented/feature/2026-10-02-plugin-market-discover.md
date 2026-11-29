@@ -28,7 +28,7 @@ A read-only `plugin_market` tool lists indexes and pages entries, returning the 
 
 **Market fields on `plugin-manager`.** A non-volatile field would remount `plugin-manager` when the Web edits it and interrupt package operations it owns. Even with a volatile field, a separate service guarantees that market configuration never reaches `plugin-manager`, at the cost of one more package and service.
 
-**Configuring indexes only in `cordis.yml`.** Most users do not edit `cordis.yml`, so Discover would stay empty for them.
+**Configuring indexes only in `deepersonal.yml`.** Most users do not edit `deepersonal.yml`, so Discover would stay empty for them.
 
 **Fetching indexes in the browser.** CORS, the Host's proxy configuration, and validation where untrusted data enters favor Host fetches.
 

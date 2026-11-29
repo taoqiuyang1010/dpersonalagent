@@ -53,7 +53,7 @@ export default defineMod({ name: 'token-weather', version: '0.1.0', root: import
 | `bandColumns` | `120` | 提示框上方横幅向 `ui.render` 报告的列数（`bodyColumns` 与 `viewport.columns`） |
 | `bandRows` | `10` | 横幅报告的 `maxRows` 行数 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-experimental-claude-code-mods)是所有可接受字段的完整来源。[examples](examples/) 目录以插件目录的形式收录了 Anthropic [Getting started with Claude Code mods](https://claude.dev/blog/getting-started-with-claude-code-mods/) 一文中的三个模组，它们同样可在 `claude --plugin-dir` 下运行：Token Weather 的已发布模块、类型与测试原样保留，Blast Radius 与 Replay Theater 则由已发布片段补全。[可选叠加层](cordis.source.patch.yml)把桥接、三个模组与 [Web 横幅](../client-ui-claude-code-mods/README.zh.md)组合起来用于源码启动。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-experimental-claude-code-mods)是所有可接受字段的完整来源。[examples](examples/) 目录以插件目录的形式收录了 Anthropic [Getting started with Claude Code mods](https://claude.dev/blog/getting-started-with-claude-code-mods/) 一文中的三个模组，它们同样可在 `claude --plugin-dir` 下运行：Token Weather 的已发布模块、类型与测试原样保留，Blast Radius 与 Replay Theater 则由已发布片段补全。[可选叠加层](deepersonal.source.patch.yml)把桥接、三个模组与 [Web 横幅](../client-ui-claude-code-mods/README.zh.md)组合起来用于源码启动。
 
 Blast Radius 的 DSH 包装使用当前运行的可执行文件提供 Node 计时子进程，因此 Proceed/Cancel 等待在 Windows 上不依赖 POSIX `sleep`。等待仍通过 `$.process.run` 执行，暂停钩子自身的运行时间预算，并随事件取消子进程。独立的 Claude Code hooks 模块默认使用 `sleep 0.25`；其预演命令也需要宿主机提供相应工具。
 
@@ -113,7 +113,7 @@ Blast Radius 的 DSH 包装使用当前运行的可执行文件提供 Node 计�
 
 ### 加载
 
-[`define-mod.ts`](src/define-mod.ts) 把规格变成一个 Cordis 插件：挂载时调用 `ctx.claudeCodeMods.add(definition)`，卸载时移除模组。[`module.ts`](src/module.ts) 运行 `register` 并把每个 `on(...)` 收集进 `HookRegistry`；`on` 以 Claude Code 的措辞拒绝未知事件名和同一事件第二次无匹配器的注册，`register` 抛出则使模组插件挂载失败。模组顺序即挂载顺序，所以 cordis.yml 的顺序就是链顺序。
+[`define-mod.ts`](src/define-mod.ts) 把规格变成一个 Cordis 插件：挂载时调用 `ctx.claudeCodeMods.add(definition)`，卸载时移除模组。[`module.ts`](src/module.ts) 运行 `register` 并把每个 `on(...)` 收集进 `HookRegistry`；`on` 以 Claude Code 的措辞拒绝未知事件名和同一事件第二次无匹配器的注册，`register` 抛出则使模组插件挂载失败。模组顺序即挂载顺序，所以 deepersonal.yml 的顺序就是链顺序。
 
 ### 链
 

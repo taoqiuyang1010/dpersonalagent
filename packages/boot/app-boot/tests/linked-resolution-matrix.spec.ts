@@ -471,7 +471,7 @@ class MatrixFixture {
 
   async observe(mode: 'current' | 'native' = 'current'): Promise<MatrixRow> {
     const profile: Profile = { skippedBundles: [], name: 'web', dir: this.profileDir, layers: [],
-      patchPath: join(this.profileDir, 'cordis.patch.yml'), patches: [] }
+      patchPath: join(this.profileDir, 'deepersonal.patch.yml'), patches: [] }
     const resolution = mode === 'current'
       ? await createRuntimeResolution({ installAnchor: join(this.installDir, 'package.json'), profile, home: this.home }) : undefined
     expect(realpathSync.native(join(this.profileDir, 'node_modules', 'my-plugin'))).toBe(this.packageDir)

@@ -1123,7 +1123,7 @@ def _install_fake_bundled_dsh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Install a fake runtime package that records dsh argv and serves lifecycle calls."""
-    runtime = tmp_path / "dsh.py"
+    runtime = tmp_path / "deepersonal.py"
     runtime.write_text(
         """
 import json

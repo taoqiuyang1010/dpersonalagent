@@ -6,7 +6,7 @@ import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
 import { expect, it, vi } from 'vitest'
 
 it.each(['darwin', 'win32', 'linux'])('loads the exported patch directly on %s and selects its native provider', async (platform) => {
-  const patch = parseEntryYaml(await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8')) as { insert: EntryOptions[] }[]
+  const patch = parseEntryYaml(await readFile(new URL('../deepersonal.patch.yml', import.meta.url), 'utf8')) as { insert: EntryOptions[] }[]
   for (const id of ['cua-macos', 'cua-windows']) {
     expect(patch[0]!.insert.find(row => row.id === id)?.name).toBe(`@deepersonal/${id}`)
   }

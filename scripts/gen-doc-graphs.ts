@@ -1210,8 +1210,8 @@ const APP_EXAMPLES = [
     id: 'dsh_base',
     rel: 'apps/cli/composition.md',
     title: 'DSH Base Composition',
-    label: 'packages/bundle/base/cordis.patch.yml',
-    config: 'packages/bundle/base/cordis.patch.yml',
+    label: 'packages/bundle/base/deepersonal.patch.yml',
+    config: 'packages/bundle/base/deepersonal.patch.yml',
     summary: 'The dsh-base bundle patch shared by the web, headless, sdk, and acp profiles; their mode bundles and user layers patch over it, while sdk-minimal owns a separate standalone tree.',
   },
 ]
@@ -1220,14 +1220,14 @@ type AppExample = typeof APP_EXAMPLES[number]
 
 function renderAppComposition(example: AppExample): string {
   const plugins = parseExampleCordis(example.config)
-  const maintenance = 'hybrid: the patch row list is parsed from its `cordis.yml`; app package expansion is curated from package source'
+  const maintenance = 'hybrid: the patch row list is parsed from its `deepersonal.yml`; app package expansion is curated from package source'
   const lines = generatedHeader(example.title)
   lines.push(
     example.summary,
     '',
     '```mermaid',
     'flowchart LR',
-    `  cfg["${escLabel(example.label)}<br/>cordis.yml"]`,
+    `  cfg["${escLabel(example.label)}<br/>deepersonal.yml"]`,
   )
   for (const plugin of plugins) {
     const pluginNode = nodeId(`plugin_${example.id}`, plugin.id)

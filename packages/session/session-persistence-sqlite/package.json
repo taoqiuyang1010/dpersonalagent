@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/session-persistence-sqlite",
-  "description": "SQLite Session event storage backend for the DeepSeek Harness",
+  "description": "SQLite Session event storage backend for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

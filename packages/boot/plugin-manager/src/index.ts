@@ -572,7 +572,7 @@ export class PluginManager extends TypertRemoteService {
         // The launcher ignores this display field, so an invalid value is a metadata diagnostic, not a load error.
         const listingDiagnostic = listedByDefault === undefined || typeof listedByDefault === 'boolean'
           ? undefined
-          : 'dsh.bundle.listedByDefault must be a boolean'
+          : 'deepersonal.bundle.listedByDefault must be a boolean'
         if (typeof listedByDefault === 'boolean') listing = { listedByDefault }
         const compatibility = evaluatePluginCompatibility(info, exemptions)
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
@@ -1455,7 +1455,7 @@ export class PluginManager extends TypertRemoteService {
   }
 
   private diskState(): string {
-    return ['package.json', 'cordis.patch.yml', 'pnpm-workspace.yaml', PROFILE_COMPATIBILITY_FILENAME].map((file) => {
+    return ['package.json', 'deepersonal.patch.yml', 'pnpm-workspace.yaml', PROFILE_COMPATIBILITY_FILENAME].map((file) => {
       try { return readFileSync(join(this.profile.dir, file), 'utf8') }
       catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return ''

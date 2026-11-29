@@ -27,7 +27,7 @@ Share a Session with colleagues through the normal DSH browser interface. The ow
 
 ### Profile and build requirements
 
-The manifest declares an installable `dsh.bundle` layer and a browser face. The bundle stays hidden until a profile enables it, as described in [Default visibility and enabling](#default-visibility-and-enabling); supported applications still start through `dsh --profile`.
+The manifest declares an installable `deepersonal.bundle` layer and a browser face. The bundle stays hidden until a profile enables it, as described in [Default visibility and enabling](#default-visibility-and-enabling); supported applications still start through `dsh --profile`.
 
 Owner, viewer, and the Liveshare server must use matching protocol versions. The build includes the Owner's gateway process; the viewer page has no separate build. Package version, exports, and publication contents are declared in [package.json](package.json).
 
@@ -37,7 +37,7 @@ Owner, viewer, and the Liveshare server must use matching protocol versions. The
 
 A dsh installation ships this package as a runtime dependency, but no shipped profile selects its bundle, so none of its plugins run and the plugin manager lists it in neither **Built-in plugin settings** nor **Experimental plugins**, including the **More** page. The bundle ID stays addressable, so a page that opens a bundle by ID still reaches this bundle's details.
 
-Enable it by inserting its one entry into the active profile's patch file, `$DEEPERSONAL_HOME/profiles/<profile>/cordis.patch.yml`. That file is one YAML sequence of Loader patches; this is the entry the bundle's own [patch](cordis.patch.yml) inserts, and `!!js` expressions are allowed there:
+Enable it by inserting its one entry into the active profile's patch file, `$DEEPERSONAL_HOME/profiles/<profile>/deepersonal.patch.yml`. That file is one YAML sequence of Loader patches; this is the entry the bundle's own [patch](deepersonal.patch.yml) inserts, and `!!js` expressions are allowed there:
 
 ```yaml
 - insert:
@@ -53,9 +53,9 @@ Enable it by inserting its one entry into the active profile's patch file, `$DEE
 
 Replace every `<...>` placeholder with the deployment's own value: the identity provider, tenant, and subject are the ones its Liveshare server deployment was configured with, and the example holdings are placeholders rather than real identities. The environment layer works too: set `LIVESHARE_*` in `$DEEPERSONAL_HOME/.env` and keep the bundle's own `!!js process.env.…` expressions. The Liveshare server address is not part of this configuration: the owner enters it in the Share dialog on first use, as Owner configuration below describes.
 
-The profile can select the bundle instead of patching it: add `"@deepersonal/experimental-liveshare"` to `dsh.profile.bundles` in `$DEEPERSONAL_HOME/profiles/<profile>/package.json`, which is the write the card's switch performs once the card is listed.
+The profile can select the bundle instead of patching it: add `"@deepersonal/experimental-liveshare"` to `deepersonal.profile.bundles` in `$DEEPERSONAL_HOME/profiles/<profile>/package.json`, which is the write the card's switch performs once the card is listed.
 
-Either route takes effect only on a recomposition. With the profile's HMR row enabled, the change applies when the profile is re-read; without it, the next `dsh` start applies it. Once at least one row the bundle declares runs, its card appears under **Experimental plugins** and on the **More** page. Removing the entries, disabling them, or removing the bundle from `dsh.profile.bundles` stops those rows and the card leaves both lists again.
+Either route takes effect only on a recomposition. With the profile's HMR row enabled, the change applies when the profile is re-read; without it, the next `dsh` start applies it. Once at least one row the bundle declares runs, its card appears under **Experimental plugins** and on the **More** page. Removing the entries, disabling them, or removing the bundle from `deepersonal.profile.bundles` stops those rows and the card leaves both lists again.
 
 ### Owner configuration
 

@@ -53,11 +53,11 @@ async function agent(ctx: Context): Promise<Agent> {
   return value
 }
 
-describe('/feedback real Loader composition through cordis.yml', () => {
-  it('boots cordis.yml and records feedback without model-visible output', async () => {
+describe('/feedback real Loader composition through deepersonal.yml', () => {
+  it('boots deepersonal.yml and records feedback without model-visible output', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-command-feedback-loader-'))
     vi.stubEnv('DEEPERSONAL_HOME', root)
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/session-projection'",
       "- name: '@deepersonal/agent'",

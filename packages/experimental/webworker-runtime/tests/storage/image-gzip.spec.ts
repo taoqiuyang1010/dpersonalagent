@@ -20,7 +20,7 @@ const decoder = new TextDecoder()
 
 /** A two-entry archive, as the packer would lay one out under the virtual root. */
 const archive = (): Uint8Array => packTar({
-  'config/cordis.yml': encoder.encode('- id: subject\n'),
+  'config/deepersonal.yml': encoder.encode('- id: subject\n'),
   'node_modules/@scope/pkg/lib/index.js': encoder.encode('exports.answer = 42\n'),
 })
 
@@ -56,7 +56,7 @@ describe('image gzip envelope', () => {
   it('mounts an inflated image through the real VFS loader', async () => {
     const vfs = loadVfsImage(await inflateImage(gzipSync(archive()), 'the spec image'), '/dsh')
     expect(vfs.existsSync('/dsh/node_modules/@scope/pkg/lib/index.js')).toBe(true)
-    expect(decoder.decode(vfs.readFileSync('/dsh/config/cordis.yml') as Uint8Array)).toBe('- id: subject\n')
+    expect(decoder.decode(vfs.readFileSync('/dsh/config/deepersonal.yml') as Uint8Array)).toBe('- id: subject\n')
   })
 
   it('refuses an uncompressed tar, naming the source and the expected member', async () => {

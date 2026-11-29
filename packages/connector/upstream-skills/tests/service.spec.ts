@@ -387,7 +387,7 @@ describe('register in a profile', () => {
   beforeEach(() => {
     const dir = join(harness(), 'profiles', 'web')
     const profile: ProfileContext = {
-      name: 'web', dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: dir, cwd: home, home: harness(),
+      name: 'web', dir, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: dir, cwd: home, home: harness(),
       startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
     }
     ctx.provide('profileContext', profile)

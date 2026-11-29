@@ -22,7 +22,7 @@ try {
   // This suite tests the Host, not dev.ts's dependency projection. Preserve pnpm's existing graph verbatim.
   await symlink(join(repo, 'node_modules/.pnpm/node_modules'), join(project, 'node_modules'),
     process.platform === 'win32' ? 'junction' : 'dir')
-  await writeFile(join(project, 'cordis.patch.yml'), JSON.stringify([
+  await writeFile(join(project, 'deepersonal.patch.yml'), JSON.stringify([
     { id: 'webserver', config: { host: '127.0.0.1', port: 0 } },
     { id: 'llm-deepseek', disabled: true },
     { id: 'session-title-llm', disabled: true },

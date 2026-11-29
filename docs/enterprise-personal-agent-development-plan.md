@@ -314,7 +314,7 @@ Text uses `Inter`, `PingFang SC`, `Microsoft YaHei`, `system-ui`, and `sans-seri
 ### Brand and implementation
 
 - `VITE_BRAND_NAME`, `VITE_BRAND_LOGO`, and `VITE_BRAND_PRIMARY` configure the deployment; the default is a neutral "Enterprise Console", not the upstream product name.
-- The product may describe itself as built on DSH, but it does not use DeepSeek Harness names or logos in a way that implies official endorsement, following the repository brand guidelines.
+- The product may describe itself as built on DSH, but it does not use Deepersonal names or logos in a way that implies official endorsement, following the repository brand guidelines.
 - Light and dark themes are defined once in `src/plugins/vuetify.ts`; radius, hairline, and typography map to CSS variables there, and feature components consume variables only.
 - A theme change requires screenshots at 1280 px and 1920 px in both themes; a new screen without a dark-mode check is not complete.
 

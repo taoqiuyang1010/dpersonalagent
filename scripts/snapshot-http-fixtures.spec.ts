@@ -6,7 +6,7 @@ const httpMock = vi.hoisted(() => ({ createServer: vi.fn() }))
 
 vi.mock('node:http', () => ({ createServer: httpMock.createServer }))
 
-// Snapshot plugins are plain runtime JavaScript loaded by cordis.yml.
+// Snapshot plugins are plain runtime JavaScript loaded by deepersonal.yml.
 // @ts-expect-error The fixture intentionally has no declaration artifact.
 import * as searchFixtureModule from '../snapshots/session/web-search-endpoint-guidance/web-search-error-fixture.mjs'
 // @ts-expect-error The fixture intentionally has no declaration artifact.

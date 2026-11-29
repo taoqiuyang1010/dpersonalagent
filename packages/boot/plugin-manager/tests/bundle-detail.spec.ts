@@ -40,13 +40,13 @@ async function fixture(config: Config = {}) {
   initProfile(dir, ['core', 'documented'])
   const bundle = (name: string, files: Record<string, string>) => {
     const path = join(dir, 'node_modules', name)
-    for (const [file, contents] of Object.entries({ 'cordis.patch.yml': '[]', ...files })) {
+    for (const [file, contents] of Object.entries({ 'deepersonal.patch.yml': '[]', ...files })) {
       mkdirSync(join(path, file, '..'), { recursive: true })
       writeFileSync(join(path, file), contents)
     }
-    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
   }
-  bundle('core', { 'cordis.patch.yml': JSON.stringify([{ insert: [{ id: 'manager', name: 'cordis:manager', config }, { id: 'connection', name: 'cordis:connection' }] }]) })
+  bundle('core', { 'deepersonal.patch.yml': JSON.stringify([{ insert: [{ id: 'manager', name: 'cordis:manager', config }, { id: 'connection', name: 'cordis:connection' }] }]) })
   bundle('documented', {
     'locale/en.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.md' } }),
     'locale/zh.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.zh.md' } }),
@@ -60,12 +60,12 @@ async function fixture(config: Config = {}) {
   const manifest = readProfileManifest('test', dir)
   manifest.dependencies = { documented: '1.0.0', plain: '1.0.0', bare: '1.0.0', broken: '1.0.0' }
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
-  writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+  writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = {
     name: 'test', startedBundles: loadProfileDirectory('test', dir, join(home, 'package.json')).layers.map(layer => layer.packageName),
-    dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
+    dir, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
   }
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (root) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (root) => {
     owner = root
     root.provide('profileContext', profile)
     Object.assign(root.loader.builtins, { manager: PluginManager, connection: RecordingConnection })

@@ -1,14 +1,8 @@
-# Keyless replay counterpart of ptc-workspace-context.cordis.yml. It adds
-# PTC mode to the default filesystem suite and swaps in replay.
-- insert:
-    - id: literal-sdk
-      name: '../../../packages/core/tools/tests/fixtures/literal-sdk.ts'
-
+# Keyless counterpart to subagent-continuable-inheritance.deepersonal.yml: replace
+# the live adapter with replay and switch the root session to read-only at
+# creation.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
-  disabled: true
-
-- id: plugin-package-inventory-deepseek
   disabled: true
 
 - id: agent-default-model
@@ -28,19 +22,24 @@
   config:
     maxBytes: 65536
 
-- id: tool-executor-native
-  disabled: true
-
-- id: tool-executor-ptc
-  disabled: false
-
 - id: system-prompt
   name: '@deepersonal/system-prompt'
   config:
     personaPrefix: |
-      You are a coding assistant powered by the {{model}} model.
+      You are a coding assistant powered by the {{model}} model. Your bash tool runs under a file sandbox — a `[sandbox: file access denied …]` result is policy, not a command bug.
 
       Verify your work by running the code or tests. Keep answers brief and factual.
+
+- id: sandbox
+  name: '@deepersonal/sandbox-local'
+  config:
+    runnerCommand:
+      - bash
+      - -c
+      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
+      - passthrough-runner
+    runnerFailureSignatures:
+      - 'passthrough-runner: profile rejected'
 
 - insert:
     - id: llm-replay
@@ -52,8 +51,5 @@
             models:
               - id: deepseek-v4-flash
               - id: deepseek-v4-pro
-
-# Recorded programs are async function bodies, so replay keeps the per-call runtime.
-- id: ptc-runtime
-  config:
-    executionMode: per-call
+    - id: parent-sandbox-override
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-sandbox-override.ts'

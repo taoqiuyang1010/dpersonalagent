@@ -269,7 +269,7 @@ describe('experimental Inspector Client plugin', () => {
 
       first.close()
       await vi.waitFor(() => { expect(held.size).toBe(1) })
-      sessionStorage.setItem('dsh.experimental-inspector.client-source-id.v0', first.sourceId)
+      sessionStorage.setItem('deepersonal.experimental-inspector.client-source-id.v0', first.sourceId)
       refreshed = await ClientRealmSource.claim('refreshed')
       expect(refreshed.sourceId).toBe(first.sourceId)
     } finally {

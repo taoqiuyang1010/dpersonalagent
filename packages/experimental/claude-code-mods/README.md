@@ -53,7 +53,7 @@ export default defineMod({ name: 'token-weather', version: '0.1.0', root: import
 | `bandColumns` | `120` | Columns the band above the prompt reports to `ui.render` as `bodyColumns` and `viewport.columns` |
 | `bandRows` | `10` | Rows the band reports as `maxRows` |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-experimental-claude-code-mods) is the exhaustive source for every accepted field. The [examples](examples/) directory holds the three mods from Anthropic's [Getting started with Claude Code mods](https://claude.dev/blog/getting-started-with-claude-code-mods/) post as plugin directories that also run under `claude --plugin-dir`: Token Weather with its published module, types, and test unchanged, and Blast Radius and Replay Theater completed from the published fragments. The [opt-in overlay](cordis.source.patch.yml) composes the bridge, the three mods, and the [Web band](../client-ui-claude-code-mods/README.md) for a source launch.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-experimental-claude-code-mods) is the exhaustive source for every accepted field. The [examples](examples/) directory holds the three mods from Anthropic's [Getting started with Claude Code mods](https://claude.dev/blog/getting-started-with-claude-code-mods/) post as plugin directories that also run under `claude --plugin-dir`: Token Weather with its published module, types, and test unchanged, and Blast Radius and Replay Theater completed from the published fragments. The [opt-in overlay](deepersonal.source.patch.yml) composes the bridge, the three mods, and the [Web band](../client-ui-claude-code-mods/README.md) for a source launch.
 
 Blast Radius's DSH wrapper supplies a Node timer subprocess using the running executable, so its Proceed/Cancel hold does not require POSIX `sleep` on Windows. The wait still uses `$.process.run`, which pauses the hook's running-time budget and cancels the child with the event. The standalone Claude Code hooks module defaults to `sleep 0.25`; its dry-run commands also require the corresponding host utilities.
 
@@ -113,7 +113,7 @@ A call whose service is not composed rejects with the missing service's package 
 
 ### Loading
 
-[`define-mod.ts`](src/define-mod.ts) turns a spec into a Cordis plugin that calls `ctx.claudeCodeMods.add(definition)` on mount and removes the mod on unmount. [`module.ts`](src/module.ts) runs `register` and collects each `on(...)` into a `HookRegistry`; `on` refuses an unknown event name and a second matcher-less registration of one event with Claude Code's wording, and a `register` that throws fails the mod plugin's mount. Mod order is mount order, so cordis.yml order is chain order.
+[`define-mod.ts`](src/define-mod.ts) turns a spec into a Cordis plugin that calls `ctx.claudeCodeMods.add(definition)` on mount and removes the mod on unmount. [`module.ts`](src/module.ts) runs `register` and collects each `on(...)` into a `HookRegistry`; `on` refuses an unknown event name and a second matcher-less registration of one event with Claude Code's wording, and a `register` that throws fails the mod plugin's mount. Mod order is mount order, so deepersonal.yml order is chain order.
 
 ### The chain
 

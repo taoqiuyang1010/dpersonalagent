@@ -60,7 +60,7 @@ it('uses the provider-owned Peer for HTTP and streams, then closes only its scop
     { id: 'provider-a', name: 'provider-a' },
     { id: 'provider-b', name: 'provider-b' },
   ]
-  const config = join(root, 'cordis.yml')
+  const config = join(root, 'deepersonal.yml')
   await writeFile(config, rows.map(row => `- ${JSON.stringify({ ...row, name: `cordis:${row.name}` })}`).join('\n') + '\n')
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)

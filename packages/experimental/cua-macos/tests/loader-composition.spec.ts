@@ -88,7 +88,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
     attachments: LocalAttachmentStore, computerUse: ComputerUseRegistry, subprocess: SubprocessLocal,
     cua: NativeProvider,
   }
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, Object.keys(modules).flatMap(name => [
     `- name: 'cordis:${name}'`,
     ...name === 'attachments' ? ['  config:', `    dshHome: ${JSON.stringify(root)}`] : [],

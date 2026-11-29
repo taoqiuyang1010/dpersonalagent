@@ -1,5 +1,5 @@
 /**
- * The bundle's substance is its patch file: the `dsh.bundle.patch` manifest
+ * The bundle's substance is its patch file: the `deepersonal.bundle.patch` manifest
  * field must name a real, parseable patch list.
  */
 
@@ -19,7 +19,7 @@ describe('dsh-base bundle', () => {
       dependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: string } }
     }
-    expect(manifest.deepersonal?.bundle?.patch).toBe('./cordis.patch.yml')
+    expect(manifest.deepersonal?.bundle?.patch).toBe('./deepersonal.patch.yml')
     const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal!.bundle!.patch!), 'utf8'))
     expect(Array.isArray(parsed)).toBe(true)
     // The base layer is one insert list over the empty profile root.
@@ -53,7 +53,7 @@ describe('dsh-base bundle', () => {
 
   it('gates each shell stack by platform with a symmetric disabled expression', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
-    const parsed = parseEntryYaml(readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8'))
+    const parsed = parseEntryYaml(readFileSync(resolve(root, 'deepersonal.patch.yml'), 'utf8'))
     if (!Array.isArray(parsed)) throw new TypeError('base patch must parse to a patch list')
     const rows = parsed.flatMap((patch): Record<string, unknown>[] =>
       typeof patch === 'object' && patch !== null
@@ -79,6 +79,6 @@ describe('dsh-base bundle', () => {
       expect(Boolean(evaluate({ process: { platform: 'linux' } }, expression)), `${id} on linux`).toBe(linux)
     }
     // The platform layer folded into these rows: no separate patch file ships.
-    expect(existsSync(resolve(root, 'windows.cordis.patch.yml'))).toBe(false)
+    expect(existsSync(resolve(root, 'windows.deepersonal.patch.yml'))).toBe(false)
   })
 })

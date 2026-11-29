@@ -54,7 +54,7 @@ async function loadComposition(configPath: string): Promise<Context> {
 describe('message feedback through a real Loader composition', () => {
   it('persists canonical feedback across live and cold operations', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-message-feedback-loader-'))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/session'",
       "- name: '@deepersonal/session-persistence-jsonl'",

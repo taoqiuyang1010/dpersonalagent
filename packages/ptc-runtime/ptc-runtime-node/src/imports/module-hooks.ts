@@ -15,7 +15,7 @@ function assertNever(value: never): never {
 /** Module hooks and an export bridge owned by one native evaluator. */
 export class ModuleHooksImportLoader {
   private readonly identity = randomUUID()
-  private readonly bridgeName = `dsh.ptc.imports.${this.identity}`
+  private readonly bridgeName = `deepersonal.ptc.imports.${this.identity}`
   private readonly bridgeKey = Symbol.for(this.bridgeName)
   private readonly hooks: module.ModuleHooks
   private readonly programs = new Map<string | undefined, string>()

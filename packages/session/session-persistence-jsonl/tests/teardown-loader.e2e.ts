@@ -46,7 +46,7 @@ it('waits for injected consumer teardown, persists its final event, and releases
     },
   }
   try {
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       '- id: sessions',
       "  name: '@deepersonal/session'",

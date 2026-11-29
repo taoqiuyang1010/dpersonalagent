@@ -1,2 +1,2 @@
-/** Experimental forge panel composition; runtime rows live in cordis.patch.yml. */
+/** Experimental forge panel composition; runtime rows live in deepersonal.patch.yml. */
 export {}

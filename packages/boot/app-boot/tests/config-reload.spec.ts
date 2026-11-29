@@ -28,8 +28,8 @@ async function bootTree(configBody: string, files: Record<string, string> = {}):
   tempRoots.push(dir)
   writeFileSync(join(dir, 'noop.mjs'), NOOP_PLUGIN)
   for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content)
-  writeFileSync(join(dir, 'cordis.yml'), configBody)
-  const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+  writeFileSync(join(dir, 'deepersonal.yml'), configBody)
+  const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
   const entry = [...ctx.loader.entries()].find(candidate => candidate.subtree !== undefined)
   if (entry?.subtree === undefined) throw new Error('booted tree has no include entry')
   return { ctx, dir, include: entry.subtree as Include }
@@ -65,17 +65,17 @@ describe('include refresh with an invalid file', () => {
     try {
       expect(entryConfig(ctx, 'noop')).toEqual({ value: 1 })
 
-      writeFileSync(join(dir, 'cordis.yml'), 'invalid: [unclosed\n')
+      writeFileSync(join(dir, 'deepersonal.yml'), 'invalid: [unclosed\n')
       await expect(include.refresh()).resolves.toBeUndefined()
       expect(entryConfig(ctx, 'noop')).toEqual({ value: 1 })
 
       // An empty file parses to `undefined` without a YAML error; it must be
       // treated exactly like a parse failure, not crash the entry walk.
-      writeFileSync(join(dir, 'cordis.yml'), '')
+      writeFileSync(join(dir, 'deepersonal.yml'), '')
       await expect(include.refresh()).resolves.toBeUndefined()
       expect(entryConfig(ctx, 'noop')).toEqual({ value: 1 })
 
-      writeFileSync(join(dir, 'cordis.yml'), '- id: noop\n  name: ./noop.mjs\n  config:\n    value: 2\n')
+      writeFileSync(join(dir, 'deepersonal.yml'), '- id: noop\n  name: ./noop.mjs\n  config:\n    value: 2\n')
       await include.refresh()
       await ctx.loader.await()
       expect(entryConfig(ctx, 'noop')).toEqual({ value: 2 })
@@ -91,7 +91,7 @@ describe('include refresh with overlay patches', () => {
     tempRoots.push(dir)
     writeFileSync(join(dir, 'noop.mjs'), NOOP_PLUGIN)
     writeFileSync(join(dir, 'base.yml'), '- id: noop\n  name: ./noop.mjs\n  config:\n    value: base\n')
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: base',
       "  name: 'cordis:include'",
       '  config:',
@@ -106,7 +106,7 @@ describe('include refresh with overlay patches', () => {
       '            name: ./noop.mjs',
       '',
     ].join('\n'))
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       const entry = [...ctx.loader.entries()].find(candidate => candidate.options.id === 'base')
       if (entry?.subtree === undefined) throw new Error('overlay tree has no base include entry')
@@ -157,7 +157,7 @@ describe('include patches layered over one base', () => {
     tempRoots.push(dir)
     writeFileSync(join(dir, 'noop.mjs'), NOOP_PLUGIN)
     writeFileSync(join(dir, 'base.yml'), '- id: shared\n  name: ./noop.mjs\n  config:\n    value: base\n')
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: base',
       "  name: 'cordis:include'",
       '  config:',
@@ -182,7 +182,7 @@ describe('include patches layered over one base', () => {
       '        disabled: true',
       '',
     ].join('\n'))
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       expect(entryConfig(ctx, 'shared')).toEqual({ value: 'bundle' })
       expect(entryConfig(ctx, 'bundle-kept')).toEqual({ value: 'user' })
@@ -209,7 +209,7 @@ describe('best-effort config failure recovery', () => {
     })
     try {
       const good = [...ctx.loader.entries()].find(entry => entry.options.id === 'good')!.fiber
-      writeFileSync(join(dir, 'cordis.yml'), base + '- id: webserver\n  name: ./failure.mjs\n  config: { fail: true }\n')
+      writeFileSync(join(dir, 'deepersonal.yml'), base + '- id: webserver\n  name: ./failure.mjs\n  config: { fail: true }\n')
       await include.refresh()
       await ctx.loader.await()
       const failed = [...ctx.loader.entries()].find(entry => entry.options.id === 'webserver')!
@@ -219,7 +219,7 @@ describe('best-effort config failure recovery', () => {
 
       const recovery = `- id: webserver\n  name: ./${source === undefined ? 'noop' : 'failure'}.mjs\n  config: { fail: false }\n`
       const provider = state === 0 ? '- id: provider\n  name: ./provider.mjs\n' : ''
-      writeFileSync(join(dir, 'cordis.yml'), base + recovery + provider)
+      writeFileSync(join(dir, 'deepersonal.yml'), base + recovery + provider)
       await include.refresh()
       await ctx.loader.await()
       expect([...ctx.loader.entries()].find(entry => entry.options.id === 'webserver')?.fiber?.state).toBe(2)
@@ -241,7 +241,7 @@ describe('best-effort config failure recovery', () => {
       ].join('\n'),
     })
     try {
-      writeFileSync(join(dir, 'cordis.yml'), config('invalid'))
+      writeFileSync(join(dir, 'deepersonal.yml'), config('invalid'))
       await include.refresh()
       await ctx.loader.await()
       const entry = [...ctx.loader.entries()].find(candidate => candidate.options.id === 'webserver')!
@@ -249,7 +249,7 @@ describe('best-effort config failure recovery', () => {
       expect(entry.fiber?.effectiveConfig).toEqual({ value: 1 })
       expect(ctx.get('validatedValue')).toBe(1)
 
-      writeFileSync(join(dir, 'cordis.yml'), config(2))
+      writeFileSync(join(dir, 'deepersonal.yml'), config(2))
       await include.refresh()
       await ctx.loader.await()
       expect(entry.fiber?.effectiveConfig).toEqual({ value: 2 })

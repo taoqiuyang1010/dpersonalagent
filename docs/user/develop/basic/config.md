@@ -2,7 +2,7 @@
 
 English | [中文](config.zh.md)
 
-Accept configuration supplied through `cordis.yml`.
+Accept configuration supplied through `deepersonal.yml`.
 
 ## Define the Config type
 
@@ -31,7 +31,7 @@ export function apply(ctx: Context, config: Config) {
 }
 ```
 
-Add the configuration to the inserted local plugin row in `scratch-plugin/cordis.yml`:
+Add the configuration to the inserted local plugin row in `scratch-plugin/deepersonal.yml`:
 
 ```yaml
 - insert:
@@ -89,7 +89,7 @@ export interface Config {
 }
 ```
 
-The test is whether `cordis.yml` can change the value without a code edit.
+The test is whether `deepersonal.yml` can change the value without a code edit.
 
 ### Fail loudly on invalid configuration
 

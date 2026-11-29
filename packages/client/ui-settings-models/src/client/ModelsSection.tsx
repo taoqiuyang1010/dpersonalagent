@@ -503,7 +503,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       : null}
                 </span>
                 <span className={styles['rowActions']}>
-                  {/* The account catalog comes from the account listing; its model overrides live in cordis.patch.yml. */}
+                  {/* The account catalog comes from the account listing; its model overrides live in deepersonal.patch.yml. */}
                   {row.entry.provider === 'deepseek-account'
                     ? null
                     : (

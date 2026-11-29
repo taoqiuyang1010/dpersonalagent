@@ -862,7 +862,7 @@ describe('PluginManagerPage', () => {
     expect(document.querySelector(`[data-plugin-package="${hidden}"]`)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.backToList }))
 
-    // A row inserted through cordis.patch.yml runs while the profile selects no such bundle: the card
+    // A row inserted through deepersonal.patch.yml runs while the profile selects no such bundle: the card
     // is listed as experimental exactly like a bundle the profile selected.
     b.set({
       packages: [
@@ -967,7 +967,7 @@ describe('PluginManagerPage', () => {
 
   it('keeps a selected bundle running when only its metadata carries a diagnostic', () => {
     const name = 'dsh-better-sidebar'
-    const error = 'dsh.bundle.listedByDefault must be a boolean'
+    const error = 'deepersonal.bundle.listedByDefault must be a boolean'
     renderTab({ packages: [pkg({ meta: { error }, rows: [row()] })] })
     const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
     expect(card.getAttribute('data-plugin-status')).toBe('running')

@@ -17,7 +17,7 @@ Host 的 `/model-selection-settings` 服务在 Agent（智能体）创建时记�
 
 ## 迁移
 
-1. 在自定义 `cordis.yml`、patch 或直接插件配置中，将 `modelSelectionSettings: true` 改为 `modelSelection: true`。在每个需要 `list_subagent_models` 的工具作用域中，为一个委派实例设置 `modelDiscovery: true`；同一作用域的多个发现工具所有者会注册失败。
+1. 在自定义 `deepersonal.yml`、patch 或直接插件配置中，将 `modelSelectionSettings: true` 改为 `modelSelection: true`。在每个需要 `list_subagent_models` 的工具作用域中，为一个委派实例设置 `modelDiscovery: true`；同一作用域的多个发现工具所有者会注册失败。
 2. 自定义组合需要用户授权其他路由时，在创建 Agent 前将 `@deepersonal/tool-subagent/model-selection-settings` 挂载到 Host，并提供必需的 `sessions` 和 `sessionProjections` 服务。设置启用时，须提供非空的允许模型列表。直接调用 `apply(ctx, config)` 时不再传入 Session 参数。
 3. 将 `/list-agents` 配置行替换为每个工具作用域一条 `@deepersonal/tool-subagent-control`，已有该行时则删除它们。移除针对已停用的 `tool-subagent-list-agents` 行的 patch。禁用共享控制行现在会禁用全部三个工具；使用工具限制隐藏单个工具。
 4. 创建新 Session，确认所需工具各有一份定义。用户偏好启用时，发现必须返回授权路由，否则仅返回父级路由；显式选择未授权路由的委派必须失败。卸载负责发现的实例，确认其发现工具消失。

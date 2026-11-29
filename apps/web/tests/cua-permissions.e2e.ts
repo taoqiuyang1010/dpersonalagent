@@ -216,7 +216,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   await panel.getByRole('heading', { name: 'Applications not allowed', exact: true }).waitFor()
   await panel.getByRole('button', { name: 'Allow asking again', exact: true }).click()
   await panel.getByText('Fixture', { exact: true }).waitFor({ state: 'hidden' })
-  const saved = await readFile(join(scaffold.harnessHome, 'profiles/scaffold/cordis.patch.yml'), 'utf8')
+  const saved = await readFile(join(scaffold.harnessHome, 'profiles/scaffold/deepersonal.patch.yml'), 'utf8')
   expect(saved).not.toContain('allowedApps:')
   const files = await readdir(join(scaffold.workspaceCwd, '.deepersonal-storages'))
   expect(files.some(file => file.startsWith('cua_permissions_') && file.endsWith('.json'))).toBe(true)

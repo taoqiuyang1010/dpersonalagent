@@ -89,7 +89,7 @@ describe('image layout', () => {
       profile: 'web', roster: ['subject'], installation: { name: '@scope/app', manifest: installation },
       workspaces: new Map([['subject', join(root, 'subject')]]), resolveFrom: root, entries: [], homePatch,
     })
-    expect(HOME_PATCH_PATH).toBe('home/cordis.patch.yml')
+    expect(HOME_PATCH_PATH).toBe('home/deepersonal.patch.yml')
     const text = new TextDecoder().decode(result.files[HOME_PATCH_PATH])
     expect(text).toContain("!!js dshHomePath('sessions')")
     expect(parseEntryYaml(text)).toEqual(homePatch)

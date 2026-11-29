@@ -1,6 +1,6 @@
 /**
  * User patch-layer behavior of `dsh-app-boot`: the optional patch-list loader
- * (a profile's `cordis.patch.yml`) and `boot()` applying the user layer over
+ * (a profile's `deepersonal.patch.yml`) and `boot()` applying the user layer over
  * a real Loader tree with live file watching.
  */
 
@@ -91,7 +91,7 @@ describe('loadOptionalPatches', () => {
     ])
     expect((patches[1]?.insert?.[3]?.config as { name: string }[])[0]?.name).toBe(pluginUrl)
 
-    const configPath = join(dir, 'cordis.yml')
+    const configPath = join(dir, 'deepersonal.yml')
     writeFileSync(configPath, '[]\n')
     const ctx = await boot(NAME, configPath, [{ insert: [patches[1]!.insert![0]!] }])
     try {
@@ -162,8 +162,8 @@ function writeTree(dir: string, id = 'noop', asyncApply = false): string {
     '}',
     '',
   ].join('\n'))
-  writeFileSync(join(dir, 'cordis.yml'), `- id: ${id}\n  name: ./noop.mjs\n  config:\n    value: base\n`)
-  return join(dir, 'cordis.yml')
+  writeFileSync(join(dir, 'deepersonal.yml'), `- id: ${id}\n  name: ./noop.mjs\n  config:\n    value: base\n`)
+  return join(dir, 'deepersonal.yml')
 }
 
 function entryConfig(ctx: Context, id: string): unknown {
@@ -178,7 +178,7 @@ describe('Loader config interpolation', () => {
       'export function apply(ctx, config) { ctx.provide("observedValue", config.value) }',
       '',
     ].join('\n'))
-    writeFileSync(join(dir, 'cordis.yml'), '- id: reader\n  name: ./reader.mjs\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: reader\n  name: ./reader.mjs\n')
     const ctx = new Context()
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
@@ -190,7 +190,7 @@ describe('Loader config interpolation', () => {
       await ctx.loader.create({
         name: 'cordis:include',
         config: {
-          path: pathToFileURL(join(dir, 'cordis.yml')).href,
+          path: pathToFileURL(join(dir, 'deepersonal.yml')).href,
           patches: [{ id: 'reader', name: './reader.mjs', config: { value: { __jsExpr: "ctx.get('answer')" } } }],
         },
       })
@@ -216,7 +216,7 @@ describe('Loader config interpolation', () => {
       'export function apply(ctx, config) { ctx.provide("readerResult", config) }',
       '',
     ].join('\n'))
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     const composition: PatchOptions[] = [{
       insert: [
         {
@@ -230,7 +230,7 @@ describe('Loader config interpolation', () => {
         { id: 'provider', name: './provider.mjs', config: { value: 'first' } },
       ],
     }]
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), composition)
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), composition)
     try {
       expect(ctx.get('readerResult')).toEqual({ value: 'first' })
       const provider = [...ctx.loader.entries()].find(entry => entry.options.id === 'provider')
@@ -271,7 +271,7 @@ describe('Loader entry disabled interpolation', () => {
   it('evaluates a !!js disabled expression against the loader context', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'noop.mjs'), 'export function apply() {}\n')
-    writeFileSync(join(dir, 'cordis.yml'), [
+    writeFileSync(join(dir, 'deepersonal.yml'), [
       '- id: expr-off',
       '  name: ./noop.mjs',
       '  disabled: !!js process.version.length > 0',
@@ -280,7 +280,7 @@ describe('Loader entry disabled interpolation', () => {
       '  disabled: !!js process.version.length === 0',
       '',
     ].join('\n'))
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       const off = [...ctx.loader.entries()].find(entry => entry.options.id === 'expr-off')
       const on = [...ctx.loader.entries()].find(entry => entry.options.id === 'expr-on')
@@ -296,8 +296,8 @@ describe('Loader entry disabled interpolation', () => {
   it('keeps the raw expression in the options so write-back preserves the !!js form', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'noop.mjs'), 'export function apply() {}\n')
-    writeFileSync(join(dir, 'cordis.yml'), '- id: expr\n  name: ./noop.mjs\n  disabled: !!js process.platform === "win32"\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: expr\n  name: ./noop.mjs\n  disabled: !!js process.platform === "win32"\n')
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       const entry = [...ctx.loader.entries()].find(item => item.options.id === 'expr')
       // The evaluated boolean drives the mount decision; the serialized
@@ -312,8 +312,8 @@ describe('Loader entry disabled interpolation', () => {
   it('re-evaluates when update() replaces the expression, mounting and unmounting', async () => {
     const dir = tmp()
     writeFileSync(join(dir, 'noop.mjs'), 'export function apply() {}\n')
-    writeFileSync(join(dir, 'cordis.yml'), '- id: expr\n  name: ./noop.mjs\n  disabled: !!js process.version.length === 0\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: expr\n  name: ./noop.mjs\n  disabled: !!js process.version.length === 0\n')
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     try {
       const entry = [...ctx.loader.entries()].find(item => item.options.id === 'expr')
       expect(entry?.disabled).toBe(false)
@@ -339,9 +339,9 @@ describe('Loader entry disabled interpolation', () => {
 describe('profile reconciliation settlement', () => {
   it('retains unchanged import diagnostics across profile reconciliation', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     const patches = [{ insert: [{ id: 'missing-plugin', name: './missing.mjs' }] }]
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), patches)
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), patches)
     onTestFinished(() => ctx.fiber.dispose())
     // Reload diagnostics carry the import error's message without stack frames.
     const prefix = 'missing-plugin \\(\\./missing\\.mjs\\): failed to import: ModuleNotFoundError'
@@ -351,17 +351,17 @@ describe('profile reconciliation settlement', () => {
 
   it('fails startup for a required row whose options the Loader rejects, at its source position', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '- id: webserver\n  name: ./webserver.mjs\n  disabled: maybe\n')
-    const error = await boot(NAME, join(dir, 'cordis.yml')).catch((caught: unknown) => caught)
+    writeFileSync(join(dir, 'deepersonal.yml'), '- id: webserver\n  name: ./webserver.mjs\n  disabled: maybe\n')
+    const error = await boot(NAME, join(dir, 'deepersonal.yml')).catch((caught: unknown) => caught)
     expect(error).toBeInstanceOf(StartupError)
     expect((error as Error).message).toContain('  webserver (required)\n    Package: ./webserver.mjs')
-    expect((error as Error).message).toContain(`disabled must be a boolean (at disabled, ${join(dir, 'cordis.yml')}:3:13)`)
+    expect((error as Error).message).toContain(`disabled must be a boolean (at disabled, ${join(dir, 'deepersonal.yml')}:3:13)`)
   })
 
   it('rejects a recomposition that introduces rows the Loader rejects', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
     onTestFinished(() => ctx.fiber.dispose())
     const patches = [{ insert: [{ id: 'bad-group', name: 'cordis:group', group: true }] }]
     await expect(reconcileProfilePatches(ctx, patches, NAME)).rejects
@@ -379,9 +379,9 @@ describe('profile reconciliation settlement', () => {
 
   it('removes a previously failed entry without reporting its old activation error', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     writeFileSync(join(dir, 'candidate.mjs'), 'export function apply(_ctx, config) { if (config.fail) throw new Error("candidate activation failed") }\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), [{ insert: [{ id: 'candidate', name: './candidate.mjs', config: { fail: false } }] }])
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), [{ insert: [{ id: 'candidate', name: './candidate.mjs', config: { fail: false } }] }])
     onTestFinished(() => ctx.fiber.dispose())
     const entry = [...ctx.loader.entries()].find(row => row.options.id === 'candidate')
     if (entry === undefined) throw new Error('candidate entry missing')
@@ -394,10 +394,10 @@ describe('profile reconciliation settlement', () => {
 
   it('reports an unchanged failed entry as a warning but rejects a changed configuration with the same failure', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     writeFileSync(join(dir, 'candidate.mjs'), 'export function apply() { throw new Error("candidate activation failed") }\n')
     const patches = [{ insert: [{ id: 'candidate', name: './candidate.mjs', config: { revision: 1 } }] }]
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), patches)
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), patches)
     onTestFinished(() => ctx.fiber.dispose())
     expect(await reconcileProfilePatches(ctx, patches, NAME)).toEqual([expect.stringContaining('candidate activation failed')])
     await expect(reconcileProfilePatches(ctx, [...patches, { id: 'candidate', config: { revision: 2 } }], NAME))
@@ -408,9 +408,9 @@ describe('profile reconciliation settlement', () => {
     const dir = tmp()
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     writeFileSync(join(dir, 'candidate.mjs'), 'export async function apply(ctx, config) { if (config.fail) { ctx.get("pendingFailure").entered(); await ctx.get("pendingFailure").release; throw new Error("in-flight failure") } }\n')
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), [{ insert: [{ id: 'candidate', name: './candidate.mjs', config: { fail: false } }] }], (host) => {
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), [{ insert: [{ id: 'candidate', name: './candidate.mjs', config: { fail: false } }] }], (host) => {
       host.provide('pendingFailure', { entered: () => { entered.resolve(undefined) }, release: release.promise })
     })
     onTestFinished(async () => { release.resolve(undefined); await ctx.fiber.dispose() })
@@ -434,7 +434,7 @@ describe('profile reconciliation settlement', () => {
     const dir = tmp()
     const started = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
-    writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
     writeFileSync(join(dir, 'held.mjs'), [
       'export function apply(ctx) {',
       '  ctx.effect(() => async () => {',
@@ -444,7 +444,7 @@ describe('profile reconciliation settlement', () => {
       '}',
       '',
     ].join('\n'))
-    const ctx = await boot(NAME, join(dir, 'cordis.yml'), [{ insert: [{ id: 'held', name: './held.mjs' }] }], (host) => {
+    const ctx = await boot(NAME, join(dir, 'deepersonal.yml'), [{ insert: [{ id: 'held', name: './held.mjs' }] }], (host) => {
       host.provide('reloadProbe', { started: () => { started.resolve(undefined) }, release: release.promise })
     })
     onTestFinished(async () => { release.resolve(undefined); await ctx.fiber.dispose() })

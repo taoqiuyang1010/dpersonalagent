@@ -23,13 +23,13 @@ it('loads one shared conversion row and retains caller-owned PDFs after disposal
       await rm(outputDirectory, { recursive: true, force: true })
     }
   })
-  const rows = loadOverlayPatches('conversion-test', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
+  const rows = loadOverlayPatches('conversion-test', fileURLToPath(new URL('../deepersonal.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? [])
     .filter(row => row.name === '@deepersonal/office-kit')
   expect(rows.map(row => row.id)).toEqual(['office-kit'])
   const configured = applyEntryPatches(rows, [{ id: 'office-kit', config: { maxConcurrentConversions: 1, outputDirectory } }],
     (message) => { throw new Error(message) }).data
-  const configPath = join(directory, 'cordis.yml')
+  const configPath = join(directory, 'deepersonal.yml')
   await writeFile(configPath, JSON.stringify(configured))
   ctx.baseUrl = pathToFileURL(directory).href + '/'
   await ctx.plugin(Loader)

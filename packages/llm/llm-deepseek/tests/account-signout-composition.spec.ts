@@ -119,7 +119,7 @@ async function boot(origin: string) {
     ['@deepersonal/deepseek-auth', { module: DeepSeekAuth }],
     ['@deepersonal/llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
   ])
-  await writeFile(join(home, 'cordis.yml'), JSON.stringify(
+  await writeFile(join(home, 'deepersonal.yml'), JSON.stringify(
     [...modules].map(([name, { config }]) => ({ name, ...config === undefined ? {} : { config } })),
   ))
   // The importer supplies source modules while Loader still owns configuration and effects.
@@ -136,7 +136,7 @@ async function boot(origin: string) {
     if (found === undefined) throw new Error(`unexpected module ${name}`)
     return found.module
   })
-  const patchPath = await profileComposition(ctx, home, join(home, 'cordis.yml'))
+  const patchPath = await profileComposition(ctx, home, join(home, 'deepersonal.yml'))
   await ctx.credentials.modifyRecord(credentialKey('deepseek-account-platform', 'default'), () => Promise.resolve({
     kind: 'grant', payload: { version: 1, issuer: origin, token: 'test-platform-grant' },
   }))

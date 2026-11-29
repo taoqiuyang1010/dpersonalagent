@@ -28,7 +28,7 @@ async function composed(): Promise<{ ctx: Context; origin: string; auth: Browser
     }
     await rm(root, { recursive: true, force: true })
   })
-  const path = join(root, 'cordis.yml')
+  const path = join(root, 'deepersonal.yml')
   await writeFile(path, [
     { name: 'cordis:credentials', config: { path: join(root, '.credentials.yaml'), watch: false } },
     { name: 'cordis:webserver', config: { host: '127.0.0.1', port: 0 } },

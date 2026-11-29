@@ -691,7 +691,7 @@ export class PluginManagerController {
   readonly details: BundleDetailController
   /** The registry last used from this browser, kept across dialogs and page loads; null until one was used. */
   private readonly registryMemory: SnapshotStore<RegistryChoice | null> = createSnapshotStore<RegistryChoice | null>(null, {
-    persist: { name: 'dsh.plugin-manager.install-registry' },
+    persist: { name: 'deepersonal.plugin-manager.install-registry' },
   })
 
   /**

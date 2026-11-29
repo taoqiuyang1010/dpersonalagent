@@ -65,7 +65,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop Host Office resources', (
       const { project, paths } = await prepareDesktopHome(root)
       const runtime = join(root, 'runtime')
       mkdirSync(runtime)
-      writeFileSync(join(paths.profile, 'cordis.patch.yml'), '- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n')
+      writeFileSync(join(paths.profile, 'deepersonal.patch.yml'), '- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n')
       installSkillProbe(paths.profile)
       const primaryRuntime = mode === 'relative-source' ? 'runtime/primary-runtime' : join(runtime, 'primary-runtime')
       host = new DesktopHostProcess(process.execPath, project, paths.profile, undefined,

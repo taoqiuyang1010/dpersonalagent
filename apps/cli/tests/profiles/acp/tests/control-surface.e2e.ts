@@ -16,7 +16,7 @@ const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
 const agent: AgentUnderTest = {
   binScript: join(repoRoot, 'apps/cli/src/bin.ts'),
   libBinScript: join(repoRoot, 'apps/cli/lib/bin.js'),
-  configPath: fileURLToPath(new URL('./fixtures/control-surface/cordis.yml', import.meta.url)),
+  configPath: fileURLToPath(new URL('./fixtures/control-surface/deepersonal.yml', import.meta.url)),
   profile: 'acp',
   tsconfigPath: join(repoRoot, 'tsconfig.json'),
 }

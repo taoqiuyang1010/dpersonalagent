@@ -17,7 +17,7 @@ Add an experimental bridge that loads unmodified Pi extension sources and serves
 ### Packages and composition
 
 - `@deepersonal/experimental-pi-extensions` is the Host package and provides `ctx.piExtensions`. `@deepersonal/experimental-client-ui-pi-extensions` is the Web package. Neither is an optional bundle; an opt-in overlay composes them, as for the Claude Code mods bridge.
-- One cordis.yml row names one extension source: a file, a directory with an `index.ts` or `index.js`, or a Pi package directory whose `package.json` lists `pi.extensions`. The row also carries the extension's flag values. Row order is Pi's load order, which is also its handler dispatch order.
+- One deepersonal.yml row names one extension source: a file, a directory with an `index.ts` or `index.js`, or a Pi package directory whose `package.json` lists `pi.extensions`. The row also carries the extension's flag values. Row order is Pi's load order, which is also its handler dispatch order.
 - The bridge does not scan `~/.pi` or `.pi`, install packages, or decide project trust. A Pi package's skills, prompt templates, and themes are not loaded.
 
 ### Loading and execution
@@ -127,7 +127,7 @@ Terminal rendering (`ctx.ui.custom`, custom editors, renderers, shortcuts) is ou
 - Pi's MIT-licensed example extensions are committed unchanged as fixtures, and only those a test exercises. Through a real agent loop with a mock model: a permission extension denies a tool call and the model sees the reason; an extension tool is called by the model and its `details` survive a resumed Session; an extension command runs; an extension replaces the system prompt for a turn; `appendEntry` state is rebuilt on `session_start` after resume.
 - A subagent's tool call reaches the handlers of its own runtime.
 - The tool translation test fails when a mapped DSH tool parameter changes.
-- A Loader composition test boots the bridge from a cordis.yml, and a disposal test shows every registration removed when the bridge unloads.
+- A Loader composition test boots the bridge from a deepersonal.yml, and a disposal test shows every registration removed when the bridge unloads.
 - A recorded-Session snapshot covers an extension-denied tool call and an extension tool call.
 - `docs/subsystems/pi-extensions.md` lists every event and member with its status and every behavioral difference.
 - The new packages' `src/` have 100% coverage, and `doc-sync` passes.

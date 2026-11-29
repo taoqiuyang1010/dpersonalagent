@@ -65,7 +65,7 @@ export async function verifyMcpBrowser(
       ['sessions', Sessions], ['agents', Agents], ['loop', AgentLoop], ['projections', Projections], ['browser', provider],
       ['fs', LocalFileSystem], ['workingDirectory', WorkingDirectory],
     ])
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, JSON.stringify([...modules.keys()].map(name => ({ id: name, name, config: name === 'loop' ? { agents: [] } : name === 'browser' ? browserConfig : {} }))))
     ctx.baseUrl = pathToFileURL(root).href + '/'
     await ctx.plugin(Loader)

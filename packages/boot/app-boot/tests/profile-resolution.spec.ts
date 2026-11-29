@@ -162,7 +162,7 @@ function fixture(name = '@deepersonal/core'): {
       name: 'web',
       dir: profileDir,
       layers: [],
-      patchPath: join(profileDir, 'cordis.patch.yml'),
+      patchPath: join(profileDir, 'deepersonal.patch.yml'),
       patches: [],
     },
   }
@@ -289,7 +289,7 @@ describe('runtime resolution', { concurrent: false }, () => {
       pkg(dirname(f.installAnchor), '@deepersonal/app', 0)
       f.profile.layers.push({
         packageName: 'bridge', packageDir: f.installed,
-        patchPaths: [join(f.installed, 'cordis.patch.yml')], patches: [],
+        patchPaths: [join(f.installed, 'deepersonal.patch.yml')], patches: [],
       })
     }
     expect(createRequire(join(bridge, 'node_modules', 'middle', 'package.json'))('leaf')).toEqual({ marker: 1 })
@@ -327,12 +327,12 @@ describe('runtime resolution', { concurrent: false }, () => {
     f.profile.layers.push({
       packageName: 'test-bundle',
       packageDir: bundleDir,
-      patchPaths: [join(bundleDir, 'cordis.patch.yml')],
+      patchPaths: [join(bundleDir, 'deepersonal.patch.yml')],
       patches: [],
     }, {
       packageName: 'later-bundle',
       packageDir: laterBundle,
-      patchPaths: [join(laterBundle, 'cordis.patch.yml')],
+      patchPaths: [join(laterBundle, 'deepersonal.patch.yml')],
       patches: [],
     })
 
@@ -398,7 +398,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const profile = {
       ...f.profile,
       dir: profileDir,
-      patchPath: join(profileDir, 'cordis.patch.yml'),
+      patchPath: join(profileDir, 'deepersonal.patch.yml'),
     }
     const resolution = await createRuntimeResolution({
       installAnchor: f.installAnchor,
@@ -960,7 +960,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     f.profile.layers.push({
       packageName: 'test-bundle',
       packageDir: bundleDir,
-      patchPaths: [join(bundleDir, 'cordis.patch.yml')],
+      patchPaths: [join(bundleDir, 'deepersonal.patch.yml')],
       patches: [],
     })
     const registration = installRuntimeInterception(await resolutionOf(f))
@@ -1003,7 +1003,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const profile = {
       ...f.profile,
       dir: profileDir,
-      patchPath: join(profileDir, 'cordis.patch.yml'),
+      patchPath: join(profileDir, 'deepersonal.patch.yml'),
     }
     file(join(profileDir, 'package.json'), JSON.stringify({ name: 'dsh-profile-web', private: true }))
     file(join(profileDir, 'node_modules', '@deepersonal/core', 'package.json'), JSON.stringify({
@@ -1202,9 +1202,9 @@ describe('runtime resolution', { concurrent: false }, () => {
     const plugin = 'shared-plugin'
     for (const [bundle, marker] of [['bundle-a', 1], ['bundle-b', 2]] as const) {
       file(join(modules, bundle, 'package.json'), JSON.stringify({
-        name: bundle, version: '1.0.0', dependencies: { [plugin]: '*' }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+        name: bundle, version: '1.0.0', dependencies: { [plugin]: '*' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
-      file(join(modules, bundle, 'cordis.patch.yml'), '[]\n')
+      file(join(modules, bundle, 'deepersonal.patch.yml'), '[]\n')
       pkg(join(modules, bundle, 'node_modules', plugin), plugin, marker)
     }
     // A link-backend launch projected bundle-a's plugin while bundle-a was selected.
@@ -1239,7 +1239,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     pkg(bundle, 'my-bundle', 1, { 'bridge': '*' })
     f.profile.layers.push({
       packageName: 'my-bundle', packageDir: bundle,
-      patchPaths: [join(bundle, 'cordis.patch.yml')], patches: [],
+      patchPaths: [join(bundle, 'deepersonal.patch.yml')], patches: [],
     })
     const target = join(f.root, 'old-dsh', 'node_modules', 'bridge')
     const owned = join(f.profile.dir, '.deepersonal-module-fallback', 'node_modules', 'bridge')
@@ -1268,7 +1268,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     pkg(bundleLib, 'bridge', 2)
     f.profile.layers.push({
       packageName: 'my-bundle', packageDir: bundleDir,
-      patchPaths: [join(bundleDir, 'cordis.patch.yml')], patches: [],
+      patchPaths: [join(bundleDir, 'deepersonal.patch.yml')], patches: [],
     })
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
       name: 'dsh-profile-web', private: true, dependencies: { 'my-plugin': '*', 'my-bundle': '*' },
@@ -2014,7 +2014,7 @@ describe('runtime resolution', { concurrent: false }, () => {
         if (sharedTree === 'missing') rmSync(join(f.root, 'profiles'), { recursive: true })
         const resolution = await createRuntimeResolution({
           installAnchor: f.installAnchor,
-          profile: { ...f.profile, dir: profileDir, patchPath: join(profileDir, 'cordis.patch.yml') },
+          profile: { ...f.profile, dir: profileDir, patchPath: join(profileDir, 'deepersonal.patch.yml') },
           home: f.root,
         })
         expect(resolution.linkedRoots).toEqual([{ name: 'external-plugin', realPath: outside }])
@@ -2031,7 +2031,7 @@ describe('runtime resolution', { concurrent: false }, () => {
       if (state === 'empty') mkdirSync(join(dir, 'node_modules'), { recursive: true })
       const resolution = await createRuntimeResolution({
         installAnchor: f.installAnchor,
-        profile: { ...f.profile, dir, patchPath: join(dir, 'cordis.patch.yml') },
+        profile: { ...f.profile, dir, patchPath: join(dir, 'deepersonal.patch.yml') },
         home: f.root,
       })
       expect(resolution.linkedRoots).toEqual([])

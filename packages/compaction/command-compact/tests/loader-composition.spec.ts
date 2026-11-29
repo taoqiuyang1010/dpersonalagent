@@ -83,7 +83,7 @@ afterEach(async () => {
 describe('command-compact real Loader composition', () => {
   it('discovers and executes /compact through the assembled command plane', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-command-compact-loader-'))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/commands'",
       "- name: '@test/compact-backend'",

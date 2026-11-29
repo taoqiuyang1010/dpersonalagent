@@ -14,9 +14,9 @@
  * Reasoning effort is deliberately absent: it is a per-MODEL capability, and
  * the models under one provider disagree about it, so a provider-scoped
  * control can only be set to a value some of them reject. The composer's
- * model picker offers each model its own levels; `cordis.patch.yml` keeps the
+ * model picker offers each model its own levels; `deepersonal.patch.yml` keeps the
  * profile field for a deployment that knows its route. Everything else stays
- * owned by `cordis.patch.yml`. Profile edits land as minimal `settings.mutate`
+ * owned by `deepersonal.patch.yml`. Profile edits land as minimal `settings.mutate`
  * path ops against the stored section — the card names only the fields it can
  * see instead of rebuilding the whole subtree from a partial descriptor.
  */
@@ -238,7 +238,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const setField = (key: string, next: string | undefined): void => {
     // A value of nothing but whitespace is cleared, not stored: `stringAt`
     // already reports it as absent, so the field would otherwise render empty
-    // while the draft still carried the spaces into `cordis.patch.yml`, where
+    // while the draft still carried the spaces into `deepersonal.patch.yml`, where
     // both adapters would accept that non-empty string as a real value.
     const value = next === undefined || next.trim().length === 0 ? undefined : next
     setDraft(current => value === undefined
@@ -535,7 +535,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     value={stringAt(draft, 'displayName') ?? ''}
                     // What this route is called the moment the field is
                     // cleared, which is the layer beneath the one this field
-                    // edits: a `cordis.yml` may pin a name for a route the
+                    // edits: a `deepersonal.yml` may pin a name for a route the
                     // catalog does not ship, and only when nothing does is
                     // the answer the route id. Reading the effective value
                     // instead would echo the stored override back as the
@@ -582,7 +582,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     onChange={(event) => { setField('api', event.target.value) }}
                   >
                     {/* A profile naming no protocol — hand-written into
-                        cordis.patch.yml with no model to need one — selects
+                        deepersonal.patch.yml with no model to need one — selects
                         nothing rather than reading as if it had picked the
                         first choice. The option is named because a screen
                         reader announces it either way, and an empty one is

@@ -48,7 +48,7 @@ The theme owns the type roles; enterprise code may not introduce a new size or a
 - The enterprise profile supplies `brandName`, `brandLogoLight`, `brandLogoDark`, and `brandPrimary`; assets ship in the enterprise bundle rather than a remote URL.
 - Brand chrome appears on the login screen, the titlebar badge, the about panel, and the account menu footer; it does not replace the conversation canvas, tool cards, or message styling.
 - `brandPrimary` may color the login primary action and the brand mark only; DSH semantic tokens keep their contrast-verified values.
-- The product may say it is built on DSH, but it does not use DeepSeek Harness names or logos in a way that implies official endorsement.
+- The product may say it is built on DSH, but it does not use Deepersonal names or logos in a way that implies official endorsement.
 - The titlebar logo renders at 24 px, the login logo at 32 px or 40 px, and clear space equals half the logo height.
 - No brand watermark sits behind conversation content, and no brand color is applied to message bubbles.
 

@@ -2,7 +2,7 @@
 
 English | [中文](enterprise-personal-agent.zh.md)
 
-This document specifies the target architecture for an enterprise distribution of DeepSeek Harness: a personal agent that runs on each user's machine, a Java control plane, and a Vue administration console built with Node.js tooling. Implementation status belongs to the package manifests and the pull requests that add it.
+This document specifies the target architecture for an enterprise distribution of Deepersonal: a personal agent that runs on each user's machine, a Java control plane, and a Vue administration console built with Node.js tooling. Implementation status belongs to the package manifests and the pull requests that add it.
 
 The design keeps the product rule that everything is a plugin. Client capabilities are Cordis plugins mounted from an enterprise bundle, the server exposes replaceable provider interfaces, and the administration console is a Vue 3 single-page application that calls the Java API directly.
 

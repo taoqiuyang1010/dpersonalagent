@@ -38,7 +38,7 @@ it('isolates instances, hides ordinary fields, rejects invalid edits, and redact
 
 it('refuses an edit shadowed by a higher home layer', async () => {
   const { ctx, home, profile } = await fixture()
-  writeFileSync(join(home, 'cordis.patch.yml'), JSON.stringify([{ id: 'default-model', config: { provider: 'test', model: 'home' } }]))
+  writeFileSync(join(home, 'deepersonal.patch.yml'), JSON.stringify([{ id: 'default-model', config: { provider: 'test', model: 'home' } }]))
   const before = readFileSync(profile.patchPath, 'utf8')
   await expect(ctx.settings.update('default-model', { model: 'profile' })).rejects.toThrow('overridden')
   expect(readFileSync(profile.patchPath, 'utf8')).toBe(before)
@@ -215,7 +215,7 @@ it('resolves group-owned entries and preserves defaults for an entry without raw
 it('refuses an entry removed by an external bundle edit before commit', async () => {
   const { ctx, profile } = await fixture({ hmr: false })
   const entry = ctx.configEditor.entries().find(row => row.options.id === 'first')!
-  const path = join(profile.dir, 'node_modules', 'test-bundle', 'cordis.patch.yml')
+  const path = join(profile.dir, 'node_modules', 'test-bundle', 'deepersonal.patch.yml')
   const document = JSON.parse(readFileSync(path, 'utf8')) as Array<{ insert: Array<{ id: string }> }>
   document[0]!.insert = document[0]!.insert.filter(row => row.id !== 'first')
   writeFileSync(path, JSON.stringify(document))

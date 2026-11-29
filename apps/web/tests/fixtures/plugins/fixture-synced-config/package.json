@@ -13,7 +13,7 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./deepersonal.patch.yml"
     },
     "client": {
       "platform": "web"

@@ -15,12 +15,12 @@ async function configuration(): Promise<string> {
   roots.push(root)
   await writeFile(join(root, 'consumer.mjs'), 'export const inject = ["agents"]; export function apply() {}\n')
   await writeFile(join(root, 'provider.mjs'), 'export function apply(ctx) { ctx.provide("agents", {}) }\n')
-  await writeFile(join(root, 'cordis.yml'), [
+  await writeFile(join(root, 'deepersonal.yml'), [
     '- id: agent', '  name: ./provider.mjs', '  disabled: true',
     '  config:', '    privateValue: do-not-export-this',
     '- id: agent-loop', '  name: ./consumer.mjs', '',
   ].join('\n'))
-  return join(root, 'cordis.yml')
+  return join(root, 'deepersonal.yml')
 }
 
 it('retains disabled and waiting entries after the real Loader has been disposed', async () => {

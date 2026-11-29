@@ -20,7 +20,7 @@ type DshEnvironmentKey = `${typeof DEEPERSONAL_ENV_PREFIX}${string}`
 ```
 
 ```ts type-equiv
-/** Trusted DeepSeek Harness variables for one child-process execution. */
+/** Trusted Deepersonal variables for one child-process execution. */
 type DshEnvironment = Readonly<Record<DshEnvironmentKey, string>>
 ```
 

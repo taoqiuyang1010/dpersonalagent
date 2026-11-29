@@ -643,7 +643,7 @@ describe('client bundle activation', () => {
     const currentName = '@fixture/current-client-field'
     const clientPath = writePackage(currentName, {
       dsh: {
-        bundle: { patch: './cordis.patch.yml' },
+        bundle: { patch: './deepersonal.patch.yml' },
         client: { platform: 'web' },
         profile: { bundles: [] },
       },

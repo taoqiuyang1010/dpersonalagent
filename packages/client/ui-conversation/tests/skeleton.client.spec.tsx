@@ -995,23 +995,23 @@ describe('ConversationRoot resident composer', () => {
       fireEvent.pointerUp(handle, { pointerId: 1, clientX: 825, clientY: 300 })
       expect(handle.hasAttribute('data-dragging')).toBe(false)
       expect(content.style.getPropertyValue('--deepersonal-chat-user-width')).toBe('930px')
-      expect(localStorage.getItem('dsh.conversation.contentWidth')).toBe('930')
+      expect(localStorage.getItem('deepersonal.conversation.contentWidth')).toBe('930')
       // Window shrinks: the displayed width re-clamps (900 − 176 = 724) but the
       // preference stays.
       Object.defineProperty(content, 'offsetWidth', { value: 900, configurable: true })
       act(() => { fireResize(content, 900) })
       expect(content.style.getPropertyValue('--deepersonal-chat-user-width')).toBe('724px')
-      expect(localStorage.getItem('dsh.conversation.contentWidth')).toBe('930')
+      expect(localStorage.getItem('deepersonal.conversation.contentWidth')).toBe('930')
       // A press without travel (a real double-click delivers two such
       // press/release rounds) must not commit the clamped display value over
       // the stored preference.
       fireEvent.pointerDown(handle, { pointerId: 1, clientX: 800, clientY: 300 })
       fireEvent.pointerUp(handle, { pointerId: 1, clientX: 800, clientY: 300 })
-      expect(localStorage.getItem('dsh.conversation.contentWidth')).toBe('930')
+      expect(localStorage.getItem('deepersonal.conversation.contentWidth')).toBe('930')
       expect(content.style.getPropertyValue('--deepersonal-chat-user-width')).toBe('724px')
       // No reset affordance on the handle: double-click leaves the preference alone.
       fireEvent.doubleClick(handle)
-      expect(localStorage.getItem('dsh.conversation.contentWidth')).toBe('930')
+      expect(localStorage.getItem('deepersonal.conversation.contentWidth')).toBe('930')
     } finally {
       for (const [name, descriptor] of originals) {
         if (descriptor === undefined) Reflect.deleteProperty(Element.prototype, name)

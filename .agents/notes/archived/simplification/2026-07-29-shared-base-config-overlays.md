@@ -7,7 +7,7 @@ English | [中文](2026-07-29-shared-base-config-overlays.zh.md)
 
 ## Problem
 
-`dsh` shipped two full config trees that were 43 rows the same. `apps/cli/cordis.yml` composed the web surface as 74 flat rows, while the TUI booted `examples/tui-agent/cordis.yml`, whose single `@deepersonal/tui-demo` row mounted twelve plugins and re-declared their configuration as its own twenty-key pass-through `Config`.
+`dsh` shipped two full config trees that were 43 rows the same. `apps/cli/deepersonal.yml` composed the web surface as 74 flat rows, while the TUI booted `examples/tui-agent/deepersonal.yml`, whose single `@deepersonal/tui-demo` row mounted twelve plugins and re-declared their configuration as its own twenty-key pass-through `Config`.
 
 Neither file was what its location claimed. `examples/tui-agent` was not an example: `apps/cli/src/tui.ts` hardcoded it as the product's default config, and it owned the TUI PTY smoke, the eight terminal snapshot scenarios, and the PTY harness the `cordis-agent` leaf imported. `dsh-tui-demo` was not a demo either — it was the application, mounted by the shipped binary from `packages/examples/`.
 
@@ -17,7 +17,7 @@ The duplication was the load-bearing problem. Of the 43 shared rows, 38 were byt
 
 One shared base, one overlay per surface, composed as sibling patch lists.
 
-`apps/cli/config/base.cordis.yml` holds the 43 rows both surfaces mount. `apps/cli/config/tui.cordis.yml` and `apps/cli/config/web.cordis.yml` are **patch lists**, not trees: each states the handful of rows whose value is surface-specific and inserts its own rows. The launcher includes the base once and applies every overlay as a sibling patch list at **one** include level, because include patches never cross an include boundary — stacking overlays as nested includes would silently stop reaching base rows.
+`apps/cli/config/base.deepersonal.yml` holds the 43 rows both surfaces mount. `apps/cli/config/tui.deepersonal.yml` and `apps/cli/config/web.deepersonal.yml` are **patch lists**, not trees: each states the handful of rows whose value is surface-specific and inserts its own rows. The launcher includes the base once and applies every overlay as a sibling patch list at **one** include level, because include patches never cross an include boundary — stacking overlays as nested includes would silently stop reaching base rows.
 
 Precedence is list order, last write winning per row: base, then the surface overlay, then either a `--config` overlay or the personal `~/.deepersonal/config.yaml`, then the launcher's own flag and profile patches.
 

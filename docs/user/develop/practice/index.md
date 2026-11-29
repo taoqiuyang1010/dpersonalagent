@@ -30,7 +30,7 @@ The Bash execution capability consists of:
 
 ### Replace providers
 
-One Service Definition can have multiple providers selected through `cordis.yml`:
+One Service Definition can have multiple providers selected through `deepersonal.yml`:
 
 ```yaml
 # Local execution
@@ -137,7 +137,7 @@ export function apply(ctx: Context) {
 }
 ```
 
-### Compose them in cordis.yml
+### Compose them in deepersonal.yml
 
 ```yaml
 - name: '@deepersonal/my-cap-local'

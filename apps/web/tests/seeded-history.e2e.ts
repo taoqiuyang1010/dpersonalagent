@@ -324,7 +324,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
 
   it.skipIf(MODE === 'record')('serves the projections baseline on the real composition opening snapshot', async () => {
     // Composition regression tripwire: the projection registry must be a row
-    // in the SHIPPED cordis.yml — with it absent every domain unit's optional
+    // in the SHIPPED deepersonal.yml — with it absent every domain unit's optional
     // injection stays silent and this block disappears (no titles/todos on
     // the web), while fixture-level suites stay green. Assert through the
     // production Session Controller against the booted real host.

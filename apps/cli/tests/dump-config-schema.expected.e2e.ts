@@ -49,19 +49,19 @@ async function createFixture(modules: Record<string, string>, patches: string): 
     type: 'module',
     exports: Object.fromEntries(Object.keys(modules).map(name => [`./${name}`, `./${name}.mjs`])),
     peerDependencies: { '@deepersonal/schemastery': '*' },
-    dsh: { bundle: { patch: './cordis.patch.yml' } },
+    dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   for (const [name, source] of Object.entries(modules)) {
     await writeFile(join(moduleDir, `${name}.mjs`), `${source}\n`)
   }
-  await writeFile(join(moduleDir, 'cordis.patch.yml'), patches)
+  await writeFile(join(moduleDir, 'deepersonal.patch.yml'), patches)
   await writeFile(join(profile, 'package.json'), JSON.stringify({
     name: 'dsh-profile-schema-acceptance',
     private: true,
     dependencies: { [packageName]: '1.0.0' },
     dsh: { profile: { bundles: [packageName] } },
   }))
-  await writeFile(join(profile, 'cordis.patch.yml'), '[]\n')
+  await writeFile(join(profile, 'deepersonal.patch.yml'), '[]\n')
   return { root, home, profile }
 }
 
@@ -376,7 +376,7 @@ describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output
 `)
     await writeFile(join(fixture.profile, 'local-schema.mjs'), classModule)
     await writeFile(join(fixture.root, 'local-schema.mjs'), "throw new Error('WRONG_MODULE_ROOT')\n")
-    await writeFile(join(fixture.profile, 'cordis.patch.yml'), `- insert:
+    await writeFile(join(fixture.profile, 'deepersonal.patch.yml'), `- insert:
     - id: schema-profile
       name: ./local-schema.mjs
 `)

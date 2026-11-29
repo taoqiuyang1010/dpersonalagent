@@ -180,7 +180,7 @@ declare module '@deepersonal/cordis' {
      * the agent's config `id` and set with `ctx.provide()` before any Loader
      * entry mounts (see {@link CONFIGURED_AGENT_IDENTITIES_KEY}). A launcher
      * owns identity because only it knows whether the session already exists,
-     * while the `cordis.yml` row keeps the model route as ordinary patchable
+     * while the `deepersonal.yml` row keeps the model route as ordinary patchable
      * config. An entry with no matching key keeps its configured identity.
      */
     configuredAgentIdentities?: ConfiguredAgentIdentities

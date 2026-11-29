@@ -375,8 +375,8 @@ describe('Cordis provider composition', () => {
     const { ctx, home } = await context()
     vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
     await writeFile(join(home, '.credentials.yaml'), 'version: 1\nrefs:\n  DEEPERSONAL_DEEPSEEK_API_KEY: stored-key\n', { mode: 0o600 })
-    const template = await readFile(new URL('fixtures/cordis.yml', import.meta.url), 'utf8')
-    await writeFile(join(home, 'cordis.yml'), template.replaceAll('{{endpoint}}', JSON.stringify(http.url)).replaceAll('{{credentials}}', JSON.stringify(join(home, '.credentials.yaml'))))
+    const template = await readFile(new URL('fixtures/deepersonal.yml', import.meta.url), 'utf8')
+    await writeFile(join(home, 'deepersonal.yml'), template.replaceAll('{{endpoint}}', JSON.stringify(http.url)).replaceAll('{{credentials}}', JSON.stringify(join(home, '.credentials.yaml'))))
     ctx.baseUrl = pathToFileURL(home).href + '/'
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
@@ -398,7 +398,7 @@ describe('Cordis provider composition', () => {
       if (!modules.has(name)) throw new Error(`unexpected module ${name}`)
       return modules.get(name)
     })
-    await profileComposition(ctx, home, join(home, 'cordis.yml'))
+    await profileComposition(ctx, home, join(home, 'deepersonal.yml'))
     return { ctx, http }
   }
 

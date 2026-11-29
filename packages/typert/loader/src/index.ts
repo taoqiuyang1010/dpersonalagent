@@ -328,7 +328,7 @@ function requireStrictCodec(pkgName: string, value: unknown, subject: string): v
  * @param config - explicit package artifacts in addition to Loader entries.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
-  // Resolution anchor: the config tree's baseUrl (the cordis.yml directory,
+  // Resolution anchor: the config tree's baseUrl (the deepersonal.yml directory,
   // whose package declares every composed plugin as a dependency). This
   // package's own URL would miss sibling packages under pnpm's isolated
   // node_modules.

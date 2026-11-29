@@ -13,7 +13,7 @@ describe('dsh-acp-app bundle', () => {
       dependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: string } }
     }
-    expect(manifest.deepersonal?.bundle?.patch).toBe('./cordis.patch.yml')
+    expect(manifest.deepersonal?.bundle?.patch).toBe('./deepersonal.patch.yml')
     expect(manifest.dependencies).toHaveProperty('@deepersonal/acp')
     const patches = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal!.bundle!.patch!), 'utf8')) as Array<{
       id?: string

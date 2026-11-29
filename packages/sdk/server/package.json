@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/sdk-jsonrpc-server",
-  "description": "Stdio JSON-RPC server plugin for out-of-process DeepSeek Harness SDK clients",
+  "description": "Stdio JSON-RPC server plugin for out-of-process Deepersonal SDK clients",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

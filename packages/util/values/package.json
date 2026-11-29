@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/util-values",
-  "description": "Duplicate-install-safe value primitives for the DeepSeek Harness",
+  "description": "Duplicate-install-safe value primitives for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

@@ -785,9 +785,9 @@ syncBuiltinESMExports()
     const fixture = createFixture()
 
     const result = await runInstaller(fixture, fixture.main, {
-      DEEPERSONAL_TEST_FORBIDDEN_GIT_CONFIG_KEY: 'dsh.testSentinel',
+      DEEPERSONAL_TEST_FORBIDDEN_GIT_CONFIG_KEY: 'deepersonal.testSentinel',
       GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: 'dsh.testSentinel',
+      GIT_CONFIG_KEY_0: 'deepersonal.testSentinel',
       GIT_CONFIG_VALUE_0: 'must-not-reach-lefthook',
     })
 

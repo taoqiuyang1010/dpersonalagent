@@ -1,2 +1,2 @@
-/** Optional reasoning translation composition; runtime rows live in cordis.patch.yml. */
+/** Optional reasoning translation composition; runtime rows live in deepersonal.patch.yml. */
 export {}

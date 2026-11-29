@@ -65,10 +65,10 @@ function resultText(result: { content: { type: string; text?: string }[] }): str
 
 const suite = process.platform === 'linux' || process.platform === 'darwin' ? describe : describe.skip
 
-suite('terminal real Loader composition through cordis.yml', () => {
-  it('boots cordis.yml and preserves shell state across real tool calls', async () => {
+suite('terminal real Loader composition through deepersonal.yml', () => {
+  it('boots deepersonal.yml and preserves shell state across real tool calls', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-pty-loader-'))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/agent'",
       "- name: '@deepersonal/system-prompt'",

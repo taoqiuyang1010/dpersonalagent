@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/webhook-github",
-  "description": "Signed GitHub HTTP webhook adapter for the DeepSeek Harness webhook runtime",
+  "description": "Signed GitHub HTTP webhook adapter for the Deepersonal webhook runtime",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
@@ -30,7 +30,7 @@
   "files": [
     "locale/*.json",
     "lib/index.js",
-    "examples/github-review/cordis.yml",
+    "examples/github-review/deepersonal.yml",
     "examples/github-review/github-ready-review-rule.mjs",
     "lib/types/**/*.js",
     "lib/types/**/*.d.ts",

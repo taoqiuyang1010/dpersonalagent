@@ -30,14 +30,14 @@ export async function managerProfile(ctx: Context, options: { id?: string; base?
   const bundle = join(dir, 'node_modules', 'test-mcp-bundle')
   mkdirSync(bundle, { recursive: true })
   writeFileSync(join(home, 'package.json'), '{"name":"test-installation"}\n')
-  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-mcp-bundle', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
+  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-mcp-bundle', version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
   const id = options.id ?? 'mcp'
-  writeFileSync(join(bundle, 'cordis.patch.yml'), JSON.stringify([{ insert: [
+  writeFileSync(join(bundle, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [
     { id, name: 'cordis:mcp-manager', config: options.base ?? {} },
   ] }]))
-  writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+  writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = {
-    name: 'test', startedBundles: ['test-mcp-bundle'], dir, patchPath: join(dir, 'cordis.patch.yml'),
+    name: 'test', startedBundles: ['test-mcp-bundle'], dir, patchPath: join(dir, 'deepersonal.patch.yml'),
     installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
   }
   if (options.user !== undefined) writeFileSync(profile.patchPath, JSON.stringify([{ id, config: options.user }]))
@@ -49,7 +49,7 @@ export async function managerProfile(ctx: Context, options: { id?: string; base?
     context.loader.builtins['mcp-manager'] = McpServerManager
     await context.plugin(ConfigEditor)
     await context.plugin(Settings)
-    await mountRootInclude(context, join(dir, 'cordis.yml'), readProfilePatches('test', profile))
+    await mountRootInclude(context, join(dir, 'deepersonal.yml'), readProfilePatches('test', profile))
     await context.loader.await()
     return context.configEditor.entries().find(entry => entry.options.id === id)!
   }

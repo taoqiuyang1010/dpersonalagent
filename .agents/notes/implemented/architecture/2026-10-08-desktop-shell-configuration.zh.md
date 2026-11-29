@@ -18,7 +18,7 @@ Electron 主进程负责 `userData/desktop/settings.json`，不依赖 Host 启�
 
 ## Alternatives considered
 
-**所有偏好都放入 Cordis。** 这需要可用的 Host。由 Electron 直接读取 `cordis.patch.yml` 会重复实现配置求值；单独的 patch 不包含插件默认值和其他配置层。
+**所有偏好都放入 Cordis。** 这需要可用的 Host。由 Electron 直接读取 `deepersonal.patch.yml` 会重复实现配置求值；单独的 patch 不包含插件默认值和其他配置层。
 
 **迁移所有在 Desktop 展示的设置。** 界面位置不意味着需要独立于 Host。这会拆分 Web/Desktop 共用偏好，并让配置脱离实际使用它的插件。
 

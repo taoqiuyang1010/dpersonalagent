@@ -61,7 +61,7 @@ it('opens its tokenized URL only after the complete authenticated page is reacha
     { name: 'token', config: { cookieMaxAgeDays: 30 } },
     { name: 'web-app', config: { printUrl: false } },
   ]
-  const config = join(root, 'cordis.yml')
+  const config = join(root, 'deepersonal.yml')
   await writeFile(config, rows.map(row => `- ${JSON.stringify({ ...row, name: `cordis:${row.name}` })}`).join('\n') + '\n')
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)

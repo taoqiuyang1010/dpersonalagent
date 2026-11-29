@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/commands",
-  "description": "Plugin-owned human command registry for DeepSeek Harness UIs",
+  "description": "Plugin-owned human command registry for Deepersonal UIs",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/storage-sqlite",
-  "description": "SQLite storage backend (kv facet) for the DeepSeek Harness storage hub",
+  "description": "SQLite storage backend (kv facet) for the Deepersonal storage hub",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

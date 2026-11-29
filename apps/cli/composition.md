@@ -7,7 +7,7 @@ The dsh-base bundle patch shared by the web, headless, sdk, and acp profiles; th
 
 ```mermaid
 flowchart LR
-  cfg["packages/bundle/base/cordis.patch.yml<br/>cordis.yml"]
+  cfg["packages/bundle/base/deepersonal.patch.yml<br/>deepersonal.yml"]
   plugin_dsh_base_tool_plugin_manager["tool-plugin-manager<br/>@deepersonal/plugin-manager/tools"]
   cfg --> plugin_dsh_base_tool_plugin_manager
   plugin_dsh_base_plugin_manager["plugin-manager<br/>@deepersonal/plugin-manager"]
@@ -316,6 +316,6 @@ flowchart LR
 | `llm-deepseek` | `@deepersonal/llm-deepseek-api-key` |
 | `llm-deepseek-account` | `@deepersonal/llm-deepseek-account` |
 
-Source config: [`packages/bundle/base/cordis.patch.yml`](../../packages/bundle/base/cordis.patch.yml).
+Source config: [`packages/bundle/base/deepersonal.patch.yml`](../../packages/bundle/base/deepersonal.patch.yml).
 
-Maintenance mode: hybrid: the patch row list is parsed from its `cordis.yml`; app package expansion is curated from package source.
+Maintenance mode: hybrid: the patch row list is parsed from its `deepersonal.yml`; app package expansion is curated from package source.

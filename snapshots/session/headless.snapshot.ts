@@ -617,7 +617,7 @@ const compositionOwners = new Map<string, HeadlessScenario>()
 const headerPins = new Map<string, HeadlessScenario>()
 for (const scenario of scenarios) {
   const { composition, header } = scenario.manifest
-  if (existsSync(join(scenario.dir, 'cordis.yml'))) {
+  if (existsSync(join(scenario.dir, 'deepersonal.yml'))) {
     if (compositionOwners.has(composition)) throw new Error(`headless composition ${composition} has multiple patch owners`)
     compositionOwners.set(composition, scenario)
   }
@@ -630,7 +630,7 @@ for (const scenario of scenarios) {
 
 function ownerOf(scenario: HeadlessScenario): HeadlessScenario {
   const owner = compositionOwners.get(scenario.manifest.composition)
-  if (owner === undefined) throw new Error(`${scenario.name}: composition has no cordis.yml owner`)
+  if (owner === undefined) throw new Error(`${scenario.name}: composition has no deepersonal.yml owner`)
   return owner
 }
 
@@ -1402,12 +1402,12 @@ describe('headless recorded-session snapshots', () => {
       const baseComposition = compositionOwners.get('default')
       if (baseComposition === undefined) throw new Error('headless corpus has no default composition')
       const replaying = mode !== 'record'
-      const compositionPatch = join(composition.dir, replaying ? 'cordis.snapshot.yml' : 'cordis.yml')
+      const compositionPatch = join(composition.dir, replaying ? 'deepersonal.snapshot.yml' : 'deepersonal.yml')
       const patchSources = [
-        join(baseComposition.dir, 'cordis.yml'),
+        join(baseComposition.dir, 'deepersonal.yml'),
         ...composition === baseComposition && !replaying ? [] : [compositionPatch],
-        ...model === undefined ? [] : [join(baseComposition.dir, 'model.cordis.yml')],
-        ...existsSync(join(scenario.dir, 'runtime.cordis.yml')) ? [join(scenario.dir, 'runtime.cordis.yml')] : [],
+        ...model === undefined ? [] : [join(baseComposition.dir, 'model.deepersonal.yml')],
+        ...existsSync(join(scenario.dir, 'runtime.deepersonal.yml')) ? [join(scenario.dir, 'runtime.deepersonal.yml')] : [],
       ]
       const patchRoot = '.snapshot-patches'
       const patches = patchSources.map((source, index) => join(patchRoot, `${String(index)}-${basename(source)}`))
@@ -1429,7 +1429,7 @@ describe('headless recorded-session snapshots', () => {
           ...(scenario.manifest.workspace?.parent === 'outside-temp' ? { tempDirParent: outsideTempWorkspaceParent() } : {}),
           binScript: dshBin,
           sourceImport: 'tsx/esm',
-          configPath: join(baseComposition.dir, 'cordis.yml'),
+          configPath: join(baseComposition.dir, 'deepersonal.yml'),
           binArgs: [
             '--profile', 'headless',
             ...patches.flatMap(file => ['--patch', file]),
@@ -1477,7 +1477,7 @@ describe('headless recorded-session snapshots', () => {
             if (scenario.name === 'plugin-manager-mcp') {
               const profileDir = join(cwd, '.deepersonal/profiles/headless')
               await mkdir(profileDir, { recursive: true })
-              await copyFile(join(scenario.dir, 'profile.patch.yml'), join(profileDir, 'cordis.patch.yml'))
+              await copyFile(join(scenario.dir, 'profile.patch.yml'), join(profileDir, 'deepersonal.patch.yml'))
             }
             if (scenario.name === 'mcp-oauth-error' && mcpDemo !== undefined) {
               await mkdir(join(cwd, '.deepersonal'), { recursive: true })
@@ -1513,7 +1513,7 @@ describe('headless recorded-session snapshots', () => {
               expect(log).toContain('mcp__demo__ping')
               expect(log).toContain('pong')
               expect(mcpDemo.calls).toEqual(['ping'])
-              const saved = await readFile(join(cwd, '.deepersonal/profiles/headless/cordis.patch.yml'), 'utf8')
+              const saved = await readFile(join(cwd, '.deepersonal/profiles/headless/deepersonal.patch.yml'), 'utf8')
               expect(saved).toContain('id: demo')
               expect(saved).toContain('disabled: false')
             }

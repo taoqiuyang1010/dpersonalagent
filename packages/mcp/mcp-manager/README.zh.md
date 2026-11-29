@@ -33,7 +33,7 @@ kind: "package-reference"
 
 ### 最小配置
 
-一条 `cordis.yml` 行挂载管理器；其配置里的 `servers` 可选，将成为组合基层：
+一条 `deepersonal.yml` 行挂载管理器；其配置里的 `servers` 可选，将成为组合基层：
 
 ```yaml
 - id: mcp
@@ -49,7 +49,7 @@ kind: "package-reference"
           GITHUB_TOKEN: '${credential:GITHUB_TOKEN}'
 ```
 
-profile 的 `cordis.patch.yml` 会替换条目的完整 `servers` 映射。需要局部编辑并保留继承服务器时使用 Settings；完整替换则按以下方式指定管理器条目：
+profile 的 `deepersonal.patch.yml` 会替换条目的完整 `servers` 映射。需要局部编辑并保留继承服务器时使用 Settings；完整替换则按以下方式指定管理器条目：
 
 ```yaml
 - id: mcp
@@ -186,7 +186,7 @@ export function apply(ctx: Context): void {
 这些限制描述今天用本管理器做不到的事。它们是当前包约束，不是任务清单。
 
 - **OAuth 登录界面只随插件账号提供**——[`dsh-mcp-account`](../mcp-account/README.zh.md) 为向它注册的插件服务器在**插件**页面显示账号；其他服务器没有浏览器界面可以授权，因为授权只经由宿主上的调用方执行。
-- **只治理全局面**——agent preset 或静态 `cordis.yml` 行挂载的实例既不被列出也不受治理；静态实例只在受管条目试图复用其名字时以 `serverName` 冲突现身。
+- **只治理全局面**——agent preset 或静态 `deepersonal.yml` 行挂载的实例既不被列出也不受治理；静态实例只在受管条目试图复用其名字时以 `serverName` 冲突现身。
 - **重建存在工具空窗**——变更的条目先销毁再重挂，其工具会从模型工具集消失直到新实例完成初次同步；没有旧代继续服务到换代完成的交接。
 - **注册条目由其插件固定**——Settings 无法覆盖注册条目的预算；注册插件需要的可调参数放在它自己的配置中。
 - **探测输出有上限**——探测默认最多跟进 16 页列表、返回 512 个工具名，超出即报告截断；调用方可设置 `maxPages` 与 `maxToolNames`。

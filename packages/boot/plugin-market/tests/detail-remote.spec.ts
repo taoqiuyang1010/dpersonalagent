@@ -78,7 +78,7 @@ async function mount(options: { profile?: boolean; connection?: boolean } = {}) 
   await ctx.plugin(Manager)
   if (options.profile === true) {
     ctx.provide('profileContext', {
-      name: 'test', startedBundles: [], dir: join(home, 'profile'), patchPath: join(home, 'profile', 'cordis.patch.yml'),
+      name: 'test', startedBundles: [], dir: join(home, 'profile'), patchPath: join(home, 'profile', 'deepersonal.patch.yml'),
       installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
     })
   }

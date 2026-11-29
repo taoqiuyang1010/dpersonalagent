@@ -49,7 +49,7 @@ try {
   await mkdir(targetRoot, { recursive: true })
   await symlink(join(repo, 'apps/desktop/.desktop-build/targets', target, 'runtime'), join(targetRoot, 'runtime'),
     process.platform === 'win32' ? 'junction' : 'dir')
-  await writeFile(join(profile, 'cordis.patch.yml'), JSON.stringify([
+  await writeFile(join(profile, 'deepersonal.patch.yml'), JSON.stringify([
     { id: 'webserver', config: { host: '127.0.0.1', port: 0 } },
     { id: 'llm-deepseek', disabled: true }, { id: 'session-title-llm', disabled: true },
     { id: 'session-telemetry-otel', disabled: true },

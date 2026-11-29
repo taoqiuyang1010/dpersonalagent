@@ -235,7 +235,7 @@ export async function collectConfigSchemas(
       }
     }
 
-    await walk(entries, pathToFileURL(join(profile.dir, 'cordis.yml')).href, '')
+    await walk(entries, pathToFileURL(join(profile.dir, 'deepersonal.yml')).href, '')
     const targets = new Map<string, CollectedConfigEntry>()
     const indexTargets = (rows: readonly unknown[]): void => {
       for (const row of rows) {

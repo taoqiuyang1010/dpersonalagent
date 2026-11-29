@@ -1,2 +1,2 @@
-/** Experimental voice input composition; runtime rows live in cordis.patch.yml. */
+/** Experimental voice input composition; runtime rows live in deepersonal.patch.yml. */
 export {}

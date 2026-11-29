@@ -19,7 +19,7 @@ import { PROFILE_TEMPLATES } from '@deepersonal/official-bundles'
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const BUILT_BIN = join(REPO_ROOT, 'apps/cli/lib/bin.js')
 const OVERLAY = fileURLToPath(new URL(
-  './fixtures/github-webhook/cordis.yml',
+  './fixtures/github-webhook/deepersonal.yml',
   import.meta.url,
 ))
 const SECRET = 'github-webhook-real-e2e-secret'

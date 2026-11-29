@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/tools",
-  "description": "Tool registry and execution pipeline for the DeepSeek Harness",
+  "description": "Tool registry and execution pipeline for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

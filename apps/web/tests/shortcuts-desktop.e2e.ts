@@ -148,7 +148,7 @@ it.each([
           }
         })
         const defaults = { text: 14, code: 11, terminal: 13 }
-        const patchPath = join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+        const patchPath = join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml')
         const stepFontSizes = async (key: string, sizes: Awaited<ReturnType<typeof readFontSizes>>): Promise<void> => {
           const before = fontMutations.length
           const [response] = await Promise.all([

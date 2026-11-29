@@ -11,6 +11,6 @@ await ctx.plugin(Loader)
 await ctx.loader.create({
   name: '@deepersonal/cordis-plugin-include',
   config: {
-    path: './cordis.yml',
+    path: './deepersonal.yml',
   },
 })

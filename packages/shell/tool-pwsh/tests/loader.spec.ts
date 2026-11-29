@@ -24,7 +24,7 @@ const driver = fileURLToPath(new URL(
   import.meta.url,
 ))
 const configPath = fileURLToPath(new URL(
-  './fixtures/loader/cordis.yml',
+  './fixtures/loader/deepersonal.yml',
   import.meta.url,
 ))
 const repoTsconfig = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))

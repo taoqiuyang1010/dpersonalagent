@@ -120,7 +120,7 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
   it('updates an open Session menu from another window’s shortcut preferences and still renames the captured row', async () => {
     onTestFailed(() => saveFailureShot(page, 'context-menus-live-shortcuts'))
     const other = await page.context().newPage()
-    const key = 'dsh.keybindings.v1'
+    const key = 'deepersonal.keybindings.v1'
     const original = await page.evaluate(key => localStorage.getItem(key), key)
     try {
       await other.goto(scaffold.authenticatedUrl)

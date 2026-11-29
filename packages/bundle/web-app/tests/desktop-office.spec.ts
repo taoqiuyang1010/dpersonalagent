@@ -52,7 +52,7 @@ it('mounts the Office tools in the standard and PTC presets and omits it from th
   expect(office('standard')).toEqual(['@deepersonal/tool-office'])
   expect(office('ptc')).toEqual(['@deepersonal/tool-office'])
   expect(office('minimal')).toEqual([])
-  const host = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
+  const host = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../deepersonal.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).map(row => row.id)
   expect(host).not.toContain('tool-office')
 })
@@ -70,7 +70,7 @@ async function boot(profile: string, primaryRuntime: (root: string) => string | 
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   ctx.provide('profileContext', {
-    name: profile, dir: '/profile', patchPath: '/profile/cordis.patch.yml', installAnchor: join(root, 'package.json'),
+    name: profile, dir: '/profile', patchPath: '/profile/deepersonal.patch.yml', installAnchor: join(root, 'package.json'),
     cwd: workspace, home: '/home', startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
   })
   ctx.provide('dshHomePath', dshHomePath)
@@ -91,7 +91,7 @@ async function boot(profile: string, primaryRuntime: (root: string) => string | 
   const builtin: Record<string, string> = {
     'office-kit': 'cordis:officeKit', 'tool-office': 'cordis:toolOffice', 'workspace-dependencies': 'cordis:dependencies', 'skill-office': 'cordis:office',
   }
-  const hostRows = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
+  const hostRows = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../deepersonal.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).filter(row => ROWS.includes(row.id))
   const rows = [...hostRows.slice(0, 1), presetPlugins('standard').find(row => row.id === 'tool-office')!, ...hostRows.slice(1)]
   expect(rows.map(row => row.id)).toEqual(ROWS)

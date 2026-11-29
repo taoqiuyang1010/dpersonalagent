@@ -2,7 +2,7 @@
 
 [English](06-composition-and-hmr.md) | 中文
 
-到目前为止构建的每项能力都是插件，`cordis.yml` 则选择应用的插件树。本章会改变这种组合、热重载一个插件，并诊断始终无法加载的插件。
+到目前为止构建的每项能力都是插件，`deepersonal.yml` 则选择应用的插件树。本章会改变这种组合、热重载一个插件，并诊断始终无法加载的插件。
 
 ## Cordis 配置项不只有名称
 
@@ -24,7 +24,7 @@ Cordis 配置项除了 `name` 和 `config`，还接受其他元数据：
 
 卸载会释放 effect（[第 2 章](02-lifecycle-and-effects.zh.md)），加载则遵循依赖关系（[第 3 章](03-services.zh.md)），因此 HMR 可以先卸载、再加载，以替换正在运行的插件。`@deepersonal/hmr` 插件会监视文件，并在保存时执行这一过程。
 
-在 `tmp/cordis-tutorial` 中编写 `cordis.yml`：
+在 `tmp/cordis-tutorial` 中编写 `deepersonal.yml`：
 
 ```yaml
 - id: logger
@@ -56,7 +56,7 @@ hello from my first plugin
 hello from my EDITED plugin
 ```
 
-旧实例先卸载（其所有 effect 都会回卷），新代码随后加载，`apply` 再次运行。按 Ctrl-C 停止进程。编辑 `cordis.yml` 本身也会触发更新：loader 按 `id` 比较 Cordis 配置项，只挂载、卸载或重新配置发生变化的部分。这就是上述 Cordis 配置项显式携带 `id` 的原因：不带该字段的 Cordis 配置项在每次读取时都会获得一个新生成的 id，所以只要配置文件发生任何编辑，即使自身文本未变，它也会被视为先删除再添加并重新挂载。
+旧实例先卸载（其所有 effect 都会回卷），新代码随后加载，`apply` 再次运行。按 Ctrl-C 停止进程。编辑 `deepersonal.yml` 本身也会触发更新：loader 按 `id` 比较 Cordis 配置项，只挂载、卸载或重新配置发生变化的部分。这就是上述 Cordis 配置项显式携带 `id` 的原因：不带该字段的 Cordis 配置项在每次读取时都会获得一个新生成的 id，所以只要配置文件发生任何编辑，即使自身文本未变，它也会被视为先删除再添加并重新挂载。
 
 ## 诊断始终无法加载的插件
 

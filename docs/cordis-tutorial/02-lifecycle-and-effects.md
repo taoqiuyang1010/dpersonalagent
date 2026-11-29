@@ -42,7 +42,7 @@ export function apply(ctx: Context) {
 }
 ```
 
-Point `cordis.yml` at it:
+Point `deepersonal.yml` at it:
 
 ```yaml
 - name: './lifecycle.ts'

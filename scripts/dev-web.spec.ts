@@ -119,7 +119,7 @@ it('samples one local environment at startup without validating watcher outputs'
     writeClientBuildRecord(root, {
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: 'fffffff',
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.2',
     })
     await writeFile(join(root, 'packages/client/example/lib/client.js'), 'module.exports = { changed: true }\n')
@@ -147,7 +147,7 @@ it('discovers dsh.client packages with sibling roles', async () => {
     await mkdir(current, { recursive: true })
     await writeFile(join(current, 'package.json'), JSON.stringify({
       dsh: {
-        bundle: { patch: './cordis.patch.yml' },
+        bundle: { patch: './deepersonal.patch.yml' },
         client: { platform: 'web' },
         profile: { bundles: [] },
       },

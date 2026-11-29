@@ -471,10 +471,10 @@ describe('package payload constraints', () => {
   it('includes a declared profile patch without a package-name allowlist', () => {
     expect(expectedDshPackageFiles({
       name: '@deepersonal/private-profile',
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     })).toEqual([
       'lib/index.js',
-      'cordis.patch.yml',
+      'deepersonal.patch.yml',
       'lib/types/**/*.d.ts',
       'lib/types/**/*.d.ts.map',
       'lib/**/*.js.map',
@@ -482,10 +482,10 @@ describe('package payload constraints', () => {
     ])
     expect(expectedDshPackageFiles({
       name: '@deepersonal/private-profile',
-      dsh: { bundle: { patch: ['./cordis.patch.yml', './layers/web.patch.yml'] } },
+      dsh: { bundle: { patch: ['./deepersonal.patch.yml', './layers/web.patch.yml'] } },
     })).toEqual([
       'lib/index.js',
-      'cordis.patch.yml',
+      'deepersonal.patch.yml',
       'layers/web.patch.yml',
       'lib/types/**/*.d.ts',
       'lib/types/**/*.d.ts.map',

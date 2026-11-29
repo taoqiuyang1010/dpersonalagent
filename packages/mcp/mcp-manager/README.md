@@ -33,7 +33,7 @@ Choose the manager when the server set changes at runtime: a settings edit or a 
 
 ### Minimal configuration
 
-One `cordis.yml` row mounts the manager; `servers` in its config is optional and becomes the composition base layer:
+One `deepersonal.yml` row mounts the manager; `servers` in its config is optional and becomes the composition base layer:
 
 ```yaml
 - id: mcp
@@ -49,7 +49,7 @@ One `cordis.yml` row mounts the manager; `servers` in its config is optional and
           GITHUB_TOKEN: '${credential:GITHUB_TOKEN}'
 ```
 
-A profile’s `cordis.patch.yml` replaces the entry’s complete `servers` map. Use Settings for partial edits that retain inherited servers; a complete replacement targets the manager entry as follows:
+A profile’s `deepersonal.patch.yml` replaces the entry’s complete `servers` map. Use Settings for partial edits that retain inherited servers; a complete replacement targets the manager entry as follows:
 
 ```yaml
 - id: mcp
@@ -186,7 +186,7 @@ No direct invalidation; mounting, rebuilding, and unmounting instances changes t
 These limits describe what you cannot do with this manager today. They are current package constraints, not a task backlog.
 
 - **OAuth sign-in ships only for plugin accounts** — [`dsh-mcp-account`](../mcp-account/README.md) shows the **Plugins** page account for servers that plugins register with it; no browser surface authorizes any other server, because authorization runs only through Host callers.
-- **Global plane only** — instances mounted by agent presets or static `cordis.yml` rows are neither listed nor governed; a static instance shows up only as a `serverName` collision when a managed entry tries to reuse its name.
+- **Global plane only** — instances mounted by agent presets or static `deepersonal.yml` rows are neither listed nor governed; a static instance shows up only as a `serverName` collision when a managed entry tries to reuse its name.
 - **A rebuild has a tool gap** — a changed entry is disposed and remounted, so its tools disappear from the model's set until the new instance finishes its initial sync; there is no keep-serving-until-replacement handover.
 - **Registered entries are fixed by their plugin** — Settings cannot override a registered entry's budgets; the registering plugin exposes any tunable it needs in its own configuration.
 - **Probe output is capped** — a probe defaults to 16 listing pages and 512 tool names, reporting truncation beyond those limits; callers can set `maxPages` and `maxToolNames`.

@@ -32,7 +32,7 @@ export const inject: string[] = []
 
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
-  /** DeepSeek Harness home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
+  /** Deepersonal home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
   dshHome?: string
 }
 

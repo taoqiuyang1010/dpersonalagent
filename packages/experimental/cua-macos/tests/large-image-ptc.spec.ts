@@ -72,7 +72,7 @@ it.skipIf(process.platform === 'win32')('delivers a valid PNG larger than 4 MiB 
     sandbox: Sandbox, sandboxPolicy: SandboxPolicy, ptc: NodePtcRuntime,
     computerUse: ComputerUseRegistry, cua: NativeProvider, workingDirectory: WorkingDirectory,
   }
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   const configs: Record<string, object> = {
     attachments: { dshHome: join(root, 'home') }, workingDirectory: { defaultDirectory: root },
     fs: { cwd: root }, sandboxPolicy: { mode: 'danger-full-access', workspaceRoot: root }, cua: { agentPreset: false, helperPath, allowedApps: [{ 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'name': 'Fixture', 'executablePath': '/fixture/app' }] },

@@ -72,7 +72,7 @@ export async function verifySshTransport(argv: string[]): Promise<void> {
     await writeFile(join(bin, 'ssh'), `#!/bin/sh\nexec /usr/bin/ssh -F ${quote(sshConfig)} "$@"\n`)
     await chmod(join(bin, 'ssh'), 0o755)
     const workspace = '/home/dsh/workspace'
-    const config = join(temporary, 'cordis.yml')
+    const config = join(temporary, 'deepersonal.yml')
     await writeFile(config, artifactComposition({ id: 'ssh', name: '@deepersonal/ssh', config: {
       host: 'artifact', launch: { kind: 'executable' }, helper: '/opt/dsh-helper/dsh-ssh-helper',
       helperHash: await fileDigest(join(installed, 'dsh-ssh-helper')), workspace,

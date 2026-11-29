@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/spill-local",
-  "description": "Local-filesystem implementation of the DeepSeek Harness spill storage seam (private session-scoped files)",
+  "description": "Local-filesystem implementation of the Deepersonal spill storage seam (private session-scoped files)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

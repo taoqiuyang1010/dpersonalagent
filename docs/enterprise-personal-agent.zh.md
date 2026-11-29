@@ -2,7 +2,7 @@
 
 [English](enterprise-personal-agent.md) | 中文
 
-本文定义 DeepSeek Harness 企业发行版的目标架构：运行在每位用户机器上的 personal agent、Java 控制平面，以及用 Node.js 工具链构建的 Vue 管理后台。实现状态由包清单与新增它的拉取请求承载。
+本文定义 Deepersonal 企业发行版的目标架构：运行在每位用户机器上的 personal agent、Java 控制平面，以及用 Node.js 工具链构建的 Vue 管理后台。实现状态由包清单与新增它的拉取请求承载。
 
 设计保留"一切皆插件"的产品规则。客户端能力是由企业 bundle 挂载的 Cordis 插件，服务端对外提供可替换的 provider 接口，管理后台则是直接调用 Java API 的 Vue 3 单页应用。
 

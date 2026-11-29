@@ -37,7 +37,7 @@ kind: "package-bundle"
 <details>
 <summary>实现细节 — 点击展开</summary>
 
-[`cordis.patch.yml`](cordis.patch.yml) 插入 Host 组 `optional-persistent-terminals`，在全局工具层注册这些工具。其中 `optional-terminal-panel` 行在 Windows 上优先使用 `pwsh`、其次 `powershell`，其他平台使用执行环境的默认 shell。后续配置补丁可以按 id 覆盖其条目。[配置组合器](../../boot/app-boot/README.zh.md) 负责补丁顺序和错误处理。
+[`deepersonal.patch.yml`](deepersonal.patch.yml) 插入 Host 组 `optional-persistent-terminals`，在全局工具层注册这些工具。其中 `optional-terminal-panel` 行在 Windows 上优先使用 `pwsh`、其次 `powershell`，其他平台使用执行环境的默认 shell。后续配置补丁可以按 id 覆盖其条目。[配置组合器](../../boot/app-boot/README.zh.md) 负责补丁顺序和错误处理。
 
 </details>
 

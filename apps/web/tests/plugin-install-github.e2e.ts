@@ -35,7 +35,7 @@ it.each(['network', 'timeout'] as const)('offers a mirror after a GitHub %s, the
   if (address === null || typeof address === 'string') throw new Error('proxy did not bind a TCP port')
   const gitConfig = join(scratch, 'git.config')
   await writeFile(gitConfig, `[http "https://github.com/"]\n proxy = http://127.0.0.1:${String(address.port)}\n`)
-  const overlay = join(scratch, 'cordis.patch.yml')
+  const overlay = join(scratch, 'deepersonal.patch.yml')
   await writeFile(overlay, '- id: ui-plugin-manager\n  config: { registryProbeEnabled: false }\n')
   const scaffold = await launchWebScaffold({
     profile: { packages: [], packageManager: { command: process.execPath, args: [], env: { GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: '1' } } },
@@ -146,7 +146,7 @@ it("shows the failed check's Git run and complete log in the installation detail
   await writeFile(gitConfig, `[http "https://github.com/"]\n proxy = http://127.0.0.1:${String(address.port)}\n`)
   // Without a configured fallback registry the Host has no mirror to offer, so the failure keeps the
   // plain failed screen whose details name the check's own run.
-  const overlay = join(scratch, 'cordis.patch.yml')
+  const overlay = join(scratch, 'deepersonal.patch.yml')
   await writeFile(overlay, '- id: ui-plugin-manager\n  config: { registryProbeEnabled: false }\n- id: plugin-manager\n  config: { fallbackRegistries: [] }\n')
   const scaffold = await launchWebScaffold({
     profile: { packages: [], packageManager: { command: process.execPath, args: [], env: { GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: '1' } } },

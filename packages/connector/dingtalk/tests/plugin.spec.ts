@@ -55,7 +55,7 @@ describe('DingTalk plugin', () => {
     await mkdir(join(owned, 'dws-skills-0.0.1'), { recursive: true })
     const dir = join(home, 'profiles', 'web')
     const profile: ProfileContext = {
-      name: 'web', dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: dir, cwd: home, home,
+      name: 'web', dir, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: dir, cwd: home, home,
       startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
     }
     ctx.provide('profileContext', profile)

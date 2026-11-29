@@ -28,7 +28,7 @@ Web 的[发现标签页](../../../../packages/client/ui-plugin-market/README.zh.
 
 **把市场字段放在 `plugin-manager` 上。** 非 volatile 字段在 Web 编辑它时会重新挂载 `plugin-manager`，中断它拥有的包操作。即使使用 volatile 字段，独立服务也能保证市场配置永远不会到达 `plugin-manager`，代价是多一个包和服务。
 
-**只在 `cordis.yml` 中配置索引。** 大多数用户不编辑 `cordis.yml`，发现区对他们会一直为空。
+**只在 `deepersonal.yml` 中配置索引。** 大多数用户不编辑 `deepersonal.yml`，发现区对他们会一直为空。
 
 **在浏览器中获取索引。** CORS、Host 的代理配置，以及在不可信数据进入处进行校验，都支持由 Host 获取。
 

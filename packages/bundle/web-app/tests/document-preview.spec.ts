@@ -35,12 +35,12 @@ it('loads the shipped Office rows with separately patched settings and authorize
       await rm(outputDirectory, { recursive: true, force: true })
     }
   })
-  const configPath = join(directory, 'cordis.yml')
+  const configPath = join(directory, 'deepersonal.yml')
   const expectedRows = {
     'office-kit': '@deepersonal/office-kit',
     'ui-sidebar-documentpreview': '@deepersonal/client-ui-sidebar-documentpreview',
   }
-  const rows = loadOverlayPatches('web-office-test', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
+  const rows = loadOverlayPatches('web-office-test', fileURLToPath(new URL('../deepersonal.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).filter(row => row.id !== undefined && Object.hasOwn(expectedRows, row.id))
   expect(rows.map(row => [row.id, row.name])).toEqual(Object.entries(expectedRows))
   const providerConfig = { maxInputBytes: 4096, maxConcurrentConversions: 1, fontFallbacks: [['Missing Serif', 'Available Serif']], outputDirectory }

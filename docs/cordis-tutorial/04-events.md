@@ -126,7 +126,7 @@ export function apply(ctx: Context) {
 }
 ```
 
-Point `cordis.yml` at just this file and run:
+Point `deepersonal.yml` at just this file and run:
 
 ```
 HELLO
@@ -139,6 +139,6 @@ The discipline that follows: **a waterfall listener that only observes or annota
 
 The harness uses waterfalls for decisions that cooperating plugins may wrap or answer: [`agent/pre-step`](../subsystems/core.md#agentpre-step--waterfall) lets a plugin reject a proposed step or replace its input, and [`approval/request`](../subsystems/approval.md#approvalrequest--waterfall) lets a policy answer instead of the user.
 
-Next: [Configuration](05-config.md) — plugin options from `cordis.yml`.
+Next: [Configuration](05-config.md) — plugin options from `deepersonal.yml`.
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

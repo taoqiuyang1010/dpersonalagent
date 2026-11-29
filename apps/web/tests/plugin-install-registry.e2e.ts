@@ -18,7 +18,7 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
   onTestFinished(() => rm(scratch, { recursive: true, force: true }))
   const requestLog = join(scratch, 'registry-pings.jsonl')
   await writeFile(requestLog, '')
-  const overlay = join(scratch, 'cordis.patch.yml')
+  const overlay = join(scratch, 'deepersonal.patch.yml')
   const fixture = new URL('./fixtures/registry-ping.mjs', import.meta.url).href
   await writeFile(overlay, `- id: plugin-manager\n  config: ${JSON.stringify({ pnpmCommand: process.execPath })}\n`
     + `- insert:\n    - id: registry-ping-fixture\n      name: ${JSON.stringify(fixture)}\n      config: ${JSON.stringify({ winner, requestLog })}\n`
@@ -41,7 +41,7 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
           console.log(JSON.stringify({ error: { code: 'ERR_PNPM_META_FETCH_FAIL', message: 'GET https://registry.npmjs.org/mirrored-package: request timed out (ETIMEDOUT)' } }));
           process.exitCode = 1;
         } else {
-          console.log(JSON.stringify({ name: 'mirrored-package', version: '2.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }));
+          console.log(JSON.stringify({ name: 'mirrored-package', version: '2.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }));
         }
       `)
       await writeFile(join(profile, 'add'), `
@@ -54,8 +54,8 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
           return;
         }
         fs.mkdirSync('node_modules/mirrored-package', { recursive: true });
-        fs.writeFileSync('node_modules/mirrored-package/package.json', JSON.stringify({ name: 'mirrored-package', version: '2.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }));
-        fs.writeFileSync('node_modules/mirrored-package/cordis.patch.yml', '[]\\n');
+        fs.writeFileSync('node_modules/mirrored-package/package.json', JSON.stringify({ name: 'mirrored-package', version: '2.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }));
+        fs.writeFileSync('node_modules/mirrored-package/deepersonal.patch.yml', '[]\\n');
         fs.writeFileSync('package.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('package.json', 'utf8')), dependencies: { 'mirrored-package': '2.0.0' } }));
         console.log('Installed from ' + (process.argv.find(arg => arg.startsWith('--registry=')) ?? 'the registry pnpm names'));
         });

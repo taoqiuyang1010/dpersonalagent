@@ -9,9 +9,9 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "files": ["index.js", "client.js", "deepersonal.patch.yml", "locale/*.json", "docs", "icon.svg"],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": { "patch": "./deepersonal.patch.yml" },
     "client": {
       "platform": "web",
       "immediately": true,

@@ -172,7 +172,7 @@ export interface Scenario {
   /**
    * Alternate live profile patch (absolute) this scenario boots instead of
    * {@link AgentUnderTest.configPath}. Its basename must still end in
-   * `cordis.yml` so the launcher finds the replay sibling. A scenario whose
+   * `deepersonal.yml` so the launcher finds the replay sibling. A scenario whose
    * patch changes the composed header also needs its own
    * {@link headerClass}.
    */
@@ -1343,7 +1343,7 @@ export function defineAcpSnapshotSuite(options: SnapshotSuiteOptions): void {
           ...scenario.prepareWorkspace !== undefined ? { prepareWorkspace: scenario.prepareWorkspace } : {},
           ...scenario.workspaceParent !== undefined ? { workspaceParent: scenario.workspaceParent } : {},
           // A scenario passes its live profile patch; the launcher derives
-          // the sibling `*cordis.snapshot.yml` for replay.
+          // the sibling `*deepersonal.snapshot.yml` for replay.
           ...scenario.configPath !== undefined ? { configPath: scenario.configPath } : {},
         })
 

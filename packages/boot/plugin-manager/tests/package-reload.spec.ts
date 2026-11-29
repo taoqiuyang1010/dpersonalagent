@@ -35,9 +35,9 @@ function writeBundle(dir: string, version: number): void {
   mkdirSync(pluginDir, { recursive: true })
   writeFileSync(join(bundleDir, 'package.json'), JSON.stringify({
     name: 'addon', version: `${version}.0.0`, type: 'module',
-    dependencies: { 'addon-plugin': `${version}.0.0` }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+    dependencies: { 'addon-plugin': `${version}.0.0` }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
-  writeFileSync(join(bundleDir, 'cordis.patch.yml'), JSON.stringify([{ insert: [{ id: 'addon', name: 'addon-plugin' }] }]))
+  writeFileSync(join(bundleDir, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [{ id: 'addon', name: 'addon-plugin' }] }]))
   writeFileSync(join(pluginDir, 'package.json'), JSON.stringify({
     name: 'addon-plugin', version: `${version}.0.0`, type: 'module', exports: './plugin.mjs',
   }))
@@ -73,9 +73,9 @@ function installOtherBundle(dir: string, shared = false): void {
   mkdirSync(bundleDir, { recursive: true })
   writeFileSync(join(bundleDir, 'package.json'), JSON.stringify({
     name: 'other', version: '1.0.0', dependencies: shared ? { 'addon-plugin': '1.0.0' } : {},
-    dsh: { bundle: { patch: './cordis.patch.yml' } },
+    dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
-  writeFileSync(join(bundleDir, 'cordis.patch.yml'), '[]\n')
+  writeFileSync(join(bundleDir, 'deepersonal.patch.yml'), '[]\n')
   const manifest = readProfileManifest('test', dir)
   manifest.dependencies = { ...manifest.dependencies, other: '1.0.0' }
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
@@ -92,13 +92,13 @@ async function fixture(options: { live?: boolean; installed?: boolean; enabled?:
   const installAnchor = join(home, 'package.json')
   writeFileSync(installAnchor, '{"name":"installation","dependencies":{}}\n')
   initProfile(dir, options.installed === true && options.enabled !== false ? ['core', 'addon'] : ['core'])
-  writeFileSync(join(dir, 'cordis.yml'), '[]\n')
+  writeFileSync(join(dir, 'deepersonal.yml'), '[]\n')
   const core = join(dir, 'node_modules', 'core')
   mkdirSync(core, { recursive: true })
   writeFileSync(join(core, 'package.json'), JSON.stringify({
-    name: 'core', version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'core', version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
-  writeFileSync(join(core, 'cordis.patch.yml'), JSON.stringify([{ insert: [
+  writeFileSync(join(core, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [
     { id: 'manager', name: 'cordis:manager' },
     { id: 'sibling', name: './sibling.mjs' },
   ] }]))
@@ -122,12 +122,12 @@ export function apply(ctx) {
   }
   const loaded = loadProfileDirectory('test', dir, installAnchor)
   const profile: ProfileContext = {
-    name: 'test', dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor, cwd: home, home,
+    name: 'test', dir, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor, cwd: home, home,
     startedBundles: loaded.layers.map(layer => layer.packageName), overlayPaths: [], telemetryDisabledEnv: undefined,
   }
   const resolution = await createRuntimeResolution({ installAnchor, profile: loaded, home })
   const trace: string[] = []
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), async (host) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), async (host) => {
     owner = host
     host.provide('profileContext', profile)
     host.provide('appReady', { onReady(listener) { listener(); return () => {} } })

@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The base profile bundle gains the row `upstream-skills` (`@deepersonal/upstream-skills`), a Host Service that injects `skills`. A composition that keeps the `skill` row is not affected. A `cordis.yml`, patch, or overlay that disables the `skill` row and leaves `upstream-skills` enabled keeps the new row pending, and every boot prints two more lines on stderr:
+The base profile bundle gains the row `upstream-skills` (`@deepersonal/upstream-skills`), a Host Service that injects `skills`. A composition that keeps the `skill` row is not affected. A `deepersonal.yml`, patch, or overlay that disables the `skill` row and leaves `upstream-skills` enabled keeps the new row pending, and every boot prints two more lines on stderr:
 
 ```text
 dsh: warning: 1 entry did not activate
@@ -20,7 +20,7 @@ A composition that already reports entries that did not activate counts one more
 
 ## Migration
 
-1. In each `cordis.yml`, patch, or overlay that disables the `skill` row, disable the new row next to it:
+1. In each `deepersonal.yml`, patch, or overlay that disables the `skill` row, disable the new row next to it:
 
    ```yaml
    - id: upstream-skills

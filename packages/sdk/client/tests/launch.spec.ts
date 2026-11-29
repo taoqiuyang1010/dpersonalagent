@@ -43,7 +43,7 @@ describe('SDK dsh launch resolution', () => {
       : [
         '--import', import.meta.resolve('tsx/esm'), resolve(bin, '..', '..', 'src/bin.ts'),
         '--profile', 'sdk',
-        '--patch', resolve(bin, '..', '..', 'src/sdk-source.cordis.patch.yml'),
+        '--patch', resolve(bin, '..', '..', 'src/sdk-source.deepersonal.patch.yml'),
       ])
     expect(launch.initializeTimeoutMs).toBe(DEFAULT_INITIALIZE_TIMEOUT_MS)
     expect(launch.description).toBe('dsh profile "sdk"')
@@ -86,7 +86,7 @@ describe('SDK dsh launch resolution', () => {
   it('falls back to the same package source entry through an absolute tsx loader', () => {
     const pair = manifestPair({ version: '1.0.0', bin: 'lib/bin.js' }, { version: '1.0.0' })
     const sourceBin = join(pair.root, 'src/bin.ts')
-    const sourcePatch = join(pair.root, 'src/sdk-source.cordis.patch.yml')
+    const sourcePatch = join(pair.root, 'src/sdk-source.deepersonal.patch.yml')
     const sourceTsconfig = join(pair.root, 'tsconfig.json')
     mkdirSync(join(pair.root, 'src'))
     writeFileSync(sourceBin, '')
@@ -123,7 +123,7 @@ describe('SDK dsh launch resolution', () => {
   it.each([0, 1, 2])('fails loud when a source launch is missing required file set %s', (presentCount) => {
     const pair = manifestPair({ version: '1.0.0', bin: 'lib/bin.js' }, { version: '1.0.0' })
     mkdirSync(join(pair.root, 'src'))
-    const sourceFiles = ['src/bin.ts', 'src/sdk-source.cordis.patch.yml', 'tsconfig.json']
+    const sourceFiles = ['src/bin.ts', 'src/sdk-source.deepersonal.patch.yml', 'tsconfig.json']
     for (const source of sourceFiles.slice(0, presentCount)) writeFileSync(join(pair.root, source), '')
     expect(() => resolveDshNodeLaunchFromManifests(pair.deepersonalUrl, pair.clientUrl, 'file:///tsx-loader.mjs'))
       .toThrow('is missing its built executable')

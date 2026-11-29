@@ -1,0 +1,45 @@
+# Keyless replay counterpart of agent-instructions.deepersonal.yml: apply the
+# scenario values and model swap to the ACP profile.
+- id: llm-deepseek
+  name: '@deepersonal/llm-deepseek-api-key'
+  disabled: true
+
+- id: agent-default-model
+  name: '@deepersonal/agent-default-model'
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-flash
+
+- id: session-persistence-jsonl
+  name: '@deepersonal/session-persistence-jsonl'
+  config:
+    root: !!js dshHomePath('sessions')
+    compression: none
+
+- id: agent-instructions
+  name: '@deepersonal/agent-instructions'
+  config:
+    maxBytes: 65536
+    projectRootMarkers:
+      - .deepersonal-project
+
+- id: system-prompt
+  name: '@deepersonal/system-prompt'
+  config:
+    personaPrefix: |
+      You are a coding assistant powered by the {{model}} model.
+
+      Verify your work by running the code or tests. Keep answers brief and factual.
+
+- insert:
+    - id: llm-replay
+      name: '@deepersonal/llm-replay'
+      config:
+        providers:
+          - id: deepseek-official
+            name: DeepSeek
+            models:
+              - id: deepseek-v4-flash
+              - id: deepseek-v4-pro
+    - id: workspace-context-compaction
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/workspace-context-compaction.ts'

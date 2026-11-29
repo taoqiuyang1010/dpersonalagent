@@ -1,4 +1,4 @@
-You are an AI agent powered by DeepSeek Harness.
+You are an AI agent powered by Deepersonal.
 
 You are a coding assistant powered by the deepseek-v4-flash model.
 
@@ -155,7 +155,7 @@ interface ToolArgsMap {
   cua_run_code: {
     /** The TypeScript program to execute, following this tool's execution instructions. */
     code: string;
-    /** Clear, concise description of what this program does in active voice, 5-10 words (shown in the UI). Examples: "Count TODO markers across packages"; "Read failing test and its fixture"; "Rename config key in every cordis.yml". */
+    /** Clear, concise description of what this program does in active voice, 5-10 words (shown in the UI). Examples: "Count TODO markers across packages"; "Read failing test and its fixture"; "Rename config key in every deepersonal.yml". */
     description: string;
     /** Positive elapsed-time budget in milliseconds, including nested tool and approval waits. Default 120000; capped at 600000. Zero does not disable the deadline. */
     timeoutMs?: number;

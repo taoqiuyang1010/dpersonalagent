@@ -185,7 +185,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
 
   /** Forget a dragged transcript width, so the next resize publishes the default again. */
   function forgetWidth(): Promise<void> {
-    return page.evaluate(() => { localStorage.removeItem('dsh.conversation.contentWidth') })
+    return page.evaluate(() => { localStorage.removeItem('deepersonal.conversation.contentWidth') })
   }
 
   beforeAll(async () => {
@@ -280,7 +280,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await openSession()
     const toggle = page.locator('[data-session-panel-toggle]')
     // A stored width holds the column at 880px in these frames, so the boundary is 880 + 32 + 348.
-    await page.evaluate(() => { localStorage.setItem('dsh.conversation.contentWidth', '880') })
+    await page.evaluate(() => { localStorage.setItem('deepersonal.conversation.contentWidth', '880') })
     onTestFinished(forgetWidth)
 
     // The narrowest frame that makes room leaves the column its 32px side inset at the start edge.
@@ -335,7 +335,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       await page.mouse.down()
       await page.mouse.move(x + dx, 400)
       await page.mouse.up()
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('dsh.conversation.contentWidth'))).toBe(stored)
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('deepersonal.conversation.contentWidth'))).toBe(stored)
     }
     const beside = { presentation: 'docked', panel: { width: 300, clear: 40, edge: 8 } }
 
@@ -509,7 +509,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     const order = (): Promise<(string | null)[]> => panel.evaluate(element => [...element.querySelectorAll('[data-session-panel-section]')]
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.getAttribute('data-session-panel-section')))
     const stored = async (): Promise<unknown> =>
-      JSON.parse(await page.evaluate(() => localStorage.getItem('dsh.sessionPanel.sectionOrder')) ?? 'null')
+      JSON.parse(await page.evaluate(() => localStorage.getItem('deepersonal.sessionPanel.sectionOrder')) ?? 'null')
     const registered = ['environment', 'subagents', 'background-jobs']
     await expect.poll(order, { timeout: 20_000 }).toEqual(registered)
 

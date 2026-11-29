@@ -227,7 +227,7 @@ describe('packed archives', () => {
     const staging = join(destination, 'staging')
     mkdirSync(join(staging, 'package'), { recursive: true })
     writeFileSync(join(staging, 'package', 'package.json'), JSON.stringify({
-      name: '@scope/pkg', version: '1.0.0', main: 'lib/index.js', dsh: { bundle: { patch: 'cordis.patch.yml' } },
+      name: '@scope/pkg', version: '1.0.0', main: 'lib/index.js', dsh: { bundle: { patch: 'deepersonal.patch.yml' } },
     }))
     capture('tar', ['-czf', join(destination, 'scope-pkg-1.0.0.tgz'), '-C', staging, 'package'])
     const member = workspacePackage('@scope/pkg', { version: '1.0.0' })
@@ -241,13 +241,13 @@ describe('packed archives', () => {
   it('rejects a bundle whose patch is missing from its archive', () => {
     const destination = temporaryDirectory('dsh-local-registry-patch-')
     const { member, entry } = packFixture({
-      destination, name: '@scope/bundle', version: '1.0.0', source: 'export default 1\n', patch: 'cordis.patch.yml',
+      destination, name: '@scope/bundle', version: '1.0.0', source: 'export default 1\n', patch: 'deepersonal.patch.yml',
     })
     const archive = join(destination, 'scope-bundle-1.0.0.tgz')
     const stripped = join(destination, 'stripped')
     mkdirSync(join(stripped, 'package'), { recursive: true })
     writeFileSync(join(stripped, 'package', 'package.json'), JSON.stringify({
-      name: '@scope/bundle', version: '1.0.0', main: 'lib/index.js', dsh: { bundle: { patch: 'cordis.patch.yml' } },
+      name: '@scope/bundle', version: '1.0.0', main: 'lib/index.js', dsh: { bundle: { patch: 'deepersonal.patch.yml' } },
     }))
     mkdirSync(join(stripped, 'package', 'lib'), { recursive: true })
     writeFileSync(join(stripped, 'package', 'lib', 'index.js'), 'export default 1\n')

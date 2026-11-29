@@ -1,5 +1,5 @@
 /**
- * REAL-composition coverage: a test-only cordis.yml booted through the
+ * REAL-composition coverage: a test-only deepersonal.yml booted through the
  * vendored Loader mounts the webserver row plus the adaptive chooser over a
  * context providing the Connection trust policy, and the assertions observe
  * the durable outcome — which backend and surface entries the chooser mounted
@@ -102,7 +102,7 @@ afterEach(async () => {
 })
 
 /**
- * Write a two-row cordis.yml (webserver + chooser) over a context that
+ * Write a two-row deepersonal.yml (webserver + chooser) over a context that
  * provides the Connection trust policy, then boot it through the real Loader.
  */
 async function loadComposition(
@@ -110,7 +110,7 @@ async function loadComposition(
   options: { failSurface?: boolean; launchEnvironment?: LaunchEnvironmentSnapshot; remoteAuthorities?: boolean } = {},
 ): Promise<{ ctx: Context; configPath: string }> {
   root = await mkdtemp(join(tmpdir(), 'dsh-directory-picker-auto-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/host-webserver'",
     '  config:',
@@ -157,7 +157,7 @@ function entryNames(ctx: Context): string[] {
   return [...ctx.loader.entries()].map(entry => entry.options.name)
 }
 
-/** The Include tree that backs the booted `cordis.yml` file. */
+/** The Include tree that backs the booted `deepersonal.yml` file. */
 function includeTree(ctx: Context): Include {
   const include = [...ctx.loader.entries()]
     .find(entry => entry.options.name === 'cordis:include')?.subtree as Include | undefined

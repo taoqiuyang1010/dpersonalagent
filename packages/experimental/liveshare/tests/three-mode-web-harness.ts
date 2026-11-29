@@ -400,7 +400,7 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
       profile: { bundles: ['@deepersonal/base', '@deepersonal/web-app', ...extraBundles] },
     },
   }, undefined, 2) + '\n')
-  if (options.existingCwd === undefined) await writeFile(join(profileDir, 'cordis.patch.yml'), [
+  if (options.existingCwd === undefined) await writeFile(join(profileDir, 'deepersonal.patch.yml'), [
     '- id: llm-deepseek',
     '  disabled: true',
     '- id: session-persistence-jsonl',

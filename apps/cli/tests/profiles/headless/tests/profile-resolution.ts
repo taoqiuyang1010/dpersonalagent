@@ -76,8 +76,8 @@ export function testProfileResolution(mode: ExampleMode): void {
       const exports = { import: './index.mjs', require: './index.cjs' }
       await writePackage(bundleDir, {
         name: bundleName, version: '1.0.0', dependencies: { [bridgeName]: '*' },
-        dsh: { bundle: { patch: './cordis.patch.yml' } },
-      }, { 'cordis.patch.yml': '[]' })
+        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+      }, { 'deepersonal.patch.yml': '[]' })
       await writePackage(bridgeDir, {
         name: bridgeName, version: '1.0.0', exports, dependencies: { [leafName]: '*' },
       }, {
@@ -223,7 +223,7 @@ export function testProfileResolution(mode: ExampleMode): void {
           "  }), 'profile resolution probe')",
           '}',
         ].join('\n'),
-        'cordis.patch.yml': JSON.stringify([
+        'deepersonal.patch.yml': JSON.stringify([
           { id: 'headless-startup', disabled: true },
           { id: 'sandbox-policy', inject: [], config: { mode: process.env.DEEPERSONAL_PERMISSION_MODE ?? 'workspace-write' } },
           { id: 'headless-runner', disabled: true },

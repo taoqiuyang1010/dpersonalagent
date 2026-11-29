@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/llm-retry",
-  "description": "Provider-routed LLM request retry policy for the DeepSeek Harness",
+  "description": "Provider-routed LLM request retry policy for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

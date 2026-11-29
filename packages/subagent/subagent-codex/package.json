@@ -21,13 +21,13 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./cordis.patch.yml": "./cordis.patch.yml"
+    "./deepersonal.patch.yml": "./deepersonal.patch.yml"
   },
   "files": [
     "icon.svg",
     "locale/*.json",
     "lib/index.js",
-    "cordis.patch.yml",
+    "deepersonal.patch.yml",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
@@ -36,7 +36,7 @@
   "license": "MIT",
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./deepersonal.patch.yml"
     }
   },
   "peerDependencies": {

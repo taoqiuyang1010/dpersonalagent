@@ -1099,7 +1099,7 @@ describe('compat switches', () => {
     })).toThrow(/compat "supportsDeveloperRole" with no value/)
   })
 
-  it('refuses a compat key whose value is undefined, as a cordis.yml entry can write', () => {
+  it('refuses a compat key whose value is undefined, as a deepersonal.yml entry can write', () => {
     // `!!js undefined` reaches the same state as a YAML bare key, and
     // schemastery keeps the key either way, so both are refused together.
     expect(() => resolveProfiles({

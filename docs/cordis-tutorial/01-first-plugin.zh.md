@@ -22,7 +22,7 @@ export function apply(ctx: Context) {
 
 ## 组合应用
 
-本教程的启动器通过配置组装应用。创建 `cordis.yml`：
+本教程的启动器通过配置组装应用。创建 `deepersonal.yml`：
 
 ```yaml
 - name: './hello.ts'
@@ -45,10 +45,10 @@ hello from my first plugin
 当没有任何内容继续运行时，进程会自行退出。具体过程如下：
 
 1. 启动器创建根 `Context`，并挂载 **Loader** 插件。
-2. Loader 读取 `cordis.yml`，解析 `./hello.ts`，然后将其作为子插件挂载。
+2. Loader 读取 `deepersonal.yml`，解析 `./hello.ts`，然后将其作为子插件挂载。
 3. Cordis 调用你的 `apply(ctx)`。
 
-你的文件中没有框架启动代码：插件描述自己的贡献，`cordis.yml` 则组合应用。例如，[`dsh` base](../../packages/bundle/base/cordis.patch.yml) 就是一份更长的插件组合，由部署 overlay 对它进行修补。
+你的文件中没有框架启动代码：插件描述自己的贡献，`deepersonal.yml` 则组合应用。例如，[`dsh` base](../../packages/bundle/base/deepersonal.patch.yml) 就是一份更长的插件组合，由部署 overlay 对它进行修补。
 
 ## 其他两种插件形态
 

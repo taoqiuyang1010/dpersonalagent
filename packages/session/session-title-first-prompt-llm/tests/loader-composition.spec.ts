@@ -43,7 +43,7 @@ afterEach(async () => {
 /**
  * Boot the title service and the first-prompt provider through the Loader.
  * @param providerConfig - the provider's config lines after its target fields.
- * @param entries - complete further `cordis.yml` entries, as lines.
+ * @param entries - complete further `deepersonal.yml` entries, as lines.
  * @param entryModules - the modules those entries import.
  * @returns the composed context.
  */
@@ -53,7 +53,7 @@ async function loadComposition(
   entryModules: ReadonlyMap<string, unknown> = new Map(),
 ): Promise<Context> {
   root = await mkdtemp(join(tmpdir(), 'dsh-title-loader-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/llm'",
     "- name: '@deepersonal/session'",

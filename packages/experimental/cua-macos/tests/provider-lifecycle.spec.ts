@@ -1033,11 +1033,11 @@ async function permissionProfile(allowedApps: Array<{ id: string; name: string; 
   await mkdir(bundle, { recursive: true })
   await writeFile(join(home, 'package.json'), '{"name":"test-installation"}\n')
   await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'permission-fixture-bundle', version: '1.0.0',
-    dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
-  await writeFile(join(bundle, 'cordis.patch.yml'), JSON.stringify([{ insert: [{ id: 'cua', name: 'cordis:cua', config: { ...config, allowedApps } }] }]))
-  await writeFile(join(dir, 'cordis.yml'), '[]\n')
+    dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+  await writeFile(join(bundle, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [{ id: 'cua', name: 'cordis:cua', config: { ...config, allowedApps } }] }]))
+  await writeFile(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = { name: 'test', startedBundles: ['permission-fixture-bundle'], dir,
-    patchPath: join(dir, 'cordis.patch.yml'), installAnchor: join(home, 'package.json'), cwd: home, home,
+    patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: join(home, 'package.json'), cwd: home, home,
     overlayPaths: [], telemetryDisabledEnv: undefined }
   f.ctx.baseUrl = pathToFileURL(home).href + '/'
   f.ctx.provide('profileContext', profile)
@@ -1048,7 +1048,7 @@ async function permissionProfile(allowedApps: Array<{ id: string; name: string; 
   await f.ctx.plugin(Storage)
   await f.ctx.plugin(StorageJson, { root: join(home, 'storages') })
   await f.ctx.plugin(StorageDomain, { backend: 'json' })
-  await mountRootInclude(f.ctx, join(dir, 'cordis.yml'), readProfilePatches('test', profile))
+  await mountRootInclude(f.ctx, join(dir, 'deepersonal.yml'), readProfilePatches('test', profile))
   await f.ctx.loader.await()
   native.request.mockImplementation(async (method: string) => method === 'applicationIcons' ? {}
     : { platform: 'darwin' as const, accessibility: true, screenRecording: true, helper: { pid: 2 }, parent: { pid: 1 } })

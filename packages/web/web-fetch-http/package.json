@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/web-fetch-http",
-  "description": "Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web)",
+  "description": "Anonymous HTTP(S) fetch provider for the Deepersonal web capability seam (ctx.web)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

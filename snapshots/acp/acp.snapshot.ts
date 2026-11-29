@@ -39,7 +39,7 @@ const controllerCases: readonly {
   {
     name: 'image-compaction',
     hasModelTurn: true,
-    configPath: join(corpusDir, 'image-compaction', 'cordis.yml'),
+    configPath: join(corpusDir, 'image-compaction', 'deepersonal.yml'),
   },
 ] as const
 
@@ -83,7 +83,7 @@ const scenarios: Scenario[] = controllerCases.map((controller) => {
 defineAcpSnapshotSuite({
   agent: {
     binScript: fileURLToPath(new URL('../../apps/cli/src/bin.ts', import.meta.url)),
-    configPath: fileURLToPath(new URL('./escalation-approved/cordis.yml', import.meta.url)),
+    configPath: fileURLToPath(new URL('./escalation-approved/deepersonal.yml', import.meta.url)),
     profile: 'acp',
     tsconfigPath: fileURLToPath(new URL('../../tsconfig.json', import.meta.url)),
   },

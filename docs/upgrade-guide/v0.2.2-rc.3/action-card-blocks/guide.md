@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The experimental Personalized recommendations bundle offered its cards through the `propose_action` tool. The model now ends its final answer with a fenced `action-card` block holding the same `action`, `title`, `brief` and `details`, and `@deepersonal/action-cards` reads the card from the logged answer. The tool is no longer declared, and the service has no `queuedMessageLimit` configuration field: a value left under `id: action-cards` in a profile's `cordis.patch.yml` is ignored.
+The experimental Personalized recommendations bundle offered its cards through the `propose_action` tool. The model now ends its final answer with a fenced `action-card` block holding the same `action`, `title`, `brief` and `details`, and `@deepersonal/action-cards` reads the card from the logged answer. The tool is no longer declared, and the service has no `queuedMessageLimit` configuration field: a value left under `id: action-cards` in a profile's `deepersonal.patch.yml` is ignored.
 
 For plugins that register a card kind or call the service:
 
@@ -21,7 +21,7 @@ Sessions recorded with `propose_action` no longer show those cards: the calls ap
 
 ## Migration
 
-1. Remove `queuedMessageLimit` from the `id: action-cards` entry of the profile's `cordis.patch.yml`, and remove the entry when nothing else remains in it.
+1. Remove `queuedMessageLimit` from the `id: action-cards` entry of the profile's `deepersonal.patch.yml`, and remove the entry when nothing else remains in it.
 2. In a plugin that registers a card kind, drop `skill` and `invitation` from `ctx.actionCards.register()`, and change its skill to ask for one `action-card` block at the end of the final answer, with the invitation sentence before it, as [`official-plugins.md`](../../../../packages/extensions/plugin-recommendations/skills/official-plugins.md) does.
 3. Rename `callId` to `cardId` where the plugin reads proposals or decisions, records decisions or calls `act()`.
 4. Ask a question that a kind's skill answers with a card; the migration works when the card appears below the answer and the process area shows no `propose_action` call.

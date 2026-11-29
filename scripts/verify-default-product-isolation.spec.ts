@@ -15,7 +15,7 @@ const core = '@deepersonal/core'
 const base = '@deepersonal/base'
 const profile = 'packages/util/official-bundles/src/bundles.ts'
 const preset = 'packages/bundle/web-app/presets/standard.patch.yml'
-const patch = 'packages/bundle/base/cordis.patch.yml'
+const patch = 'packages/bundle/base/deepersonal.patch.yml'
 
 function manifest(root: string, path: string, fields: Record<string, unknown>): void {
   const existing = JSON.parse(readFileSync(join(root, path), 'utf8')) as Record<string, unknown>
@@ -23,7 +23,7 @@ function manifest(root: string, path: string, fields: Record<string, unknown>): 
 }
 
 function fixture(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh.default-isolation-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal.default-isolation-'))
   roots.push(root)
   write(root, 'apps/cli/package.json', { name: '@deepersonal/app', dependencies: { [core]: 'workspace:^' } })
   write(root, 'apps/cli/src/bin.ts', 'export {}\n')
@@ -33,7 +33,7 @@ function fixture(): string {
   write(root, 'python/sdk-runtime/package.json', { name: '@deepersonal/python-runtime' })
   write(root, 'packages/core/core/package.json', { name: core })
   write(root, 'packages/core/core/src/index.ts', 'export {}\n')
-  write(root, 'packages/bundle/base/package.json', { name: base, dsh: { bundle: { patch: './cordis.patch.yml' } } })
+  write(root, 'packages/bundle/base/package.json', { name: base, dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
   write(root, patch, [{ insert: [{ name: core }] }])
   write(root, preset, [{ insert: [{ name: '@deepersonal/agent-preset', config: { id: 'standard', plugins: [{ name: core }] } }] }])
   write(root, 'packages/preset/agent-preset/package.json', { name: '@deepersonal/agent-preset' })
@@ -100,7 +100,7 @@ describe('default product isolation', () => {
     manifest(root, 'apps/cli/package.json', { devDependencies: { [experimental]: 'workspace:^' } })
     write(root, 'apps/cli/src/bin.ts', `import type { Options } from '${experimental}'\nexport type { Options }\n`)
     write(root, 'apps/web/src/preview.ts', `import '${experimental}'\n`)
-    write(root, 'packages/experimental/prototype/cordis.patch.yml', [{ name: experimental }])
+    write(root, 'packages/experimental/prototype/deepersonal.patch.yml', [{ name: experimental }])
 
     expect(verifyDefaultProductIsolation(root)).toMatchObject({ failures: [], packageCount: 6, configCount: 2 })
   })
@@ -119,9 +119,9 @@ describe('default product isolation', () => {
     write(root, 'packages/experimental/layer/package.json', {
       name: layer, ...legacy ? { icon: './icon.svg' } : {},
       exports: { ...legacy ? {} : { './icon': './icon.svg' }, './locale/*.json': './locale/*.json' },
-      dependencies: { [experimental]: 'workspace:^' }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dependencies: { [experimental]: 'workspace:^' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     })
-    write(root, 'packages/experimental/layer/cordis.patch.yml', [{ insert: [{ name: experimental }] }])
+    write(root, 'packages/experimental/layer/deepersonal.patch.yml', [{ insert: [{ name: experimental }] }])
     manifest(root, 'apps/cli/package.json', { dependencies: { [core]: 'workspace:^', [layer]: 'workspace:^' } })
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${base}'] } }\n`
       + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\n`
@@ -144,10 +144,10 @@ describe('default product isolation', () => {
       const layer = '@deepersonal/optional-layer'
       write(root, 'packages/bundle/optional-layer/package.json', {
         name: layer, icon: './icon.svg', exports: { './locale/*.json': './locale/*.json' },
-        dsh: { bundle: { patch: './cordis.patch.yml' } },
+        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       })
       write(root, 'packages/bundle/optional-layer/src/index.ts', 'export {}')
-      write(root, 'packages/bundle/optional-layer/cordis.patch.yml', [])
+      write(root, 'packages/bundle/optional-layer/deepersonal.patch.yml', [])
       manifest(root, 'apps/cli/package.json', { dependencies: { [core]: 'workspace:*', [layer]: 'workspace:*' } })
       write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${base}'] } }\n`
         + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\nexport const OPTIONAL_BUNDLES = ['${layer}']\n`)
@@ -157,7 +157,7 @@ describe('default product isolation', () => {
       } else if (kind === 'source') {
         write(root, 'packages/bundle/optional-layer/src/index.ts', `import '${experimental}'`)
       } else {
-        write(root, 'packages/bundle/optional-layer/cordis.patch.yml', [{ preset: 'preset-standard', insert: [{ name: experimental }] }])
+        write(root, 'packages/bundle/optional-layer/deepersonal.patch.yml', [{ preset: 'preset-standard', insert: [{ name: experimental }] }])
       }
       expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain('must not include experimental packages')
     },
@@ -372,10 +372,10 @@ describe('default product isolation', () => {
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${experimental}'] } }\n`
       + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\n`)
     manifest(root, 'apps/cli/package.json', { dsh: { configTrees: [{ path: './config' }] } })
-    write(root, 'apps/cli/config/extra.cordis.yml', [{ name: experimental }])
+    write(root, 'apps/cli/config/extra.deepersonal.yml', [{ name: experimental }])
     const failures = verifyDefaultProductIsolation(root).failures.join('\n')
     expect(failures).toContain(`${profile} -> ${experimental}`)
-    expect(failures).toContain('apps/cli/config/extra.cordis.yml')
+    expect(failures).toContain('apps/cli/config/extra.deepersonal.yml')
   })
 
   it.each([false, true])('rejects a declared config tree without composition files when its directory exists: %s', (existing) => {
@@ -397,8 +397,8 @@ describe('default product isolation', () => {
   it('checks desktop configuration reached through a source URL', () => {
     const root = fixture()
     write(root, 'apps/desktop-host/package.json', { name: '@fixture/desktop-host', private: true })
-    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.cordis.patch.yml', import.meta.url)")
-    write(root, 'apps/desktop-host/config/desktop.cordis.patch.yml', [{ insert: [{ name: experimental }] }])
+    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.deepersonal.patch.yml', import.meta.url)")
+    write(root, 'apps/desktop-host/config/desktop.deepersonal.patch.yml', [{ insert: [{ name: experimental }] }])
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(experimental)
   })
@@ -406,9 +406,9 @@ describe('default product isolation', () => {
   it('checks group contents after an id-only patch changes the composed Web tree', () => {
     const root = fixture()
     const web = '@deepersonal/web-app'
-    write(root, 'packages/bundle/web-app/package.json', { name: web, dsh: { bundle: { patch: './cordis.patch.yml' } } })
+    write(root, 'packages/bundle/web-app/package.json', { name: web, dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
     write(root, patch, [{ insert: [{ id: 'feature-group', group: true, config: [{ name: core }] }] }])
-    write(root, 'packages/bundle/web-app/cordis.patch.yml', [
+    write(root, 'packages/bundle/web-app/deepersonal.patch.yml', [
       { id: 'feature-group', config: [{ name: experimental }] },
     ])
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${base}', '${web}'] } }\n`
@@ -419,14 +419,14 @@ describe('default product isolation', () => {
 
   it('composes Include patches before checking their effective plugin rows', () => {
     const root = fixture()
-    const included = join(root, 'included tree', 'cordis.yml')
-    write(root, 'included tree/cordis.yml', [{ id: 'feature-group', group: true, config: [{ name: core }] }])
+    const included = join(root, 'included tree', 'deepersonal.yml')
+    write(root, 'included tree/deepersonal.yml', [{ id: 'feature-group', group: true, config: [{ name: core }] }])
     write(root, patch, [{ insert: [{ name: 'cordis:include', config: {
       path: pathToFileURL(included).href,
       patches: [{ id: 'feature-group', config: [{ name: experimental }] }],
     } }] }])
 
-    expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(`included tree/cordis.yml -> ${experimental}`)
+    expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(`included tree/deepersonal.yml -> ${experimental}`)
   })
 
   it('checks the replacement Include path after an id-only Web patch', () => {

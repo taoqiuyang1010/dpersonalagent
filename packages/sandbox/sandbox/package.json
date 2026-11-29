@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/sandbox",
-  "description": "Abstract process-sandbox seam (ctx.sandbox) for the DeepSeek Harness: same-world confinement vocabulary and the SandboxProvider contract",
+  "description": "Abstract process-sandbox seam (ctx.sandbox) for the Deepersonal: same-world confinement vocabulary and the SandboxProvider contract",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

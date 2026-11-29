@@ -1,4 +1,4 @@
-/** Real Loader composition: the bridge mounted from a cordis.yml row beside the shipped core plugins. */
+/** Real Loader composition: the bridge mounted from a deepersonal.yml row beside the shipped core plugins. */
 
 import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -39,10 +39,10 @@ afterEach(async () => {
   root = undefined
 })
 
-it('loads from cordis.yml, counts the model\'s tool calls, and answers /tally through the composed command registry', async () => {
+it('loads from deepersonal.yml, counts the model\'s tool calls, and answers /tally through the composed command registry', async () => {
   root = await mkdtemp(join(tmpdir(), 'dsh-cc-mods-composition-'))
   await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module' }))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   const modules = new Map<string, unknown>([
     ['@deepersonal/llm', LlmRuntime],
     ['@deepersonal/session', SessionStore],

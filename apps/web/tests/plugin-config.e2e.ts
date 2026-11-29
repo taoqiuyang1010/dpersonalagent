@@ -1,6 +1,6 @@
 // Web e2e scenario: the configuration pages on the Plugins page — the official
 // pages a deployment's exposed host-plane namespaces produce, one field edited
-// through the real wire down to `$DEEPERSONAL_HOME/cordis.patch.yml`, the override badge
+// through the real wire down to `$DEEPERSONAL_HOME/deepersonal.patch.yml`, the override badge
 // and reset that layering produces, and a community bundle's row configuration
 // registered by its own browser half. Zero model calls: everything is client
 // state plus the settings document and the profile on a blank frame, so there
@@ -84,7 +84,7 @@ describe('web e2e: plugin configuration pages', () => {
 
   /** The settings document as the Host has written it so far. */
   async function settingsDocument(): Promise<string> {
-    return readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8').catch(() => '')
+    return readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8').catch(() => '')
   }
 
   it('keeps configuration pages first and opens the full experimental plugin list separately', async () => {

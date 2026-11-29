@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/session-turn-outline",
-  "description": "Whole-log turn outline projection (turnOutline) for the DeepSeek Harness",
+  "description": "Whole-log turn outline projection (turnOutline) for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

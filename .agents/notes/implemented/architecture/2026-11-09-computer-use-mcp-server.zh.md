@@ -36,7 +36,7 @@ Computer Use 的训练数据应来自多个 agent harness，而不只是 DSH 会
 
 **用 `dsh plugin enable|disable` 子命令选中随附组合包。** 它在启动器里重复了插件管理器的仅改 manifest 选择，而且仍然产生以 base 为底的 profile；文档给出的 manifest 只有三行，不需要改启动器。
 
-**由 app-boot 在首次 `dsh --profile cua-mcp` 时初始化的 `dsh.bundle.profile` 声明。** 它让首次启动零步可用，代价是为一个实验组合包在 manifest 新增字段，并在 app-boot、CLI `dsh plugin` 命令和插件管理器里加入 `shippedProfileTemplate` 查找；普通 manifest 只多一个有文档的步骤，且不触碰这些包。CUA 从实验状态毕业后，一条 `PROFILE_TEMPLATES` 条目就能得到同样的零步启动。
+**由 app-boot 在首次 `dsh --profile cua-mcp` 时初始化的 `deepersonal.bundle.profile` 声明。** 它让首次启动零步可用，代价是为一个实验组合包在 manifest 新增字段，并在 app-boot、CLI `dsh plugin` 命令和插件管理器里加入 `shippedProfileTemplate` 查找；普通 manifest 只多一个有文档的步骤，且不触碰这些包。CUA 从实验状态毕业后，一条 `PROFILE_TEMPLATES` 条目就能得到同样的零步启动。
 
 **为 `cua_run_code` 手写 MCP schema 与描述。** 第二份定义几天内就漂移了：描述 663 对 2,164 个字符，`description` 可选对必填。投影注册项去掉了这份副本；SDK 的 `registerTool` 只接受 Standard Schema 值，且不允许 `tools/list`、`tools/call` 与自定义 handler 混用，所以两个工具都走低层 handler。
 

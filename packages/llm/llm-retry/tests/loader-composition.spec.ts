@@ -53,7 +53,7 @@ afterEach(async () => {
 
 async function loadYaml(lines: readonly string[]): Promise<Context> {
   root = await mkdtemp(join(tmpdir(), 'dsh-llm-retry-loader-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...lines, ''].join('\n'))
 
   context = new Context()

@@ -13,7 +13,7 @@ Office 转换提供方从 `@deepersonal/office-to-pdf` 移到 `@deepersonal/offi
 
 | 旧名 | 新名 |
 |---|---|
-| `cordis.yml` 行 `id: office-to-pdf`、`name: '@deepersonal/office-to-pdf'` | `id: office-kit`、`name: '@deepersonal/office-kit'`；配置项不变 |
+| `deepersonal.yml` 行 `id: office-to-pdf`、`name: '@deepersonal/office-to-pdf'` | `id: office-kit`、`name: '@deepersonal/office-kit'`；配置项不变 |
 | `ctx.officeToPdf` | `ctx.officeKit` |
 | Remote `officeToPdf/render`、`officeToPdf/generation` | `officeKit/render`、`officeKit/generation` |
 | `OfficeToPdf` | `OfficeKit` |
@@ -27,7 +27,7 @@ Remote 错误 `document-render/failed`、`RenderedDocumentBytes`、`OfficeSource
 
 ## 迁移
 
-1. 在 `cordis.yml`、patch 和 overlay 中，把 `id: office-to-pdf` 行改为 `id: office-kit`，并把其 `name` 改为 `'@deepersonal/office-kit'`。`config` 块保持不变。
+1. 在 `deepersonal.yml`、patch 和 overlay 中，把 `id: office-to-pdf` 行改为 `id: office-kit`，并把其 `name` 改为 `'@deepersonal/office-kit'`。`config` 块保持不变。
 2. 在 `package.json` 中用 `@deepersonal/office-kit` 替换依赖 `@deepersonal/office-to-pdf`，并更新导入路径，包括 `/types` 和 `/remote`。
 3. 按上表重命名 `ctx.officeToPdf`、Remote 方法名和导出符号。
 4. 原先把转换行加载失败视为“Kit 缺失”的代码，改为检查转换返回的、代码为 `unavailable` 的 `OfficeKitError`。

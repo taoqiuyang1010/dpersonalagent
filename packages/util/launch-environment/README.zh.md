@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-使用 `@deepersonal/launch-environment` 解析启动时的环境值，无需信任压平的 `process.env`。它会冻结继承的进程值、调用目录的 `.env` 和 Harness 主目录的 `.env`，再按固定可信顺序返回胜出的值及其来源。调用方可以在敏感查找中排除某些层；无论之后顺序如何变化，被省略的层都不可达。快照不可变，但每一层仍会被复制到 `process.env`，因此它不隔离子进程。请把它作为库导入；不能从 `cordis.yml` 挂载它。
+使用 `@deepersonal/launch-environment` 解析启动时的环境值，无需信任压平的 `process.env`。它会冻结继承的进程值、调用目录的 `.env` 和 Harness 主目录的 `.env`，再按固定可信顺序返回胜出的值及其来源。调用方可以在敏感查找中排除某些层；无论之后顺序如何变化，被省略的层都不可达。快照不可变，但每一层仍会被复制到 `process.env`，因此它不隔离子进程。请把它作为库导入；不能从 `deepersonal.yml` 挂载它。
 
 ## 目录
 
@@ -53,7 +53,7 @@ const endpoint = launchEnvironmentOf(ctx).get('DEEPERSONAL_DEEPSEEK_BASE_URL')?.
 
 ### 没有启动器引导这棵树时
 
-当产品 CLI（命令行界面）引导了这棵树时，`launchEnvironmentOf(ctx)` 返回启动器的快照；否则返回只含继承环境的那一层。该回退并不削弱规则：SDK 宿主或裸 `cordis.yml` 从未发现过任何文件，因此它拥有的一切就是它被启动时的环境。
+当产品 CLI（命令行界面）引导了这棵树时，`launchEnvironmentOf(ctx)` 返回启动器的快照；否则返回只含继承环境的那一层。该回退并不削弱规则：SDK 宿主或裸 `deepersonal.yml` 从未发现过任何文件，因此它拥有的一切就是它被启动时的环境。
 
 -----
 

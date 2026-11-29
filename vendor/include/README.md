@@ -14,13 +14,13 @@ import Include from '@cordisjs/plugin-include'
 const root = new Context()
 await root.plugin(Loader, { baseUrl: import.meta.url })
 await root.plugin(Include, {
-  path: './cordis.yml',
+  path: './deepersonal.yml',
   initial: [],
   enableLogs: true,
 })
 ```
 
-Example `cordis.yml`:
+Example `deepersonal.yml`:
 
 ```yaml
 - id: timer

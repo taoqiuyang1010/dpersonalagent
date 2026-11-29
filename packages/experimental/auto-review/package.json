@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/experimental-auto-review",
-  "description": "Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset",
+  "description": "Per-tool LLM authorization review for the Deepersonal Auto permission preset",
   "version": "0.2.3-alpha.2",
   "icon": "./icon.svg",
   "repository": {
@@ -19,14 +19,14 @@
     "./locale/*.json": "./locale/*.json",
     "./src/*": "./src/*",
     "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml"
+    "./deepersonal.patch.yml": "./deepersonal.patch.yml"
   },
   "files": [
     "icon.svg",
     "locale/*.json",
     "docs",
     "lib/index.js",
-    "cordis.patch.yml",
+    "deepersonal.patch.yml",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
@@ -88,7 +88,7 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./deepersonal.patch.yml"
     }
   }
 }

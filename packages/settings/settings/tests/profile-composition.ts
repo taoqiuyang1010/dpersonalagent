@@ -17,20 +17,20 @@ export async function profileComposition(ctx: Context, home: string, baseFile: s
   const bundle = join(dir, 'node_modules', 'test-profile-bundle')
   await mkdir(bundle, { recursive: true })
   await writeFile(join(home, 'package.json'), '{"name":"test-installation"}\n')
-  await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'test-profile-bundle', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
+  await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'test-profile-bundle', version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
   const rows = parseEntryYaml(await readFile(baseFile, 'utf8')) as EntryOptions[]
   for (const row of rows) row.id ??= row.name.replace('@deepersonal/', '')
-  await writeFile(join(bundle, 'cordis.patch.yml'), stringifyEntryYaml([{ insert: rows }]))
-  await writeFile(join(dir, 'cordis.yml'), '[]\n')
+  await writeFile(join(bundle, 'deepersonal.patch.yml'), stringifyEntryYaml([{ insert: rows }]))
+  await writeFile(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = {
-    name: 'test', startedBundles: ['test-profile-bundle'], dir, patchPath: join(dir, 'cordis.patch.yml'),
+    name: 'test', startedBundles: ['test-profile-bundle'], dir, patchPath: join(dir, 'deepersonal.patch.yml'),
     installAnchor: join(home, 'package.json'), cwd: home, home, overlayPaths: [], telemetryDisabledEnv: undefined,
   }
   ctx.provide('profileContext', profile)
   ctx.provide('appReady', { onReady: (listener: () => void) => { listener(); return () => {} } })
   await ctx.plugin(ConfigEditor)
   await ctx.plugin(Settings)
-  await mountRootInclude(ctx, join(dir, 'cordis.yml'), readProfilePatches('test', profile))
+  await mountRootInclude(ctx, join(dir, 'deepersonal.yml'), readProfilePatches('test', profile))
   await ctx.loader.await()
   await ctx.plugin(Timer)
   await ctx.plugin(Hmr, { root: [], ignored: [], debounce: 0 })

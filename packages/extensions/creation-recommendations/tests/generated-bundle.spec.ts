@@ -13,7 +13,7 @@ it('admits new package rows and its exports, rejecting edits, duplicates, foreig
   const name = '@dsh-local/view-test'
   await writeBundle(directory, name)
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
-  const patch = join(directory, 'cordis.patch.yml')
+  const patch = join(directory, 'deepersonal.patch.yml')
   await writeFile(patch, JSON.stringify([{ insert: [{ id: name + ':client', name: name + '/client' }] }]))
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
   for (const rows of [
@@ -31,7 +31,7 @@ it('admits new package rows and its exports, rejecting edits, duplicates, foreig
   await writeBundle(directory, name)
   await writeBundle(outside, name)
   await rm(patch)
-  await symlink(join(outside, 'cordis.patch.yml'), patch)
+  await symlink(join(outside, 'deepersonal.patch.yml'), patch)
   await expect(validateGeneratedBundle(directory, name)).rejects.toThrow('remain inside')
 })
 
@@ -40,7 +40,7 @@ it('accepts ordinary YAML but rejects custom tags, aliases, missing exports and 
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   const name = '@dsh-local/view-yaml'
   await writeBundle(directory, name)
-  const path = join(directory, 'cordis.patch.yml')
+  const path = join(directory, 'deepersonal.patch.yml')
   await writeFile(path, `- insert:\n    - id: '${name}:counter'\n      name: '${name}'\n`)
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
   for (const text of [
@@ -84,12 +84,12 @@ it('checks explicit, default and legacy subpath entries and refuses source files
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   const name = '@dsh-local/view-entries'
   await writeBundle(directory, name)
-  const base = { name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }
+  const base = { name, version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }
   for (const main of ['./index.js', undefined]) {
     await writeFile(join(directory, 'package.json'), JSON.stringify({ ...base, main }))
     await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
   }
-  await writeFile(join(directory, 'cordis.patch.yml'), JSON.stringify([{ insert: [{ id: name + ':client', name: name + '/index.js' }] }]))
+  await writeFile(join(directory, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [{ id: name + ':client', name: name + '/index.js' }] }]))
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
   await writeBundle(directory, name)
   for (const exports of [null, { '.': './source.ts' }, { '.': './folder.js' }]) {
@@ -104,7 +104,7 @@ it('requires a built ./client export when the package declares a client entry', 
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   const name = '@dsh-local/view-client'
   await writeBundle(directory, name)
-  const manifest = { name, version: '1.0.0', main: './index.js', dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } } }
+  const manifest = { name, version: '1.0.0', main: './index.js', dsh: { bundle: { patch: './deepersonal.patch.yml' }, client: { platform: 'web' } } }
   await mkdir(join(directory, 'folder.js'))
   for (const exports of [undefined, { '.': './index.js' }, { '.': './index.js', './client': './client.ts' },
     { '.': './index.js', './client': './lib/client.js' }, { '.': './index.js', './client': './folder.js' }]) {

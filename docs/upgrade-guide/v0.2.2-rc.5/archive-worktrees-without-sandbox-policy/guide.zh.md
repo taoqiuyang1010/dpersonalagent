@@ -17,6 +17,6 @@ description: "归档清理会删除创建者沙箱策略为只读的检出目录
 
 ## 迁移
 
-1. 要在归档时保留所有检出目录，在 `cordis.yml` 中为 worktree 服务设置 `retainOnArchive: true`，或在插件页 Forge 面板的开关中打开。
+1. 要在归档时保留所有检出目录，在 `deepersonal.yml` 中为 worktree 服务设置 `retainOnArchive: true`，或在插件页 Forge 面板的开关中打开。
 2. 要保留某一个检出目录，在归档创建者之前让其中留有已跟踪改动或未跟踪文件，或让一个未归档 Session 在其中工作。
 3. 归档一个创建过干净 worktree 的测试 Session，再查看 `ctx.worktrees.cleanupOf(sessionId, null)`：`removed` 表示新行为生效，`null` 表示 `retainOnArchive` 生效。

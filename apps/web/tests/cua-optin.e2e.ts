@@ -31,8 +31,8 @@ it.skipIf(process.platform !== 'darwin').each([
     // Both variants start without retained state so that the persistent-mode action has an effect.
     const defaults = join(directory, 'ptc-defaults')
     await mkdir(defaults)
-    await writeFile(join(defaults, 'package.json'), JSON.stringify({ name: 'cua-ptc-defaults', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
-    await writeFile(join(defaults, 'cordis.patch.yml'), script
+    await writeFile(join(defaults, 'package.json'), JSON.stringify({ name: 'cua-ptc-defaults', version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+    await writeFile(join(defaults, 'deepersonal.patch.yml'), script
       ? '- id: ptc-runtime\n  config:\n    executionMode: vm-script\n    scriptPersistence: false\n'
       : '- id: ptc-runtime\n  config:\n    executionMode: per-call\n')
     const harnessHome = join(directory, 'home')
@@ -44,7 +44,7 @@ it.skipIf(process.platform !== 'darwin').each([
     const initialDefault = selectedDefault ?? 'standard'
     if (selectedDefault !== undefined) await scaffold.ctx.settings.update('agent-preset-registry', { selectedDefault })
     await scaffold.ctx.settings.update('ui-settings', { enabled: codingTools })
-    const settingsPath = join(harnessHome, 'profiles/scaffold/cordis.patch.yml')
+    const settingsPath = join(harnessHome, 'profiles/scaffold/deepersonal.patch.yml')
     const beforeEnable = await readFile(settingsPath, 'utf8')
     browser = await chromium.launch()
     const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })

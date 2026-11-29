@@ -45,7 +45,7 @@ async function harness(
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
-  ctx.baseUrl = pathToFileURL(join(root, 'cordis.yml')).href
+  ctx.baseUrl = pathToFileURL(join(root, 'deepersonal.yml')).href
   await ctx.plugin(Loader)
   if (packageService) await ctx.plugin(PluginPackages)
   ctx.loader.builtins.include = Include
@@ -280,7 +280,7 @@ describe('DeepSeek plugin package inventory', () => {
     await packagePlugin(nestedRoot, 'node_modules/versioned-plugin', {
       name: 'versioned-plugin', version: '2.0.0',
     })
-    const composition = join(nestedRoot, 'cordis.yml')
+    const composition = join(nestedRoot, 'deepersonal.yml')
     await writeFile(composition, '- id: nested\n  name: versioned-plugin/plugin.mjs\n')
 
     await ctx.loader.create({ name: 'versioned-plugin/plugin.mjs' })
@@ -299,7 +299,7 @@ describe('DeepSeek plugin package inventory', () => {
     await packagePlugin(root, 'node_modules/preset-only', { name: 'preset-only', version: '4.0.0' })
     const nestedRoot = join(root, 'nested-preset')
     await packagePlugin(nestedRoot, 'node_modules/preset-only', { name: 'preset-only', version: '5.0.0' })
-    const composition = join(nestedRoot, 'cordis.yml')
+    const composition = join(nestedRoot, 'deepersonal.yml')
     await writeFile(composition, '- id: nested\n  name: preset-only/plugin.mjs\n')
     await ctx.agentPresets.register({ id: 'fixture', plugins: [
       { id: 'preset-only', name: 'preset-only/plugin.mjs' },

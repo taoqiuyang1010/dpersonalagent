@@ -14,7 +14,7 @@ const core = '@deepersonal/core'
 const candidate = '@deepersonal/candidate'
 const candidateDir = 'packages/core/candidate'
 const profile = 'packages/util/official-bundles/src/bundles.ts'
-const patch = 'packages/bundle/base/cordis.patch.yml'
+const patch = 'packages/bundle/base/deepersonal.patch.yml'
 
 function pkg(root: string, directory: string, name: string, fields: Record<string, unknown> = {}): void {
   write(root, `${directory}/package.json`, { name, ...fields })
@@ -45,7 +45,7 @@ function fixture(): string {
   write(root, 'apps/desktop/src/main.ts', 'export {}\n')
   write(root, 'apps/web/src/main.ts', 'export {}\n')
   write(root, 'apps/web/index.html', '<script type="module" src="/src/main.ts"></script>')
-  pkg(root, 'packages/bundle/base', base, { dsh: { bundle: { patch: './cordis.patch.yml' } } })
+  pkg(root, 'packages/bundle/base', base, { dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
   pkg(root, 'packages/core/core', core)
   write(root, patch, [{ insert: [{ id: 'core', name: core }] }])
   profiles(root)
@@ -197,11 +197,11 @@ describe('product package use', () => {
   it.each(['shipped', 'on-demand'])('keeps %s optional selection and its runtime closure separate from default use', (delivery) => {
     const root = fixture()
     const bundle = '@deepersonal/experimental-feature'
-    pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './cordis.patch.yml' } } })
+    pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
     pkg(root, candidateDir, candidate)
     pkg(root, 'packages/core/indirect', '@deepersonal/indirect')
     write(root, `${candidateDir}/src/index.ts`, "import '@deepersonal/indirect'")
-    write(root, 'packages/experimental/feature/cordis.patch.yml', [{ insert: [{ name: candidate }] }])
+    write(root, 'packages/experimental/feature/deepersonal.patch.yml', [{ insert: [{ name: candidate }] }])
     profiles(root, delivery === 'shipped' ? [bundle] : [], delivery === 'on-demand' ? [bundle] : [])
     const result = verifyProductUse(root, declarations())
     expect(result.failures).toEqual([])
@@ -212,9 +212,9 @@ describe('product package use', () => {
   it.each(['shipped', 'on-demand'])('does not count a %s optional patch whose target is absent', (delivery) => {
     const root = fixture()
     const bundle = '@deepersonal/experimental-feature'
-    pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './cordis.patch.yml' } } })
+    pkg(root, 'packages/experimental/feature', bundle, { dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
     pkg(root, candidateDir, candidate)
-    write(root, 'packages/experimental/feature/cordis.patch.yml', [{ id: 'absent', insert: [{ name: candidate }] }])
+    write(root, 'packages/experimental/feature/deepersonal.patch.yml', [{ id: 'absent', insert: [{ name: candidate }] }])
     profiles(root, delivery === 'shipped' ? [bundle] : [], delivery === 'on-demand' ? [bundle] : [])
     expect(failures(root)).toContain('no product runtime use')
   })

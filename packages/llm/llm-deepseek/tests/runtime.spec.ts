@@ -2296,7 +2296,7 @@ describe('plugin registration and config', () => {
   })
 
   it('reads the ambient variable when no credentials seam is mounted', async () => {
-    // The plain cordis.yml composition: no credential provider, the key in
+    // The plain deepersonal.yml composition: no credential provider, the key in
     // the launching environment.
     vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'ambient-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])

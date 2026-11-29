@@ -13,7 +13,7 @@ it.each([
   const directory = await mkdtemp(join(tmpdir(), 'desktop-plugin-failure-'))
   onTestFinished(async () => { await rm(directory, { recursive: true, force: true }) })
   await writeFile(join(directory, 'failure.mjs'), source + '\n')
-  const config = join(directory, 'cordis.yml')
+  const config = join(directory, 'deepersonal.yml')
   await writeFile(config, '- id: agent-loop\n  name: ./failure.mjs\n')
   const failure: unknown = await boot('diagnostic-test', config).then(async (ctx) => {
     await ctx.fiber.dispose()
@@ -37,14 +37,14 @@ it('includes non-enumerable startup entries without copying arbitrary startup lo
     id: 'agent-loop', module: '@deepersonal/agent-loop', required: true, fiberState: undefined,
     outcome: { kind: 'pending', missing: ['agents', 'sessions'] },
   }])
-  error.startup = { configurationPath: '/profile/cordis.yml', messages: [{
+  error.startup = { configurationPath: '/profile/deepersonal.yml', messages: [{
     ts: 1, name: 'plugin', type: 'warn', args: ['private-plugin-output'],
   }] }
   const report = formatFatalDiagnostic(new Error('Host startup failed', { cause: error }))
   expect(report).toContain('--- startup entries ---')
   expect(report).toContain('@deepersonal/agent-loop')
   expect(report).toContain("missing: [ 'agents', 'sessions' ]")
-  expect(report).toContain('Configuration file: /profile/cordis.yml')
+  expect(report).toContain('Configuration file: /profile/deepersonal.yml')
   expect(report).not.toContain('private-plugin-output')
 })
 
@@ -61,22 +61,22 @@ it('keeps missing-service evidence ahead of a truncated plugin inventory', () =>
     id: 'waiting-entry', module: './waiting.mjs', required: true, fiberState: undefined,
     outcome: { kind: 'pending', missing: ['agents'] },
   }])
-  error.startup = { configurationPath: '/profile/critical-cordis.yml', messages: [] }
+  error.startup = { configurationPath: '/profile/critical-deepersonal.yml', messages: [] }
   error.composition = {
     services: [{ consumer: 'agent-loop', service: 'agents', providers: [] }],
     plugins: Array.from({ length: 256 }, (_, index) => ({
       id: `plugin-${index}`, module: 'long-package-name'.repeat(30), version: '1.0.0',
-      state: 'disabled', source: '/profile/cordis.yml', missing: [],
+      state: 'disabled', source: '/profile/deepersonal.yml', missing: [],
     })),
     omittedPlugins: 3, omittedServices: 2,
   }
   const report = formatFatalDiagnostic(error)
   expect(report).toContain('original error truncated at 8192 characters')
-  expect(report).toContain('Configuration file: /profile/critical-cordis.yml')
+  expect(report).toContain('Configuration file: /profile/critical-deepersonal.yml')
   expect(report).toContain('waiting-entry')
   expect(report).toContain('"service":"agents","providers":[]')
   expect(report).toContain('Omitted plugin rows: 3; omitted missing-service observations: 2.')
-  expect(report).toContain('"source":"/profile/cordis.yml"')
+  expect(report).toContain('"source":"/profile/deepersonal.yml"')
   expect(report).toContain('Host diagnostic truncated at 65536 characters')
   expect(report.length).toBeLessThanOrEqual(MAX_FATAL_DIAGNOSTIC_CHARS)
 })
@@ -94,10 +94,10 @@ it.each(['many entries', 'long stack'])('retains composition evidence after %s',
   const error = new StartupError('startup failed', scenario === 'long stack'
     ? [{ id: 'failed', module: './failed.mjs', required: true, fiberState: undefined, outcome: { kind: 'failed', error: failure } }]
     : Array.from({ length: 256 }, (_, index) => ({ id: `pending-${index}`, module: 'module'.repeat(60), required: true, fiberState: undefined, outcome: { kind: 'pending' as const, missing: ['agents'] } })))
-  error.startup = { configurationPath: '/profile/cordis.yml', messages: [] }
-  error.composition = { plugins: [{ id: 'provider', module: 'example', version: '1.0.0', state: 'active', source: '/profile/cordis.yml', missing: [] }], services: [{ consumer: 'consumer', service: 'agents', providers: [] }], omittedPlugins: 0, omittedServices: 0 }
+  error.startup = { configurationPath: '/profile/deepersonal.yml', messages: [] }
+  error.composition = { plugins: [{ id: 'provider', module: 'example', version: '1.0.0', state: 'active', source: '/profile/deepersonal.yml', missing: [] }], services: [{ consumer: 'consumer', service: 'agents', providers: [] }], omittedPlugins: 0, omittedServices: 0 }
   const report = formatFatalDiagnostic(error)
-  expect(report).toContain('Configuration file: /profile/cordis.yml')
+  expect(report).toContain('Configuration file: /profile/deepersonal.yml')
   expect(report).toContain('startup entries truncated')
   expect(report).toContain('"service":"agents"')
   expect(report).toContain('"version":"1.0.0"')

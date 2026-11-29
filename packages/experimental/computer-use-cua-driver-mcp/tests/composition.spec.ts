@@ -77,7 +77,7 @@ async function load(mode?: string): Promise<{ ctx: Context; root: string; model:
     ['@fixture/model', { inject: ['llm'], apply(ctx: Context) { ctx.effect(() => ctx.llm.registerAdapter(['fixture'], model)) } }],
     ['@deepersonal/experimental-computer-use-cua-driver-mcp', Provider],
   ])
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, JSON.stringify([...modules.keys()].map(name => ({
     id: name === '@deepersonal/experimental-computer-use-cua-driver-mcp' ? 'computer-use-driver' : undefined,
     name,

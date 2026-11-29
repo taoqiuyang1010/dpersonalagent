@@ -64,13 +64,13 @@ async function loadComposition(
   const fresh = options.reuseRoot === undefined
   root = options.reuseRoot ?? await mkdtemp(join(tmpdir(), 'dsh-llm-composition-'))
   vi.stubEnv('DEEPERSONAL_HOME', root)
-  const settingsPath = join(root, 'profile', 'cordis.patch.yml')
+  const settingsPath = join(root, 'profile', 'deepersonal.patch.yml')
   const credentialsPath = join(root, '.credentials.yaml')
   if (options.withDynamic && fresh) {
     await writeFile(credentialsPath, 'version: 1\nrefs:\n  DEEPERSONAL_DEEPSEEK_API_KEY: boot-key\n', { mode: 0o600 })
   }
 
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     '- id: llm',
     "  name: '@deepersonal/llm'",
@@ -129,7 +129,7 @@ async function loadComposition(
     ['@deepersonal/llm-deepseek-api-key', LlmDeepSeek],
   ])
   // The custom importer bypasses Node resolution; mirror the package manifests
-  // a deployed cordis.yml has beside its declared dependencies.
+  // a deployed deepersonal.yml has beside its declared dependencies.
   await Promise.all([...modules.keys()].map(async (packageName) => {
     const packageDir = join(root!, 'node_modules', ...packageName.split('/'))
     await mkdir(packageDir, { recursive: true })
@@ -291,7 +291,7 @@ describe('llm-deepseek real dynamic composition', () => {
     expect(SessionLogDeepSeek.acceptedThrough(session)).toBe(0)
   })
 
-  it('boots from cordis.yml and routes the next request after external settings and credential edits', async () => {
+  it('boots from deepersonal.yml and routes the next request after external settings and credential edits', async () => {
     vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
     const serverA = await mockServer([{ kind: 'sse', events: textEvents }])
     const serverB = await mockServer([{ kind: 'sse', events: textEvents }])

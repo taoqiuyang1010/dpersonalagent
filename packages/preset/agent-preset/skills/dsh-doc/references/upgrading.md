@@ -1,6 +1,6 @@
 # Upgrade across DSH releases
 
-DSH upgrade guides describe breaks in DSH surfaces: commands, profile and `cordis.yml` keys, plugin configuration, package exports, services, events, Client slots, and persisted data. A third-party plugin's own changelog is separate; read it from that plugin's package or repository.
+DSH upgrade guides describe breaks in DSH surfaces: commands, profile and `deepersonal.yml` keys, plugin configuration, package exports, services, events, Client slots, and persisted data. A third-party plugin's own changelog is separate; read it from that plugin's package or repository.
 
 When the user asks what an upgrade affects, report the applicable guides and their migration steps. Apply a migration only when the user asks to change files or the profile.
 

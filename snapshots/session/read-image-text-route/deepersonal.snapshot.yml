@@ -1,5 +1,7 @@
-# Keyless replay counterpart of agent-instructions.cordis.yml: apply the
-# scenario values and model swap to the ACP profile.
+# Keyless replay for the read-image refusal scenario: identical to the
+# image.deepersonal.snapshot.yml overlay except the replay catalog leaves flash
+# text-only, so the strict read_image gate refuses and no image ever enters
+# the durable log.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true
@@ -20,14 +22,12 @@
   name: '@deepersonal/agent-instructions'
   config:
     maxBytes: 65536
-    projectRootMarkers:
-      - .deepersonal-project
 
 - id: system-prompt
   name: '@deepersonal/system-prompt'
   config:
     personaPrefix: |
-      You are a coding assistant powered by the {{model}} model.
+      You are a coding assistant powered by the {{model}} model. Your bash tool runs under a file sandbox — a `[sandbox: file access denied …]` result is policy, not a command bug.
 
       Verify your work by running the code or tests. Keep answers brief and factual.
 
@@ -40,6 +40,9 @@
             name: DeepSeek
             models:
               - id: deepseek-v4-flash
+                inputModalities: [text]
               - id: deepseek-v4-pro
-    - id: workspace-context-compaction
-      name: '../../../packages/test-support/session-snapshot/tests/fixtures/workspace-context-compaction.ts'
+                inputModalities: [text]
+
+- id: attachment-local
+  name: '@deepersonal/attachment-local'

@@ -314,7 +314,7 @@ it('loads the real tool through Cordis, exposes payload paths in place, and unre
       agents: AgentRegistry, systemPrompt: SystemPrompt, tools: ToolRuntime,
       toolExecutor: NativeToolExecutor, dependencies: workspaceDependencies,
     })
-    const config = join(directory, 'cordis.yml')
+    const config = join(directory, 'deepersonal.yml')
     await writeFile(config, `- name: cordis:agents\n- name: cordis:systemPrompt\n- name: cordis:tools\n- name: cordis:toolExecutor\n- name: cordis:dependencies\n  config:\n    source: ${JSON.stringify(source)}\n`)
     await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(config).href } })
     await ctx.loader.await()

@@ -93,7 +93,7 @@ export function resolveDshNodeLaunchFromManifests(
 
   const packageDir = dirname(fileURLToPath(dshManifestUrl))
   const sourceBin = resolve(packageDir, 'src/bin.ts')
-  const sourcePatch = resolve(packageDir, 'src/sdk-source.cordis.patch.yml')
+  const sourcePatch = resolve(packageDir, 'src/sdk-source.deepersonal.patch.yml')
   const sourceTsconfig = resolve(packageDir, 'tsconfig.json')
   if (!existsSync(sourceBin) || !existsSync(sourcePatch) || !existsSync(sourceTsconfig)) {
     throw new Error(

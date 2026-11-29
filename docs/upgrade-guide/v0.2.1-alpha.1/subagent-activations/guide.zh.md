@@ -15,7 +15,7 @@ description: "受管理的子 agent activation 替代前台与 Job 后台委派�
 
 ## 迁移
 
-1. 从 `cordis.yml`、配置文件补丁和覆盖文件中的 `tool-subagent` 配置项删除 `backgroundMode` 和 `enableRunInBackground`。保留提供方和其余配置。例如：
+1. 从 `deepersonal.yml`、配置文件补丁和覆盖文件中的 `tool-subagent` 配置项删除 `backgroundMode` 和 `enableRunInBackground`。保留提供方和其余配置。例如：
 
    ```yaml
    - name: '@deepersonal/tool-subagent'

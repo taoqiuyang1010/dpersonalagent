@@ -129,7 +129,7 @@ async function setup(programs: readonly string[], platform = 'macos', selectorPi
     ...name === 'attachments' ? { config: { dshHome: directory } } : {},
     ...name === 'cua' ? { config: { timeoutMs, allowedApps: [{ id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' }] } } : {},
   }))
-  const configPath = join(directory, 'cordis.yml')
+  const configPath = join(directory, 'deepersonal.yml')
   await writeFile(configPath, JSON.stringify(entries, null, 2) + '\n')
   ctx.baseUrl = pathToFileURL(directory).href + '/'
   await ctx.plugin(Loader)

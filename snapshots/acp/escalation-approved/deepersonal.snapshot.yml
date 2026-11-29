@@ -1,4 +1,4 @@
-# Replay-only patch layered after `cordis.yml`: replace the network adapter
+# Replay-only patch layered after `deepersonal.yml`: replace the network adapter
 # with recorded JSONL, pin the recorded top-level model, and keep persistence
 # raw for fixture harvesting.
 

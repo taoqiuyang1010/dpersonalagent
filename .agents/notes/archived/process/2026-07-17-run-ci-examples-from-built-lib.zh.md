@@ -15,7 +15,7 @@ CI 通过 `node --import tsx` 和根 tsconfig 的 `paths` 映射启动示例与�
 
 执行机制包含两种模式。`src` 是本地开发的默认模式并使用 tsx；`lib` 是严格的 CI 模式，通过 plain Node 启动构建后的 bin，不加载 tsx，也不使用 tsconfig 路径映射。
 
-- CI 中启动示例或签入仓库的 `cordis.yml` 的子进程使用 `lib` 模式。
+- CI 中启动示例或签入仓库的 `deepersonal.yml` 的子进程使用 `lib` 模式。
 - 仅实现 ACP 或 MCP 对端、且不加载 Cordis 的 TypeScript fixture（测试前置数据）直接由 Node 运行。只有显式验证源码路径的回归测试可以保留 `src` 模式。
 
 ### 解析拓扑
@@ -23,7 +23,7 @@ CI 通过 `node --import tsx` 和根 tsconfig 的 `paths` 映射启动示例与�
 每个测试 Cordis 配置都必须能从配置文件所在目录向上解析裸模块。
 
 - `examples/` 作为一个 pnpm workspace 成员，提供统一的 `examples/node_modules` 解析根目录。
-- 所有签入仓库的测试 Cordis 配置，包括快照配置和包内测试 fixture，都放在对应的 `examples/<agent>/` 目录树下。归属 `packages/<group>/<package>/` 的配置映射到 `examples/<agent>/tests/fixtures/<group>/<package>/cordis.yml`；测试驱动和断言仍留在包内。
+- 所有签入仓库的测试 Cordis 配置，包括快照配置和包内测试 fixture，都放在对应的 `examples/<agent>/` 目录树下。归属 `packages/<group>/<package>/` 的配置映射到 `examples/<agent>/tests/fixtures/<group>/<package>/deepersonal.yml`；测试驱动和断言仍留在包内。
 - 示例 Cordis 配置中引用的每个包都同时登记在 `examples/package.json` 和根 `tsconfig.json` 的 references 中，分别支持 `lib` 与 `src` 解析。
 
 ### 启动策略

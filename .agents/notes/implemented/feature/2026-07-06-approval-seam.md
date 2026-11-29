@@ -16,7 +16,7 @@ One package, `dsh-user-approval` (`packages/interaction/user-approval`), owns th
 
 ### How a deployment uses it
 
-One `cordis.yml` entry mounts the seam. Not loading it is the fail-closed opt-out: consumers deny unanswerable requests with zero approval code registered.
+One `deepersonal.yml` entry mounts the seam. Not loading it is the fail-closed opt-out: consumers deny unanswerable requests with zero approval code registered.
 
 ```yaml
 - id: approval

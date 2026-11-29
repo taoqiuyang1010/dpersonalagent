@@ -289,7 +289,7 @@ export interface PluginVersion {
   readonly prerelease: boolean
   /** The registry's deprecation message, when the version is deprecated. */
   readonly deprecated?: string
-  /** Whether the version declares a `dsh.bundle`; a version that does not cannot replace a bundle. */
+  /** Whether the version declares a `deepersonal.bundle`; a version that does not cannot replace a bundle. */
   readonly bundle: boolean
   /** Present when the version's `engines.deepersonal` or DSH peers reject the running DSH version without an exemption for the exact pair. */
   readonly incompatible?: IncompatiblePlugin

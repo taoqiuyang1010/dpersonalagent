@@ -10,7 +10,7 @@ Host 上的插件配置可以实时更新：Loader 在只有 volatile 字段变�
 
 | 现象 | 原因 |
 |---|---|
-| 前端插件的 `apply(ctx, config)` 总是拿到空配置 | 页面 Loader 创建条目时只传 `name`（[entries.ts](../../../../packages/client/modules/src/client/entries.ts)），cordis.yml 中该行的 `config` 不会到达浏览器 |
+| 前端插件的 `apply(ctx, config)` 总是拿到空配置 | 页面 Loader 创建条目时只传 `name`（[entries.ts](../../../../packages/client/modules/src/client/entries.ts)），deepersonal.yml 中该行的 `config` 不会到达浏览器 |
 | 需要 Host 配置的包各自绕路 | 有的经 `webserver/index-inject` 写页面全局变量，只在页面加载时生效；有的借 `configForms` 设置镜像读取运行时值 |
 | 插件图推送通道不合规 | `/plugins/events` 是 `auth: 'anonymous'` 路由；浏览器有 `EventSource` 和 `__DEEPERSONAL_TRANSPORT__.fetch` 两套读取实现，后者断开后不重连；帧序列没有「每代一份完整快照」约束 |
 
@@ -173,7 +173,7 @@ Host 插件更新配置后再向浏览器推送其他数据时，浏览器应先
 
 以下行为成立并由测试覆盖：
 
-- 前端插件 `apply` 的 `config` 参数首屏即为 Host 当前 volatile 值；修改 `cordis.patch.yml` 的 volatile 字段后，浏览器中引用值更新、订阅组件重新渲染，前端与 Host 插件 fiber 都不重挂载。
+- 前端插件 `apply` 的 `config` 参数首屏即为 Host 当前 volatile 值；修改 `deepersonal.patch.yml` 的 volatile 字段后，浏览器中引用值更新、订阅组件重新渲染，前端与 Host 插件 fiber 都不重挂载。
 - 投影剔除的 `role('secret')` 位置（与 settings 的剔除范围相同）不出现在首屏注入和任一推送帧中；非 owner 的 Peer 只收到 schema 默认值，收不到实际配置的值。
 - Host 专用普通字段不出现在浏览器。
 - 值不变的配置重载、Host 重启后的重连 baseline 都不产生 `loader/volatile-update`，也不通知订阅者。

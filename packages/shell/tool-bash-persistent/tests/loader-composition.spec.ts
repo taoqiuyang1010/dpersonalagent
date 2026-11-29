@@ -73,10 +73,10 @@ function text(result: { content: { type: string; text?: string }[] }): string {
 
 const suite = process.platform === 'linux' || process.platform === 'darwin' ? describe : describe.skip
 
-suite('persistent Bash through a real cordis.yml Loader composition', () => {
+suite('persistent Bash through a real deepersonal.yml Loader composition', () => {
   it('preserves cwd and environment across calls', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-persistent-bash-loader-'))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/agent'",
       "- name: '@deepersonal/system-prompt'",

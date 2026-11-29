@@ -2,7 +2,7 @@
 
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-// A Windows drive-letter path, e.g. `C:\app\cordis.yml` or `C:/app/cordis.yml`.
+// A Windows drive-letter path, e.g. `C:\app\deepersonal.yml` or `C:/app/deepersonal.yml`.
 const DRIVE_LETTER = /^[A-Za-z]:[\\/]/u
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/storage-json",
-  "description": "JSON file KV storage backend for the DeepSeek Harness storage hub",
+  "description": "JSON file KV storage backend for the Deepersonal storage hub",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

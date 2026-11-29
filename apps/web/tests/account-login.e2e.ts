@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { saveFailureShot } from './support.ts'
 
-const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/account-login/cordis.patch.yml', import.meta.url))
+const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/account-login/deepersonal.patch.yml', import.meta.url))
 const MODE = webSnapshotMode()
 const TOKEN = 'dsh_web_login_test'
 const CODE = 'web-login-code'

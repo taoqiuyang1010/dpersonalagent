@@ -13,7 +13,7 @@ Archived: 2026-09-04
 
 ## 决策
 
-`packages/bundle/base/cordis.patch.yml` 以 `fetch: true` 和随附的 60 秒搜索超时挂载 `dsh-tool-web`。Headless、完整 SDK、ACP 与仅使用 base 的自定义 profile 会继承 `web_search` 和 `web_fetch`，无需应用级覆盖。Web app 会禁用 base 工具配置项，并按 agent preset 组合相同的一对工具。独立的 `sdk-minimal` profile 不使用 base，因此保持不变。
+`packages/bundle/base/deepersonal.patch.yml` 以 `fetch: true` 和随附的 60 秒搜索超时挂载 `dsh-tool-web`。Headless、完整 SDK、ACP 与仅使用 base 的自定义 profile 会继承 `web_search` 和 `web_fetch`，无需应用级覆盖。Web app 会禁用 base 工具配置项，并按 agent preset 组合相同的一对工具。独立的 `sdk-minimal` profile 不使用 base，因此保持不变。
 
 base HTTP 提供方只允许匿名请求经过验证的公开 `http:` 与 `https:` 目的地址。抓取在 shell 和文件系统 sandbox 或审批 preset 之外执行，无需逐次审批；公开目的地址校验不会阻止向公网发送数据。需要不同网络策略的产品应在后续组合包或 profile patch 中覆盖完整的 `tool-web` 配置。
 

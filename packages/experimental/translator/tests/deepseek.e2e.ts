@@ -21,7 +21,7 @@ it.skipIf(!enabled)('translates a small independent billed query with exact Flas
   process.env.DEEPERSONAL_HOME = root
   let close: (() => Promise<void>) | undefined
   try {
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, JSON.stringify([
       { id: 'llm', name: '@deepersonal/llm' },
       { id: 'sessions', name: '@deepersonal/session' },

@@ -26,7 +26,7 @@ The experimental package [`@deepersonal/deepseek-chat-import`](../../../../packa
 
 The button position comes from the ui-sidebar HOC slot `sidebar.session.action`; the plugin wraps the New-session row content there and returns it followed by its button, so decorating the row adds no wrapper element. ui-sidebar does not hard-code the button, because the sidebar shell would then call the import plugin's Remote namespace and carry business logic. The Workspace field reuses the New-session Workspace menu as the `workspace.picker` Factory: existing Workspaces plus "Add workspace…", which runs the composed directory picker through the `workspace.picker.directoryFlow` hole.
 
-The capability ships as an Official experimental optional bundle: the package declares `dsh.bundle.patch` with its own `deepseek-chat-import` row, is listed in `OPTIONAL_BUNDLES`, and is switched off until the user enables it on the Plugins page. The default Web composition does not mount it.
+The capability ships as an Official experimental optional bundle: the package declares `deepersonal.bundle.patch` with its own `deepseek-chat-import` row, is listed in `OPTIONAL_BUNDLES`, and is switched off until the user enables it on the Plugins page. The default Web composition does not mount it.
 
 ### User flow
 
@@ -52,7 +52,7 @@ The user then opens any imported Session and sees the original questions, reason
 | `src/upload.ts` | `createUploadRoute(handler)`: request validation, bounded buffering, the streamed answer, and cancellation |
 | `src/index.ts` | `DeepseekChatImportService`, `Config`, the single import slot, and `@Remote limits()` |
 | `src/client/*` | Button, dialog, browser upload over the page carrier or XHR, locale dictionaries, slot registration |
-| `cordis.patch.yml` | The optional bundle row `deepseek-chat-import` |
+| `deepersonal.patch.yml` | The optional bundle row `deepseek-chat-import` |
 
 `src/conversation.ts` reads no files, uses no services, and reads no clock; the caller injects every id, so it is deterministic under unit tests. `src/importer.ts` uses persistence, the projection cache, attachments, and the Workspace registry through an explicit dependency object, so its tests can use real JSONL persistence.
 

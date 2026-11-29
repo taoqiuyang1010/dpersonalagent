@@ -92,7 +92,7 @@ it.skipIf(webSnapshotMode() === 'record')('persists the card switch, and later r
     await toggle.click()
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
     await expect.poll(async () => {
-      const patches = yaml.load(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/cordis.patch.yml'), 'utf8')) as { id: string; config?: { enabled?: boolean } }[]
+      const patches = yaml.load(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/deepersonal.patch.yml'), 'utf8')) as { id: string; config?: { enabled?: boolean } }[]
       return patches.find(patch => patch.id === 'action-cards')?.config?.enabled ?? true
     }).toBe(enabled)
     await page.keyboard.press('Escape')

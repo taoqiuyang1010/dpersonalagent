@@ -17,6 +17,6 @@ You are affected when you relied on a read-only creator to keep its checkout aft
 
 ## Migration
 
-1. To keep every checkout on archive, set `retainOnArchive: true` on the worktree service, in `cordis.yml` or from the Forge panel's switch on the Plugins page.
+1. To keep every checkout on archive, set `retainOnArchive: true` on the worktree service, in `deepersonal.yml` or from the Forge panel's switch on the Plugins page.
 2. To keep one checkout, leave a tracked change or an untracked file in it, or keep an unarchived Session working inside it, before archiving the creator.
 3. Archive a test Session that created a clean worktree, then check `ctx.worktrees.cleanupOf(sessionId, null)`: `removed` confirms the new behavior, and `null` confirms `retainOnArchive` is in effect.

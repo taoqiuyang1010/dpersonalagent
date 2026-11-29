@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepersonal/loader-smoke'
 
-const configPath = '/tmp/fixture.cordis.yml'
+const configPath = '/tmp/fixture.deepersonal.yml'
 const tsconfigPath = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 const fixture = (name: string): string => fileURLToPath(new URL(`./fixtures/${name}.ts`, import.meta.url))
 // macOS realpaths temp dirs into /private; TMPDIR may live under /var or /tmp.

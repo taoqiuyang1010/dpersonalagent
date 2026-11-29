@@ -15,7 +15,7 @@ The published `@deepersonal/subagent-in-process-driver` package is removed. Loca
 
 ## Migration
 
-1. Remove `backgroundMode` and `enableRunInBackground` from `tool-subagent` rows in `cordis.yml`, profile patches, and overlays. Keep the provider and remaining configuration. For example:
+1. Remove `backgroundMode` and `enableRunInBackground` from `tool-subagent` rows in `deepersonal.yml`, profile patches, and overlays. Keep the provider and remaining configuration. For example:
 
    ```yaml
    - name: '@deepersonal/tool-subagent'

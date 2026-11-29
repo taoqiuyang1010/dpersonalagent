@@ -17,12 +17,12 @@ describe('configuration source ownership gate', () => {
     const directory = join(root, 'packages/subagent/subagent-claude-code')
     mkdirSync(directory, { recursive: true })
     writeFileSync(
-      join(directory, 'cordis.patch.yml'),
+      join(directory, 'deepersonal.patch.yml'),
       'config:\n  baseURL: !!js process.env.DEEPERSONAL_DEEPSEEK_SEARCH_BASE_URL\n',
     )
 
     expect(collectConfigSourceOwnershipViolations(root)).toEqual([
-      'packages/subagent/subagent-claude-code/cordis.patch.yml:2: inlines a credential or endpoint from the environment.'
+      'packages/subagent/subagent-claude-code/deepersonal.patch.yml:2: inlines a credential or endpoint from the environment.'
       + ' The adapter resolves apiKeyEnv through ctx.credentials and the endpoint through the'
       + ' environment snapshot; inlining here bypasses both ladders.',
     ])

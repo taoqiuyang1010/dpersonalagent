@@ -32,8 +32,8 @@ import { REPO_ROOT } from './support.ts'
 const FILE_REFERENCE_PROMPT = fileURLToPath(new URL(
   './expected/web-runtime-context/file-reference-prompt.expected.md', import.meta.url,
 ))
-const BASE_PATCH_PATH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
-const HEADLESS_PATCH_PATH = join(REPO_ROOT, 'packages/bundle/headless/cordis.patch.yml')
+const BASE_PATCH_PATH = join(REPO_ROOT, 'packages/bundle/base/deepersonal.patch.yml')
+const HEADLESS_PATCH_PATH = join(REPO_ROOT, 'packages/bundle/headless/deepersonal.patch.yml')
 const AUTO_PROVIDER = 'shipped-auto-review-test'
 const AUTO_MODEL = 'same-route'
 const AUTO_CALL_ID = brandString<ToolCallId>('shipped-auto-review-denied-delete')

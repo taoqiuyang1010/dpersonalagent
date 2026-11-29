@@ -258,7 +258,7 @@ const harness = await vi.hoisted(async () => {
     applyRelease: vi.fn(() => { preparing.resolve(); return prepared.promise }),
     disableAllPlugins: vi.fn(async () => {
       pluginsEnabled = false
-      return 'desktop-test-profile/cordis.patch.yml.bak-1789555200000'
+      return 'desktop-test-profile/deepersonal.patch.yml.bak-1789555200000'
     }),
     get preparing() { return preparing }, get prepared() { return prepared },
     get hostStarted() { return hostStarted }, get navigated() { return navigated },
@@ -888,7 +888,7 @@ describe('desktop main startup', () => {
     await vi.advanceTimersByTimeAsync(0)
     const zh = locale === 'zh-CN'
     expect(harness.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'info', title: zh ? '关于 DeepSeek Harness' : 'About DeepSeek Harness', message: 'DeepSeek Harness',
+      type: 'info', title: zh ? '关于 Deepersonal' : 'About Deepersonal', message: 'Deepersonal',
       detail: zh ? '版本 V1.0.0' : 'Version V1.0.0', buttons: [zh ? '确定' : 'OK'], cancelId: 0,
     }))
     // A dialog that cannot open is logged, not surfaced as an unhandled rejection.
@@ -1397,7 +1397,7 @@ describe('desktop main startup', () => {
     expect(() => handler(event, 'application', NaN, 34)).toThrow('invalid popup request')
     const application = handler(event, 'application', 48, 34)
     expect(harness.menu.buildFromTemplate.mock.lastCall![0].map(item => item.label ?? item.type)).toEqual([
-      '关于 DeepSeek Harness', 'separator', '设置…', 'separator', '检查更新…', '管理 dsh 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
+      '关于 Deepersonal', 'separator', '设置…', 'separator', '检查更新…', '管理 dsh 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
     ])
     expect(harness.popup.mock.lastCall![0]).toMatchObject({ window, x: 48, y: 34 })
     expect(harness.popup.mock.lastCall![0].callback).toBeTypeOf('function')
@@ -2872,9 +2872,9 @@ describe('desktop main startup', () => {
     harness.prepared.resolve()
     await harness.hostStarted.promise
     const host = harness.hosts[0]!
-    const diagnostic = "Error: profile has no cordis.yml\n    at loadProfileDirectory (app-boot/lib/index.js:12:3) {\n  code: 'ENOENT',\n  path: '/profiles/desktop/cordis.yml'\n}"
+    const diagnostic = "Error: profile has no deepersonal.yml\n    at loadProfileDirectory (app-boot/lib/index.js:12:3) {\n  code: 'ENOENT',\n  path: '/profiles/desktop/deepersonal.yml'\n}"
     // DesktopHostProcess.fail() rejects start() and calls onFailure with the same error object.
-    const failure = new DesktopHostFatalError('profile has no cordis.yml', diagnostic)
+    const failure = new DesktopHostFatalError('profile has no deepersonal.yml', diagnostic)
     host.onFailure!(failure)
     host.ready.reject(failure)
     await host.stopping.promise
@@ -2890,7 +2890,7 @@ describe('desktop main startup', () => {
       reportPath: join(harness.app.getPath('logs'), 'crash-test.log'), directory: join(harness.app.getPath('userData'), 'plugin-operations'),
       limits: { bytes: 65536, recordBytes: 4096, records: 100, outputBytes: 65536 }, journal: null,
     }, { timeoutMs: 500, cancellationGraceMs: 100 }, expect.any(AbortSignal))
-    expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain('profile has no cordis.yml')
+    expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain('profile has no deepersonal.yml')
   })
 
   it('attaches the primary window\'s error-level console output to a running-phase Host crash report', async () => {
@@ -3021,7 +3021,7 @@ describe('desktop main startup', () => {
     expect(harness.disableAllPlugins).toHaveBeenCalledTimes(response === 2 ? 1 : 0)
     if (response === 2) {
       expect(console.info).toHaveBeenCalledWith('Desktop profile recovery completed:', {
-        profilePatchBackup: 'desktop-test-profile/cordis.patch.yml.bak-1789555200000', homePatch: 'unchanged',
+        profilePatchBackup: 'desktop-test-profile/deepersonal.patch.yml.bak-1789555200000', homePatch: 'unchanged',
       })
     } else {
       expect(console.info).not.toHaveBeenCalled()

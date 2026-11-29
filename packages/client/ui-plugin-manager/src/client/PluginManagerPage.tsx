@@ -117,7 +117,7 @@ const HIGHLIGHT_MS = 2_400
  * Whether any plugin row this bundle's patch declares is running.
  *
  * A default-hidden bundle's rows may run without the profile selecting it, for example through
- * `cordis.patch.yml`; that run state is the effective enablement the lists offer.
+ * `deepersonal.patch.yml`; that run state is the effective enablement the lists offer.
  * @param pkg - the bundle as the Host reports it.
  * @returns whether at least one declared row runs.
  */

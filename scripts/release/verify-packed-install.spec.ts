@@ -48,7 +48,7 @@ fs.writeFileSync(process.env.CACHE_EVIDENCE, JSON.stringify({ consumer, files,
         version: '0.0.1',
         scripts: { postinstall: 'node probe.cjs' },
       }))
-      const archive = spawnSync('tar', ['-czf', join(packed, 'dsh.tgz'), '-C', directory, 'package'], { encoding: 'utf8', timeout: 30_000 })
+      const archive = spawnSync('tar', ['-czf', join(packed, 'deepersonal.tgz'), '-C', directory, 'package'], { encoding: 'utf8', timeout: 30_000 })
       expect(archive.error).toBeUndefined()
       expect(archive.signal).toBeNull()
       expect(archive.status, archive.stderr).toBe(0)

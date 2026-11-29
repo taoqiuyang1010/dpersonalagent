@@ -23,7 +23,7 @@ Status: implemented
 
 ### 前端依赖规则
 
-订阅宿主流在运行时需要 Gateway 的 `RemoteSnapshotStream`。`verify-client-packages` 允许 `packages/client` 下的功能包通过 `dsh.client.external` 请求 `packages/api/` 下的行，但仍拒绝请求另一个功能插件的行；Remote API 组是基础设施，不是功能插件。本包只请求 `@deepersonal/api-gateway/client`。只有 `ctx.remoteAccess` 允许 `sessionStatus/follow` 时才运行该流；该端点在 LiveShare 中仅限所有者，因此查看者页面不打开该流，`readingReady` 保持 false，也不报告同步失败。
+订阅宿主流在运行时需要 Gateway 的 `RemoteSnapshotStream`。`verify-client-packages` 允许 `packages/client` 下的功能包通过 `deepersonal.client.external` 请求 `packages/api/` 下的行，但仍拒绝请求另一个功能插件的行；Remote API 组是基础设施，不是功能插件。本包只请求 `@deepersonal/api-gateway/client`。只有 `ctx.remoteAccess` 允许 `sessionStatus/follow` 时才运行该流；该端点在 LiveShare 中仅限所有者，因此查看者页面不打开该流，`readingReady` 保持 false，也不报告同步失败。
 
 `RemoteStream` 按稳定的 error code `gateway/carrier-lost` 判断是否重连，而不是按 `instanceof RemoteStreamCarrierError`。该 class 自带这个 code，现有调用方行为不变；本包的 `ended` 回调返回带该 code 的普通 `Error`，用导出的 `RemoteStreamCarrierFailure` 类型描述，而不导入该 class。该 code 只在前端进程内产生：宿主返回的 `RemoteError` 即使带有相同 code 也会终止流。
 

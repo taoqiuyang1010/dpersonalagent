@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/tool-todo",
-  "description": "Model-facing todo_write tool over the DeepSeek Harness event-sourced session log",
+  "description": "Model-facing todo_write tool over the Deepersonal event-sourced session log",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

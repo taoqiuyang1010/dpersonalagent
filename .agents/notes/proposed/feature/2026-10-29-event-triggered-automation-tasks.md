@@ -59,7 +59,7 @@ Configuration has two layers. Provider code decides what can be observed and how
 - **Delivery.** The Host queues the candidate as a follow-up message through the same path scheduled tasks use today, so the target Session need not be open, and a turn already running there finishes first.
 - **Logging.** The delivered candidate is a Session event that keeps the event data apart from the instruction, so replay rebuilds the turn's input; the TypeScript and Python SDK expected outputs and a recorded-session snapshot cover it.
 - **Storage.** Source, parameters, Session mode, trigger state, and run records extend the Host task domain in a new record version with an adjacent migration. A version-1 task reads as a time task, is not rewritten until it changes, and gets no invented records. Run records have their own count and age bounds, separate from delivery records.
-- **Provider configuration.** Polling intervals and request budgets are validated Config fields of each provider in cordis.yml.
+- **Provider configuration.** Polling intervals and request budgets are validated Config fields of each provider in deepersonal.yml.
 
 ### Product scope
 

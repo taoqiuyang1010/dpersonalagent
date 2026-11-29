@@ -1,6 +1,6 @@
 # The dsh-web-app bundle patch: the browser surface over the dsh-base layer.
 # Applied after dsh-base's insert; rows here override base rows by id, with
-# the profile's own cordis.patch.yml and any --patch overlays still to come.
+# the profile's own deepersonal.patch.yml and any --patch overlays still to come.
 #
 # A patch replaces the targeted row's whole `config`, so each row below
 # restates every key it owns.
@@ -31,7 +31,7 @@
 
 # ── web-only host rows, the transport layer, and the browser roster ─────────
 
-# `dsh.client` rows are the browser roster the modules node half scans into
+# `deepersonal.client` rows are the browser roster the modules node half scans into
 # window.__DEEPERSONAL_BOOT__; the modules row is simultaneously a host row.
 - insert:
     - id: desktop-product-telemetry
@@ -649,7 +649,7 @@
 
 # The preset selection registry. The shipped preset declarations follow as
 # separate patch files under `presets/`, listed after this file in
-# `package.json` `dsh.bundle.patch`.
+# `package.json` `deepersonal.bundle.patch`.
 - insert:
     - id: agent-preset-registry
       name: '@deepersonal/agent-preset-registry'

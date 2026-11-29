@@ -27,5 +27,5 @@ Promotion would have resolved the support-vs-product mismatch while keeping the 
 
 ## Consequences
 
-- The stdio app owns its whole front door; a leaf `cordis.yml` still loads one app package and nothing changed shape for the demos.
+- The stdio app owns its whole front door; a leaf `deepersonal.yml` still loads one app package and nothing changed shape for the demos.
 - A future standalone terminal UI that wants the helper as a package reintroduces it with that second consumer, rather than the repo keeping a boundary for hypothetical reuse.

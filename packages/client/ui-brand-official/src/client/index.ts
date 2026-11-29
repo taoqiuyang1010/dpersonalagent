@@ -1,4 +1,4 @@
-/** Official DeepSeek Harness occupants: the profile-gated sidebar brand slots and the home whale frame layer. */
+/** Official Deepersonal occupants: the profile-gated sidebar brand slots and the home whale frame layer. */
 import type { Context as ClientContext } from '@deepersonal/cordis'
 import type {} from '@deepersonal/client-ui-renderer/client'
 import type {} from '@deepersonal/client-ui-sidebar/client'

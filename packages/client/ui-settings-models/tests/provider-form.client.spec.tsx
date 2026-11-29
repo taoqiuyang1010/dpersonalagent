@@ -102,7 +102,7 @@ function scriptedFace(options: {
   providers?: Record<string, JsonValue>
   /** User layer, when it differs from the effective section. */
   userProviders?: Record<string, JsonValue>
-  /** Composition layer, for a route a `cordis.yml` pins rather than the page. */
+  /** Composition layer, for a route a `deepersonal.yml` pins rather than the page. */
   baseProviders?: Record<string, JsonValue>
   /** Routes the adapter reports as hand-declared; the rest come back as shipped. */
   declaredRoutes?: readonly string[]
@@ -1141,7 +1141,7 @@ describe('hand-declared providers', () => {
   })
 
   it('offers the composition name as what a cleared field falls back to', async () => {
-    // A `cordis.yml` can pin a route the catalog does not ship, so a declared
+    // A `deepersonal.yml` can pin a route the catalog does not ship, so a declared
     // route's profile is not always the page's own. The field edits the user
     // layer alone, and clearing it restores the layer beneath — the
     // composition name here, not the route id — so that is what it offers.

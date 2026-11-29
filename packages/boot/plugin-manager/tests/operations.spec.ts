@@ -165,8 +165,8 @@ function heldPipeChild(output: string) {
 function install(dir: string, name: string) {
   const path = join(dir, 'node_modules', name)
   mkdirSync(path, { recursive: true })
-  writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-  writeFileSync(join(path, 'cordis.patch.yml'), '[]\n')
+  writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+  writeFileSync(join(path, 'deepersonal.patch.yml'), '[]\n')
   const manifest = readProfileManifest('test', dir)
   manifest.dependencies = { ...manifest.dependencies, [name]: '1' }
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
@@ -178,7 +178,7 @@ it.each(['service', 'cli'] as const)('reports unsupported activation through %s 
     install(target, 'supported')
     install(target, 'restricted')
     writeFileSync(join(target, 'node_modules/restricted/package.json'), JSON.stringify({ name: 'restricted', version: '1',
-      dsh: { bundle: { patch: './cordis.patch.yml', platforms: [process.platform === 'darwin' ? 'win32' : 'darwin'] } } }))
+      dsh: { bundle: { patch: './deepersonal.patch.yml', platforms: [process.platform === 'darwin' ? 'win32' : 'darwin'] } } }))
   }
   const messages: string[] = []
   const result = await runPluginCommand(context, ['add', 'restricted'], {
@@ -199,17 +199,17 @@ it('preserves malformed platform metadata errors without selecting the installed
   pnpm.mutate = (target) => {
     install(target, 'malformed')
     writeFileSync(join(target, 'node_modules/malformed/package.json'), JSON.stringify({ name: 'malformed', version: '1',
-      dsh: { bundle: { patch: './cordis.patch.yml', platforms: ['macos'] } } }))
+      dsh: { bundle: { patch: './deepersonal.patch.yml', platforms: ['macos'] } } }))
   }
   await expect(runProfilePnpm(context, ['add', 'malformed'], { execution: 'service', outputBytes: 8192 }))
-    .rejects.toThrow('dsh.bundle.platforms must be a nonempty list of Node platform names')
+    .rejects.toThrow('deepersonal.bundle.platforms must be a nonempty list of Node platform names')
   expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual([])
 })
 
 function installGuarded(dir: string, dependency: string, name = dependency, version = '1.0.0', peer = '>=999.0.0') {
   install(dir, dependency)
   writeFileSync(join(dir, 'node_modules', dependency, 'package.json'), JSON.stringify({
-    name, version, peerDependencies: { '@deepersonal/app-boot': peer }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name, version, peerDependencies: { '@deepersonal/app-boot': peer }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
 }
 
@@ -320,7 +320,7 @@ it('installs an incompatible path spec the profile exempts', async () => {
     install(target, 'plugin')
     writeFileSync(join(target, 'node_modules', 'plugin', 'package.json'), JSON.stringify({
       name: 'plugin', version: '1.0.0', peerDependencies: { '@deepersonal/app': '999.0.0' },
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
   }
   expect(await runProfilePnpm(context, ['add', './plugin'], { execution: 'service', outputBytes: 8192 }))
@@ -470,8 +470,8 @@ it('undoes a run whose expected bundle patch cannot load, with its modules', asy
   writeFileSync(join(dir, 'pnpm-lock.yaml'), 'original-lock\n')
   pnpm.mutate = (target) => {
     install(target, 'extra')
-    writeFileSync(join(target, 'node_modules', 'extra', 'package.json'), JSON.stringify({ name: 'extra', version: '1.1.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-    writeFileSync(join(target, 'node_modules', 'extra', 'cordis.patch.yml'), 'insert: [\n')
+    writeFileSync(join(target, 'node_modules', 'extra', 'package.json'), JSON.stringify({ name: 'extra', version: '1.1.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+    writeFileSync(join(target, 'node_modules', 'extra', 'deepersonal.patch.yml'), 'insert: [\n')
   }
   const outcome = await runProfilePnpm(context, ['add', `git+https://host.example/g/r.git#${'b'.repeat(40)}`], {
     execution: 'service', outputBytes: 8192, activateNewBundles: false, expected: { name: 'extra', version: '1.1.0' },
@@ -542,7 +542,7 @@ it('detects a version update that keeps the dependency spec and removes a lockfi
   pnpm.mutate = (target) => {
     writeFileSync(join(target, 'node_modules', 'updated', 'package.json'), JSON.stringify({
       name: 'updated', version: '2.0.0', peerDependencies: { '@deepersonal/app-boot': '>=999.0.0' },
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
     writeFileSync(join(target, 'pnpm-lock.yaml'), 'changed-lock\n')
   }
@@ -572,7 +572,7 @@ it('installs a dependency whose installed manifest declares compatible peers', a
     install(target, 'plugin')
     writeFileSync(join(target, 'node_modules', 'plugin', 'package.json'), JSON.stringify({
       name: 'plugin', version: '1.0.0', peerDependencies: { '@deepersonal/app': '*' },
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
   }
   expect(await runProfilePnpm(context, ['add', 'plugin'], { execution: 'service', outputBytes: 8192 }))
@@ -627,7 +627,7 @@ it('rejects an incompatible component declared by a newly installed bundle', asy
     writeFileSync(join(component, 'package.json'), JSON.stringify({
       name: 'component', version: '1.0.0', peerDependencies: { '@deepersonal/app': '>=999.0.0' },
     }))
-    writeFileSync(join(packageDir, 'cordis.patch.yml'), '- insert:\n    - id: component\n      name: component/subpath\n')
+    writeFileSync(join(packageDir, 'deepersonal.patch.yml'), '- insert:\n    - id: component\n      name: component/subpath\n')
   }
   const outcome = await runProfilePnpm(context, ['add', 'bundle'], { execution: 'service', outputBytes: 8192, activateNewBundles: false })
   expect(outcome.exitCode).toBe(1)
@@ -657,7 +657,7 @@ it('checks scoped components in nested groups while leaving unresolved and local
     const component = join(packageDir, 'node_modules', '@example', 'component')
     mkdirSync(component, { recursive: true })
     writeFileSync(join(component, 'package.json'), JSON.stringify({ name: '@example/component', version: '1.0.0' }))
-    writeFileSync(join(packageDir, 'cordis.patch.yml'), JSON.stringify([{ insert: [
+    writeFileSync(join(packageDir, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [
       { id: 'group', group: true, config: [{ id: 'component', name: '@example/component/subpath' }] },
       { id: 'empty-group', group: true, config: {} },
       { id: 'relative', name: './plugin.mjs' },

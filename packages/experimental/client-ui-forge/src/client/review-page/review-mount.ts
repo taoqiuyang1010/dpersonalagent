@@ -134,7 +134,7 @@ export function registerReviewPage(ctx: Context, deps: ReviewPageDeps): void {
     reviewQueue: ({ id, signal }) => {
       let queue = queues.get(signal)
       if (queue === undefined) {
-        const records = new ReviewQueue(`dsh.forge-review.page.v1.${JSON.stringify(id)}`)
+        const records = new ReviewQueue(`deepersonal.forge-review.page.v1.${JSON.stringify(id)}`)
         queue = records
         queues.set(signal, records)
         const clear = (): void => { if (!records.close()) notices.report('review.saveFailed') }

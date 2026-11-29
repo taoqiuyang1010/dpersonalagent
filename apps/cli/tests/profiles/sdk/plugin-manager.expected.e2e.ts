@@ -97,7 +97,7 @@ it.for(['standard', 'ptc'] as const)('keeps %s plugin changes pending until the 
   expect(JSON.stringify(requests[changedAt]!.messages)).toContain('no-hmr')
   expect(JSON.stringify(requests[changedAt]!.messages)).toContain('restart DSH')
   expect(advertises(requests.at(-1)!, 'web_fetch')).toBe(true)
-  const saved = await readFile(join(root, 'home/profiles/sdk/cordis.patch.yml'), 'utf8')
+  const saved = await readFile(join(root, 'home/profiles/sdk/deepersonal.patch.yml'), 'utf8')
   expect(saved).toContain('tool-web')
   expect(saved).toContain('disabled: true')
   await run(true)

@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/skill-filesystem",
-  "description": "Local filesystem skill provider for the DeepSeek Harness",
+  "description": "Local filesystem skill provider for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

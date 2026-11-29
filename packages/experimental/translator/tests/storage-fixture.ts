@@ -93,7 +93,7 @@ export async function storageFixture(cleanups: Array<() => Promise<void>>, optio
   await once(server, 'listening')
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('Expected allocated loopback listener')
-  const origin = `http://127.0.0.1:${address.port}`, path = join(root, 'cordis.yml'), storedRoot = join(root, 'sessions')
+  const origin = `http://127.0.0.1:${address.port}`, path = join(root, 'deepersonal.yml'), storedRoot = join(root, 'sessions')
   const config = { bingEndpoint: `${origin}/bing`, googleEndpoint: `${origin}/google`, timeoutMs: 60_000 }
   await writeFile(path, JSON.stringify([
     ...options.withSessions === false ? [] : [{ id: 'sessions', name: '@deepersonal/session' }],

@@ -34,7 +34,7 @@ async function fixture() {
   await fs.writeFile(join(dep, 'sub.js'), 'export const tag = "dependency-subpath"\n')
   await fs.mkdir(join(root, 'src'))
   await fs.writeFile(join(root, 'src', 'plugin.js'), 'export const tag = "relative"\n')
-  return { root, baseUrl: pathToFileURL(join(root, 'src', 'cordis.yml')).href }
+  return { root, baseUrl: pathToFileURL(join(root, 'src', 'deepersonal.yml')).href }
 }
 
 async function treeFor(baseUrl: string) {
@@ -66,7 +66,7 @@ describe('Loader project resolution', () => {
     const second = await fixture()
     const [a, b, c] = await Promise.all([
       createResolve(first.baseUrl),
-      createResolve(pathToFileURL(join(first.root, 'cordis.yml')).href),
+      createResolve(pathToFileURL(join(first.root, 'deepersonal.yml')).href),
       createResolve(second.baseUrl),
     ])
     expect(a).toBeTypeOf('function')
@@ -100,8 +100,8 @@ describe('Loader project resolution', () => {
 
   it('retains native import without a file-backed package scope', async () => {
     expect(await createResolve(undefined)).toBeUndefined()
-    expect(await createResolve('https://example.com/cordis.yml')).toBeUndefined()
-    const tree = await treeFor('https://example.com/cordis.yml')
+    expect(await createResolve('https://example.com/deepersonal.yml')).toBeUndefined()
+    const tree = await treeFor('https://example.com/deepersonal.yml')
     expect(await tree.import('node:path')).toMatchObject({ join })
   })
 })

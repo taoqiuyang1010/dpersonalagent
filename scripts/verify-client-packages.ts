@@ -52,11 +52,11 @@ export interface ClientDeclaration {
   readonly name: string
   readonly manifest: string
   readonly dynamic: boolean
-  /** String `dsh.client.platform`; undefined without a row or a string platform. */
+  /** String `deepersonal.client.platform`; undefined without a row or a string platform. */
   readonly platform: string | undefined
   readonly external: readonly string[]
   readonly runtimeSourceUses: Readonly<Record<string, readonly string[]>>
-  /** Exact runtime specifiers used to validate `dsh.client.external` declarations. */
+  /** Exact runtime specifiers used to validate `deepersonal.client.external` declarations. */
   readonly runtimeSourceSpecifiers: Readonly<Record<string, readonly string[]>>
   /** Informational package dependencies declared by the row. */
   readonly inject: readonly string[]
@@ -213,7 +213,7 @@ interface ManifestDocument {
 }
 
 /**
- * Repair malformed or redundant `dsh.client` declaration entries.
+ * Repair malformed or redundant `deepersonal.client` declaration entries.
  * @param root - Absolute repository root.
  * @param facts - Facts used by the verification pass.
  * @returns Repository-relative manifests written by the fixer.

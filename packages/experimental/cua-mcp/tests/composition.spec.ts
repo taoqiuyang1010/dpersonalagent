@@ -134,7 +134,7 @@ async function setup(options: SetupOptions = {}) {
       ...options.stopGraceMs === undefined ? {} : { standaloneRunCode: { runtime: { stopGraceMs: options.stopGraceMs } } },
     } } : {},
   }))
-  const configPath = join(directory, 'cordis.yml')
+  const configPath = join(directory, 'deepersonal.yml')
   await writeFile(configPath, JSON.stringify(entries, null, 2) + '\n')
   ctx.baseUrl = pathToFileURL(directory).href + '/'
   await ctx.plugin(Loader)

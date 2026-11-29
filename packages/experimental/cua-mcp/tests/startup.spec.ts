@@ -63,7 +63,7 @@ afterEach(async () => {
 
 /** Launcher facts of the profile; the launch directory is deliberately not the workspace. */
 const profileContext = {
-  name: 'cua-mcp', dir: '/profiles/cua-mcp', patchPath: '/profiles/cua-mcp/cordis.patch.yml',
+  name: 'cua-mcp', dir: '/profiles/cua-mcp', patchPath: '/profiles/cua-mcp/deepersonal.patch.yml',
   installAnchor: '/dsh/package.json', cwd: '/launch', home: '/home/me/.deepersonal',
   startedBundles: ['@deepersonal/cua-mcp'], overlays: [], telemetryDisabledEnv: undefined,
 }

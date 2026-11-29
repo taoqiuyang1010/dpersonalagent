@@ -93,7 +93,7 @@ class ProgramFixture extends PtcRuntime {
   }
 }
 
-it.each([true, false])('loads cordis.yml executor presets with runtime availability %s', async (hasRuntime) => {
+it.each([true, false])('loads deepersonal.yml executor presets with runtime availability %s', async (hasRuntime) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-executor-packages-'))
   const ctx = await harness()
   onTestFinished(async () => {
@@ -108,7 +108,7 @@ it.each([true, false])('loads cordis.yml executor presets with runtime availabil
     execute: async args => `echo:${args.value}`,
   }))
   Object.assign(ctx.loader.builtins, { include: Include, preset: AgentPreset, ptc: PtcPlugin })
-  const path = join(root, 'cordis.yml')
+  const path = join(root, 'deepersonal.yml')
   await writeFile(path, `- id: native-preset
   name: cordis:preset
   config:

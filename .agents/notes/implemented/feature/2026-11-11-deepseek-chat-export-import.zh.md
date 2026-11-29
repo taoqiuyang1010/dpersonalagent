@@ -26,7 +26,7 @@ DeepSeek 官网（chat.deepseek.com）的“导出全部会话”产物是一个
 
 按钮位置通过 ui-sidebar 的 HOC slot `sidebar.session.action` 提供：插件在那里包裹新建会话行的内容，原样返回后追加自己的按钮，因此装饰该行不新增包裹元素。不在 ui-sidebar 里写死按钮，因为那样侧栏外壳要直接调用导入插件的 Remote 命名空间，把业务逻辑放进了外壳。工作区字段复用新建会话的工作区菜单，即 `workspace.picker` Factory：列出已有工作区，并提供“添加工作区…”，通过 `workspace.picker.directoryFlow` 洞运行已组合的目录选择器。
 
-该能力作为 Official 实验性可选 bundle 发布：包本身声明 `dsh.bundle.patch` 并插入自己的 `deepseek-chat-import` 行，列入 `OPTIONAL_BUNDLES`，在用户于插件页启用之前保持关闭。默认 Web 组合不挂载它。
+该能力作为 Official 实验性可选 bundle 发布：包本身声明 `deepersonal.bundle.patch` 并插入自己的 `deepseek-chat-import` 行，列入 `OPTIONAL_BUNDLES`，在用户于插件页启用之前保持关闭。默认 Web 组合不挂载它。
 
 ### 用户流程
 
@@ -52,7 +52,7 @@ DeepSeek 官网（chat.deepseek.com）的“导出全部会话”产物是一个
 | `src/upload.ts` | `createUploadRoute(handler)`：请求校验、有界缓存、流式应答与取消 |
 | `src/index.ts` | `DeepseekChatImportService`、`Config`、单一导入槽位与 `@Remote limits()` |
 | `src/client/*` | 按钮、对话框、经页面载体或 XHR 的浏览器上传、locale 字典、slot 注册 |
-| `cordis.patch.yml` | 可选 bundle 的 `deepseek-chat-import` 行 |
+| `deepersonal.patch.yml` | 可选 bundle 的 `deepseek-chat-import` 行 |
 
 `src/conversation.ts` 不读文件、不访问服务、不取当前时间，所有 id 由调用方注入，可以确定性地单测。`src/importer.ts` 通过一个显式的依赖对象使用持久化、投影缓存、附件服务与工作区注册表，单测可以接真实的 JSONL 持久化。
 

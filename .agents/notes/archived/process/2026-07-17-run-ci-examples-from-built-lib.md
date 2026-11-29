@@ -15,7 +15,7 @@ These runs therefore do not test the same code or resolution behavior as an inst
 
 Execution has two modes. `src` is the default local-development mode and uses tsx; `lib` is the strict CI mode and starts built bins with plain Node, without tsx or tsconfig path mapping.
 
-- CI subprocesses that boot an example or a checked-in `cordis.yml` use `lib` mode.
+- CI subprocesses that boot an example or a checked-in `deepersonal.yml` use `lib` mode.
 - TypeScript fixtures that only implement an ACP or MCP peer and do not load Cordis run directly with Node. An explicit source-path regression may remain in `src` mode.
 
 ### Resolution topology
@@ -23,7 +23,7 @@ Execution has two modes. `src` is the default local-development mode and uses ts
 Every test Cordis config must resolve its bare modules by walking upward from the config directory.
 
 - `examples/` is one pnpm workspace member and provides the shared `examples/node_modules` resolution root.
-- Every checked-in test Cordis config, including snapshot configs and package-owned fixtures, lives under its corresponding `examples/<agent>/` tree. A config owned by `packages/<group>/<package>/` maps to `examples/<agent>/tests/fixtures/<group>/<package>/cordis.yml`; the test driver and assertions remain package-local.
+- Every checked-in test Cordis config, including snapshot configs and package-owned fixtures, lives under its corresponding `examples/<agent>/` tree. A config owned by `packages/<group>/<package>/` maps to `examples/<agent>/tests/fixtures/<group>/<package>/deepersonal.yml`; the test driver and assertions remain package-local.
 - Every package named by an example Cordis config is declared in both `examples/package.json` for `lib` resolution and the root `tsconfig.json` references for `src` mode.
 
 ### Launch policy

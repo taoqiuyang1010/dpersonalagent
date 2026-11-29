@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/user-approval",
-  "description": "User-approval seam (ctx.approval) for the DeepSeek Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default",
+  "description": "User-approval seam (ctx.approval) for the Deepersonal: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

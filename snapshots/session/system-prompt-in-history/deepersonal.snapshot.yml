@@ -1,4 +1,4 @@
-# Keyless replay counterpart of system-prompt-in-history/cordis.yml: the
+# Keyless replay counterpart of system-prompt-in-history/deepersonal.yml: the
 # replay route declares the same in-history capability.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'

@@ -33,7 +33,7 @@ function fixture() {
   const serverUrl = join(root, 'server-url')
   const states = join(root, 'states')
   const stop = join(root, 'stop')
-  const patch = join(home, 'cordis.patch.yml')
+  const patch = join(home, 'deepersonal.patch.yml')
   const watcher = join(root, 'watcher.patch.yml')
   // Native delivery remains real; completed writes bypass Chokidar's 50 ms change suppression.
   writeFileSync(watcher, JSON.stringify([{ id: 'hmr', disabled: false, config: {

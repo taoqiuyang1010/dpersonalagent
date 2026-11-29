@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/fs-local",
-  "description": "Local-filesystem implementation of the DeepSeek Harness filesystem seam (ctx.fs)",
+  "description": "Local-filesystem implementation of the Deepersonal filesystem seam (ctx.fs)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

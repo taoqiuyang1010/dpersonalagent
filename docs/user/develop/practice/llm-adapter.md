@@ -123,7 +123,7 @@ ctx.llm.registerAdapter(['my-provider'], adapter)
 
 The first argument lists provider routes handled by the adapter. `GenerateOptions.provider` selects the registered adapter, while `GenerateOptions.model` passes an adapter-owned model id without lifecycle registration. Override `listModels()` when the adapter can advertise model choices to selectors.
 
-## Use it from cordis.yml
+## Use it from deepersonal.yml
 
 ```yaml
 - id: my-llm

@@ -4,7 +4,7 @@
  * (figma `Harness` 813-23126 family), driving the node half's
  * `directoryPicker/list`/`directoryPicker/createDirectory` primitives.
  * Mounting this package therefore composes both sides of the browse
- * interaction with one cordis.yml row; no client code branches on a
+ * interaction with one deepersonal.yml row; no client code branches on a
  * capability kind. The dialog's copy is locale-registered here — the flow
  * package owns its own strings.
  */

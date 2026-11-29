@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/error",
-  "description": "Dependency-free HarnessError base class with a stable machine-routable code for the DeepSeek Harness",
+  "description": "Dependency-free HarnessError base class with a stable machine-routable code for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

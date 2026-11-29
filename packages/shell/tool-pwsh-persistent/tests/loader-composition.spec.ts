@@ -106,10 +106,10 @@ function text(result: { content: { type: string; text?: string }[] }): string {
   return result.content.filter(block => block.type === 'text').map(block => block.text).join('')
 }
 
-describe.skipIf(!hasPwsh)('persistent pwsh through a real cordis.yml Loader composition', () => {
+describe.skipIf(!hasPwsh)('persistent pwsh through a real deepersonal.yml Loader composition', () => {
   it('preserves cwd and environment across calls', async () => {
     root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-persistent-pwsh-loader-')))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/agent'",
       "- name: '@deepersonal/system-prompt'",

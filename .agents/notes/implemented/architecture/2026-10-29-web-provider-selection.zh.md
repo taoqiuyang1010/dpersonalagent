@@ -38,7 +38,7 @@ Search 与 Fetch 各有一个计费方式设置 `web-deepseek-api.searchBilling`
 
 ### 默认值与已保存的选择
 
-[base 组合](../../../../packages/bundle/base/cordis.patch.yml)设置 `fetchProvider: http`，不设置 `searchProvider`。没有配置搜索提供方时，`dsh-web` 按搜索所服务的模型请求的提供方路由，优先选用一个已注册且可用的提供方：在 `deepseek-official` 与 `deepseek-account` 模型路由上是 Messages 搜索（`deepseek-official`），因为 DeepSeek 不对 DeepSeek 模型请求声明的服务端搜索工具按次收费；在其他路由上以及模型请求之外是 Search API（`deepseek-search-api`），因为它返回来源时无需向会话没有使用的提供方发起辅助模型请求。`dsh-tool-web` 把发起调用的 Session 最近一次模型请求的路由写入每个搜索请求，`searchReady()` 按正在准备的步骤的路由选择，因此就绪判断与执行指向同一个提供方。这两条路由和两个提供方 id 是 `dsh-web` 中的常量：部署只能通过配置 `searchProvider` 改变结果，设置页把未配置的状态显示为**自动选择**。抓取默认使用本地 HTTP 抓取，因为它没有按次的 API 费用，执行 Harness 自身的 URL 校验和资源限制，并且可以访问内网和本地地址。Fetch API 仍可在下拉框中直接选择。
+[base 组合](../../../../packages/bundle/base/deepersonal.patch.yml)设置 `fetchProvider: http`，不设置 `searchProvider`。没有配置搜索提供方时，`dsh-web` 按搜索所服务的模型请求的提供方路由，优先选用一个已注册且可用的提供方：在 `deepseek-official` 与 `deepseek-account` 模型路由上是 Messages 搜索（`deepseek-official`），因为 DeepSeek 不对 DeepSeek 模型请求声明的服务端搜索工具按次收费；在其他路由上以及模型请求之外是 Search API（`deepseek-search-api`），因为它返回来源时无需向会话没有使用的提供方发起辅助模型请求。`dsh-tool-web` 把发起调用的 Session 最近一次模型请求的路由写入每个搜索请求，`searchReady()` 按正在准备的步骤的路由选择，因此就绪判断与执行指向同一个提供方。这两条路由和两个提供方 id 是 `dsh-web` 中的常量：部署只能通过配置 `searchProvider` 改变结果，设置页把未配置的状态显示为**自动选择**。抓取默认使用本地 HTTP 抓取，因为它没有按次的 API 费用，执行 Harness 自身的 URL 校验和资源限制，并且可以访问内网和本地地址。Fetch API 仍可在下拉框中直接选择。
 
 已保存的选择——无论位于设置文档还是部署自身的组合中——优先于内置默认值，升级不会改写它。执行时从不替换选择：所选提供方缺失、不可用或失败时，操作以结构化错误失败，不会回退到其他搜索或抓取提供方。回退会把查询和凭据发往用户未选择的端点，并在不提示的情况下改变计费。
 

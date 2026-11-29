@@ -30,7 +30,7 @@
 
 ### 提供方可替换
 
-同一个 Service Definition 可以有多个提供方，可通过 `cordis.yml` 选择：
+同一个 Service Definition 可以有多个提供方，可通过 `deepersonal.yml` 选择：
 
 ```yaml
 # Local execution
@@ -137,7 +137,7 @@ export function apply(ctx: Context) {
 }
 ```
 
-### 在 cordis.yml 中组合
+### 在 deepersonal.yml 中组合
 
 ```yaml
 - name: '@deepersonal/my-cap-local'

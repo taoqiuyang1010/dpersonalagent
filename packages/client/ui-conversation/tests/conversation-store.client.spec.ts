@@ -4,7 +4,7 @@ import type { SessionId } from '@deepersonal/session/types'
 import type { DraftSnapshot } from '../src/client/contract/draft-editor.ts'
 import { createConversationStore, readConversationDraft, readConversationViewPreference } from '../src/client/stores.ts'
 
-const KEY = 'dsh.conversation'
+const KEY = 'deepersonal.conversation'
 
 beforeEach(() => {
   localStorage.clear()

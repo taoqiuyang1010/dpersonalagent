@@ -18,19 +18,19 @@ describe('cordisConfigFiles', () => {
       mkdirSync(join(root, directory), { recursive: true })
     }
     for (const file of [
-      '.claude/hidden.cordis.yml',
+      '.claude/hidden.deepersonal.yml',
       'docs/cordis-primer.i18n.yaml',
-      'apps/cli/config/examples/agent.cordis.yaml',
-      'apps/cli/config/examples/headless.cordis.yml',
-      'node_modules/pkg/hidden.cordis.yml',
-      'vendor/pkg/hidden.cordis.yml',
+      'apps/cli/config/examples/agent.deepersonal.yaml',
+      'apps/cli/config/examples/headless.deepersonal.yml',
+      'node_modules/pkg/hidden.deepersonal.yml',
+      'vendor/pkg/hidden.deepersonal.yml',
     ]) {
       writeFileSync(join(root, file), '[]\n')
     }
 
     expect(cordisConfigFiles(root)).toEqual([
-      join('apps', 'cli', 'config', 'examples', 'agent.cordis.yaml'),
-      join('apps', 'cli', 'config', 'examples', 'headless.cordis.yml'),
+      join('apps', 'cli', 'config', 'examples', 'agent.deepersonal.yaml'),
+      join('apps', 'cli', 'config', 'examples', 'headless.deepersonal.yml'),
     ])
   })
 })

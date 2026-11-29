@@ -77,7 +77,7 @@ describe.skipIf(MODE === 'record')('web e2e: native and Client locale preference
     const enDialog = page.getByRole('dialog', { name: 'Settings', exact: true })
     await enDialog.getByRole('button', { name: 'English', exact: true }).waitFor()
     await expect.poll(() => reported.at(-1)).toBe('en')
-    await expect.poll(() => readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'))
+    await expect.poll(() => readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8'))
       .toContain('preference: en')
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'selected.expected.md'),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd, versionCapture), MODE)
@@ -89,11 +89,11 @@ describe.skipIf(MODE === 'record')('web e2e: native and Client locale preference
     await enDialog.getByRole('button', { name: 'English', exact: true }).waitFor()
     await expect.poll(() => reported).toEqual(['en'])
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
-    expect(await page.evaluate(() => localStorage.getItem('dsh.locale'))).toBeNull()
+    expect(await page.evaluate(() => localStorage.getItem('deepersonal.locale'))).toBeNull()
     await enDialog.getByRole('button', { name: 'English', exact: true }).click()
     await page.getByRole('menuitem', { name: '日本語', exact: true }).click()
     await jaDialog.getByRole('button', { name: '日本語', exact: true }).waitFor()
-    await expect.poll(() => readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'))
+    await expect.poll(() => readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml'), 'utf8'))
       .toContain('preference: ja')
     const japaneseReloadWarnings = tripwire.warnings.length
     reported.length = 0

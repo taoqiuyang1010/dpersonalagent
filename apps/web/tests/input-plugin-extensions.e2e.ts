@@ -79,7 +79,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
 
   const session = await page.locator('[data-conversation-session]').getAttribute('data-conversation-session')
   if (session === null || session === '') throw new Error('The composer has no Session ID')
-  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml')
   const parsed = parseEntryYaml(await readFile(patchFile, 'utf8'))
   if (!Array.isArray(parsed)) throw new Error('The scaffold profile patch is not a list')
   const profilePatches: readonly unknown[] = parsed

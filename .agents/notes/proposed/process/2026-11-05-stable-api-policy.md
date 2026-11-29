@@ -79,9 +79,9 @@ Serving an old major seam version to old plugins is deferred. It becomes worthwh
 
 ### Open questions
 
-- Names of the `dsh.apis` and `dsh.requires` members.
+- Names of the `deepersonal.apis` and `deepersonal.requires` members.
 - Length of the time-based deprecation period before DSH 1.0.
-- Whether the Python SDK methods, the SDK JSON-RPC protocol, and `cordis.yml` config fields join the same levels, and whether the protocol needs its own version.
+- Whether the Python SDK methods, the SDK JSON-RPC protocol, and `deepersonal.yml` config fields join the same levels, and whether the protocol needs its own version.
 - Report generator: API Extractor or a dump built on the export walker in [scripts/verify-export-jsdoc.ts](../../../../scripts/verify-export-jsdoc.ts) and the tag parser in [scripts/jsdoc.ts](../../../../scripts/jsdoc.ts).
 - Lint tool form: a standalone published checker built on the same export walker, a non-type-aware approximation, or an upstream oxlint rule.
 

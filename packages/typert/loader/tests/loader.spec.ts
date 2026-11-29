@@ -125,7 +125,7 @@ function invocationTypertSource(pkgName: string, factoryUrl: string): string {
 /** Boot a real Loader over a fixture root; plugin modules resolve from its node_modules. */
 async function boot(): Promise<Context> {
   context = new Context()
-  context.baseUrl = pathToFileURL(join(root as string, 'cordis.yml')).href
+  context.baseUrl = pathToFileURL(join(root as string, 'deepersonal.yml')).href
   await context.plugin(TypertRegistry)
   await context.plugin(Loader)
   const fixtureRequire = createRequire(context.baseUrl)

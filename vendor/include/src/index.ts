@@ -17,7 +17,7 @@ export { applyPatches as applyEntryPatches } from './patch.ts'
 /** Serialized entry patch options and the composed result of applying them. */
 export type { PatchOptions, PatchResult } from './patch.ts'
 
-// A Windows drive-letter path, e.g. `C:\app\cordis.yml` or `C:/app/cordis.yml`.
+// A Windows drive-letter path, e.g. `C:\app\deepersonal.yml` or `C:/app/deepersonal.yml`.
 const driveLetter = /^[A-Za-z]:[\\/]/
 
 const JsExpr: ScalarTag = {

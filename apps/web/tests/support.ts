@@ -501,7 +501,7 @@ export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Prom
 }
 
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */
-export const SESSION_PANEL_DOCKING_KEY = 'dsh.sessionPanel.pinned'
+export const SESSION_PANEL_DOCKING_KEY = 'deepersonal.sessionPanel.pinned'
 
 /** The Session panel toggle in the Session header. */
 export function sessionPanelToggle(page: Page): Locator {

@@ -229,7 +229,7 @@ const PTC_MODULES = [
 ] as const
 
 /**
- * Boot the composition through a test-only cordis.yml. `ptc` replaces the native executor with the PTC executor,
+ * Boot the composition through a test-only deepersonal.yml. `ptc` replaces the native executor with the PTC executor,
  * the Node program runtime, and the sandbox services that runtime requires.
  */
 async function load(mode: 'native' | 'ptc' = 'native') {
@@ -275,7 +275,7 @@ async function load(mode: 'native' | 'ptc' = 'native') {
     '@deepersonal/forge-gitlab': [`glabCommand: ${JSON.stringify(join(bin, 'glab'))}`, 'hosts: [gitlab.example.test]'],
     '@deepersonal/experimental-forge-session': ['discoveryTimeoutMs: 20000'],
   }
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...modules.keys()].flatMap(name => [
     `- name: 'cordis:${name}'`,
     ...name in configs ? ['  config:', ...(configs[name] ?? []).map(line => `    ${line}`)] : [],
@@ -379,7 +379,7 @@ async function expectScriptedBindings(ctx: Context, session: Session, root: stri
   expect(await ghCalls(root)).toContainEqual(['pr', 'view', '9', '--repo', 'octo/demo', '--json', 'url', '--jq', '.url'])
 }
 
-suite('forge-session through a real cordis.yml Loader composition', () => {
+suite('forge-session through a real deepersonal.yml Loader composition', () => {
   it('uses the CLI environment to resolve an Enterprise host and retains a dismissal after another lookup', async () => {
     const f = await observerFixture()
     const url = 'https://fake.test/octo/demo/pull/9'

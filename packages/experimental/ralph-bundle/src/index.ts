@@ -1,2 +1,2 @@
-/** Ralph loops profile layer; runtime entries are declared in cordis.patch.yml. */
+/** Ralph loops profile layer; runtime entries are declared in deepersonal.patch.yml. */
 export {}

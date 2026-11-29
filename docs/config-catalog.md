@@ -3,11 +3,11 @@
 
 # Plugin Config Catalog
 
-Every `config:` block a `cordis.yml` entry can set: for each loadable harness package, the verbatim config declaration (JSDoc included) its `apply` function or service constructor receives, with every referenced type pasted alongside (package-local types) or linked (everything else). The paste is the plugin's full declared config type — a field the runtime schema deliberately excludes is a runtime-only seam (its own JSDoc says so) and is not settable from `cordis.yml`. This is the **deployment**-axis reference — the wiring a plugin author works against is the generated Cordis API region on each [subsystem page](subsystems/core.md), the model-facing tool schemas are the [tool catalog](tool-catalog.md), and [subsystems/](subsystems/core.md) documents the types these declarations reference.
+Every `config:` block a `deepersonal.yml` entry can set: for each loadable harness package, the verbatim config declaration (JSDoc included) its `apply` function or service constructor receives, with every referenced type pasted alongside (package-local types) or linked (everything else). The paste is the plugin's full declared config type — a field the runtime schema deliberately excludes is a runtime-only seam (its own JSDoc says so) and is not settable from `deepersonal.yml`. This is the **deployment**-axis reference — the wiring a plugin author works against is the generated Cordis API region on each [subsystem page](subsystems/core.md), the model-facing tool schemas are the [tool catalog](tool-catalog.md), and [subsystems/](subsystems/core.md) documents the types these declarations reference.
 
 Both language versions of this file are GENERATED from source (`scripts/gen-config-catalog.ts`) and verified fresh by `pnpm run verify-config-catalog` (part of `doc-sync`) — do not edit them by hand. Declaration blocks use a `ts config-catalog` fence (skipped by doc-typecheck, since a lone declaration referencing imports is not standalone-compilable). The generator also cross-checks the runtime schemastery schema against the pasted declaration — every schema-validated key, nested keys included, must be locatable on the declared config type — so the paste cannot hide a loader-accepted field.
 
-Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `cordis.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
+Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `deepersonal.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/acp -->
 <a id="deepseek-aidsh-acp"></a>
@@ -3593,7 +3593,7 @@ export interface Config extends JsonlConfigOptions {
 /**
  * Plugin config. Both throttle triggers are deployment choices with no
  * universally correct value, so the composition states them explicitly
- * (cordis.yml); the three mandatory write points (session creation,
+ * (deepersonal.yml); the three mandatory write points (session creation,
  * `turn/end`, and session disposal) are policy, not tunables, and always
  * fire.
  */
@@ -3795,7 +3795,7 @@ export interface Config extends SessionTitleLlmConfig {
 ```ts config-catalog
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
-  /** DeepSeek Harness home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
+  /** Deepersonal home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
   dshHome?: string
 }
 ```
@@ -3832,7 +3832,7 @@ export interface Config {
   providerName?: string
   /** Whether project and user roots are included around custom roots. */
   includeDefaultRoots?: boolean
-  /** DeepSeek Harness config root. Defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
+  /** Deepersonal config root. Defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
   dshHome?: string
   /** Shared agent config root. Defaults to `$DEEPERSONAL_AGENTS_HOME` or `~/.deepersonal-agents`. */
   agentsHome?: string
@@ -4298,7 +4298,7 @@ export interface Config {
 ```ts config-catalog
 /** Plugin config: the deployment-authored fragment of the system prompt (see {@link Config.personaPrefix} for its contract). */
 export interface Config {
-  /** Include the fixed DeepSeek Harness identity before the deployment persona (default true). */
+  /** Include the fixed Deepersonal identity before the deployment persona (default true). */
   includeHarnessIdentity?: boolean
   /** Include optional runtime-context snapshots in model history (default true); required context remains. */
   includeRuntimeContext?: boolean
@@ -5586,7 +5586,7 @@ export interface Config {
 
 ## Loadable plugins with no config
 
-These load from a `cordis.yml` entry with no `config:` block; they declare no configuration API.
+These load from a `deepersonal.yml` entry with no `config:` block; they declare no configuration API.
 
 <!-- BEGIN GENERATED config-catalog:no-config -->
 | `package` | `inject` | `source` |
@@ -5743,7 +5743,7 @@ Abstract service classes — a deployment loads a concrete implementation packag
 
 ## Library packages (no plugin entry)
 
-Imported as libraries by other packages; a `cordis.yml` cannot load them.
+Imported as libraries by other packages; a `deepersonal.yml` cannot load them.
 
 <!-- BEGIN GENERATED config-catalog:library -->
 | `package` | `inject` | `source` |

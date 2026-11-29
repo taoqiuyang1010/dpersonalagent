@@ -20,7 +20,7 @@ it('imports settings.yaml into the profile once and applies the imported values'
   const scaffold = await launchWebScaffold({ harnessHome, welcomeNoticePending: true })
   const browser = await chromium.launch()
   try {
-    const patchPath = join(harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+    const patchPath = join(harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml')
     type Row = { id?: string; config?: Record<string, unknown> }
     const config = (id: string): Record<string, unknown> | undefined =>
       (parseEntryYaml(readFileSync(patchPath, 'utf8')) as Row[]).find(row => row.id === id)?.config

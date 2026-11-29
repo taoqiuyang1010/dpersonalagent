@@ -69,7 +69,7 @@ describe('workspace Bundle discovery and product dependency closures', () => {
       mkdirSync(plainDir, { recursive: true })
       writeFileSync(join(bundleDir, 'package.json'), JSON.stringify({
         name: '@deepersonal/subagent-example',
-        dsh: { bundle: { patch: './cordis.patch.yml' } },
+        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
       writeFileSync(join(plainDir, 'package.json'), JSON.stringify({
         name: '@deepersonal/plain',
@@ -85,7 +85,7 @@ describe('workspace Bundle discovery and product dependency closures', () => {
 
   it('allows a Bundle to mount itself but rejects an undeclared plugin package', () => {
     const manifestPath = 'packages/subagent/example/package.json'
-    const file = 'packages/subagent/example/cordis.patch.yml'
+    const file = 'packages/subagent/example/deepersonal.patch.yml'
     const manifest = {
       name: '@deepersonal/subagent-example',
       dependencies: {},
@@ -107,7 +107,7 @@ describe('workspace Bundle discovery and product dependency closures', () => {
 describe('package-owned Loader test dependency closures', () => {
   it('requires package test configs to declare each named plugin they load', () => {
     const manifestPath = 'packages/example/owner/package.json'
-    const file = 'packages/example/owner/tests/fixtures/cordis.yml'
+    const file = 'packages/example/owner/tests/fixtures/deepersonal.yml'
     const manifest = {
       name: '@deepersonal/owner',
       dependencies: {},
@@ -141,7 +141,7 @@ describe('package-owned Loader test dependency closures', () => {
         "import '@deepersonal/declared'",
         "import '@deepersonal/missing'",
       ].join('\n'))
-      writeFileSync(join(driverDir, 'cordis.yml'), '[]\n')
+      writeFileSync(join(driverDir, 'deepersonal.yml'), '[]\n')
       writeFileSync(join(driverDir, 'fixture.mjs'), "import '@deepersonal/declared'\n")
       const unrelatedDir = join(packageDir, 'tests/fixtures/unrelated')
       mkdirSync(unrelatedDir, { recursive: true })

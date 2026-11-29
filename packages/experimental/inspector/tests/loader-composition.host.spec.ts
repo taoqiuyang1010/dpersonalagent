@@ -50,9 +50,9 @@ async function refusedUpgrade(url: string, origin: string): Promise<{ statusCode
 describe('experimental Inspector through a real Loader composition', () => {
   it.each([false, true])('starts inspection with --inspect=%s and opens Chrome only when requested', async (flag) => {
     root = await mkdtemp(join(tmpdir(), 'dsh-inspector-loader-'))
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     const entries = composeEntries([loadOverlayPatches('dsh', fileURLToPath(
-      new URL('../../inspector-profile/cordis.patch.yml', import.meta.url),
+      new URL('../../inspector-profile/deepersonal.patch.yml', import.meta.url),
     ))])
     const inspector = entries.find(entry => entry.id === 'experimental-inspector')!
     await writeFile(configPath, JSON.stringify([

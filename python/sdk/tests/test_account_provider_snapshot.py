@@ -19,7 +19,7 @@ def test_account_provider_signout_snapshot(tmp_path: Path) -> None:
         dsh_home=str(tmp_path / 'home'),
         cwd=str(tmp_path),
         profile='sdk',
-        patches=(str(ROOT / 'snapshots' / 'sdk' / 'account-provider-signout' / 'cordis.yml'),),
+        patches=(str(ROOT / 'snapshots' / 'sdk' / 'account-provider-signout' / 'deepersonal.yml'),),
         provider='deepseek-account',
         model='deepseek-v4-flash',
         env={'DEEPERSONAL_TELEMETRY_DISABLED': '1', 'DEEPERSONAL_SNAPSHOT': 'replay'},

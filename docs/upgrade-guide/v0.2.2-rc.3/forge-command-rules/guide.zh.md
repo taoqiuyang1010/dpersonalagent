@@ -13,7 +13,7 @@ description: "forge-session 不再自行识别 gh 命令；由 forge 提供方�
 
 `forgeChangeRequests` 投影的状态版本现由已注册的规则派生，因此此前版本检查点中的每一行都会被丢弃一次：每个 Session 下次被读取时重新折叠其日志，在此之前 Session 列表不显示它的缓存绑定。绑定不会丢失。对未写明主机的编号，`gh` 查询现在执行 `gh pr view <number> --repo <repository> --json url --jq .url`。
 
-受影响的是自定义 `cordis.yml` 组合与注册命令规则的代码。forge 套件会加载两个提供方，无需改动。
+受影响的是自定义 `deepersonal.yml` 组合与注册命令规则的代码。forge 套件会加载两个提供方，无需改动。
 
 ## 迁移
 

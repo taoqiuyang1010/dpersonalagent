@@ -79,7 +79,7 @@ export async function bootProductionProfile(options: ProductionProfileOptions): 
     }
   }
   const profile = loadProfile(options.binName, options.profile, installAnchor, undefined, { userLayer: false })
-  const rootConfig = join(profile.dir, 'cordis.yml')
+  const rootConfig = join(profile.dir, 'deepersonal.yml')
   await writeFile(rootConfig, '[]\n')
 
   const overlays = options.overlayPaths.map(path => loadOverlayPatches(options.binName, path))

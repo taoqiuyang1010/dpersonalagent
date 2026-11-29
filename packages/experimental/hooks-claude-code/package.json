@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/hooks-claude-code",
-  "description": "Bridge plugin: run a Claude Code hooks.json / settings hook config on the DeepSeek Harness interception seams",
+  "description": "Bridge plugin: run a Claude Code hooks.json / settings hook config on the Deepersonal interception seams",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

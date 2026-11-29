@@ -2,7 +2,7 @@
 
 English | [中文](05-config.zh.md)
 
-Each `cordis.yml` entry can carry a `config` block, and the plugin declares a schema that validates it before `apply` runs. Bad config fails the load with a precise error — the plugin never starts half-configured.
+Each `deepersonal.yml` entry can carry a `config` block, and the plugin declares a schema that validates it before `apply` runs. Bad config fails the load with a precise error — the plugin never starts half-configured.
 
 ## A configurable plugin
 
@@ -106,6 +106,6 @@ The loader used in this repo supports a `!!js` tag for config values that must b
 
 `!!js` works only inside `config` and in an entry's `disabled` field. `disabled: !!js ...` evaluates against the loader context at every mount decision (this repo's extension), so a row can gate itself on platform or environment; the other metadata (`name`, `id`, `inject`, ...) stays static, where an expression is ordinary truthy data. See [loader configuration](../cordis-primer.md#loader-configuration).
 
-Next: [Composition and HMR](06-composition-and-hmr.md) — treating `cordis.yml` as the application.
+Next: [Composition and HMR](06-composition-and-hmr.md) — treating `deepersonal.yml` as the application.
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

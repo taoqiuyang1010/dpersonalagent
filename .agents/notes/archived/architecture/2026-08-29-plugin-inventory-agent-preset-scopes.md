@@ -27,7 +27,7 @@ English | [中文](2026-08-29-plugin-inventory-agent-preset-scopes.zh.md)
 
 **A structured composition viewer in the Agent presets section.** A second home for the same rows; the section keeps its raw-YAML viewer for authors and the plugin list owns the structured view.
 
-**Enable/disable toggles in the same change.** Writing a row's `disabled` back into a custom preset's `agent.cordis.yml` needs comment-preserving partial YAML edits, applies-to-new-sessions messaging, and a copy-then-edit path for shipped presets — deliberately its own change; this one is read-side truth.
+**Enable/disable toggles in the same change.** Writing a row's `disabled` back into a custom preset's `agent.deepersonal.yml` needs comment-preserving partial YAML edits, applies-to-new-sessions messaging, and a copy-then-edit path for shipped presets — deliberately its own change; this one is read-side truth.
 
 ## Consequences
 

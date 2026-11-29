@@ -13,7 +13,7 @@ English | [中文](guide.zh.md)
 
 ## Migration
 
-1. Remove both removed packages from profile manifests and from `cordis.yml` rows that name them.
+1. Remove both removed packages from profile manifests and from `deepersonal.yml` rows that name them.
 2. Move any `settings.plugins.tab` contribution to a `settings.section` page or a Plugins page slot such as `plugins.bundle.config`.
 3. A `settings.section` page whose `close()` call must leave Settings, such as after starting a Session, navigates there itself, because on the Plugins page `close()` only returns to the previous view.
 4. Open the plugin's bundle on the Plugins page and confirm its settings page appears there, unless the row or bundle registers its own configuration, and in Settings.

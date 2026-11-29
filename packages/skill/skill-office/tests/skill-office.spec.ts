@@ -69,13 +69,13 @@ describe('bundled Office skills', () => {
     }
   })
 
-  it('loads relocated resources through a real cordis.yml composition', async () => {
+  it('loads relocated resources through a real deepersonal.yml composition', async () => {
     const root = await mkdtemp(join(tmpdir(), 'dsh-office-skills-'))
     const ctx = new Context()
     try {
       const external = join(root, '中文 assets')
       await cp(assets, external, { recursive: true })
-      const configPath = join(root, 'cordis.yml')
+      const configPath = join(root, 'deepersonal.yml')
       await writeFile(configPath, [
         "- name: '@deepersonal/skill'",
         "- name: '@deepersonal/skill-office'",

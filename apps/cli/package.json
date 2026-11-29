@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/app",
-  "description": "dsh CLI: profile launch, plugin management, and configuration inspection",
+  "description": "deepersonal CLI: profile launch, plugin management, and configuration inspection",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
@@ -12,7 +12,7 @@
   },
   "type": "module",
   "bin": {
-    "dsh": "lib/bin.js"
+    "deepersonal": "lib/bin.js"
   },
   "files": [
     "lib/*.js",

@@ -76,7 +76,7 @@ describe('worktree tool through real Loader composition', () => {
       ...name === '@deepersonal/sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
       ...name === '@deepersonal/agent-loop' ? ['  config:', '    agents: []'] : [],
     ]).join('\n') + '\n'
-    const configPath = join(root, 'cordis.yml')
+    const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, config)
     context = new Context()
     context.baseUrl = pathToFileURL(root).href + '/'

@@ -1,5 +1,5 @@
-# Keyless replay counterpart to fs-diff-bound.cordis.yml. The ACP and
-# persistence rows keep the recorded flash model and raw JSONL harvest.
+# Keyless replay counterpart of session-sandbox-root.deepersonal.yml: the replay
+# swap, recorded model pin, and distinct sandbox fallback form one profile patch.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true
@@ -29,13 +29,34 @@
 
       Verify your work by running the code or tests. Keep answers brief and factual.
 
-- id: fs-sandbox
-  name: '@deepersonal/fs-sandbox'
+- id: sandbox
+  name: '@deepersonal/sandbox-local'
   config:
-    cwd: !!js process.cwd()
-    diffBasisMaxBytes: 64
+    runnerCommand:
+      - bash
+      - -c
+      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
+      - passthrough-runner
+    runnerFailureSignatures:
+      - 'passthrough-runner: profile rejected'
+
+- id: sandbox-policy
+  name: '@deepersonal/sandbox-policy'
+  config:
+    mode: !!js process.env.DEEPERSONAL_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: /tmp
+
+- id: headless-runner
+  inject: [headlessStartup]
+  config:
+    task: !!js ctx.headlessStartup.task
+    sessionId: !!js ctx.headlessStartup.sessionId
+    json: !!js ctx.headlessStartup.json
+    permissionMode: workspace-write
 
 - insert:
+    - id: session-write-grant
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/session-write-grant.ts'
     - id: llm-replay
       name: '@deepersonal/llm-replay'
       config:
@@ -43,11 +64,5 @@
           - id: deepseek-official
             name: DeepSeek
             models:
-              # Capability parity with the live adapter so replay
-              # reconstructs the freshly recorded request header.
               - id: deepseek-v4-flash
-                contextWindow: 1000000
-                defaultMaxTokens: 256000
-                reasoningEfforts: ['off', 'low', 'high', 'max']
-                defaultReasoningEffort: max
               - id: deepseek-v4-pro

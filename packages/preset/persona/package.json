@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/persona",
-  "description": "Composition-authored deployment persona section for the DeepSeek Harness",
+  "description": "Composition-authored deployment persona section for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

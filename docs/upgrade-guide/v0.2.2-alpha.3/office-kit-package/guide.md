@@ -13,7 +13,7 @@ The Office conversion provider moved from `@deepersonal/office-to-pdf` to `@deep
 
 | Old | New |
 |---|---|
-| `cordis.yml` row `id: office-to-pdf`, `name: '@deepersonal/office-to-pdf'` | `id: office-kit`, `name: '@deepersonal/office-kit'`; configuration keys are unchanged |
+| `deepersonal.yml` row `id: office-to-pdf`, `name: '@deepersonal/office-to-pdf'` | `id: office-kit`, `name: '@deepersonal/office-kit'`; configuration keys are unchanged |
 | `ctx.officeToPdf` | `ctx.officeKit` |
 | Remote `officeToPdf/render`, `officeToPdf/generation` | `officeKit/render`, `officeKit/generation` |
 | `OfficeToPdf` | `OfficeKit` |
@@ -27,7 +27,7 @@ The provider previously failed to load when LibreOffice Kit was absent. It now r
 
 ## Migration
 
-1. In `cordis.yml`, patches, and overlays, change the row `id: office-to-pdf` to `id: office-kit` and its `name` to `'@deepersonal/office-kit'`. Keep its `config` block unchanged.
+1. In `deepersonal.yml`, patches, and overlays, change the row `id: office-to-pdf` to `id: office-kit` and its `name` to `'@deepersonal/office-kit'`. Keep its `config` block unchanged.
 2. Replace the dependency `@deepersonal/office-to-pdf` with `@deepersonal/office-kit` in `package.json`, and update import specifiers, including `/types` and `/remote`.
 3. Rename `ctx.officeToPdf`, Remote method names, and the exported symbols listed above.
 4. Code that treated a load failure of the conversion row as "Kit absent" now checks for `OfficeKitError` with code `unavailable` from conversion instead.

@@ -1,6 +1,6 @@
 # The dsh-base bundle patch: the shared core of each base-backed profile, applied as
 # ONE insert over the empty profile root. Later bundle patches and the user's
-# profile cordis.patch.yml address these rows by id, with the last write
+# profile deepersonal.patch.yml address these rows by id, with the last write
 # winning per row.
 #
 # A patch replaces the targeted row's whole `config` rather than merging into
@@ -157,7 +157,7 @@
     # never opened; the Web sidebar search matches titles and workspace names
     # only. Deployments enabling content search override `openAt` to
     # `first-search` or `startup` in a later patch layer (profile
-    # cordis.patch.yml or a --patch overlay), typically with a durable `path`.
+    # deepersonal.patch.yml or a --patch overlay), typically with a durable `path`.
     - id: session-query-sqlite
       name: '@deepersonal/session-query-sqlite'
       config:

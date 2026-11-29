@@ -9,13 +9,13 @@
 
 import type { Duplex, Readable, Writable } from 'node:stream'
 
-/** Namespace prefix reserved for DeepSeek Harness-managed child environment facts. */
+/** Namespace prefix reserved for Deepersonal-managed child environment facts. */
 export const DEEPERSONAL_ENV_PREFIX = 'DEEPERSONAL_' as const
 
 /** One environment key inside the managed {@link DEEPERSONAL_ENV_PREFIX} namespace. */
 export type DshEnvironmentKey = `${typeof DEEPERSONAL_ENV_PREFIX}${string}`
 
-/** Trusted DeepSeek Harness variables for one child-process execution. */
+/** Trusted Deepersonal variables for one child-process execution. */
 export type DshEnvironment = Readonly<Record<DshEnvironmentKey, string>>
 
 /** One captured stream: the (possibly truncated) text plus recovery info. */

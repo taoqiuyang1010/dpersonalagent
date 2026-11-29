@@ -62,7 +62,7 @@ async function boot(saveImage: (input: SaveImageAttachment) => Promise<ImageAtta
   root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-deepseek-import-loader-')))
   const workspacePath = join(root, 'project')
   await mkdir(workspacePath)
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/session'",
     "- name: '@deepersonal/session-persistence-jsonl'",

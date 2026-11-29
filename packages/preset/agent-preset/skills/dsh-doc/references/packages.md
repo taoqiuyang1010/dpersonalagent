@@ -15,7 +15,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/acp` | yes | Automation-only Agent Client Protocol server for driving DeepSeek Harness agents over JSON-RPC stdio |
+| `@deepersonal/acp` | yes | Automation-only Agent Client Protocol server for driving Deepersonal agents over JSON-RPC stdio |
 
 ## api
 
@@ -83,7 +83,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepersonal/client-ui-agent-team` | no | Web shared task board for a subagent tree |
 | `@deepersonal/client-ui-approval` | no | Approval composer takeover over the scoped Remote Event waterfall |
 | `@deepersonal/client-ui-attachment` | no | Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots |
-| `@deepersonal/client-ui-brand-official` | no | Official DeepSeek Harness brand artwork and click-triggered home background |
+| `@deepersonal/client-ui-brand-official` | no | Official Deepersonal brand artwork and click-triggered home background |
 | `@deepersonal/client-ui-chat` | no | Chat Conversation target, node definitions, renderers, and details surface |
 | `@deepersonal/client-ui-commands` | no | Client command surface: global directory cache, '/' source, three command UI kinds, popupSelect registry |
 | `@deepersonal/client-ui-connector-account` | no | Connector account surfaces: the Host registry CLI app plugins and MCP connectors register their accounts with, and the Plugins page section, title tag, activation prompt, and notices it serves over one Remote |
@@ -145,7 +145,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepersonal/command-compact` | no | Human-facing slash command for explicit session compaction |
-| `@deepersonal/compaction-basic` | yes | Token-meter-driven compaction policy and LLM summarization backend for the DeepSeek Harness |
+| `@deepersonal/compaction-basic` | yes | Token-meter-driven compaction policy and LLM summarization backend for the Deepersonal |
 | `@deepersonal/compaction-image-offload` | no | Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry |
 | `@deepersonal/compaction-tool-result-pruner` | yes | Replay-safe model-free head/middle/tail pruning for tool-result surface nodes |
 
@@ -175,7 +175,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepersonal/agent-instructions` | yes | Workspace context loader for AGENTS.md/CLAUDE.md instruction files |
 | `@deepersonal/file-reference-local` | yes | Local-filesystem ctx.fileReferences provider with bounded fuzzy indexes |
-| `@deepersonal/harness-dev-context` | no | Model context naming the DeepSeek Harness checkout and Web GUI URL without letting either change the system prompt |
+| `@deepersonal/harness-dev-context` | no | Model context naming the Deepersonal checkout and Web GUI URL without letting either change the system prompt |
 | `@deepersonal/session-reference` | yes | Cross-session snapshot references and durable untrusted model context (ctx.sessionReferenceResolver) |
 | `@deepersonal/time-context` | yes | Durable per-step context with the current time and elapsed time |
 | `@deepersonal/tmux-context` | yes | Opt-in durable per-step context with this agent's tmux pane and window location |
@@ -184,30 +184,30 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/agent` | no | Agent interface, registry, initiator scope, and event vocabulary for the DeepSeek Harness |
+| `@deepersonal/agent` | no | Agent interface, registry, initiator scope, and event vocabulary for the Deepersonal |
 | `@deepersonal/agent-default-model` | yes | Default model selection shared by Agent entry points |
-| `@deepersonal/agent-loop` | yes | The concrete agent loop plugin for the DeepSeek Harness |
+| `@deepersonal/agent-loop` | yes | The concrete agent loop plugin for the Deepersonal |
 | `@deepersonal/agent-tool-presentation` | yes | Deprecated tool presentation selector; use dsh-tool-executor-native or dsh-tool-executor-ptc directly |
-| `@deepersonal/session` | no | Event-sourced session store for the DeepSeek Harness |
-| `@deepersonal/system-prompt` | yes | System prompt assembly registry for the DeepSeek Harness |
+| `@deepersonal/session` | no | Event-sourced session store for the Deepersonal |
+| `@deepersonal/system-prompt` | yes | System prompt assembly registry for the Deepersonal |
 | `@deepersonal/tool-executor-native` | no | Native tool execution plugin |
 | `@deepersonal/tool-executor-ptc` | yes | PTC program execution, tool bindings, and generated SDK prompts |
-| `@deepersonal/tools` | no | Tool registry and execution pipeline for the DeepSeek Harness |
+| `@deepersonal/tools` | no | Tool registry and execution pipeline for the Deepersonal |
 
 ## credentials
 
 | Package | Config | Description |
 |---|---|---|
 | `@deepersonal/authorization` | no | Authorization seam (ctx.authorization): plugin-owned flows that obtain a credential through a conversation with the human |
-| `@deepersonal/credentials-local` | yes | File-backed credentials provider ($DEEPERSONAL_HOME/.env under the live process environment) for the DeepSeek Harness |
+| `@deepersonal/credentials-local` | yes | File-backed credentials provider ($DEEPERSONAL_HOME/.env under the live process environment) for the Deepersonal |
 
 ## deliverables
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/deliverable-file-references` | no | Shared model guidance for file links and deliverables across DeepSeek Harness hosts |
-| `@deepersonal/tool-present` | yes | Explicit workspace file delivery declarations for the DeepSeek Harness |
-| `@deepersonal/workspace-changes` | yes | Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the DeepSeek Harness |
+| `@deepersonal/deliverable-file-references` | no | Shared model guidance for file links and deliverables across Deepersonal hosts |
+| `@deepersonal/tool-present` | yes | Explicit workspace file delivery declarations for the Deepersonal |
+| `@deepersonal/workspace-changes` | yes | Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the Deepersonal |
 
 ## document
 
@@ -226,11 +226,11 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepersonal/cua-windows` | yes | Windows C# computer use through shared application and window objects |
 | `@deepersonal/deepseek-chat-import` | yes | Import DeepSeek chat exports as stored Sessions in a chosen Workspace |
 | `@deepersonal/experimental-api-speech-to-text` | yes | Authenticated experimental speech transcription for browser clients |
-| `@deepersonal/experimental-auto-review` | no | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |
+| `@deepersonal/experimental-auto-review` | no | Per-tool LLM authorization review for the Deepersonal Auto permission preset |
 | `@deepersonal/experimental-browser-use-chrome-devtools-mcp` | yes | Experimental per-Session Chromium browser tools through chrome-devtools-mcp |
 | `@deepersonal/experimental-browser-use-playwright-mcp` | yes | Experimental per-Session Chromium browser tools through @playwright/mcp |
 | `@deepersonal/experimental-browser-use-stagehand-native` | yes | Experimental Stagehand browser tools with separately configured native models |
-| `@deepersonal/experimental-claude-code-mods` | yes | Experimental bridge: load Claude Code mods (hooks modules) and run their hook chains on DeepSeek Harness extension points |
+| `@deepersonal/experimental-claude-code-mods` | yes | Experimental bridge: load Claude Code mods (hooks modules) and run their hook chains on Deepersonal extension points |
 | `@deepersonal/experimental-client-ui-claude-code-mods` | no | Web band above the prompt for Claude Code mods: draws each session's mod tree and sends button presses back to the bridge |
 | `@deepersonal/experimental-client-ui-cot-translation` | yes | Optional machine translation of expanded reasoning, preserving original Session text |
 | `@deepersonal/experimental-client-ui-forge` | yes | Session panel entries for a Session's change requests, with a worktree option for new Sessions and its Host Remote |
@@ -251,17 +251,17 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepersonal/experimental-translator` | yes | Machine translation with reusable Session results |
 | `@deepersonal/experimental-worktree` | yes | Creates a named Git worktree and changes the calling Session working directory |
 | `@deepersonal/forge-gitlab` | yes | GitLab provider for the experimental forge registry, read and written through the GitLab CLI on the host |
-| `@deepersonal/hooks-claude-code` | yes | Bridge plugin: run a Claude Code hooks.json / settings hook config on the DeepSeek Harness interception seams |
-| `@deepersonal/hooks-codex` | yes | Bridge plugin: run a Codex hooks.json hook config on the DeepSeek Harness interception seams |
-| `@deepersonal/session-title-all-prompts-llm` | yes | All-user-messages LLM provider plugin for DeepSeek Harness session titles |
-| `@deepersonal/skill-badge` | no | Bundled dsh badge skill provider for DeepSeek Harness |
+| `@deepersonal/hooks-claude-code` | yes | Bridge plugin: run a Claude Code hooks.json / settings hook config on the Deepersonal interception seams |
+| `@deepersonal/hooks-codex` | yes | Bridge plugin: run a Codex hooks.json hook config on the Deepersonal interception seams |
+| `@deepersonal/session-title-all-prompts-llm` | yes | All-user-messages LLM provider plugin for Deepersonal session titles |
+| `@deepersonal/skill-badge` | no | Bundled dsh badge skill provider for Deepersonal |
 | `@deepersonal/terminal-panel` | yes | Persistent Agent terminals shown in the Web sidebar, plus read-only access to the user's terminals |
 | `@deepersonal/timeline` | yes | Replace Todo in long-running sessions with task trees, a live progress bar, and timed reports |
 | `@deepersonal/tool-ralph` | yes | Model-facing fresh-agent Ralph loop over the workflow and subagent seams |
 | `@deepersonal/tool-session-query` | yes | Workspace-authorized model-facing session history search, trace, and event read tools |
 | `@deepersonal/tool-terminal` | yes | Six model-facing persistent PTY tools with owner isolation and generic background-job integration |
-| `@deepersonal/webhook` | no | Fire-and-forget webhook rule runtime that creates Workspace-backed DeepSeek Harness Sessions |
-| `@deepersonal/webhook-github` | yes | Signed GitHub HTTP webhook adapter for the DeepSeek Harness webhook runtime |
+| `@deepersonal/webhook` | no | Fire-and-forget webhook rule runtime that creates Workspace-backed Deepersonal Sessions |
+| `@deepersonal/webhook-github` | yes | Signed GitHub HTTP webhook adapter for the Deepersonal webhook runtime |
 
 ## extensions
 
@@ -285,10 +285,10 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/fs-local` | yes | Local-filesystem implementation of the DeepSeek Harness filesystem seam (ctx.fs) |
-| `@deepersonal/fs-observation-policy` | no | File-context policy plugin for the DeepSeek Harness — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API) |
-| `@deepersonal/fs-sandbox` | yes | Sandbox-enforcing implementation of the DeepSeek Harness filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through |
-| `@deepersonal/tool-fs` | yes | Model-facing filesystem tools (read, write, edit) over the DeepSeek Harness filesystem seam (ctx.fs) |
+| `@deepersonal/fs-local` | yes | Local-filesystem implementation of the Deepersonal filesystem seam (ctx.fs) |
+| `@deepersonal/fs-observation-policy` | no | File-context policy plugin for the Deepersonal — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API) |
+| `@deepersonal/fs-sandbox` | yes | Sandbox-enforcing implementation of the Deepersonal filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through |
+| `@deepersonal/tool-fs` | yes | Model-facing filesystem tools (read, write, edit) over the Deepersonal filesystem seam (ctx.fs) |
 | `@deepersonal/tool-fs-search` | yes | Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep) |
 | `@deepersonal/tool-str-replace-editor` | yes | Model-facing view, create, literal replace, and line insert tool over the Harness filesystem service |
 
@@ -297,7 +297,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepersonal/command-goal` | no | Human-facing slash command for persisted same-session goals |
-| `@deepersonal/goal` | yes | Event-sourced same-session goal state and lifecycle service for the DeepSeek Harness |
+| `@deepersonal/goal` | yes | Event-sourced same-session goal state and lifecycle service for the Deepersonal |
 | `@deepersonal/goal-round-driver` | no | Race-fenced same-session goal-round driver |
 | `@deepersonal/tool-goal` | yes | Model-facing same-session goal tools with execution-time authority checks |
 
@@ -314,9 +314,9 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepersonal/host-authentication-desktop` | yes | Desktop private-channel authentication provider |
 | `@deepersonal/host-authentication-token` | yes | Default token authentication provider and HTTP cookie exchange |
-| `@deepersonal/host-directory-picker-auto` | no | Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the DeepSeek Harness web GUI host |
+| `@deepersonal/host-directory-picker-auto` | no | Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the Deepersonal web GUI host |
 | `@deepersonal/host-directory-picker-browse` | yes | In-app browsing backend of the directory-picker seam (listing/creation primitives over the host filesystem) |
-| `@deepersonal/host-directory-picker-native` | no | Native-OS-chooser backend of the directory-picker seam for the DeepSeek Harness web GUI host |
+| `@deepersonal/host-directory-picker-native` | no | Native-OS-chooser backend of the directory-picker seam for the Deepersonal web GUI host |
 | `@deepersonal/host-frontend-static` | yes | SPA dist server for the Web shell: owns the webserver fallback seat, serving explicit index entries and static assets with traversal rejection and 404 misses |
 | `@deepersonal/host-open-in-app` | yes | Host half of open-in-app: resolved application catalog, icons, and the launch endpoint as three webServer routes |
 | `@deepersonal/host-plugin-inventory` | no | Read-only Remote projection of current Cordis Loader plugin state |
@@ -328,17 +328,17 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepersonal/action-cards` | yes | Optional action cards below answers: card state, user actions and status notices |
-| `@deepersonal/commands` | no | Plugin-owned human command registry for DeepSeek Harness UIs |
-| `@deepersonal/permission-presets` | yes | User-facing permission presets (ctx.permissionPresets) for the DeepSeek Harness: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events |
+| `@deepersonal/commands` | no | Plugin-owned human command registry for Deepersonal UIs |
+| `@deepersonal/permission-presets` | yes | User-facing permission presets (ctx.permissionPresets) for the Deepersonal: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events |
 | `@deepersonal/tool-ask-user` | yes | Model-facing ask_user_question tool over the ctx.userQuestions seam |
-| `@deepersonal/user-approval` | yes | User-approval seam (ctx.approval) for the DeepSeek Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default |
+| `@deepersonal/user-approval` | yes | User-approval seam (ctx.approval) for the Deepersonal: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default |
 | `@deepersonal/user-questions` | no | Abstract user-questions seam (ctx.userQuestions) for asking the human during agent runs |
 
 ## jobs
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/jobs-local` | yes | Process-local implementation of the DeepSeek Harness background job registry seam |
+| `@deepersonal/jobs-local` | yes | Process-local implementation of the Deepersonal background job registry seam |
 | `@deepersonal/tool-jobs` | yes | Model-facing background job control tools (job_output, job_list, job_kill) over the ctx.jobs registry |
 
 ## llm
@@ -346,21 +346,21 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepersonal/deepseek-llm-api-extensions` | no | Additive request-field registry for the official DeepSeek LLM API adapter |
-| `@deepersonal/llm` | no | Provider-neutral LLM service interface for the DeepSeek Harness |
+| `@deepersonal/llm` | no | Provider-neutral LLM service interface for the Deepersonal |
 | `@deepersonal/llm-deepseek-account` | yes | DeepSeek account provider authentication and discovery |
 | `@deepersonal/llm-deepseek-api-key` | yes | DeepSeek api-key provider authentication and discovery |
-| `@deepersonal/llm-pi-ai` | yes | pi-ai-backed DeepSeek adapter for the DeepSeek Harness LLM seam (design-verification twin of dsh-llm-deepseek) |
-| `@deepersonal/llm-retry` | yes | Provider-routed LLM request retry policy for the DeepSeek Harness |
+| `@deepersonal/llm-pi-ai` | yes | pi-ai-backed DeepSeek adapter for the Deepersonal LLM seam (design-verification twin of dsh-llm-deepseek) |
+| `@deepersonal/llm-retry` | yes | Provider-routed LLM request retry policy for the Deepersonal |
 | `@deepersonal/plugin-package-inventory-deepseek` | yes | Active Loader-backed plugin package inventory for official DeepSeek LLM API requests |
-| `@deepersonal/token-meter` | yes | Replay-aware token measurement service (ctx.tokenMeter) for the DeepSeek Harness |
+| `@deepersonal/token-meter` | yes | Replay-aware token measurement service (ctx.tokenMeter) for the Deepersonal |
 
 ## lsp
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/lsp` | no | Abstract LSP capability seam (ctx.lsp) for the DeepSeek Harness — language-server provider registry keyed by branded id and extension mapping, order-independent per-query selection, normalized definition/references/implementation/hover requests and results, and the LspError taxonomy |
-| `@deepersonal/lsp-stdio` | yes | Generic stdio language-server provider for the DeepSeek Harness LSP capability seam (ctx.lsp) — spawns configured servers, translates JSON-RPC, and serves transient-open goToDefinition/findReferences/goToImplementation/hover queries in the host filesystem namespace |
-| `@deepersonal/tool-lsp` | yes | Model-facing lsp tool over the DeepSeek Harness LSP capability seam (ctx.lsp) — one read-only tool with goToDefinition/findReferences/goToImplementation/hover operations, one-based UTF-16 cursor coordinates, bounded location rendering, and hover normalization |
+| `@deepersonal/lsp` | no | Abstract LSP capability seam (ctx.lsp) for the Deepersonal — language-server provider registry keyed by branded id and extension mapping, order-independent per-query selection, normalized definition/references/implementation/hover requests and results, and the LspError taxonomy |
+| `@deepersonal/lsp-stdio` | yes | Generic stdio language-server provider for the Deepersonal LSP capability seam (ctx.lsp) — spawns configured servers, translates JSON-RPC, and serves transient-open goToDefinition/findReferences/goToImplementation/hover queries in the host filesystem namespace |
+| `@deepersonal/tool-lsp` | yes | Model-facing lsp tool over the Deepersonal LSP capability seam (ctx.lsp) — one read-only tool with goToDefinition/findReferences/goToImplementation/hover operations, one-based UTF-16 cursor coordinates, bounded location rendering, and hover normalization |
 
 ## mcp
 
@@ -383,7 +383,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepersonal/agent-preset` | yes | Declare an Agent capability composition in Cordis YAML |
 | `@deepersonal/agent-preset-registry` | yes | Declarative Agent preset registry and profile-backed editing |
-| `@deepersonal/persona` | yes | Composition-authored deployment persona section for the DeepSeek Harness |
+| `@deepersonal/persona` | yes | Composition-authored deployment persona section for the Deepersonal |
 
 ## ptc-runtime
 
@@ -395,7 +395,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/sandbox-local` | yes | Local process-sandbox backends for the DeepSeek Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed |
+| `@deepersonal/sandbox-local` | yes | Local process-sandbox backends for the Deepersonal sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed |
 | `@deepersonal/sandbox-policy` | yes | Per-call sandbox policy resolver and current model context: deployment fallbacks plus each session's mode and workspace root, shared by every enforcing capability family |
 
 ## schedule
@@ -409,7 +409,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/sdk-jsonrpc-server` | yes | Stdio JSON-RPC server plugin for out-of-process DeepSeek Harness SDK clients |
+| `@deepersonal/sdk-jsonrpc-server` | yes | Stdio JSON-RPC server plugin for out-of-process Deepersonal SDK clients |
 
 ## session
 
@@ -418,15 +418,15 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepersonal/message-quotes` | no | Selected-text quotation and Markdown blockquote presentation |
 | `@deepersonal/session-checkpoint-policy` | no | Semantic session durability checkpoints before model requests and tool side effects |
 | `@deepersonal/session-log-deepseek` | yes | Incremental lossless session-log request extension for the official DeepSeek LLM API |
-| `@deepersonal/session-persistence-jsonl` | yes | JSONL durable session persistence backend for the DeepSeek Harness |
-| `@deepersonal/session-persistence-sqlite` | yes | SQLite Session event storage backend for the DeepSeek Harness |
+| `@deepersonal/session-persistence-jsonl` | yes | JSONL durable session persistence backend for the Deepersonal |
+| `@deepersonal/session-persistence-sqlite` | yes | SQLite Session event storage backend for the Deepersonal |
 | `@deepersonal/session-projection` | no | Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state |
 | `@deepersonal/session-projection-cache` | yes | Persisted projection cache (ctx.sessionProjectionCache): durable per-session checkpoint records on the session_projcache storage domain (per-record layout), throttled write-behind, and the cached listing read |
-| `@deepersonal/session-stats` | no | Whole-log conversation counts and wall times projection (sessionStats) for the DeepSeek Harness |
+| `@deepersonal/session-stats` | no | Whole-log conversation counts and wall times projection (sessionStats) for the Deepersonal |
 | `@deepersonal/session-telemetry-otel` | yes | Feedback-authorized Session logs over byte-bounded OpenTelemetry HTTP requests |
-| `@deepersonal/session-title` | yes | Log-backed session title service and provider registry for the DeepSeek Harness |
-| `@deepersonal/session-title-first-prompt-llm` | yes | First-message LLM provider plugin for DeepSeek Harness session titles |
-| `@deepersonal/session-turn-outline` | no | Whole-log turn outline projection (turnOutline) for the DeepSeek Harness |
+| `@deepersonal/session-title` | yes | Log-backed session title service and provider registry for the Deepersonal |
+| `@deepersonal/session-title-first-prompt-llm` | yes | First-message LLM provider plugin for Deepersonal session titles |
+| `@deepersonal/session-turn-outline` | no | Whole-log turn outline projection (turnOutline) for the Deepersonal |
 | `@deepersonal/tool-session-control` | no | Send model-authored messages to ordinary Web Sessions with acceptance receipts |
 | `@deepersonal/working-directory` | yes | Session working directories with durable changes and model context |
 
@@ -442,16 +442,16 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/settings` | no | Abstract user-settings seam (ctx.settings) for the DeepSeek Harness |
+| `@deepersonal/settings` | no | Abstract user-settings seam (ctx.settings) for the Deepersonal |
 
 ## shell
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/bash-local` | yes | Local-subprocess implementation of the DeepSeek Harness bash executor seam |
-| `@deepersonal/bash-sandbox` | yes | Sandbox-consuming implementation of the DeepSeek Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
-| `@deepersonal/pwsh-local` | yes | Local PowerShell implementation of the DeepSeek Harness bash executor seam |
-| `@deepersonal/pwsh-sandbox` | yes | Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
+| `@deepersonal/bash-local` | yes | Local-subprocess implementation of the Deepersonal bash executor seam |
+| `@deepersonal/bash-sandbox` | yes | Sandbox-consuming implementation of the Deepersonal bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
+| `@deepersonal/pwsh-local` | yes | Local PowerShell implementation of the Deepersonal bash executor seam |
+| `@deepersonal/pwsh-sandbox` | yes | Sandbox-consuming implementation of the Deepersonal PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
 | `@deepersonal/shell-env` | yes | Tool-independent managed DEEPERSONAL_* shell environment registry |
 | `@deepersonal/tool-bash` | yes | Model-facing bash tool with optional generic background-job and sandbox-escalation support |
 | `@deepersonal/tool-bash-persistent` | yes | Model-facing owner-scoped persistent Bash tool backed by the Harness PTY service |
@@ -462,17 +462,17 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/skill` | yes | Agent skill provider registry for the DeepSeek Harness |
-| `@deepersonal/skill-filesystem` | yes | Local filesystem skill provider for the DeepSeek Harness |
+| `@deepersonal/skill` | yes | Agent skill provider registry for the Deepersonal |
+| `@deepersonal/skill-filesystem` | yes | Local filesystem skill provider for the Deepersonal |
 | `@deepersonal/skill-office` | yes | Bundled Word, PowerPoint, and Excel workflows and Office operation guidance |
-| `@deepersonal/tool-skill` | yes | Model-facing skill loading tool for the DeepSeek Harness |
+| `@deepersonal/tool-skill` | yes | Model-facing skill loading tool for the Deepersonal |
 | `@deepersonal/tool-workspace-dependencies` | yes | The load_workspace_dependencies tool: absolute paths into a bundled Python, Node.js, and pnpm payload |
 
 ## spill
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/spill-local` | yes | Local-filesystem implementation of the DeepSeek Harness spill storage seam (private session-scoped files) |
+| `@deepersonal/spill-local` | yes | Local-filesystem implementation of the Deepersonal spill storage seam (private session-scoped files) |
 | `@deepersonal/spill-policy` | yes | Token-budgeted tool-result retention with recoverable text and image paths |
 
 ## ssh
@@ -488,10 +488,10 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/storage` | no | Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the DeepSeek Harness |
-| `@deepersonal/storage-domain` | yes | Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the DeepSeek Harness |
-| `@deepersonal/storage-json` | yes | JSON file KV storage backend for the DeepSeek Harness storage hub |
-| `@deepersonal/storage-sqlite` | yes | SQLite storage backend (kv facet) for the DeepSeek Harness storage hub |
+| `@deepersonal/storage` | no | Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the Deepersonal |
+| `@deepersonal/storage-domain` | yes | Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the Deepersonal |
+| `@deepersonal/storage-json` | yes | JSON file KV storage backend for the Deepersonal storage hub |
+| `@deepersonal/storage-sqlite` | yes | SQLite storage backend (kv facet) for the Deepersonal storage hub |
 
 ## subagent
 
@@ -501,7 +501,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepersonal/subagent-acp` | yes | Out-of-process ACP subagent backend: drives a child agent in a spawned subprocess over the Agent Client Protocol |
 | `@deepersonal/subagent-claude-code` | yes | One-shot Claude Code subagent provider over the official Agent SDK |
 | `@deepersonal/subagent-codex` | yes | One-shot Codex subagent provider over the official app-server protocol |
-| `@deepersonal/subagent-dsh-sdk` | yes | Out-of-process SDK subagent backend: drives a child DeepSeek Harness runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
+| `@deepersonal/subagent-dsh-sdk` | yes | Out-of-process SDK subagent backend: drives a child Deepersonal runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
 | `@deepersonal/subagent-fork-in-process` | yes | In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log |
 | `@deepersonal/subagent-spawn-in-process` | yes | In-process spawn subagent backend: runs a fresh child agent on ctx.deepersonal-agents |
 | `@deepersonal/tool-subagent` | yes | Model-facing subagent delegation tool over the ctx.subagents seam |
@@ -511,7 +511,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/subprocess-local` | no | Local-subprocess implementation of the DeepSeek Harness subprocess seam |
+| `@deepersonal/subprocess-local` | no | Local-subprocess implementation of the Deepersonal subprocess seam |
 
 ## team
 
@@ -530,8 +530,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/terminal` | no | Persistent PTY session seam for the DeepSeek Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup |
-| `@deepersonal/terminal-bash` | yes | Persistent shell PTY backend over the DeepSeek Harness subprocess terminal primitive |
+| `@deepersonal/terminal` | no | Persistent PTY session seam for the Deepersonal — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup |
+| `@deepersonal/terminal-bash` | yes | Persistent shell PTY backend over the Deepersonal subprocess terminal primitive |
 
 ## test-support
 
@@ -543,7 +543,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/tool-todo` | yes | Model-facing todo_write tool over the DeepSeek Harness event-sourced session log |
+| `@deepersonal/tool-todo` | yes | Model-facing todo_write tool over the Deepersonal event-sourced session log |
 
 ## typert
 
@@ -555,11 +555,11 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/tool-web` | yes | Model-facing web tools (web_search, web_fetch) over the DeepSeek Harness web capability seam (ctx.web) |
-| `@deepersonal/web` | yes | Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
-| `@deepersonal/web-deepseek-api` | yes | DeepSeek Search and Fetch API providers for the DeepSeek Harness web capability seam (ctx.web) |
-| `@deepersonal/web-fetch-http` | yes | Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web) |
-| `@deepersonal/web-search-deepseek` | yes | DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the DeepSeek Harness web capability seam (ctx.web) |
+| `@deepersonal/tool-web` | yes | Model-facing web tools (web_search, web_fetch) over the Deepersonal web capability seam (ctx.web) |
+| `@deepersonal/web` | yes | Abstract web access capability seam (ctx.web) for the Deepersonal — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
+| `@deepersonal/web-deepseek-api` | yes | DeepSeek Search and Fetch API providers for the Deepersonal web capability seam (ctx.web) |
+| `@deepersonal/web-fetch-http` | yes | Anonymous HTTP(S) fetch provider for the Deepersonal web capability seam (ctx.web) |
+| `@deepersonal/web-search-deepseek` | yes | DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the Deepersonal web capability seam (ctx.web) |
 
 ## workflow
 
@@ -572,4 +572,4 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@deepersonal/workspace` | no | Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the DeepSeek Harness |
+| `@deepersonal/workspace` | no | Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the Deepersonal |

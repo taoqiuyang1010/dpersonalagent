@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/scope",
-  "description": "Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for the DeepSeek Harness",
+  "description": "Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for the Deepersonal",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

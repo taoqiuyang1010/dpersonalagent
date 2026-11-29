@@ -11,7 +11,7 @@ The Cordis framework and its foundation libraries are vendored under [`vendor/`]
 | `vendor/cordis/` | `cordis` | `@deepersonal/cordis` | 4.0.0-rc.12 | Framework core: `Context`, `Service`, `Fiber`, events |
 | `vendor/cosmokit/` | `cosmokit` | `@deepersonal/cosmokit` | 1.8.1 | Shared utilities the framework and Schemastery build on |
 | `vendor/schemastery/` | `schemastery` | `@deepersonal/schemastery` | 3.18.0 | Config schemas (`Schema`) behind every plugin's `Config` |
-| `vendor/loader/` | `@cordisjs/plugin-loader` | `@deepersonal/cordis-plugin-loader` | 1.0.0-rc.8 | `cordis.yml` loading, plugin resolution, repository cache |
+| `vendor/loader/` | `@cordisjs/plugin-loader` | `@deepersonal/cordis-plugin-loader` | 1.0.0-rc.8 | `deepersonal.yml` loading, plugin resolution, repository cache |
 | `vendor/include/` | `@cordisjs/plugin-include` | `@deepersonal/cordis-plugin-include` | 1.1.1 | Config includes and patch overlays |
 | `vendor/group/` | `@cordisjs/plugin-group` | `@deepersonal/cordis-plugin-group` | 1.0.0 | Nested plugin groups |
 | `vendor/timer/` | `@cordisjs/plugin-timer` | `@deepersonal/cordis-plugin-timer` | 1.1.4 | Disposal-aware timers on `ctx` |
@@ -25,7 +25,7 @@ Subpath exports keep their path: `@cordisjs/plugin-loader/repository` becomes `@
 - **Directory names and upstream source versions.** `vendor/hmr/` stays `vendor/hmr/`, and the table records the upstream version of the pinned source snapshot, so the manifest reads as an upstream snapshot; the vendored `package.json`'s own `version` field is the harness's released manifest version, which `pnpm run release:vendor` bumps and a re-sync restores to the upstream version.
 - **Dependency ranges.** Renaming changes dependency keys without changing ranges. Workspace manifests use the `workspace:` protocol; [repository rules](../AGENTS.md#conventions) distinguish exact DSH references from vendor/native tilde ranges.
 - **The Loader's `cordis:` builtin prefix.** `cordis:include` and `cordis:group` are a protocol prefix, not a package name.
-- **The `cordis.yml` configuration family**, including `*.cordis.yml`, `*.cordis.snapshot.yml`, and `cordis.patch.yml`.
+- **The `deepersonal.yml` configuration family**, including `*.deepersonal.yml`, `*.deepersonal.snapshot.yml`, and `deepersonal.patch.yml`.
 - **Harness packages whose own names contain the word**, such as `@deepersonal/tool-cordis`.
 - **Upstream runtime identifiers**, such as Schemastery's `Symbol.for('schemastery')` and its `vendor:` metadata field.
 - **Product identifiers.** Files in `GENERIC_SKIPS` keep preset IDs, event names, directory group names, and locale or input-source keys for the listed upstream name. Source imports, exports, module declarations and JSDoc import types still change in both directions, including in JavaScript/TypeScript fences. YAML plugin `name:` values also change. Other string uses of the listed name stay intact; other library names remain checked.
@@ -39,7 +39,7 @@ Subpath exports keep their path: `@cordisjs/plugin-loader/repository` becomes `@
 | Module import | `import { Context } from 'cordis'` | `import { Context } from '@deepersonal/cordis'` |
 | Typed-event merge | `declare module 'cordis'` | `declare module '@deepersonal/cordis'` |
 | `package.json` dependency key | `"@cordisjs/plugin-hmr": "^1.0.15"` | `"@deepersonal/cordis-plugin-hmr": "^1.0.15"` |
-| `cordis.yml` plugin entry | `name: '@cordisjs/plugin-include'` | `name: '@deepersonal/cordis-plugin-include'` |
+| `deepersonal.yml` plugin entry | `name: '@cordisjs/plugin-include'` | `name: '@deepersonal/cordis-plugin-include'` |
 
 ## Applying, verifying, and reverting
 

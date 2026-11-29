@@ -54,7 +54,7 @@ it.skipIf(!built)('loads the packed GitHub example with its explicitly installed
   expect(Object.keys(manifest.dependencies).sort()).toEqual([runtime, adapter].sort())
   await assertInstalledTree(profile)
 
-  const example = join(profile, 'node_modules', adapter, 'examples/github-review/cordis.yml')
+  const example = join(profile, 'node_modules', adapter, 'examples/github-review/deepersonal.yml')
   expect(existsSync(example)).toBe(true)
   expect(existsSync(join(dirname(example), 'github-ready-review-rule.mjs'))).toBe(true)
   const observer = join(temporary, 'observe-ingress.mjs')

@@ -20,11 +20,11 @@ Write a bundle directory in the workspace with exactly two files, then install i
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "dsh": { "bundle": { "patch": "./deepersonal.patch.yml" } }
 }
 ```
 
-`review-preset/cordis.patch.yml`:
+`review-preset/deepersonal.patch.yml`:
 
 ```yaml
 - insert:
@@ -62,7 +62,7 @@ Override the declaration by its Loader row id instead of inserting. The override
 
 ## Migrate a legacy preset
 
-Before declaration rows, a user preset was a directory `$DEEPERSONAL_HOME/.agent-presets/<id>/` holding `preset.yml` (display `name`, `description`, `order`) and `agent.cordis.yml` (the plugin entry list). Nothing reads that directory any more. To migrate one, create a bundle as above whose declaration takes `id` from the directory name, `name`, `description`, and `order` from `preset.yml`, and `plugins` from `agent.cordis.yml` verbatim; check each plugin name against `references/packages.md` because packages renamed since the preset was written fail at activation. Install it, verify the row, then delete the legacy directory.
+Before declaration rows, a user preset was a directory `$DEEPERSONAL_HOME/.agent-presets/<id>/` holding `preset.yml` (display `name`, `description`, `order`) and `agent.deepersonal.yml` (the plugin entry list). Nothing reads that directory any more. To migrate one, create a bundle as above whose declaration takes `id` from the directory name, `name`, `description`, and `order` from `preset.yml`, and `plugins` from `agent.deepersonal.yml` verbatim; check each plugin name against `references/packages.md` because packages renamed since the preset was written fail at activation. Install it, verify the row, then delete the legacy directory.
 
 ## Verify
 

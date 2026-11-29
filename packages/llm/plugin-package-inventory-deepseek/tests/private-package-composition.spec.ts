@@ -39,7 +39,7 @@ it.each([true, false])('reports an unversioned package by name alongside a versi
   await writeFile(join(siblingDir, 'plugin.js'), 'export default () => {}\n')
   const privateUrl = pathToFileURL(join(privateDir, 'plugin.js')).href
   const siblingUrl = pathToFileURL(join(siblingDir, 'plugin.js')).href
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     '- name: cordis:session-projections',
     '- name: cordis:agents',

@@ -1,5 +1,5 @@
 /**
- * REAL-composition coverage: a test-only cordis.yml booted through the
+ * REAL-composition coverage: a test-only deepersonal.yml booted through the
  * vendored Loader mounts the webserver and frontend-static rows, and every
  * assertion observes the served HTTP surface — asset serving, explicit index
  * entry points with index taps, 404 misses, traversal rejection, 405 on non-
@@ -66,7 +66,7 @@ async function loadComposition(): Promise<Context> {
   await writeFile(join(dist, 'manifest.webmanifest'), '{}')
   await writeFile(join(dist, 'icon-192.png'), 'PNG')
   await mkdir(join(dist, 'empty'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/credentials-local'",
     '  config:',

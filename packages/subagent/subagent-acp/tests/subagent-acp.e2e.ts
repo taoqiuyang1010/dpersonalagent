@@ -21,7 +21,7 @@ import * as acp from '../src/index.ts'
 
 // The real ACP profile: dsh plus the example's live DeepSeek patch.
 const binScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
-const exampleConfig = fileURLToPath(new URL('../../../../snapshots/acp/escalation-approved/cordis.yml', import.meta.url))
+const exampleConfig = fileURLToPath(new URL('../../../../snapshots/acp/escalation-approved/deepersonal.yml', import.meta.url))
 const transportPatch = fileURLToPath(new URL('./fixtures/acp-transport.patch.yml', import.meta.url))
 const repoTsconfig = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 

@@ -1,5 +1,5 @@
 /**
- * REAL-composition coverage: a test-only cordis.yml booted through the
+ * REAL-composition coverage: a test-only deepersonal.yml booted through the
  * vendored Loader mounts the webserver row, and every assertion observes the
  * user-visible HTTP surface of the running server (routing precedence, index
  * taps, fallback-seat semantics, per-request error containment, the TLS
@@ -83,7 +83,7 @@ async function tlsFixture(): Promise<TlsFixture> {
 }
 
 /**
- * Write a cordis.yml with one webserver row, then boot it through the real Loader.
+ * Write a deepersonal.yml with one webserver row, then boot it through the real Loader.
  * @param tls - a TLS row (partial rows model a user's incomplete YAML), `null`
  * for an explicit empty `tls:` (what a user's `tls:` with no value parses to),
  * or undefined to omit the field entirely.
@@ -95,7 +95,7 @@ async function loadComposition(
   tls?: Partial<TlsConfig> | null,
 ): Promise<Context> {
   const root = await mkdtemp(join(tmpdir(), 'dsh-webserver-loader-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/host-webserver'",
     '  config:',

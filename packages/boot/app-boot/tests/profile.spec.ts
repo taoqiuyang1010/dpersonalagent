@@ -64,10 +64,10 @@ function stageInstallation(
       type: 'module',
       main: './index.js',
       dependencies: spec.deps ?? {},
-      ...spec.patch === undefined ? {} : { dsh: { bundle: { patch: './cordis.patch.yml', ...spec.platforms === undefined ? {} : { platforms: spec.platforms } } } },
+      ...spec.patch === undefined ? {} : { dsh: { bundle: { patch: './deepersonal.patch.yml', ...spec.platforms === undefined ? {} : { platforms: spec.platforms } } } },
     }))
     writeFileSync(join(dir, 'index.js'), `export const packageName = ${JSON.stringify(name)}\n`)
-    if (spec.patch !== undefined) writeFileSync(join(dir, 'cordis.patch.yml'), spec.patch)
+    if (spec.patch !== undefined) writeFileSync(join(dir, 'deepersonal.patch.yml'), spec.patch)
   }
   writeFileSync(join(appDir, 'package.json'), JSON.stringify({
     name: appName, version: '0.0.0', type: 'module', main: './index.js', dependencies: appDeps,
@@ -105,7 +105,7 @@ function stageProfile(home: string, name: string, bundleAnchor: string): Profile
     layers: [{
       packageName,
       packageDir: join(bundleAnchor, '..'),
-      patchPaths: [join(bundleAnchor, '..', 'cordis.patch.yml')],
+      patchPaths: [join(bundleAnchor, '..', 'deepersonal.patch.yml')],
       patches: [],
     }],
     patchPath: join(dir, PROFILE_PATCH_FILENAME),
@@ -282,10 +282,10 @@ describe('resolveBundleDir', () => {
       name: 'sealed-bundle',
       version: '0.0.0',
       exports: { '.': './index.js' },
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
     writeFileSync(join(dir, 'index.js'), '')
-    writeFileSync(join(dir, 'cordis.patch.yml'), '[]\n')
+    writeFileSync(join(dir, 'deepersonal.patch.yml'), '[]\n')
     expect(resolveBundleDir('t', 'sealed-bundle', anchor, profileDir)).toBe(dir)
   })
 })
@@ -426,7 +426,7 @@ describe('loadProfile', () => {
       initProfile(dir, ['before', 'broken', 'after'])
       const bundleDir = join(anchor, '..', 'node_modules', 'broken')
       const manifestPath = join(bundleDir, 'package.json')
-      const patchPath = join(bundleDir, 'cordis.patch.yml')
+      const patchPath = join(bundleDir, 'deepersonal.patch.yml')
       const original = readFileSync(manifestPath, 'utf8')
       if (failure === 'missing package') rmSync(bundleDir, { recursive: true })
       if (failure === 'invalid manifest') writeFileSync(manifestPath, '{')
@@ -589,7 +589,7 @@ describe('createRuntimeResolution', () => {
       layers: [{
         packageName: 'selected-bundle',
         packageDir: bundleLink,
-        patchPaths: [join(bundleLink, 'cordis.patch.yml')],
+        patchPaths: [join(bundleLink, 'deepersonal.patch.yml')],
         patches: [],
       }],
       patchPath: join(dir, PROFILE_PATCH_FILENAME),
@@ -639,7 +639,7 @@ describe('createRuntimeResolution', () => {
       layers: ([['bundle-a', bundleA], ['bundle-b', bundleB]] as const).map(([packageName, packageDir]) => ({
         packageName,
         packageDir,
-        patchPaths: [join(packageDir, 'cordis.patch.yml')],
+        patchPaths: [join(packageDir, 'deepersonal.patch.yml')],
         patches: [],
       })),
       patchPath: join(dir, PROFILE_PATCH_FILENAME),

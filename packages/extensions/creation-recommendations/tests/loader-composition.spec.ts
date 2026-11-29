@@ -38,8 +38,8 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
   await mkdir(base)
   await writeFile(anchor, JSON.stringify({ name: 'installation', dependencies: {} }))
   await writeFile(join(base, 'package.json'), JSON.stringify({ name: 'fixture-base', version: '1.0.0',
-    dsh: { bundle: { patch: './cordis.patch.yml' } } }))
-  await writeFile(join(base, 'cordis.patch.yml'), JSON.stringify([{ insert: [
+    dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+  await writeFile(join(base, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [
     ['session', 'sessions'], ['projection', 'projections'], ['llm', 'llm'], ['prompt', 'prompt'], ['tools', 'tools'],
     ['executor', 'executor'], ['fs', 'fs'], ['working-directory', 'workingDirectory'], ['skills', 'skills'], ['tool-skill', 'toolSkill'],
     ['agents', 'agents'], ['access', 'access'], ['manager', 'manager'], ['action-cards', 'actionCards'], ['recommendations', 'recommendations'],
@@ -50,14 +50,14 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
   await writeFile(manifestPath, JSON.stringify({ ...manifest, dependencies: { 'fixture-base': 'file:' + base } }))
   await mkdir(join(dir, 'node_modules'))
   await symlink(base, join(dir, 'node_modules', 'fixture-base'), 'junction')
-  await writeFile(join(dir, 'cordis.yml'), '[]\n')
+  await writeFile(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = {
-    name: 'test', dir, home, cwd: home, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: anchor,
+    name: 'test', dir, home, cwd: home, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: anchor,
     startedBundles: loadProfileDirectory('test', dir, anchor).layers.map(layer => layer.packageName),
     overlayPaths: [], telemetryDisabledEnv: undefined,
   }
   const starts: SubagentActivationSpec[] = []
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (ctx) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (ctx) => {
     owner = ctx
     ctx.provide('profileContext', profile)
     ctx.provide('appReady', { onReady: (listener) => { listener(); return () => {} } })
@@ -66,7 +66,7 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
       const instructions = JSON.parse(spec.prompt.find(block => block.type === 'text')!.text) as { packageName: string }
       await writeBundle(spec.cwd!, instructions.packageName)
       if (scenario === 'foreign-nested-row') {
-        await writeFile(join(spec.cwd!, 'cordis.patch.yml'), JSON.stringify([{ insert: [{
+        await writeFile(join(spec.cwd!, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [{
           id: instructions.packageName + ':group', name: instructions.packageName, group: true,
           config: [{ id: 'access', name: instructions.packageName }],
         }] }]))

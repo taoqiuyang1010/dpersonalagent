@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/host-directory-picker-auto",
-  "description": "Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the DeepSeek Harness web GUI host",
+  "description": "Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the Deepersonal web GUI host",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

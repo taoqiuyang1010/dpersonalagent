@@ -1,10 +1,27 @@
-# Keyless counterpart to subagent-continuable-inheritance.cordis.yml: replace
-# the live adapter with replay and switch the root session to read-only at
-# creation.
+# Keyless counterpart to depth-two.deepersonal.yml: apply the depth patch and replace
+# the live adapter with per-session replay.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true
 
+- id: sandbox
+  name: '@deepersonal/sandbox-local'
+  config:
+    runnerCommand:
+      - bash
+      - -c
+      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
+      - passthrough-runner
+    runnerFailureSignatures:
+      - 'passthrough-runner: profile rejected'
+
+- id: tool-subagent
+  name: '@deepersonal/tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+    maxDepth: 2
+# Select the recorded flash model for this composition.
 - id: agent-default-model
   name: '@deepersonal/agent-default-model'
   config:
@@ -30,17 +47,6 @@
 
       Verify your work by running the code or tests. Keep answers brief and factual.
 
-- id: sandbox
-  name: '@deepersonal/sandbox-local'
-  config:
-    runnerCommand:
-      - bash
-      - -c
-      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
-      - passthrough-runner
-    runnerFailureSignatures:
-      - 'passthrough-runner: profile rejected'
-
 - insert:
     - id: llm-replay
       name: '@deepersonal/llm-replay'
@@ -51,5 +57,3 @@
             models:
               - id: deepseek-v4-flash
               - id: deepseek-v4-pro
-    - id: parent-sandbox-override
-      name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-sandbox-override.ts'

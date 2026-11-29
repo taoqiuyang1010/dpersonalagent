@@ -28,7 +28,7 @@ const SPAWN_TIMEOUT_MS = 60_000
 // prints what this manifest carries, so no test may pin it to a literal.
 const cliVersion = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version
 const dshBin = join(repoRoot, 'apps/cli/lib/bin.js')
-const invalidProvider = fileURLToPath(new URL('./fixtures/invalid-provider.cordis.yml', import.meta.url))
+const invalidProvider = fileURLToPath(new URL('./fixtures/invalid-provider.deepersonal.yml', import.meta.url))
 const webReadyExitHook = new URL('./fixtures/web-browser-open/register.mjs', import.meta.url).href
 
 async function runBuiltBin(
@@ -113,7 +113,7 @@ function createProfileLifecycleFixture(): ProfileLifecycleFixture {
     '}',
     '',
   ].join('\n'))
-  writeFileSync(join(bundleDir, 'cordis.patch.yml'), [
+  writeFileSync(join(bundleDir, 'deepersonal.patch.yml'), [
     '- insert:',
     '    - id: hmr-timer',
     "      name: '@deepersonal/cordis-plugin-timer'",
@@ -129,7 +129,7 @@ function createProfileLifecycleFixture(): ProfileLifecycleFixture {
     name: 'dsh-lifecycle-bundle',
     version: '0.0.0',
     type: 'module',
-    dsh: { bundle: { patch: './cordis.patch.yml' } },
+    dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }, undefined, 2))
   const profileDir = join(home, 'profiles', 'lifecycle')
   mkdirSync(join(profileDir, 'node_modules'), { recursive: true })
@@ -140,13 +140,13 @@ function createProfileLifecycleFixture(): ProfileLifecycleFixture {
     dsh: { profile: { bundles: ['dsh-lifecycle-bundle'] } },
   }, undefined, 2))
   // Hand-place the "installed" bundle where profile resolution finds it.
-  writeFileSync(join(profileDir, 'cordis.patch.yml'), '[]\n')
+  writeFileSync(join(profileDir, 'deepersonal.patch.yml'), '[]\n')
   const linkTarget = join(profileDir, 'node_modules', 'dsh-lifecycle-bundle')
   mkdirSync(join(profileDir, 'node_modules'), { recursive: true })
   rmSync(linkTarget, { recursive: true, force: true })
   // Copy-free: a package.json redirecting via a relative main is enough for require.resolve.
   mkdirSync(linkTarget, { recursive: true })
-  for (const file of ['package.json', 'cordis.patch.yml', 'plugin.mjs']) {
+  for (const file of ['package.json', 'deepersonal.patch.yml', 'plugin.mjs']) {
     writeFileSync(join(linkTarget, file), readFileSync(join(bundleDir, file)))
   }
   return { home, ready, settled, disposed, interrupt }
@@ -211,7 +211,7 @@ function createEnvironmentProbeProfile(home: string, project: string): void {
     dependencies: {},
     dsh: { profile: { bundles: ['@deepersonal/base'] } },
   }, undefined, 2))
-  writeFileSync(join(profileDir, 'cordis.patch.yml'), [
+  writeFileSync(join(profileDir, 'deepersonal.patch.yml'), [
     '- insert:',
     '    - id: environment-probe',
     `      name: ${pathToFileURL(pluginFile).href}`,
@@ -281,7 +281,7 @@ function createStartupFixture(): StartupFixture {
     '}',
     '',
   ].join('\n'))
-  writeFileSync(join(bundleDir, 'cordis.patch.yml'), [
+  writeFileSync(join(bundleDir, 'deepersonal.patch.yml'), [
     '- insert:',
     '    - id: hmr-timer',
     "      name: '@deepersonal/cordis-plugin-timer'",
@@ -305,7 +305,7 @@ function createStartupFixture(): StartupFixture {
     name: 'dsh-startup-bundle',
     version: '0.0.0',
     type: 'module',
-    dsh: { bundle: { patch: './cordis.patch.yml' } },
+    dsh: { bundle: { patch: './deepersonal.patch.yml' } },
   }, undefined, 2))
   writeFileSync(join(profileDir, 'package.json'), JSON.stringify({
     name: 'dsh-profile-startup',
@@ -313,7 +313,7 @@ function createStartupFixture(): StartupFixture {
     dependencies: {},
     dsh: { profile: { bundles: ['dsh-startup-bundle'] } },
   }, undefined, 2))
-  writeFileSync(join(profileDir, 'cordis.patch.yml'), '[]\n')
+  writeFileSync(join(profileDir, 'deepersonal.patch.yml'), '[]\n')
   return {
     home,
     ready: join(home, 'ready'),
@@ -431,7 +431,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
 
   it('ignores an optional SDK plugin import failure before stdin reaches EOF', async () => {
     const home = mkdtempSync(join(tmpdir(), 'dsh-built-sdk-startup-failure-'))
-    const patch = join(home, 'broken-sdk.cordis.yml')
+    const patch = join(home, 'broken-sdk.deepersonal.yml')
     writeFileSync(patch, [
       '- insert:',
       '    - id: missing-sdk-startup-plugin',
@@ -703,17 +703,17 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(manifest.deepersonal.profile).toEqual({
         bundles: ['@deepersonal/base', '@deepersonal/web-app'],
       })
-      expect(readFileSync(join(dir, 'cordis.patch.yml'), 'utf8')).toContain('[]')
+      expect(readFileSync(join(dir, 'deepersonal.patch.yml'), 'utf8')).toContain('[]')
       expect(readFileSync(join(dir, 'pnpm-workspace.yaml'), 'utf8')).toContain('nodeLinker: hoisted')
 
-      writeFileSync(join(dir, 'cordis.patch.yml'), '- id: local-change\n  disabled: true\n')
+      writeFileSync(join(dir, 'deepersonal.patch.yml'), '- id: local-change\n  disabled: true\n')
       const repeated = await runBuiltBin(
         ['rescue', '--from-default-profile', 'web', '--help'],
         { DEEPERSONAL_HOME: home, DEEPERSONAL_TELEMETRY_DISABLED: '1' },
       )
       expect(repeated.code).toBe(0)
       expect(repeated.stderr).toBe('')
-      expect(readFileSync(join(dir, 'cordis.patch.yml'), 'utf8')).not.toContain('local-change')
+      expect(readFileSync(join(dir, 'deepersonal.patch.yml'), 'utf8')).not.toContain('local-change')
 
       const reopened = await runBuiltBin(
         ['rescue', '--help'],
@@ -827,7 +827,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
   it('fully settles a custom profile, hot-reloads its patch layer with removal reverting, and disposes on a signal', async () => {
     const fixture = createProfileLifecycleFixture()
     const child = startProfileLifecycle(fixture)
-    const profilePatch = join(fixture.home, 'profiles', 'lifecycle', 'cordis.patch.yml')
+    const profilePatch = join(fixture.home, 'profiles', 'lifecycle', 'deepersonal.patch.yml')
     const configFile = join(fixture.home, 'config-echo')
     try {
       await waitForFile(fixture.settled)
@@ -848,10 +848,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       await waitForFile(fixture.ready)
       expect(existsSync(profilePatch)).toBe(false)
       expect(readFileSync(configFile, 'utf8')).toBe('bundle-default')
-      // The home-level user layer ($DEEPERSONAL_HOME/cordis.patch.yml) is live too
+      // The home-level user layer ($DEEPERSONAL_HOME/deepersonal.patch.yml) is live too
       // and outranks the per-profile layer.
       rmSync(fixture.ready)
-      writeFileSync(join(fixture.home, 'cordis.patch.yml'), [
+      writeFileSync(join(fixture.home, 'deepersonal.patch.yml'), [
         '- id: profile-lifecycle-fixture',
         '  config:',
         '    generation: home',
@@ -884,9 +884,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     const unmounted = join(fixture.home, 'extra-unmounted')
     mkdirSync(bundleDir, { recursive: true })
     writeFileSync(join(bundleDir, 'package.json'), JSON.stringify({
-      name: 'extra-bundle', version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
+      name: 'extra-bundle', version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
-    writeFileSync(join(bundleDir, 'cordis.patch.yml'), '- insert:\n    - id: extra\n      name: ./plugin.mjs\n')
+    writeFileSync(join(bundleDir, 'deepersonal.patch.yml'), '- insert:\n    - id: extra\n      name: ./plugin.mjs\n')
     writeFileSync(join(bundleDir, 'plugin.mjs'), `
       import { writeFileSync } from 'node:fs'
       export function apply(ctx) {
@@ -941,7 +941,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       '    debounce: 0',
       '',
     ].join('\n')
-    const patch = join(dir, 'cordis.patch.yml')
+    const patch = join(dir, 'deepersonal.patch.yml')
     writeFileSync(patch, hmrPatch)
     const child = startProfileLifecycle(fixture)
     try {
@@ -1015,7 +1015,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     // active, so each config expression reads the same invocation value (a
     // served port does not move back to its composed fallback).
     const fixture = createStartupFixture()
-    const profilePatch = join(fixture.home, 'profiles', 'startup', 'cordis.patch.yml')
+    const profilePatch = join(fixture.home, 'profiles', 'startup', 'deepersonal.patch.yml')
     const child = startStartupProfile(fixture, ['--generation', 'flagged'])
     try {
       // Both rows: the waiting one carries the flag value, and the witness is
@@ -1081,9 +1081,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       writeFileSync(join(checkout, 'package.json'), JSON.stringify({
         name: 'anchored-bundle',
         version: '1.0.0',
-        dsh: { bundle: { patch: './cordis.patch.yml' } },
+        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
-      writeFileSync(join(checkout, 'cordis.patch.yml'), '[]\n')
+      writeFileSync(join(checkout, 'deepersonal.patch.yml'), '[]\n')
       const result = await execa(process.execPath, [dshBin, 'plugin', '--profile', 'anchor', 'add', '.'], {
         cwd: checkout,
         input: '',
@@ -1128,9 +1128,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       mkdirSync(bundle)
       mkdirSync(library)
       writeFileSync(join(bundle, 'package.json'), JSON.stringify({
-        name: 'original-bundle-name', version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
+        name: 'original-bundle-name', version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
-      writeFileSync(join(bundle, 'cordis.patch.yml'), '[]\n')
+      writeFileSync(join(bundle, 'deepersonal.patch.yml'), '[]\n')
       writeFileSync(join(library, 'package.json'), JSON.stringify({ name: 'ordinary-library', version: '1.0.0' }))
       const added = await runBuiltBin([
         'plugin', '--profile', 'alias', 'add', `bundle-alias@file:${bundle}`, `file:${library}`,
@@ -1176,7 +1176,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dependencies: { 'late-bundle': 'file:./late-bundle' },
         dsh: { profile: { bundles: ['@deepersonal/base'] } },
       }))
-      writeFileSync(join(profileDir, 'cordis.patch.yml'), '[]\n')
+      writeFileSync(join(profileDir, 'deepersonal.patch.yml'), '[]\n')
       // v1: no dsh manifest — a plain dependency.
       writeFileSync(join(installed, 'package.json'), JSON.stringify({ name: 'late-bundle', version: '1.0.0' }))
       const first = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DEEPERSONAL_HOME: home })
@@ -1185,9 +1185,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(manifest.deepersonal.profile.bundles).toEqual(['@deepersonal/base'])
       // v2: the installed package now declares dsh.bundle (an update landed).
       writeFileSync(join(installed, 'package.json'), JSON.stringify({
-        name: 'late-bundle', version: '2.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } },
+        name: 'late-bundle', version: '2.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
-      writeFileSync(join(installed, 'cordis.patch.yml'), '[]\n')
+      writeFileSync(join(installed, 'deepersonal.patch.yml'), '[]\n')
       const second = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DEEPERSONAL_HOME: home })
       expect(second.code).toBe(0)
       manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
@@ -1305,7 +1305,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       // Auto-init the web profile first, then write its user layer.
       const init = await runBuiltBin(['web', '--dump-default-config'], { DEEPERSONAL_HOME: home })
       expect(init.code).toBe(0)
-      const profilePatch = join(home, 'profiles', 'web', 'cordis.patch.yml')
+      const profilePatch = join(home, 'profiles', 'web', 'deepersonal.patch.yml')
       writeFileSync(profilePatch, [
         '- id: agent-loop',
         '  config:',
@@ -1318,7 +1318,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         '    x: 1',
         '',
       ].join('\n'))
-      const overlay = join(home, 'overlay.cordis.yml')
+      const overlay = join(home, 'overlay.deepersonal.yml')
       writeFileSync(overlay, [
         '- id: agent-loop',
         '  config:',

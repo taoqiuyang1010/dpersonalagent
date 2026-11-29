@@ -13,7 +13,7 @@ English | [中文](guide.zh.md)
 
 The `forgeChangeRequests` projection's state version now derives from the registered rules, so every checkpointed row from an earlier release is discarded once: each Session folds its log again when next read, and until then the Session list shows no cached bindings for it. Bindings are not lost. The `gh` lookup for a number without a host now runs `gh pr view <number> --repo <repository> --json url --jq .url`.
 
-This affects custom `cordis.yml` compositions and code that registers command rules. The forge bundle loads both providers and needs no change.
+This affects custom `deepersonal.yml` compositions and code that registers command rules. The forge bundle loads both providers and needs no change.
 
 ## Migration
 

@@ -85,7 +85,7 @@ describe('client build environment', () => {
     const expected = {
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     } as const
 
@@ -115,7 +115,7 @@ describe('client build environment', () => {
     expect(resolveClientBuildEnvironment(parent)).toEqual({
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     })
     expect(() => {
@@ -131,13 +131,13 @@ describe('client build environment', () => {
     expect(clientBuildProcessEnvironment(parent, {
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     })).toEqual({
       PATH: '/bin',
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     })
     expect(repositoryCommitHash('/unused', { DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH })).toBe(COMMIT_HASH.slice(0, 7))
@@ -147,7 +147,7 @@ describe('client build environment', () => {
     const parent = {
       DEEPERSONAL_BUILD_CLIENT_PROFILE: 'official',
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
       DEEPERSONAL_CLIENT_GIT_DIRTY: dirty,
@@ -165,7 +165,7 @@ describe('client build environment', () => {
     expect(resolveClientBuildEnvironment({ ...parent, ...local }, 'official')).toEqual({
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     })
   })
@@ -196,7 +196,7 @@ describe('client build environment', () => {
     expect(officialClientBuildEnvironment(fixtureRoot)).toEqual({
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: commit,
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3-rc.4',
     })
 
@@ -305,7 +305,7 @@ describe('client build environment', () => {
     const officialEnvironment = {
       DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
       DEEPERSONAL_CLIENT_COMMIT_HASH: COMMIT_HASH.slice(0, 7),
-      DEEPERSONAL_CLIENT_TITLE: 'DeepSeek Harness',
+      DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',
       DEEPERSONAL_CLIENT_VERSION: '1.2.3',
     }
     const official = buildFixture(officialEnvironment)

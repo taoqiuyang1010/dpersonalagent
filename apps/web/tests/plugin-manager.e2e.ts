@@ -1582,7 +1582,7 @@ describe('web e2e: plugin manager', () => {
     await rowSwitch.waitFor({ timeout: 10_000 })
     expect(await rowSwitch.getAttribute('aria-checked')).toBe('true')
     await rowSwitch.click()
-    await expect.poll(async () => (await homeFile('profiles', 'scaffold', 'cordis.patch.yml')).includes('fixture-row'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
+    await expect.poll(async () => (await homeFile('profiles', 'scaffold', 'deepersonal.patch.yml')).includes('fixture-row'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
     await expect.poll(() => rowSwitch.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('false')
     // A disabled entry keeps its disposed fiber; only an active one counts as mounted.
     await expect.poll(() => mounted()?.fiber?.state, { timeout: 20_000 }).not.toBe(2)
@@ -1613,7 +1613,7 @@ describe('web e2e: plugin manager', () => {
       // The profile is a managed one (the plugin manager lists its bundles) whose base bundle keeps HMR
       // on, so writing the patch file recomposes the running loader; each step first waits for that
       // recomposition and then re-reads the Host bundle list through the page's own Refresh.
-      const patchFile = join(visibilityScaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+      const patchFile = join(visibilityScaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml')
       const shareHostRow = (): boolean => [...visibilityScaffold.ctx.loader.entries()]
         .some(entry => entry.options.id === 'liveshare-share-host')
       const refresh = panel.getByRole('button', { name: '刷新', exact: true })
@@ -1629,7 +1629,7 @@ describe('web e2e: plugin manager', () => {
       }).toBe(0)
       await panel.getByRole('button', { name: '返回插件', exact: true }).click()
 
-      // Enabling through cordis.patch.yml runs one of the bundle's declared rows while the profile still
+      // Enabling through deepersonal.patch.yml runs one of the bundle's declared rows while the profile still
       // selects no such bundle: the card joins the experimental list.
       await writeFile(patchFile, [
         '- insert:',

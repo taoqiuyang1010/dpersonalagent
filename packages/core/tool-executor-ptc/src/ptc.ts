@@ -100,7 +100,7 @@ const RUN_CODE_DESCRIPTION_PARAM_DESCRIPTION
   = 'Clear, concise description of what this program does in active voice, '
     + '5-10 words (shown in the UI). '
     + 'Examples: "Count TODO markers across packages"; '
-    + '"Read failing test and its fixture"; "Rename config key in every cordis.yml".'
+    + '"Read failing test and its fixture"; "Rename config key in every deepersonal.yml".'
 
 const RUN_CODE_CONTROLS = {
   timeoutMs: { type: 'number', description: 'Positive elapsed-time budget in milliseconds, capped by the deployment maximum.' },

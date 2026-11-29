@@ -6,7 +6,7 @@ import type {} from '@deepersonal/client-ui-context-menu/client'
  * at a time, and provides the `chatFileMentions` service that links
  * inline-code mentions of produced or delivered files in the closing prose.
  * All policy lives here — the supported mutation calls, mention matching, row
- * cap, and copy — so composing this plugin out of cordis.yml removes every
+ * cap, and copy — so composing this plugin out of deepersonal.yml removes every
  * surface; the owning view renders an empty list and inert prose at zero cost.
  */
 import './file-actions.ts'

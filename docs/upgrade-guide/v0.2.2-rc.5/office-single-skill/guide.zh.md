@@ -23,5 +23,5 @@ description: "内置的 office-docx、office-pptx 和 office-xlsx 技能已移�
 1. 把 `/office-docx`、`/office-pptx` 和 `/office-xlsx` 改为 `/office`。
 2. 如需覆盖内置 Office 指导，改为定义名为 `office` 的技能，例如 `~/.deepersonal/skills/office/SKILL.md`。删除或重命名旧的 `office-docx`、`office-pptx` 和 `office-xlsx` 定义。
 3. 如果配置了 `assetRoot`，在 `<assetRoot>` 下提供 `office/SKILL.md`，并删除 `office-docx`、`office-pptx` 和 `office-xlsx` 目录。
-4. 如果 `office` 以外的自定义技能需要激活 Office 工具，把它写入 `cordis.yml` 中 `tool-office` 行的 `activationSkills`。
+4. 如果 `office` 以外的自定义技能需要激活 Office 工具，把它写入 `deepersonal.yml` 中 `tool-office` 行的 `activationSkills`。
 5. 启动一个 Session 确认：技能目录列出 `office`，不再出现已移除的名字；输入 `/office` 后，下一步声明 `office_render`、`office_convert` 和 `office_recalculate`。

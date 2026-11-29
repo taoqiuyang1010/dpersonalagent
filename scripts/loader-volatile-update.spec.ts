@@ -220,7 +220,7 @@ it('reloads real YAML and persists plain values independently of custom update h
     owner.on('internal/update', updates)
   } }
   ctx.loader.builtins['volatile-test'] = consumer
-  const filename = join(root, 'cordis.yml')
+  const filename = join(root, 'deepersonal.yml')
   await writeFile(filename, '- id: group\n  name: cordis:group\n  group: true\n  config:\n    - id: consumer\n      name: cordis:volatile-test\n      config:\n        title: initial\n')
   const rootId = await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(filename).href } })
   await ctx.loader.await()
@@ -436,7 +436,7 @@ it.each(['group', 'include'] as const)('applies profile patches to a %s subtree 
   const carrierConfig = (title: string, fixed = 'fixed') => kind === 'group'
     ? [child(title, fixed)]
     : { path: pathToFileURL(nested).href, patches: [{ id: 'consumer', config: { title, fixed } }] }
-  const filename = join(root, 'cordis.yml')
+  const filename = join(root, 'deepersonal.yml')
   await writeFile(filename, JSON.stringify([{ id: 'parent', name: `cordis:${kind}`, group: kind === 'group', config: carrierConfig('initial') }]))
   const ctx = await boot('volatile-test', filename, undefined, async (ctx) => {
     ctx.loader.builtins.consumer = consumer

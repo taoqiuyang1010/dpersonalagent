@@ -42,7 +42,7 @@ export function apply(ctx: Context) {
 }
 ```
 
-让 `cordis.yml` 指向该文件：
+让 `deepersonal.yml` 指向该文件：
 
 ```yaml
 - name: './lifecycle.ts'

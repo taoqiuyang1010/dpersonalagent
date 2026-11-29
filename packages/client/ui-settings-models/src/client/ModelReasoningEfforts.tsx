@@ -233,7 +233,7 @@ export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactN
                   placeholder={level === 'off' ? t('modelReasoningOffValuePlaceholder') : level}
                   aria-label={`${level} ${t('modelReasoningValue')}`}
                   aria-invalid={!acceptedValue(level, wire)}
-                  // Off only turns reasoning off; a value stored in cordis.patch.yml is shown and kept.
+                  // Off only turns reasoning off; a value stored in deepersonal.patch.yml is shown and kept.
                   // A protocol accepting only its offered levels sends each under its own name.
                   disabled={disabled || level === 'off' || levelsOnly}
                   onChange={(event) => { editValue(entries, index, level, event.target.value) }}

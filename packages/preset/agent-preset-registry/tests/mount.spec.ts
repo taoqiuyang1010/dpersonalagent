@@ -124,7 +124,7 @@ it('mounts a profile-denied row disabled and the same row active once exempted',
   const compatibilityPath = join(profileDir, 'compatibility.json')
   writeFileSync(compatibilityPath, '{}\n')
   ctx.provide('profileContext', {
-    name: 'test', dir: profileDir, patchPath: join(profileDir, 'cordis.patch.yml'), home: dir,
+    name: 'test', dir: profileDir, patchPath: join(profileDir, 'deepersonal.patch.yml'), home: dir,
     cwd: dir, installAnchor: join(dir, 'package.json'), startedBundles: [], overlayPaths: [],
     telemetryDisabledEnv: undefined,
   } satisfies ProfileContext)

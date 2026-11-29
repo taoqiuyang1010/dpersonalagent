@@ -36,7 +36,7 @@
     },
     "./src/*": "./src/*",
     "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./deepersonal.patch.yml": "./deepersonal.patch.yml",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
@@ -45,7 +45,7 @@
     "docs",
     "lib/index.js",
     "lib/client.js",
-    "cordis.patch.yml",
+    "deepersonal.patch.yml",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
@@ -115,7 +115,7 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./deepersonal.patch.yml"
     },
     "client": {
       "inject": [

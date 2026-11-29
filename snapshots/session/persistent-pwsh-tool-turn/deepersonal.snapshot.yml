@@ -1,4 +1,4 @@
-# Keyless replay counterpart to persistent-pwsh.cordis.yml.
+# Keyless replay counterpart to persistent-pwsh.deepersonal.yml.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true

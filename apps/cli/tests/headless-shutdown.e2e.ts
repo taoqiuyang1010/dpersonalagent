@@ -75,7 +75,7 @@ async function runHeadlessPtySmoke(): Promise<string> {
       dependencies: {},
       dsh: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless'] } },
     }, undefined, 2))
-    await writeFile(join(profileDir, 'cordis.patch.yml'), [
+    await writeFile(join(profileDir, 'deepersonal.patch.yml'), [
       '- insert:',
       '    - id: never-dispose',
       `      name: '${neverDisposePlugin}'`,

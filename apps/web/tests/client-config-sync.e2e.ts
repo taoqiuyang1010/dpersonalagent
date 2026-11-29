@@ -80,7 +80,7 @@ it('renders volatile Config without secrets or ordinary fields and updates it in
   })
 
   // A profile edit that changes only volatile values reaches the running activation through its references.
-  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'deepersonal.patch.yml')
   const previous = await readFile(patchFile, 'utf8').catch(() => '')
   expect(previous.includes(ROW)).toBe(false)
   await writeFile(patchFile, [

@@ -1,6 +1,6 @@
 /**
  * Shared subprocess harness for keyless example smokes that boot a real
- * `cordis.yml` through an app bin and Cordis Loader.
+ * `deepersonal.yml` through an app bin and Cordis Loader.
  *
  * It also owns the mode-aware launch resolver every example subprocess harness shares
  * ({@link resolveExampleLaunch}): booting an example bin from TypeScript source under `tsx` (the
@@ -102,7 +102,7 @@ function toLibBin(srcBin: string): string {
  * `node <libBin> <configArgs>` under plain Node with no tsx and no paths map, so
  * bare package plugins resolve through real package `exports` into built `lib/`; relative example-local
  * TypeScript plugins remain source files loaded through Node's built-in type stripping. Bare resolution
- * requires the config to live below a workspace that declares its `cordis.yml` package dependencies.
+ * requires the config to live below a workspace that declares its `deepersonal.yml` package dependencies.
  *
  * @param options - the source bin, config arguments, mode, and environment.
  * @returns the command, argument vector, and mode-specific environment to spawn with.

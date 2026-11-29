@@ -10,7 +10,7 @@ const PROFILE = '/dsh/home/profiles/preview'
 beforeEach(() => {
   const vfs = new MemoryVfs()
   vfs.mkdirSync(PROFILE, { recursive: true })
-  vfs.writeFileSync(`${PROFILE}/cordis.patch.yml`, '- insert: []\n')
+  vfs.writeFileSync(`${PROFILE}/deepersonal.patch.yml`, '- insert: []\n')
   setActiveVfs(vfs)
 })
 
@@ -25,15 +25,15 @@ async function run(args: readonly string[]): Promise<{ code: number | null; stde
 it('refuses with status 3 before a page viewer is attached', async () => {
   vi.resetModules()
   const fresh = await import('../../src/shell/process/xdg-open.ts')
-  const result = await fresh.XDG_OPEN_EXECUTABLE.prepare([`${PROFILE}/cordis.patch.yml`], { cwd: PROFILE, filesystem: hostFileSystem() })
+  const result = await fresh.XDG_OPEN_EXECUTABLE.prepare([`${PROFILE}/deepersonal.patch.yml`], { cwd: PROFILE, filesystem: hostFileSystem() })
   expect(result).toEqual({ kind: 'exit', exitCode: 3, stdout: '', stderr: 'xdg-open: no page viewer is attached\n' })
 })
 
 it('hands a spawned relative path to the page viewer', async () => {
   const viewer = vi.fn()
   setTextViewer(viewer)
-  expect(await run(['cordis.patch.yml'])).toEqual({ code: 0, stderr: '' })
-  expect(viewer).toHaveBeenCalledWith(`${PROFILE}/cordis.patch.yml`, '- insert: []\n')
+  expect(await run(['deepersonal.patch.yml'])).toEqual({ code: 0, stderr: '' })
+  expect(viewer).toHaveBeenCalledWith(`${PROFILE}/deepersonal.patch.yml`, '- insert: []\n')
 })
 
 it('reports usage, missing files, directories, and viewer failures with xdg-open statuses', async () => {
@@ -41,6 +41,6 @@ it('reports usage, missing files, directories, and viewer failures with xdg-open
   expect(await run([])).toEqual({ code: 1, stderr: 'xdg-open: usage: xdg-open { file | URL }\n' })
   expect(await run(['missing.yml'])).toEqual({ code: 2, stderr: `xdg-open: file '${PROFILE}/missing.yml' does not exist\n` })
   expect(await run(['.'])).toEqual({ code: 3, stderr: `xdg-open: no viewer for directory '${PROFILE}'\n` })
-  expect(await run(['cordis.patch.yml'])).toEqual({ code: 4, stderr: 'xdg-open: page closed\n' })
-  expect(XDG_OPEN_EXECUTABLE.runSync(['cordis.patch.yml'])).toEqual({ kind: 'asynchronous' })
+  expect(await run(['deepersonal.patch.yml'])).toEqual({ code: 4, stderr: 'xdg-open: page closed\n' })
+  expect(XDG_OPEN_EXECUTABLE.runSync(['deepersonal.patch.yml'])).toEqual({ kind: 'asynchronous' })
 })

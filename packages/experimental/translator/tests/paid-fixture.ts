@@ -126,7 +126,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   if (address === null || typeof address === 'string') throw new Error('Expected allocated loopback listener')
   const baseURL = `http://127.0.0.1:${address.port}/anthropic`
   let configured = options.credentialConfigured ?? true, signedIn = options.signedIn ?? true
-  const configPath = join(root, 'cordis.yml'), storedRoot = join(root, 'sessions')
+  const configPath = join(root, 'deepersonal.yml'), storedRoot = join(root, 'sessions')
   let translator = options.translator ?? {}, withNativeOwners = true
   const rows = () => [
     { id: 'llm', name: '@deepersonal/llm' },

@@ -9,19 +9,19 @@ Archived: 2026-09-30
 
 `ralph` 工具运行一个固定的前台循环：每一轮开启一个全新的、不带对话种子的子代理，直到某个 worker 报告完成或给出具体阻塞原因才返回。它面向模型的描述把用途限制为直接人类明确要求的场合，其 README 也记录：完成与否是 worker 的自我声明，没有独立评估；该循环没有后台收集、没有可恢复的检查点，也没有调度器。
 
-该工具在 `packages/bundle/base/cordis.patch.yml` 以及四个随附 agent preset 中的三个里默认启用。于是默认会话带着一个自身描述就叫模型不要主动使用的工具，默认档位的工具目录也在宣传 Harness 尚未背书的能力。[随附工具清单](../feature/2026-07-31-even-out-shipped-tool-rosters.zh.md)决策组装了这份 base 清单，并逐条列出此后的每次收窄；本次是那份清单上新增的一条。
+该工具在 `packages/bundle/base/deepersonal.patch.yml` 以及四个随附 agent preset 中的三个里默认启用。于是默认会话带着一个自身描述就叫模型不要主动使用的工具，默认档位的工具目录也在宣传 Harness 尚未背书的能力。[随附工具清单](../feature/2026-07-31-even-out-shipped-tool-rosters.zh.md)决策组装了这份 base 清单，并逐条列出此后的每次收窄；本次是那份清单上新增的一条。
 
 ## 决策
 
-`packages/bundle/base/cordis.patch.yml` 把它的 `tool-ralph` 行声明为 `disabled: true`，`standard`、`ptc`、`cordis` 三个 preset 也以同样方式声明各自的 `tool-ralph` 行。`minimal` preset 没有该行。包本身、工具的对外约定和它的测试都保留：这次改的是哪些默认组合挂载该行，而不是该能力是否存在。
+`packages/bundle/base/deepersonal.patch.yml` 把它的 `tool-ralph` 行声明为 `disabled: true`，`standard`、`ptc`、`cordis` 三个 preset 也以同样方式声明各自的 `tool-ralph` 行。`minimal` preset 没有该行。包本身、工具的对外约定和它的测试都保留：这次改的是哪些默认组合挂载该行，而不是该能力是否存在。
 
 `ptc` preset 还额外把 `workflow-ptc` 声明为禁用。该 preset 在去掉通用 `workflow` 工具之后只为 `ralph` 保留了这个引擎，因此禁用 `ralph` 使该组合中的引擎不再有消费方。
 
-每个被禁用的行都在本地注释里带上恢复方法。对基于 base 的档位，用一行 overlay 即可从 `$DEEPERSONAL_HOME/cordis.patch.yml` 或 `--patch` 文件重新启用。随附 preset 是 Web bundle 补丁（`packages/bundle/web-app/cordis.patch.yml`）里的 `@deepersonal/agent-preset` 行，因此想要 `ralph` 的 Web 会话可以在 profile 补丁里覆盖该行的 `config.plugins`，或通过 Web 编辑器以**新 id** 保存一个 preset，声明会持久化到 `$DEEPERSONAL_HOME/profiles/<profile>/cordis.patch.yml`；注册表拒绝重复的 preset id（`packages/preset/agent-preset-registry/src/index.ts`）。在 `ptc` 中，覆盖要同时删掉工具行和引擎行的 `disabled`，因为 `tool-ralph` 注入 `ctx.workflowEngine`。
+每个被禁用的行都在本地注释里带上恢复方法。对基于 base 的档位，用一行 overlay 即可从 `$DEEPERSONAL_HOME/deepersonal.patch.yml` 或 `--patch` 文件重新启用。随附 preset 是 Web bundle 补丁（`packages/bundle/web-app/deepersonal.patch.yml`）里的 `@deepersonal/agent-preset` 行，因此想要 `ralph` 的 Web 会话可以在 profile 补丁里覆盖该行的 `config.plugins`，或通过 Web 编辑器以**新 id** 保存一个 preset，声明会持久化到 `$DEEPERSONAL_HOME/profiles/<profile>/deepersonal.patch.yml`；注册表拒绝重复的 preset id（`packages/preset/agent-preset-registry/src/index.ts`）。在 `ptc` 中，覆盖要同时删掉工具行和引擎行的 `disabled`，因为 `tool-ralph` 注入 `ctx.workflowEngine`。
 
-`packages/bundle/web-app/cordis.patch.yml` 在自己的层里重述这条禁用声明。`scripts/verify-cordis-config.ts` 中的 `validatePresetPlaneSeparation` 在收集已声明的行 id 时不看 `disabled`，所以删掉这一行会让 `tool-ralph` 回到 Web 宿主平面，并与每个 preset 中的同名行冲突。
+`packages/bundle/web-app/deepersonal.patch.yml` 在自己的层里重述这条禁用声明。`scripts/verify-cordis-config.ts` 中的 `validatePresetPlaneSeparation` 在收集已声明的行 id 时不看 `disabled`，所以删掉这一行会让 `tool-ralph` 回到 Web 宿主平面，并与每个 preset 中的同名行冲突。
 
-`snapshots/session/ralph-loop` 成为 `ralph` 组合的所有者，它的 `cordis.yml` 与 `cordis.snapshot.yml` 重新启用该行，于是唯一演练该工具的录制场景保住了自己的证据。兄弟组合不会继承 `text-turn/cordis.snapshot.yml`，因此新的回放补丁在 `ralph` 行之外重述了那些替换项。
+`snapshots/session/ralph-loop` 成为 `ralph` 组合的所有者，它的 `deepersonal.yml` 与 `deepersonal.snapshot.yml` 重新启用该行，于是唯一演练该工具的录制场景保住了自己的证据。兄弟组合不会继承 `text-turn/deepersonal.snapshot.yml`，因此新的回放补丁在 `ralph` 行之外重述了那些替换项。
 
 ## 考虑过的替代方案
 

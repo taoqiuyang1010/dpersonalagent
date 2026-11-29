@@ -33,11 +33,11 @@ This affects users and prompts of the removed skills, compositions and launchers
    - `office-render`: `office_render`;
    - `office-recalculate`: `office_recalculate` with `format: "xlsx"` or `"ods"`;
    - `office-export-pdf`: `office_convert` with `format: "pdf"`.
-2. Remove `node` and `cli` from every `skill-office` row in `cordis.yml`, patches, and overlays. Set `pythonEnvironment: user` unless the composition mounts `@deepersonal/tool-workspace-dependencies`.
+2. Remove `node` and `cli` from every `skill-office` row in `deepersonal.yml`, patches, and overlays. Set `pythonEnvironment: user` unless the composition mounts `@deepersonal/tool-workspace-dependencies`.
 3. Compositions that mount `@deepersonal/skill-office` without the shipped bundles also mount `@deepersonal/office-kit` and `@deepersonal/tool-office`.
 4. In launchers, stop setting `DEEPERSONAL_BUNDLED_OFFICE_CLI` and `DEEPERSONAL_BUNDLED_OFFICE_NODE`, and rename `DEEPERSONAL_BUNDLED_PRIMARY_RUNTIME` to `DEEPERSONAL_PRIMARY_RUNTIME`. The Python SDK prefers a set or inherited `DEEPERSONAL_PRIMARY_RUNTIME`, even empty, over its download cache; unset it to use the cache.
 5. In a copy referenced by `assetRoot`, replace the four remaining folders with the installed package's `assets/` and delete the three removed skill folders.
-6. A `standard` or `ptc` preset saved from the Agent Preset editor replaces the shipped plugin list, so its Sessions lack the Office tools. Add this row to the saved list, or to `config.plugins` of the `preset-standard` or `preset-ptc` row in `$DEEPERSONAL_HOME/profiles/<profile>/cordis.patch.yml` (`<profile>`: `web` or `desktop`):
+6. A `standard` or `ptc` preset saved from the Agent Preset editor replaces the shipped plugin list, so its Sessions lack the Office tools. Add this row to the saved list, or to `config.plugins` of the `preset-standard` or `preset-ptc` row in `$DEEPERSONAL_HOME/profiles/<profile>/deepersonal.patch.yml` (`<profile>`: `web` or `desktop`):
 
    ```yaml
    - id: tool-office

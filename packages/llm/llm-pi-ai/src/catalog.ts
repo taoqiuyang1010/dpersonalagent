@@ -3,7 +3,7 @@
  * catalog supplies defaults keyed by model id, and a profile's own model
  * entries override them field by field, so a route naming a catalog provider
  * stays configuration-free while a route pi-ai has never heard of is fully
- * describable from `cordis.patch.yml`.
+ * describable from `deepersonal.patch.yml`.
  *
  * Strict resolution rejects unserviceable models before settings writes.
  * Deferred resolution retains their diagnostics so stored catalog drift does
@@ -588,7 +588,7 @@ function assertOfferedCompatFields(
     }
     // A valueless key (`supportsDeveloperRole:`) survives schemastery, which
     // passes nullable data through before any member schema runs — the same
-    // behavior `reasoningEfforts` documents — and a `cordis.yml` entry may
+    // behavior `reasoningEfforts` documents — and a `deepersonal.yml` entry may
     // reach the same state through `!!js undefined`. Either way the key is
     // kept, so carrying it forward writes nothing over whatever the next layer
     // resolved, leaving pi-ai's `??` at its baseURL detection: the "written but

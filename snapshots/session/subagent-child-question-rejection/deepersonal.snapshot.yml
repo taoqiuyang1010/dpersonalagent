@@ -1,9 +1,20 @@
-# Keyless counterpart to background-job-admission.cordis.yml: replace the
-# DeepSeek adapter with replay while preserving the app's one-task admission
-# config and the recorded flash route.
+# Keyless counterpart to child-question.deepersonal.yml: keep the real interaction
+# seam, model-facing tool, and tripwire provider while replacing DeepSeek with
+# per-session replay.
 - id: llm-deepseek
   name: '@deepersonal/llm-deepseek-api-key'
   disabled: true
+
+- id: sandbox
+  name: '@deepersonal/sandbox-local'
+  config:
+    runnerCommand:
+      - bash
+      - -c
+      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
+      - passthrough-runner
+    runnerFailureSignatures:
+      - 'passthrough-runner: profile rejected'
 
 - id: agent-default-model
   name: '@deepersonal/agent-default-model'
@@ -30,11 +41,6 @@
 
       Verify your work by running the code or tests. Keep answers brief and factual.
 
-- id: jobs
-  name: '@deepersonal/jobs-local'
-  config:
-    maxConcurrentJobsPerOwner: 1
-
 - insert:
     - id: llm-replay
       name: '@deepersonal/llm-replay'
@@ -45,3 +51,10 @@
             models:
               - id: deepseek-v4-flash
               - id: deepseek-v4-pro
+    - id: tool-ask-user
+      name: '@deepersonal/tool-ask-user'
+    - id: child-question-tripwire
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/child-question-tripwire.ts'
+
+- id: user-questions
+  name: '@deepersonal/user-questions'

@@ -4,7 +4,7 @@
  * `@deepersonal/sdk-client`, drives recorded turns and standalone commands over stdio JSON-RPC,
  * and pins the SDK `RunResult`, the complete notification stream, and the
  * persisted session logs. Replay serves recorded model
- * responses via `llm-replay` (`cordis.snapshot.yml`); `DEEPERSONAL_SNAPSHOT=record`
+ * responses via `llm-replay` (`deepersonal.snapshot.yml`); `DEEPERSONAL_SNAPSHOT=record`
  * re-records against the live API; `DEEPERSONAL_SNAPSHOT=refresh` replays committed
  * fixtures and rewrites expected outputs.
  */
@@ -93,7 +93,7 @@ const RUNTIME_WORKSPACE_ENTRIES = [
   '.snapshot-patches',
 ] as const
 const dshSdkDiagnosticChildPatch = fileURLToPath(new URL(
-  './subagent-dsh-sdk-diagnostic/child.cordis.yml',
+  './subagent-dsh-sdk-diagnostic/child.deepersonal.yml',
   import.meta.url,
 ))
 const dshSdkChildConfig = fileURLToPath(new URL(
@@ -146,70 +146,70 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'TEAM_CONFIG_OK',
     patches: [
       fileURLToPath(new URL('../../apps/cli/config/examples/team-mode.yml', import.meta.url)),
-      fileURLToPath(new URL('./team-default-enabled/capture.cordis.yml', import.meta.url)),
+      fileURLToPath(new URL('./team-default-enabled/capture.deepersonal.yml', import.meta.url)),
     ],
     modelRequestsFile: 'team-requests.jsonl',
   },
   'approval': {
     approvalOutcomes: ['allowed-once', 'rejected'],
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./approval/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./approval/runtime.deepersonal.yml', import.meta.url))],
   },
 
   'desktop-context': {
     expectedFinalResponse: 'SDK snapshot OK',
     runtimeContext: {
       includes: ['Current working directory:'],
-      excludes: ['Current DeepSeek Harness implementation checkout:', 'Current DeepSeek Harness Web GUI URL:'],
+      excludes: ['Current Deepersonal implementation checkout:', 'Current Deepersonal Web GUI URL:'],
     },
   },
   'desktop-ptc-context': { expectedFinalResponse: 'SDK snapshot OK' },
   'desktop-ptc-context-scoped': {
     expectedFinalResponse: 'SDK snapshot OK',
-    patches: [fileURLToPath(new URL('./desktop-ptc-context-scoped/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./desktop-ptc-context-scoped/runtime.deepersonal.yml', import.meta.url))],
   },
   'cua-run-code': {
     expectedFinalResponse: 'The retained application and window report Count: 2. The counter persisted across calls, and the program exposes only tools.cua. The screenshot was attached after the first call.',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./cua-run-code/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./cua-run-code/runtime.deepersonal.yml', import.meta.url))],
   },
   'manual-compact': {
     expectedFinalResponse: 'SDK_COMPACT_OK',
-    patches: [fileURLToPath(new URL('./manual-compact/capture.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./manual-compact/capture.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'compact-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'permission-switch': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./permission-switch/capture.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./permission-switch/capture.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'permission-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-identity': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./command-identity/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./command-identity/runtime.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'command-identity-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'plan-review': {
     expectedFinalResponse: 'SDK_PLAN_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./plan-review/capture.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./plan-review/capture.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'plan-requests.jsonl',
     replayStandaloneCommands: true,
     planReviews: ['keep', 'approve', 'dismiss'],
   },
   'goal-rounds': {
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./goal-rounds/capture.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./goal-rounds/capture.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'goal-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-attachments': {
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./command-attachments/capture.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./command-attachments/capture.deepersonal.yml', import.meta.url))],
     modelRequestsFile: 'command-attachment-requests.jsonl',
     replayStandaloneCommands: true,
     commandAttachments: true,
@@ -223,43 +223,43 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'DONE',
   },
   'tool-scheduler-recovery': {
-    patches: [fileURLToPath(new URL('./tool-scheduler-recovery/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-scheduler-recovery/runtime.deepersonal.yml', import.meta.url))],
   },
   'tool-error-details': {
-    patches: [fileURLToPath(new URL('./tool-error-details/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-error-details/runtime.deepersonal.yml', import.meta.url))],
     expectedFinalResponse: 'ERROR_DETAILS_OK',
   },
   'tool-error-details-scoped': {
-    patches: [fileURLToPath(new URL('./tool-error-details-scoped/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-error-details-scoped/runtime.deepersonal.yml', import.meta.url))],
     expectedFinalResponse: 'ERROR_DETAILS_OK',
   },
   'ptc-cancel': {
-    patches: [fileURLToPath(new URL('./ptc-cancel/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-cancel/runtime.deepersonal.yml', import.meta.url))],
   },
   'ptc-turn': {
-    patches: [fileURLToPath(new URL('./ptc-turn/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-turn/runtime.deepersonal.yml', import.meta.url))],
     expectedFinalResponse: 'CODE_ONE+CODE_TWO',
     expectedTools: { run_code: ['code', 'description'] },
   },
   'ptc-cancel-scoped': {
-    patches: [fileURLToPath(new URL('./ptc-cancel-scoped/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-cancel-scoped/runtime.deepersonal.yml', import.meta.url))],
   },
   'ptc-turn-scoped': {
-    patches: [fileURLToPath(new URL('./ptc-turn-scoped/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-turn-scoped/runtime.deepersonal.yml', import.meta.url))],
     expectedFinalResponse: 'CODE_ONE+CODE_TWO',
     expectedTools: { run_code: ['code', 'description'] },
   },
   'subagent-spawn-in-process': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
   },
   'subagent-fork-in-process': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
   },
   'subagent-mixed': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
   },
   'subagent-continuable-inheritance': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.cordis.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
   },
   'subagent-continuable': {
     environment: { DEEPERSONAL_SNAPSHOT_HUMAN_STEER: '1' },
@@ -345,7 +345,7 @@ const compositionOwners = new Map<string, CorpusScenario>()
 const headerPins = new Map<string, CorpusScenario>()
 for (const scenario of corpus) {
   const { composition, header } = scenario.manifest
-  if (existsSync(join(scenario.dir, 'cordis.yml'))) {
+  if (existsSync(join(scenario.dir, 'deepersonal.yml'))) {
     if (compositionOwners.has(composition)) throw new Error(`snapshot composition ${composition} has multiple patch owners`)
     compositionOwners.set(composition, scenario)
   }
@@ -358,7 +358,7 @@ for (const scenario of corpus) {
 
 function compositionOwner(scenario: CorpusScenario): CorpusScenario {
   const owner = compositionOwners.get(scenario.manifest.composition)
-  if (owner === undefined) throw new Error(`${scenario.key}: composition has no cordis.yml owner`)
+  if (owner === undefined) throw new Error(`${scenario.key}: composition has no deepersonal.yml owner`)
   return owner
 }
 
@@ -762,14 +762,14 @@ const legacySdkContextPatch = fileURLToPath(new URL('./legacy-context.patch.yml'
 function authoredPatches(scenario: CorpusScenario, replaying: boolean): string[] {
   const owner = compositionOwner(scenario)
   if (scenario.manifest.composition.startsWith('sdk-')) {
-    return [join(owner.dir, 'cordis.yml'), ...(replaying ? [join(owner.dir, 'cordis.snapshot.yml')] : [])]
+    return [join(owner.dir, 'deepersonal.yml'), ...(replaying ? [join(owner.dir, 'deepersonal.snapshot.yml')] : [])]
   }
   const base = compositionOwners.get('default')
   if (base === undefined) throw new Error('SDK corpus has no default transport-neutral composition')
   return [
-    join(base.dir, 'cordis.yml'),
-    ...owner === base && !replaying ? [] : [join(owner.dir, replaying ? 'cordis.snapshot.yml' : 'cordis.yml')],
-    join(base.dir, 'model.cordis.yml'),
+    join(base.dir, 'deepersonal.yml'),
+    ...owner === base && !replaying ? [] : [join(owner.dir, replaying ? 'deepersonal.snapshot.yml' : 'deepersonal.yml')],
+    join(base.dir, 'model.deepersonal.yml'),
   ]
 }
 
@@ -809,7 +809,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
     ...legacySdkCompositions.has(scenario.manifest.composition) ? [legacySdkContextPatch] : [],
     ...authoredPatches(scenario, !recording),
     ...assertions.patches ?? [],
-    ...scenario.name === 'session-resume' && !recording ? [join(scenario.dir, 'replay.cordis.yml')] : [],
+    ...scenario.name === 'session-resume' && !recording ? [join(scenario.dir, 'replay.deepersonal.yml')] : [],
   ]
     .map((patch, index) => materializeProfilePatch(patch, cwd, scenario.manifest.profile, patchRoot, index))
   let childSessionsRoot: string | undefined

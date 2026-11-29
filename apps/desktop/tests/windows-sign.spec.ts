@@ -203,7 +203,7 @@ describe('Windows token signing', () => {
     }, {
       certificateFile: CERTIFICATE_FILE,
       signTool: 'C:\\tools\\signtool.exe',
-      path: 'C:\\release\\DeepSeek Harness.exe',
+      path: 'C:\\release\\Deepersonal.exe',
       isNest: false,
       tokenPin: 'token-secret!',
       keyContainer: 'te-container',
@@ -213,7 +213,7 @@ describe('Windows token signing', () => {
       DEEPERSONAL_DESKTOP_WINDOWS_CER_FILE: CERTIFICATE_FILE,
       DEEPERSONAL_DESKTOP_WINDOWS_TOKEN_PIN: 'token-secret!',
       DEEPERSONAL_DESKTOP_WINDOWS_KEY_CONTAINER: 'te-container',
-      DEEPERSONAL_DESKTOP_WINDOWS_SIGN_TARGET: 'C:\\release\\DeepSeek Harness.exe',
+      DEEPERSONAL_DESKTOP_WINDOWS_SIGN_TARGET: 'C:\\release\\Deepersonal.exe',
       DEEPERSONAL_DESKTOP_WINDOWS_SIGN_APPEND: '',
     })
   })

@@ -437,7 +437,7 @@ async function boot(): Promise<Host> {
   roots.push(root)
   const distIndex = join(root, 'index.html')
   await writeFile(distIndex, '<head></head><body>operator fixture</body>')
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   const rows = [
     { name: '@deepersonal/credentials-local', config: { path: join(root, '.credentials.yaml'), watch: false } },
     { name: '@deepersonal/host-webserver', config: { host: '127.0.0.1', port: 0 } },

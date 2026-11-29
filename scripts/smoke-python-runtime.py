@@ -1047,7 +1047,7 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
         plugin.mkdir()
         (plugin / "package.json").write_text(json.dumps({
             "name": "dsh-sdk-managed-fixture", "version": "1.0.0", "type": "module",
-            "exports": "./index.js", "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+            "exports": "./index.js", "dsh": {"bundle": {"patch": "./deepersonal.patch.yml"}},
         }))
         (plugin / "index.js").write_text(
             "export const name = 'sdk-managed-fixture'\n"
@@ -1056,7 +1056,7 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
             f"  name: 'sdk:managed-fixture', order: 10, text: '{PROFILE_PLUGIN_MARKER}'\n"
             "})) }\n"
         )
-        (plugin / "cordis.patch.yml").write_text(json.dumps([{
+        (plugin / "deepersonal.patch.yml").write_text(json.dumps([{
             "insert": [{"id": "sdk-managed-fixture", "name": "dsh-sdk-managed-fixture"}],
         }]))
         home = root / "home"
@@ -1685,7 +1685,7 @@ def smoke_sdk_profile_plugin(base_url: str) -> None:
             "type": "module",
             "exports": "./index.js",
             "peerDependencies": {"@deepersonal/cordis": "*"},
-            "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+            "dsh": {"bundle": {"patch": "./deepersonal.patch.yml"}},
         }, indent=2))
         (plugin / "index.js").write_text(
             "import { Context } from '@deepersonal/cordis'\n"
@@ -1700,11 +1700,11 @@ def smoke_sdk_profile_plugin(base_url: str) -> None:
             "  }))\n"
             "}\n"
         )
-        (plugin / "cordis.patch.yml").write_text(json.dumps([{
+        (plugin / "deepersonal.patch.yml").write_text(json.dumps([{
             "insert": [{"id": "python-sdk-blackbox-plugin", "name": "dsh-python-blackbox-plugin"}],
         }], indent=2))
 
-        dsh = Path(sysconfig.get_path("scripts")) / ("dsh.exe" if IS_WINDOWS else "dsh")
+        dsh = Path(sysconfig.get_path("scripts")) / ("deepersonal.exe" if IS_WINDOWS else "dsh")
         environment = {**os.environ, "DEEPERSONAL_HOME": str(dsh_home)}
         installed = subprocess.run(
             [str(dsh), "plugin", "--profile", "sdk", "add", f"file:{plugin}"],

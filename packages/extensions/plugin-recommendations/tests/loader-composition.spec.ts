@@ -48,21 +48,21 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
     await mkdir(path, { recursive: true })
     await writeFile(join(path, 'package.json'), JSON.stringify({
       name, version: '1.0.0', description: 'Find previous conversations',
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      dsh: { bundle: { patch: './deepersonal.patch.yml' } },
     }))
-    await writeFile(join(path, 'cordis.patch.yml'), patch)
+    await writeFile(join(path, 'deepersonal.patch.yml'), patch)
     return path
   }
-  await bundle(dir, 'fixture-base', await readFile(new URL('./fixtures/cordis.yml', import.meta.url), 'utf8'))
+  await bundle(dir, 'fixture-base', await readFile(new URL('./fixtures/deepersonal.yml', import.meta.url), 'utf8'))
   const plugin = await bundle(home, name, JSON.stringify([{ insert: [{ id: 'recommendation-probe', name: './plugin.mjs' }] }]))
   await writeFile(join(plugin, 'plugin.mjs'), 'export function apply(ctx) { ctx.provide("recommendationProbe", true) }\n')
-  await writeFile(join(dir, 'cordis.yml'), '[]\n')
+  await writeFile(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = {
-    name: 'test', dir, home, cwd: home, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: anchor,
+    name: 'test', dir, home, cwd: home, patchPath: join(dir, 'deepersonal.patch.yml'), installAnchor: anchor,
     startedBundles: loadProfileDirectory('test', dir, anchor).layers.map(layer => layer.packageName),
     overlayPaths: [], telemetryDisabledEnv: undefined,
   }
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (ctx) => {
+  const ctx = await boot('test', join(dir, 'deepersonal.yml'), readProfilePatches('test', profile), (ctx) => {
     owner = ctx
     ctx.provide('profileContext', profile)
     ctx.provide('appReady', { onReady: (listener) => { listener(); return () => {} } })

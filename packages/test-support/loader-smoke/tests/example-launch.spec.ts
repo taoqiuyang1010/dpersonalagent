@@ -42,14 +42,14 @@ describe('resolveExampleLaunch', () => {
   it('src mode: --import tsx on the source bin with the tsconfig paths env', () => {
     const { command, args, env } = resolveExampleLaunch({
       srcBin: SRC_BIN,
-      configArgs: ['./cordis.yml'],
+      configArgs: ['./deepersonal.yml'],
       mode: 'src',
       tsconfigPath: TSCONFIG,
     })
     expect(command).toBe(process.execPath)
     expect(args).toContain('--import')
     expect(args).toContain(SRC_BIN)
-    expect(args[args.length - 1]).toBe('./cordis.yml')
+    expect(args[args.length - 1]).toBe('./deepersonal.yml')
     expect(env.TSX_TSCONFIG_PATH).toBe(TSCONFIG)
   })
 
@@ -71,13 +71,13 @@ describe('resolveExampleLaunch', () => {
   it('lib mode: plain node on the derived lib bin, no tsx and no paths env', () => {
     const { args, env } = resolveExampleLaunch({
       srcBin: SRC_BIN,
-      configArgs: ['--config', './cordis.yml'],
+      configArgs: ['--config', './deepersonal.yml'],
       mode: 'lib',
       env: { DEEPERSONAL_HOME: '/tmp/home' },
     })
     expect(args).not.toContain('--import')
     expect(args).toContain('/repo/apps/cli/lib/bin.js')
-    expect(args.slice(-2)).toEqual(['--config', './cordis.yml'])
+    expect(args.slice(-2)).toEqual(['--config', './deepersonal.yml'])
     expect(env.TSX_TSCONFIG_PATH).toBeUndefined()
     expect(env.DEEPERSONAL_HOME).toBe('/tmp/home')
   })

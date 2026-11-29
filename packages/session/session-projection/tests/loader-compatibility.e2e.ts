@@ -10,7 +10,7 @@ it('loads a legacy projection plugin, reads Session state, and warns once for it
     tempDirPrefix: 'dsh-projection-compatibility-',
     binScript: driver,
     libBinScript: driver,
-    configPath: fileURLToPath(new URL('./fixtures/cordis.yml', import.meta.url)),
+    configPath: fileURLToPath(new URL('./fixtures/deepersonal.yml', import.meta.url)),
     tsconfigPath: fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url)),
   })
   expect(stdout.trim()).toBe(JSON.stringify({

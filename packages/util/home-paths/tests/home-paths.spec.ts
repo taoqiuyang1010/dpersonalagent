@@ -52,6 +52,12 @@ describe('dsh path helpers', () => {
     expect(resolveDshHome(undefined, { DEEPERSONAL_HOME: '   ' })).toBe(defaultDshHome())
   })
 
+  it('ignores the legacy DSH home and agents variables', () => {
+    const legacy = { DSH_HOME: '/tmp/legacy-dsh', DSH_AGENTS_HOME: '/tmp/legacy-agents' }
+    expect(resolveDshHome(undefined, legacy)).toBe(defaultDshHome())
+    expect(resolveAgentsHome(undefined, legacy)).toBe(defaultAgentsHome())
+  })
+
   it('joins child segments onto the resolved DEEPERSONAL_HOME', () => {
     vi.stubEnv('DEEPERSONAL_HOME', '~/env-dsh')
     expect(dshHomePath()).toBe(join(homedir(), 'env-dsh'))

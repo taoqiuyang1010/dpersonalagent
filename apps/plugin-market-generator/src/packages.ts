@@ -56,7 +56,7 @@ export async function readManifest(files: PackageFiles, dir: string): Promise<Ma
 /**
  * Whether a manifest declares a DSH bundle.
  * @param manifest - parsed manifest, or undefined for a directory without one.
- * @returns true when `dsh.bundle` is an object whose `patch` is a string or an array of strings.
+ * @returns true when `deepersonal.bundle` is an object whose `patch` is a string or an array of strings.
  */
 export function isBundle(manifest: Manifest | undefined): boolean {
   const bundle = manifest?.deepersonal?.bundle

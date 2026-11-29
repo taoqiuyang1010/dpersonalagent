@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/webhook",
-  "description": "Fire-and-forget webhook rule runtime that creates Workspace-backed DeepSeek Harness Sessions",
+  "description": "Fire-and-forget webhook rule runtime that creates Workspace-backed Deepersonal Sessions",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

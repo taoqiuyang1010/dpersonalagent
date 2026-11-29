@@ -22,7 +22,7 @@ The `name` export is optional display metadata; it labels the plugin in diagnost
 
 ## Compose the app
 
-This tutorial's launcher assembles the application from configuration. Create `cordis.yml`:
+This tutorial's launcher assembles the application from configuration. Create `deepersonal.yml`:
 
 ```yaml
 - name: './hello.ts'
@@ -45,10 +45,10 @@ hello from my first plugin
 The process exits on its own once nothing is left running. What happened:
 
 1. The launcher created a root `Context` and mounted the **Loader** plugin.
-2. The Loader read `cordis.yml`, resolved `./hello.ts`, and mounted it as a child plugin.
+2. The Loader read `deepersonal.yml`, resolved `./hello.ts`, and mounted it as a child plugin.
 3. Cordis called your `apply(ctx)`.
 
-There is no framework bootstrap code in your file: a plugin describes what it contributes, and `cordis.yml` composes the application. The [`dsh` base](../../packages/bundle/base/cordis.patch.yml), for example, is a longer plugin composition that deployment overlays patch.
+There is no framework bootstrap code in your file: a plugin describes what it contributes, and `deepersonal.yml` composes the application. The [`dsh` base](../../packages/bundle/base/deepersonal.patch.yml), for example, is a longer plugin composition that deployment overlays patch.
 
 ## The two other plugin shapes
 

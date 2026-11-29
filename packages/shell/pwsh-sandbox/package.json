@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/pwsh-sandbox",
-  "description": "Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
+  "description": "Sandbox-consuming implementation of the Deepersonal PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"

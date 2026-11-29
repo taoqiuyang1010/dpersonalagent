@@ -58,10 +58,10 @@ afterEach(async () => {
   root = undefined
 })
 
-it('loads from cordis.yml and logs the native screenshot before the next model request', async () => {
+it('loads from deepersonal.yml and logs the native screenshot before the next model request', async () => {
   resetFixture()
   root = await mkdtemp(join(tmpdir(), 'dsh-native-composition-'))
-  const configPath = join(root, 'cordis.yml')
+  const configPath = join(root, 'deepersonal.yml')
   const modules = new Map<string, unknown>([
     ['@deepersonal/llm', LlmRuntime],
     ['@deepersonal/session', SessionStore],

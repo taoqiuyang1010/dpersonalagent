@@ -1,6 +1,6 @@
 ---
 name: dsh-create-upgrade-guide
-description: Use when a deepseek-harness change breaks an externally perceptible surface (CLI, profiles, cordis.yml or settings keys, persisted user data, SDK or wire APIs, published package entry points), or when changing a surface that an unreleased upgrade guide already covers, to write or update docs/upgrade-guide/v<version>/<item>/guide.md.
+description: Use when a deepseek-harness change breaks an externally perceptible surface (CLI, profiles, deepersonal.yml or settings keys, persisted user data, SDK or wire APIs, published package entry points), or when changing a surface that an unreleased upgrade guide already covers, to write or update docs/upgrade-guide/v<version>/<item>/guide.md.
 ---
 
 # DSH Create Upgrade Guide
@@ -12,7 +12,7 @@ An upgrade guide tells a reader who runs release vT what to change to run the ne
 Write a guide only for breaks that someone outside the repository can observe after upgrading:
 
 - `dsh` commands, flags, and profile names;
-- `cordis.yml`, patch, overlay, and settings keys or their accepted values;
+- `deepersonal.yml`, patch, overlay, and settings keys or their accepted values;
 - persisted user data: Session logs, SQLite stores, and user data directories;
 - TypeScript and Python SDK exports, JSON-RPC, HTTP, and ACP messages;
 - published package names and entry points.

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-agent-preset",
+  "name": "@deepersonal/agent-preset",
   "description": "Declare an Agent capability composition in Cordis YAML",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -33,22 +33,22 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent-preset-registry": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
-    "@deepseek-ai/dsh-plugin-detail": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent-preset-registry": "workspace:*",
+    "@deepersonal/compaction-tool-result-pruner": "workspace:*",
+    "@deepersonal/plugin-detail": "workspace:*",
+    "@deepersonal/skill": "workspace:*",
+    "@deepersonal/skill-filesystem": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
   }
 }

@@ -3,7 +3,7 @@ description: "面向选择、组合或排查 get_goal、create_goal 与 update_g
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-goal
+# @deepersonal/tool-goal
 
 [English](README.md) | 中文
 
@@ -43,7 +43,7 @@ kind: "package-reference"
 
 ```yaml
 - id: tool-goal
-  name: '@deepseek-ai/dsh-tool-goal'
+  name: '@deepersonal/tool-goal'
   config:
     blockedAfterConsecutiveRounds: 3
 ```
@@ -97,7 +97,7 @@ kind: "package-reference"
 - [goal 服务](../goal/README.zh.md)——工具变更的 goal 状态与生命周期。
 - [goal 组地图](../README.zh.md)——goal 各包及其组合方式。
 - [生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-goal)——模型接收的精确 schema。
-- [goal 工具 Agent Note](../../../.agents/notes/implemented/feature/2026-07-19-model-facing-goal-tools.zh.md)——权限拆分与 UX 决策。
+- [goal 工具 Agent Note](../../../.deepersonal-agents/notes/implemented/feature/2026-07-19-model-facing-goal-tools.zh.md)——权限拆分与 UX 决策。
 
 -----
 

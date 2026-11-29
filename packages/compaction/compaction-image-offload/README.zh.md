@@ -3,7 +3,7 @@ description: "面向组合 compaction 的部署的图片省略执行器说明：
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-compaction-image-offload
+# @deepersonal/compaction-image-offload
 
 [English](README.md) | 中文
 
@@ -30,7 +30,7 @@ kind: "package-reference"
 ### 最小可用组合
 
 ```yaml
-- name: '@deepseek-ai/dsh-compaction-image-offload'
+- name: '@deepersonal/compaction-image-offload'
 ```
 
 ### 你可以观察到什么
@@ -62,7 +62,7 @@ kind: "package-reference"
 <a id="further-exploration"></a>
 ## 进一步探索
 
-- [独立的图片省略事件](../../../.agents/notes/implemented/architecture/2026-09-10-image-offload-events.zh.md)，记录持久选择、职责和被否决的方案。
+- [独立的图片省略事件](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-10-image-offload-events.zh.md)，记录持久选择、职责和被否决的方案。
 - [compaction seam](../compaction/README.zh.md)，相邻的摘要和文本剪枝操作。
 - [compaction-tool-result-pruner](../compaction-tool-result-pruner/README.zh.md)，保留图片选择并修剪工具输出的兄弟执行器。
 - [dsh-llm](../../llm/llm/README.zh.md)——`ImageBlock.offloaded`、`IMAGE_OFFLOAD_REQUIRED` 与占位投影。

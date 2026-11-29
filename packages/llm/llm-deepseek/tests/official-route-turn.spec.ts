@@ -1,17 +1,17 @@
 /** Turns on the official endpoint report credential failures on the model request, after the prompt is recorded. */
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@deepersonal/cordis'
+import LlmRuntime, { createUserMessage } from '@deepersonal/llm'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import * as DeepSeek from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import { brandString } from '@deepersonal/brand'
 
 const contexts: Context[] = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 })
 
 it('records the prompt and fails the request when the official endpoint has a malformed key', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'invalid\nheader')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'invalid\nheader')
   const fetch = vi.spyOn(globalThis, 'fetch')
   const ctx = new Context()
   contexts.push(ctx)

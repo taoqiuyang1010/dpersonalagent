@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-package-manifest",
-  "description": "Shared type declarations for package.json.dsh configuration fields",
+  "name": "@deepersonal/package-manifest",
+  "description": "Shared type declarations for package.json.deepersonal configuration fields",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
@@ -30,9 +30,9 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   }
 }

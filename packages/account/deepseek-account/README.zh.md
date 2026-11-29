@@ -3,7 +3,7 @@ description: "通过系统浏览器登录，并将账号凭证保存在现有本
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-account
+# @deepersonal/deepseek-account
 
 [English](README.md) | 中文
 
@@ -59,10 +59,10 @@ platformOrigin 默认为 `https://platform.deepseek.com`，用于登录、资料
 ```yaml
 - id: deepseek-account
   config:
-    platformOrigin: !!js process.env.DSH_PLATFORM_ORIGIN
-    allowLoopbackHttp: !!js process.env.DSH_PLATFORM_ALLOW_LOOPBACK_HTTP === '1'
+    platformOrigin: !!js process.env.DEEPERSONAL_PLATFORM_ORIGIN
+    allowLoopbackHttp: !!js process.env.DEEPERSONAL_PLATFORM_ALLOW_LOOPBACK_HTTP === '1'
     requestHeaders: !!js |
-      process.env.DSH_PLATFORM_COOKIE ? { Cookie: process.env.DSH_PLATFORM_COOKIE } : {}
+      process.env.DEEPERSONAL_PLATFORM_COOKIE ? { Cookie: process.env.DEEPERSONAL_PLATFORM_COOKIE } : {}
 ```
 
 已鉴权客户端提供浏览器可访问的回调来源（含 SSH 本地转发端口）和 UI 类型。服务固定回调路径，并在初始化与兑换时使用同一个 redirect_uri。临时 `webserver/request` 监听器在通用路由准入前处理本 WebServer 的精确回调 authority 和路径，让合法跨站浏览器返回进入 state 与 PKCE 校验，而非 RPC 鉴权。完成、取消和卸载仅移除本次尝试的监听器。兑换失败发布 failed 状态，不自动重试：Web 关闭授权标签页，原标签页显示失败弹窗；回调页尝试自行关闭，并提供手动关闭提示。Desktop 收到 HTTP 204，并通过账号状态流聚焦现有登录界面。
@@ -107,7 +107,7 @@ attemptTimeoutMs 包含初始化、等待浏览器和兑换的耗时。初始化
 <a id="dev-note"></a>
 ### 开发备注
 
-[桌面登录决策](../../../.agents/notes/implemented/architecture/2026-09-14-deepseek-account-login.zh.md)记录取消和存储的职责。
+[桌面登录决策](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-14-deepseek-account-login.zh.md)记录取消和存储的职责。
 
 登录后首次读取资料使用 auth_exchange 返回并经筛选的 user。user 为 null 或格式无效时回退到 current；后续刷新及 Host 重启也查询 current。current 请求失败时保留 Host 内存中同一凭证最近一次成功的资料；凭证变更或服务销毁时清空。current 成功返回的稳定账号 ID 首次可用或变化时仅通知使用 `watch(signal, true)` 的 Host 订阅者，供标识使用方重新读取 getPlatformSession；重复相同 ID 的刷新不通知。exchange 负责登记提交的设备信息。
 

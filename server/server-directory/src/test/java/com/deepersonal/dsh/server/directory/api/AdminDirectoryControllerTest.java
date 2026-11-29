@@ -1,13 +1,13 @@
-package com.deepersonal.dsh.server.directory.api;
+package com.deepersonal.deepersonal.server.directory.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.deepersonal.dsh.server.directory.application.DirectoryService;
-import com.deepersonal.dsh.server.directory.domain.DirectoryRepository;
-import com.deepersonal.dsh.server.directory.domain.RoleSummary;
-import com.deepersonal.dsh.server.directory.domain.UserSummary;
+import com.deepersonal.deepersonal.server.directory.application.DirectoryService;
+import com.deepersonal.deepersonal.server.directory.domain.DirectoryRepository;
+import com.deepersonal.deepersonal.server.directory.domain.RoleSummary;
+import com.deepersonal.deepersonal.server.directory.domain.UserSummary;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;

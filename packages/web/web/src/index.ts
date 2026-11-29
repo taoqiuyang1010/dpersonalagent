@@ -4,12 +4,12 @@
  * be usable; without one, exactly one usable provider is required, except that a search prefers the
  * usable DeepSeek provider assigned to the route of the model request it serves, so selection never
  * depends on registration order.
- * @module @deepseek-ai/dsh-web
+ * @module @deepersonal/web
  */
 
-import { Context, type Volatile } from '@deepseek-ai/cordis'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+import { Context, type Volatile } from '@deepersonal/cordis'
+import { Remote, TypertRemoteService } from '@deepersonal/typert-protocol'
+import z from '@deepersonal/schemastery'
 import type {
   WebFetchProvider,
   WebFetchRequest,
@@ -38,7 +38,7 @@ export type {
   WebSearchSource,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     web: WebRuntime
   }
@@ -104,7 +104,7 @@ export interface WebRuntimeConfig {
 export class WebRuntime extends TypertRemoteService {
   /**
    * Provider selection config. Operational env overrides feed the SAME fields:
-   * `$DSH_WEB_SEARCH_PROVIDER` / `$DSH_WEB_FETCH_PROVIDER` are equivalent to
+   * `$DEEPERSONAL_WEB_SEARCH_PROVIDER` / `$DEEPERSONAL_WEB_FETCH_PROVIDER` are equivalent to
    * `searchProvider` / `fetchProvider` and are NOT a hidden priority chain.
    */
   static Config = z.object({
@@ -119,8 +119,8 @@ export class WebRuntime extends TypertRemoteService {
 
   constructor(ctx: Context, private readonly config: WebRuntimeConfig) {
     super(ctx, 'web')
-    this.searchProviderEnv = process.env.DSH_WEB_SEARCH_PROVIDER
-    this.fetchProviderEnv = process.env.DSH_WEB_FETCH_PROVIDER
+    this.searchProviderEnv = process.env.DEEPERSONAL_WEB_SEARCH_PROVIDER
+    this.fetchProviderEnv = process.env.DEEPERSONAL_WEB_FETCH_PROVIDER
   }
 
   /**

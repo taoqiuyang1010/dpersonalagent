@@ -1,20 +1,20 @@
 /** User-terminal tools, plugin registration and disposal over the real tool and prompt registries. */
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { TerminalController } from '@deepseek-ai/dsh-api-terminal-controller'
-import type { TerminalScreenPage, WebTerminalId, WebTerminalInfo } from '@deepseek-ai/dsh-api-terminal-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { TerminalController } from '@deepersonal/api-terminal-controller'
+import type { TerminalScreenPage, WebTerminalId, WebTerminalInfo } from '@deepersonal/api-terminal-controller'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { SessionId } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import TerminalSessionService from '@deepersonal/terminal'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { executeModelToolFixture } from '@deepersonal/tool-testkit'
+import ToolRuntime from '@deepersonal/tools'
 import * as TerminalPanel from '../src/index.ts'
 import { SUBAGENT_USER_TERMINALS, registerUserTerminalTools, renderUserScreen, renderUserTerminals } from '../src/tools.ts'
 import type { UserTerminals } from '../src/tools.ts'
@@ -150,7 +150,7 @@ describe('plugin', () => {
     const { ctx, controller } = await composed({})
     const open = vi.spyOn(controller, 'openForAgent').mockRejectedValue(new Error('no shell in this test'))
     const owner = agentFor(ctx, 'session')
-    await ctx.agents.register(owner)
+    await ctx.deepersonal-agents.register(owner)
     await expect(ctx.terminals.spawn(owner, { type: 'shell', name: 'watch' })).rejects.toThrow('no shell in this test')
     expect(open.mock.calls[0]?.[0]).toBe(owner)
     expect(open.mock.calls[0]?.[1]).toMatchObject({ title: 'watch', policy: { mode: 'workspace-write', workspaceRoot: '/workspace' } })

@@ -1,6 +1,6 @@
 /** Validate workspace-change records that cross the Host routes and address their summary, comparison, and native-open actions. */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceChangedFile, WorkspaceChangesSummary, WorkspaceDiffHunk, WorkspaceFileDiff } from '@deepseek-ai/dsh-workspace-changes/types'
+import type { SessionId } from '@deepersonal/session/types'
+import type { WorkspaceChangedFile, WorkspaceChangesSummary, WorkspaceDiffHunk, WorkspaceFileDiff } from '@deepersonal/workspace-changes/types'
 
 /** Authenticated GET route serving one announced change summary while its Session lives. */
 export const CHANGED_FILES_PATH = '/api/changes.summary'
@@ -13,7 +13,7 @@ export const CHANGES_OPEN_PATH = '/api/changes.open'
 
 /**
  * Browser-relative form of {@link CHANGED_FILES_PATH}; see
- * .agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md.
+ * .deepersonal-agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md.
  */
 export const CHANGED_FILES_ROUTE = CHANGED_FILES_PATH.slice(1)
 

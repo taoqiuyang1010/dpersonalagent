@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-08-08-unified-github-label-taxonomy.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-08-unified-github-label-taxonomy.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-08-08-unified-github-label-taxonomy.md
 /agent-note-unified-github-label-taxonomy:
   en: 59560a685380483f
   zh: 1bf2324f05c8968a

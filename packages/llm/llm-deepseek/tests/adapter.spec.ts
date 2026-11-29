@@ -1,37 +1,37 @@
 /** HTTP lifecycle, routing and optional Cordis services under real composition. */
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import type { AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
+import type { AnonymousUserId } from '@deepersonal/anonymous-user-id'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, LoggerLevel, Service } from '@deepseek-ai/cordis'
-import LocalAttachments from '@deepseek-ai/dsh-attachment-local'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage, LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
+import { Context, LoggerLevel, Service } from '@deepersonal/cordis'
+import LocalAttachments from '@deepersonal/attachment-local'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { brandString } from '@deepersonal/brand'
+import type { AttachmentId } from '@deepersonal/attachment/types'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage, LlmError, type ToolCallId } from '@deepersonal/llm'
+import type { Message } from '@deepersonal/llm'
+import { credentialRef } from '@deepersonal/credentials'
+import LocalCredentials from '@deepersonal/credentials-local'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore, { type SessionId } from '@deepersonal/session'
 import { DeepSeekAdapter } from '../src/adapter.ts'
 import { object } from '../src/replay.ts'
 import { DeepSeekFileStore } from '../src/file-store.ts'
 import { resolveAdapterOptions } from '../src/config.ts'
-import * as Messages from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import * as AccountProvider from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import * as Messages from '@deepersonal/llm-deepseek-api-key'
+import * as AccountProvider from '@deepersonal/llm-deepseek-account'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 import { adapter, assemble, chunks, MODEL, options, prepareExtensions, server, sse, textEvents, user, sourceModuleLoader } from './helpers.ts'
 
 const cleanup: (() => Promise<unknown>)[] = []
@@ -49,7 +49,7 @@ async function endpoint(...args: Parameters<typeof server>) {
 async function context() {
   const home = await mkdtemp(join(tmpdir(), 'dsh-messages-test-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', home)
+  vi.stubEnv('DEEPERSONAL_HOME', home)
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   return { ctx, home }
@@ -61,7 +61,7 @@ async function send(agent: Agent, text: string) {
   expect(agent.session.snapshotEvents().at(-1)).toMatchObject({ type: 'turn/end', data: { reason: { kind: 'completed' } } })
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'saved-notice': { kind: 'saved-notice' }
   }
@@ -310,7 +310,7 @@ describe('direct Messages HTTP', () => {
       resolveAuth: () => Promise.resolve({ headers: { 'x-api-key': 'fixture-key' },
         onRequestError: async () => { throw new Error('credential storage unavailable') },
       }),
-      resolveUserId: () => 'fixture-user' as import('@deepseek-ai/dsh-anonymous-user-id').AnonymousUserId,
+      resolveUserId: () => 'fixture-user' as import('@deepersonal/anonymous-user-id').AnonymousUserId,
       prepareExtensions,
     })
     await expect(chunks(llm.stream(options()))).rejects.toMatchObject({ code: 'AUTH', failure: { status: 401 } })
@@ -348,7 +348,7 @@ describe('Cordis provider composition', () => {
   it('resolves an attachment service loaded after the adapter and maps its read-only path', async () => {
     const http = await endpoint()
     const { ctx, home } = await context()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
     await ctx.plugin(Messages, { baseURL: http.url })
@@ -373,20 +373,20 @@ describe('Cordis provider composition', () => {
   async function boot(...args: Parameters<typeof server>) {
     const http = await endpoint(...args)
     const { ctx, home } = await context()
-    vi.stubEnv('DEEPSEEK_API_KEY', '')
-    await writeFile(join(home, '.credentials.yaml'), 'version: 1\nrefs:\n  DEEPSEEK_API_KEY: stored-key\n', { mode: 0o600 })
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
+    await writeFile(join(home, '.credentials.yaml'), 'version: 1\nrefs:\n  DEEPERSONAL_DEEPSEEK_API_KEY: stored-key\n', { mode: 0o600 })
     const template = await readFile(new URL('fixtures/cordis.yml', import.meta.url), 'utf8')
     await writeFile(join(home, 'cordis.yml'), template.replaceAll('{{endpoint}}', JSON.stringify(http.url)).replaceAll('{{credentials}}', JSON.stringify(join(home, '.credentials.yaml'))))
     ctx.baseUrl = pathToFileURL(home).href + '/'
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-llm-deepseek-api-key', Messages], ['@deepseek-ai/dsh-llm-deepseek-account', AccountProvider],
-      ['@deepseek-ai/dsh-credentials-local', LocalCredentials], ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-      ['@deepseek-ai/dsh-agent', AgentRegistry], ['@deepseek-ai/dsh-agent-loop', AgentLoop],
-      ['@deepseek-ai/dsh-session', SessionStore], ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-system-prompt', SystemPrompt], ['@deepseek-ai/dsh-tools', ToolRuntime],
-      ['@deepseek-ai/dsh-tool-executor-native', NativeToolExecutor],
+      ['@deepersonal/llm', LlmRuntime], ['@deepersonal/llm-deepseek-api-key', Messages], ['@deepersonal/llm-deepseek-account', AccountProvider],
+      ['@deepersonal/credentials-local', LocalCredentials], ['@deepersonal/deepseek-auth', DeepSeekAuth],
+      ['@deepersonal/agent', AgentRegistry], ['@deepersonal/agent-loop', AgentLoop],
+      ['@deepersonal/session', SessionStore], ['@deepersonal/session-projection', SessionProjectionRegistry],
+      ['@deepersonal/system-prompt', SystemPrompt], ['@deepersonal/tools', ToolRuntime],
+      ['@deepersonal/tool-executor-native', NativeToolExecutor],
     ])
     // The importer supplies source modules while Loader still owns configuration and effects.
     for (const name of modules.keys()) {
@@ -513,7 +513,7 @@ describe('Cordis provider composition', () => {
     expect(agent.session.snapshotEvents().filter(event => event.type === 'system/message')).toHaveLength(count)
     prompt = ''
     await send(agent, 'clear')
-    const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('prompt-resume'), agentOptions,
+    const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('prompt-resume'), agentOptions,
       seed: [...agent.session.snapshotEvents()] })
     await send(resumed, 'resume cleared')
     prompt = 'restored prompt'
@@ -555,7 +555,7 @@ describe('Cordis provider composition', () => {
     const saved = JSON.stringify(seed)
     await ctx.settings.update(Messages.name, { models: [{ id: MODEL, ...inHistory ? { systemPromptUpdate: 'in-history' } : {} }] })
     await send(agent, 'switch')
-    const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('switch-resume'), agentOptions: agentOptions, seed })
+    const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('switch-resume'), agentOptions: agentOptions, seed })
     await send(resumed, 'resume')
     for (const request of http.requests.slice(2)) {
       expect(request.path).toBe('/anthropic/v1/messages')
@@ -630,7 +630,7 @@ describe('Cordis provider composition', () => {
     expect(http.requests[0]?.headers['x-api-key']).toBe('stored-key')
     const second = await endpoint()
     await ctx.settings.update(Messages.name, { baseURL: second.url, maxTokens: 51, retryPolicy: { mode: 'always' } })
-    await ctx.credentials.set(credentialRef('DEEPSEEK_API_KEY'), 'rotated')
+    await ctx.credentials.set(credentialRef('DEEPERSONAL_DEEPSEEK_API_KEY'), 'rotated')
     await chunks(ctx.llm.stream(options()))
     expect(second.requests[0]).toMatchObject({ headers: { 'x-api-key': 'rotated' }, body: { max_tokens: 51 } })
     await ctx.settings.update(Messages.name, { models: [{ id: 'duplicate' }, { id: 'duplicate' }], baseURL: http.url })
@@ -650,17 +650,17 @@ describe('Cordis provider composition', () => {
   it('uses environment credentials and reports missing or malformed keys without network access', async () => {
     const http = await endpoint()
     const { ctx } = await context()
-    vi.stubEnv('DEEPSEEK_BASE_URL', http.url)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'env-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', http.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'env-key')
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
     const fiber = ctx.plugin(Messages)
     await fiber
     await chunks(ctx.llm.stream(options()))
     expect(http.requests[0]?.headers['x-api-key']).toBe('env-key')
-    vi.stubEnv('DEEPSEEK_API_KEY', '')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
     expect((await assemble(ctx.llm.stream(options()))).assembler.finish).toMatchObject({ kind: 'error', failure: { code: 'MISSING_CREDENTIAL' } })
-    vi.stubEnv('DEEPSEEK_API_KEY', 'bad\nkey')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'bad\nkey')
     expect((await assemble(ctx.llm.stream(options()))).assembler.finish).toMatchObject({ kind: 'error', failure: { code: 'INVALID_CREDENTIAL' } })
     await fiber.dispose()
     expect(ctx.llm.listProviders()).toEqual([])
@@ -676,7 +676,7 @@ it.each([
   ['https://api.deepseek.com', 'account-token'],
   ['https://custom.example.test', 'ambient-key'],
 ] as const)('selects account or API-key credentials from the actual endpoint %s', async (baseURL, expected) => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'ambient-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'ambient-key')
   const { ctx } = await context()
   // The stand-in releases the credential by exact destination; the real service owns origin validation in its own suite.
   ctx.provide('deepseekAccount', accountStub({ token: url => url === 'https://api.deepseek.com' ? 'account-token' : undefined }))

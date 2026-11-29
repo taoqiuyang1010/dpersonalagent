@@ -1,21 +1,21 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { setImmediate } from 'node:timers/promises'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import SubagentRuntime from '@deepersonal/subagent'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import * as ToolSubagent from '@deepersonal/tool-subagent'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
 it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed teardowns', async (failures) => {
@@ -29,14 +29,14 @@ it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed 
   const loop = await ctx.plugin(AgentLoop, { agents: [] })
   const failed = []
   for (let index = 0; index < failures; index++) {
-    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>(`failed-cleanup-${index}`) })
+    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`failed-cleanup-${index}`) })
     const error = new Error(`teardown failure ${index}`)
     vi.spyOn(handle.agent, 'cancel').mockImplementation(() => { throw error })
     failed.push({ handle, error })
   }
   let ownerCtx!: Context
   const owner = await ctx.plugin(Object.assign((inner: Context) => { ownerCtx = inner }, { inject: ['agents'] }))
-  const { agent } = await ownerCtx.agents.create({ sessionId: brandString<SessionId>('pending-cleanup') })
+  const { agent } = await ownerCtx.deepersonal-agents.create({ sessionId: brandString<SessionId>('pending-cleanup') })
   const aborted = Promise.withResolvers<undefined>()
   let workExited = false
   let scopeDisposedBeforeWorkExit = false
@@ -76,7 +76,7 @@ it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed 
   expect(projections.checkpoint(agent.session)).toHaveProperty('inbox')
   expect(projections.checkpoint(ctx.sessions.create())).not.toHaveProperty('inbox')
   expect(projections.checkpoint(agent.session).turnBoundary).toBeDefined()
-  expect(ctx.agents.get(agent.id)).toBeUndefined()
+  expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
   expect(ctx.sessions.get(agent.session.id)).toBeUndefined()
 })
 
@@ -107,7 +107,7 @@ it.each(['loop', 'root'] as const)('unloads %s while a background child is stopp
     })
   })
   ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('unused')]))
-  const { agent: parent } = await ctx.agents.create({
+  const { agent: parent } = await ctx.deepersonal-agents.create({
     sessionId: parentId, agentOptions: { provider: 'mock', model: 'mock' },
   })
   const requestEntered = Promise.withResolvers<Agent>()
@@ -157,7 +157,7 @@ it.each([false, true])('releases the Agent scope after cancel failure with scope
   await ctx.plugin(AgentLoop, { agents: [] })
   let ownerCtx!: Context
   const owner = await ctx.plugin(Object.assign((inner: Context) => { ownerCtx = inner }, { inject: ['agents'] }))
-  const handle = await ownerCtx.agents.create({ sessionId: brandString<SessionId>('failed-owner-cleanup') })
+  const handle = await ownerCtx.deepersonal-agents.create({ sessionId: brandString<SessionId>('failed-owner-cleanup') })
   let scopeDisposed = false
   handle.agent.ctx.effect(() => () => { scopeDisposed = true })
   const failure = new Error('teardown failure')

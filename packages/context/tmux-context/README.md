@@ -3,7 +3,7 @@ description: "Opt-in per-turn tmux location context for users and maintainers en
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tmux-context
+# @deepersonal/tmux-context
 
 English | [中文](README.zh.md)
 
@@ -36,7 +36,7 @@ On each turn whose tmux state changed, the model receives one source-tagged cont
 The minimal mount needs no configuration. A positive `refreshIntervalMs` additionally suppresses injections that fall within that many milliseconds of the latest one; omission or `0` injects whenever the tmux state changed since the last injection.
 
 ```yaml
-- name: '@deepseek-ai/dsh-tmux-context'
+- name: '@deepersonal/tmux-context'
   config:
     refreshIntervalMs: 60000
 ```
@@ -86,7 +86,7 @@ At the first step of a turn, the listener checks whether an injection is due, qu
 
 Read these pages when the package-level contract is not enough. They move from the design decision to the executor the query runs through and the exhaustive configuration.
 
-- [tmux location context decision record](../../../.agents/notes/archived/feature/2026-07-27-tmux-location-context.md) — design rationale for the tty-based detection and reading shape.
+- [tmux location context decision record](../../../.deepersonal-agents/notes/archived/feature/2026-07-27-tmux-location-context.md) — design rationale for the tty-based detection and reading shape.
 - [Shell subsystem](../../../docs/subsystems/shell.md) — the executor service the read-only query runs through.
 - [Context group map](../README.md) — sibling request-context packages.
 - [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tmux-context) — every accepted config field and its source declaration.

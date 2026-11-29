@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-05-cua-scoped-surfaces-and-input.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-cua-scoped-surfaces-and-input.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-11-05-cua-scoped-surfaces-and-input.md
 /agent-note-cua-scoped-surfaces-and-separated-input-capabilities:
   en: a0a2e9d0651e212f
   zh: b7a2ab4092c2595b

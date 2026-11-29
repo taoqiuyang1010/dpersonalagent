@@ -11,29 +11,29 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { z } from 'zod'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, UserMessage } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import SessionProjectionCache, { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import type { SessionControlFrame, SessionFollowFrame } from '@deepseek-ai/dsh-api-session-controller/types'
+import AgentRegistry from '@deepersonal/agent'
+import { AttachmentStore } from '@deepersonal/attachment'
+import { agentPresetProjectionDefinition } from '@deepersonal/agent-preset-registry'
+import { createUserMessage } from '@deepersonal/llm'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import type { Session, SessionEvent, SessionHeader, UserMessage } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { ProjectionDefinition } from '@deepersonal/session-projection'
+import type { SessionProjectionSummaryExcluded } from '@deepersonal/session-projection/types'
+import SessionProjectionCache, { projectionCacheDomainSpec } from '@deepersonal/session-projection-cache'
+import { titleProjectionDefinition } from '@deepersonal/session-title'
+import Storage from '@deepersonal/storage'
+import * as StorageDomain from '@deepersonal/storage-domain'
+import * as StorageJson from '@deepersonal/storage-json'
+import type { SessionControlFrame, SessionFollowFrame } from '@deepersonal/api-session-controller/types'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@deepersonal/agent-loop-testkit'
 import { createSessionTestRemote, testSessionPersistence, type TestSessionRemote } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const ownedContexts = new Set<Context>()
 afterEach(async () => {
@@ -42,7 +42,7 @@ afterEach(async () => {
 })
 let nextHarnessSession = 1
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@deepersonal/session-projection/types' {
   interface SessionProjectionMap {
     'test/last-user': { text: string } | null
     'test/summary-excluded': SessionProjectionSummaryExcluded<number>
@@ -261,7 +261,7 @@ describe('session.history projections block', () => {
       'next-turn': [message],
       'next-step': [],
     })
-    expect(ctx.agents.get(coldId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(coldId)).toBeUndefined()
     expect(ctx.sessions.get(coldId)).toBeUndefined()
   })
 
@@ -272,7 +272,7 @@ describe('session.history projections block', () => {
       content: [{ type: 'text', text: 'apply this now' }],
       source: { kind: 'user' },
     })
-    const agent = ctx.agents.get(session.id)
+    const agent = ctx.deepersonal-agents.get(session.id)
     if (agent === undefined) throw new Error('missing Agent')
     agent.inbox.append('next-step', message)
     claim('next-step')

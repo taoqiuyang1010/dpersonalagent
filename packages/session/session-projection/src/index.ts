@@ -8,26 +8,26 @@
  * carriers consume the snapshot read face and the change feed. Neither side
  * knows the other
  * (capability-seam three-way split). Design authority: the session-projection
- * RFC (.agents/notes/proposed/architecture/2026-07-27-session-projection-and-command-log.md).
+ * RFC (.deepersonal-agents/notes/proposed/architecture/2026-07-27-session-projection-and-command-log.md).
  *
  * Whole-value event rule (load-bearing): a state-carrying log event MUST
  * carry the complete post-change state, never a bare delta — it keeps every
  * unit's transition trivially cheap and every served value self-describing.
  *
- * @module @deepseek-ai/dsh-session-projection
+ * @module @deepersonal/session-projection
  */
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
+import { Context, FiberState, Service } from '@deepersonal/cordis'
 import type { ZodType } from 'zod'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { SessionLogOffset, SessionSeq } from '@deepersonal/session'
 import type {
   Session,
   SessionEvent,
   SessionHeader,
   SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
+} from '@deepersonal/session'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     sessionProjections: SessionProjectionRegistry
   }

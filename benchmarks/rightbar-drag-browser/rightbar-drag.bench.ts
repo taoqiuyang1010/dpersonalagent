@@ -223,7 +223,7 @@ async function measureFixedColumn(browser: Browser, url: string): Promise<void> 
     }, panelSelector)
     await page.waitForFunction(() => (window as FixedWidthProbe).benchmarkWidths.column.size > 0)
     const reserveRoom = (): Promise<string> => page.locator('[data-session-panel-probe]').first().evaluate(node =>
-      getComputedStyle(node).getPropertyValue('--dsh-session-panel-reserve-room').trim())
+      getComputedStyle(node).getPropertyValue('--deepersonal-session-panel-reserve-room').trim())
     let panelStart = FIXED_PANEL_START_PX
     for (const direction of [1, -1] as const) {
       expect(await page.evaluate(() => (window as FixedWidthProbe).benchmarkWidths.panel)).toBe(panelStart)

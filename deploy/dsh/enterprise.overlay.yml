@@ -1,7 +1,7 @@
 # Enterprise client overlay: route dsh model calls through the Java gateway.
 # Apply with: dsh --profile headless --patch deploy/dsh/enterprise.overlay.yml
-# The launcher must provide DSH_ENTERPRISE_BASE_URL, DSH_ENTERPRISE_TOKEN, and
-# DSH_ENTERPRISE_MODEL_ID; deploy/dsh/login.ps1 fills them from the Java API.
+# The launcher must provide DEEPERSONAL_ENTERPRISE_BASE_URL, DEEPERSONAL_ENTERPRISE_TOKEN, and
+# DEEPERSONAL_ENTERPRISE_MODEL_ID; deploy/dsh/login.ps1 fills them from the Java API.
 
 - id: llm-pi-ai
   config:
@@ -9,14 +9,14 @@
       enterprise:
         displayName: Enterprise Gateway
         api: openai-completions
-        baseURL: !!js process.env.DSH_ENTERPRISE_BASE_URL ?? 'http://localhost:8080/v1'
-        apiKeyEnv: DSH_ENTERPRISE_TOKEN
+        baseURL: !!js process.env.DEEPERSONAL_ENTERPRISE_BASE_URL ?? 'http://localhost:8080/v1'
+        apiKeyEnv: DEEPERSONAL_ENTERPRISE_TOKEN
         compat:
           maxTokensField: max_tokens
           supportsUsageInStreaming: true
-        models: !!js JSON.parse(process.env.DSH_ENTERPRISE_MODELS ?? '[]')
+        models: !!js JSON.parse(process.env.DEEPERSONAL_ENTERPRISE_MODELS ?? '[]')
 
 - id: agent-default-model
   config:
     provider: enterprise
-    model: !!js process.env.DSH_ENTERPRISE_MODEL_ID ?? 'deepseek-chat'
+    model: !!js process.env.DEEPERSONAL_ENTERPRISE_MODEL_ID ?? 'deepseek-chat'

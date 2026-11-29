@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-21-section-based-system-updates.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.md
 /agent-note-section-based-system-updates:
   en: 782bf68313d80f8c
   zh: 269fe6df917ba8d1

@@ -6,11 +6,11 @@ import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import type {} from '@deepseek-ai/dsh-experimental-forge-session'
-import { pluginRecordOf, type SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { initialShortcutConfig, type DesktopShortcutInput, type ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
+import type {} from '@deepersonal/experimental-forge-session'
+import { pluginRecordOf, type SessionEvent } from '@deepersonal/session'
+import type { SessionId } from '@deepersonal/session/types'
+import { initialShortcutConfig, type DesktopShortcutInput, type ShortcutRevision } from '@deepersonal/client-shortcuts/protocol'
+import { abbreviateHomePath } from '@deepersonal/util-workspace-path'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import {
@@ -592,7 +592,7 @@ async function launchPanel(failureShot: string, scenario: 'normal' | 'follow-up'
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
   if (scenario === 'ptc-reference') {
-    const [agent] = scaffold.ctx.agents.list()
+    const [agent] = scaffold.ctx.deepersonal-agents.list()
     if (agent === undefined) throw new Error('The connected workspace has no blank Session')
     await scaffold.ctx.agentPresets.select(agent, 'ptc')
   }
@@ -833,7 +833,7 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
   if (session === undefined) throw new Error('The worktree Session must stay loaded')
   const directory = scaffold.ctx.workingDirectory.get(session)
   const branch = basename(directory)
-  expect(directory).toBe(join(project, '.agents', 'worktrees', branch))
+  expect(directory).toBe(join(project, '.deepersonal-agents', 'worktrees', branch))
   expect(branch).toMatch(new RegExp(`^dsh-${sessionId.slice('session-'.length, 'session-'.length + 8)}-[0-9a-f]{4}$`))
   expect(await git(directory, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe(branch)
   const baseCommit = await git(project, 'rev-parse', 'release')
@@ -972,7 +972,7 @@ it.skipIf(MODE === 'record')('creates the requested worktree for the first messa
   await page.locator('button[aria-label="访问模式，当前：完全权限"]').waitFor()
   // The switch queues its approval notice for the next step, which opens no turn. A hold would run as maintenance of
   // the Agent until the worktree exists, and the Session would then work in it.
-  const noticed = () => scaffold.ctx.agents.list()
+  const noticed = () => scaffold.ctx.deepersonal-agents.list()
     .find(candidate => candidate.inbox.nextStep.some(message => message.source.kind === 'user-approval'))
   await expect.poll(() => noticed() !== undefined).toBe(true)
   const agent = noticed()

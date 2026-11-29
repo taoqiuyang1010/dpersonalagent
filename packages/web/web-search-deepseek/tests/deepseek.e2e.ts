@@ -6,10 +6,10 @@ import {
   DEEPSEEK_DEFAULT_MAX_TOKENS,
   DEEPSEEK_DEFAULT_MAX_USES,
   DEEPSEEK_DEFAULT_MODEL,
-} from '@deepseek-ai/dsh-web-search-deepseek'
+} from '@deepersonal/web-search-deepseek'
 
 /** Construct the provider over a fixed options value; production passes a live thunk. */
-import type { DeepSeekSearchProviderOptions } from '@deepseek-ai/dsh-web-search-deepseek'
+import type { DeepSeekSearchProviderOptions } from '@deepersonal/web-search-deepseek'
 
 const searchProvider = (options: DeepSeekSearchProviderOptions): DeepSeekSearchProvider =>
   new DeepSeekSearchProvider(() => options)
@@ -19,14 +19,14 @@ const searchProvider = (options: DeepSeekSearchProviderOptions): DeepSeekSearchP
  * can complete without structured source blocks, so this is not a reliable
  * merge signal. Its body remains because mocks cannot confirm the wire shape.
  */
-const apiKey = process.env.DEEPSEEK_API_KEY
+const apiKey = process.env.DEEPERSONAL_DEEPSEEK_API_KEY
 const maybe = apiKey !== undefined && apiKey.length > 0 ? describe : describe.skip
 
 maybe('DeepSeekSearchProvider real API', () => {
   it.skip('returns citeable sources for a live query via native web_search', async () => {
     const provider = searchProvider({
       apiKey: apiKey!,
-      baseURL: process.env.DEEPSEEK_SEARCH_BASE_URL ?? DEEPSEEK_DEFAULT_BASE_URL,
+      baseURL: process.env.DEEPERSONAL_DEEPSEEK_SEARCH_BASE_URL ?? DEEPSEEK_DEFAULT_BASE_URL,
       model: process.env.DEEPSEEK_SEARCH_MODEL ?? DEEPSEEK_DEFAULT_MODEL,
       apiVersion: DEEPSEEK_DEFAULT_API_VERSION,
       maxTokens: DEEPSEEK_DEFAULT_MAX_TOKENS,

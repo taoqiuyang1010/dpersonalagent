@@ -1,9 +1,9 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
-import com.deepersonal.dsh.server.model.domain.TokenUsage;
-import com.deepersonal.dsh.server.model.domain.UsageSummary;
-import com.deepersonal.dsh.server.model.infrastructure.ModelUsageMapper;
-import com.deepersonal.dsh.server.model.infrastructure.UsageRow;
+import com.deepersonal.deepersonal.server.model.domain.TokenUsage;
+import com.deepersonal.deepersonal.server.model.domain.UsageSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelUsageMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.UsageRow;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

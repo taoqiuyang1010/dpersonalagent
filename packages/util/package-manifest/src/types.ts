@@ -1,7 +1,7 @@
 /**
  * Shared declarations for package.json fields and plugin display metadata.
  * Each reader owns JSON validation and resolved defaults.
- * @module @deepseek-ai/dsh-package-manifest/types
+ * @module @deepersonal/package-manifest/types
  */
 
 /** Package identity and metadata; local profile readers may accept a partial declaration. */
@@ -28,7 +28,7 @@ export interface DshPackageManifest {
   dsh?: DshManifest
 }
 
-/** Public author fields under `package.json.dsh`; a package may declare several roles. */
+/** Public author fields under `package.json.deepersonal`; a package may declare several roles. */
 export interface DshManifest {
   /** Manifest format version, independent of the npm package and Session format versions. */
   manifestVersion?: 1

@@ -1,13 +1,13 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { compactCheckpointSource, toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
-import { Session, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
+import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import type { CompactionId } from '@deepersonal/compaction/types'
+import { compactCheckpointSource, toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepersonal/compaction'
+import { Session, type SessionId, SessionSeq } from '@deepersonal/session'
+import type { SessionEvent, SessionSeq as SessionSeqType } from '@deepersonal/session'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

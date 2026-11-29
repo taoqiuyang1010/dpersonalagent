@@ -8,10 +8,10 @@
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SubagentSettledMessageSource } from '@deepseek-ai/dsh-subagent'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import type { SubagentSettledMessageSource } from '@deepersonal/subagent'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage } from './support.ts'
 
@@ -78,7 +78,7 @@ describe('web e2e: notice Turn after a long Detailed Turn', () => {
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await connectFreshWorkspace(page, scaffold.workspaceCwd)
       await scaffold.ctx.settings.update('ui-chat', { transcriptView: view, collapseTiming: 'next-input' })
-      const agent = scaffold.ctx.agents.list().at(-1)
+      const agent = scaffold.ctx.deepersonal-agents.list().at(-1)
       if (agent === undefined) throw new Error('connected workspace created no Agent')
       const session = agent.session
       const setRunning = (running: boolean): void => { scaffold.ctx.emit('api-session/status', agent.id, running) }

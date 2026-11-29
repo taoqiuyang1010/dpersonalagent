@@ -3,7 +3,7 @@ description: "与通道无关的一次性审批 seam；供组合应答者、设�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-user-approval
+# @deepersonal/user-approval
 
 [English](README.md) | 中文
 
@@ -36,8 +36,8 @@ kind: "package-reference"
 有效策略取会话中已设置的策略，并回退到配置的默认值。`ask`（默认）委托给已组合的应答者；`never` 在交互式分发之前确定性地拒绝每个请求——这是 CI 与无人值守运行采用的严格无头模式。
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-projection'
-- name: '@deepseek-ai/dsh-user-approval'
+- name: '@deepersonal/session-projection'
+- name: '@deepersonal/user-approval'
   config:
     policy: ask
 ```
@@ -99,7 +99,7 @@ kind: "package-reference"
 当包级约定不够用时阅读以下页面。它们从审批词汇逐步进入消费方与设计依据。
 
 - [审批子系统参考](../../../docs/subsystems/approval.zh.md)——共享的请求／结果词汇与 `ctx.approval` 的 Cordis 接口面。
-- [审批 seam Agent Note](../../../.agents/notes/implemented/feature/2026-07-06-approval-seam.zh.md)——该 seam 的设计依据。
+- [审批 seam Agent Note](../../../.deepersonal-agents/notes/implemented/feature/2026-07-06-approval-seam.zh.md)——该 seam 的设计依据。
 - [沙箱 参考](../../shell/tool-bash/README.zh.md)——沙箱 bash 工具如何为升权重试消费审批。
 - [交互组映射](../README.zh.md)——相邻的权限预设与问答包。
 

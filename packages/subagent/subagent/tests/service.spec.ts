@@ -1,14 +1,14 @@
 import { bindSubagentActivation } from './manager-internals.ts'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@deepersonal/cordis'
+import { type Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { carrierKeyOf } from '@deepseek-ai/dsh-scope'
+import { brandString } from '@deepersonal/brand'
+import { HarnessError, type ReasoningEffortId } from '@deepersonal/llm'
+import { carrierKeyOf } from '@deepersonal/scope'
 import SubagentRuntime, {
   foldSubagentDescriptor,
   snapshotSubagentDescriptor,
@@ -23,9 +23,9 @@ import SubagentRuntime, {
   type SubagentRun,
   type SubagentRunEndInfo,
   type SubagentStartRequest,
-} from '@deepseek-ai/dsh-subagent'
-import { Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@deepersonal/subagent'
+import { Session, type SessionId, type SessionEvent } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 function fakeParent(id = 'parent-1'): Agent {
   return { id: brandString<SessionId>(id) } as Agent
@@ -96,8 +96,8 @@ async function service(withAgents = true): Promise<{ ctx: Context; subagents: Su
 /** Start through the managed API with a real parent owned by the fixture. */
 async function start(subagents: SubagentRuntime, provider: string, request: SubagentStartRequest, delivery: 'parent' | 'caller' = 'caller'): Promise<SubagentActivation> {
   const ctx = contexts.get(subagents)!
-  const parent = ctx.agents.get(request.parent.id)
-    ?? (await ctx.agents.create({ sessionId: request.parent.id })).agent
+  const parent = ctx.deepersonal-agents.get(request.parent.id)
+    ?? (await ctx.deepersonal-agents.create({ sessionId: request.parent.id })).agent
   const { label, signal, ...options } = request
   return subagents.startActivation({
     provider, label: label ?? provider, ...options, parent, signal, delivery,
@@ -107,19 +107,19 @@ async function start(subagents: SubagentRuntime, provider: string, request: Suba
 describe('SubagentRuntime', () => {
   it('resolves Activation roots only for exact live child and root instances', async () => {
     const { ctx, subagents } = await service()
-    const root = await ctx.agents.create({ sessionId: brandString<SessionId>('lineage-root') })
-    const child = await ctx.agents.create({ sessionId: brandString<SessionId>('lineage-child'), meta: { origin: 'subagent' } })
-    const fork = await ctx.agents.create({ sessionId: brandString<SessionId>('ordinary-fork'), meta: { parentSession: root.agent.id } })
+    const root = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('lineage-root') })
+    const child = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('lineage-child'), meta: { origin: 'subagent' } })
+    const fork = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('ordinary-fork'), meta: { parentSession: root.agent.id } })
     expect(() => subagents.rootOf(child.agent)).toThrow('agent has no active runtime owner')
     expect(subagents.rootOf(fork.agent)).toBe(fork.agent)
     bindSubagentActivation(ctx, child.agent, root.agent)
     expect(subagents.rootOf(child.agent)).toBe(root.agent)
     expect(() => subagents.rootOf({ ...child.agent })).toThrow('exact live caller')
     await root.dispose()
-    const replacementRoot = await ctx.agents.create({ sessionId: root.agent.id })
+    const replacementRoot = await ctx.deepersonal-agents.create({ sessionId: root.agent.id })
     expect(() => subagents.rootOf(child.agent)).toThrow('agent has no active runtime owner')
     await child.dispose()
-    const replacementChild = await ctx.agents.create({ sessionId: child.agent.id, meta: { origin: 'subagent' } })
+    const replacementChild = await ctx.deepersonal-agents.create({ sessionId: child.agent.id, meta: { origin: 'subagent' } })
     expect(() => subagents.rootOf(child.agent)).toThrow('exact live caller')
     expect(() => subagents.rootOf(replacementChild.agent)).toThrow('agent has no active runtime owner')
     bindSubagentActivation(ctx, replacementChild.agent, replacementRoot.agent)
@@ -137,7 +137,7 @@ describe('SubagentRuntime', () => {
       name: 'changing', inheritsParentContext: false, capabilities: ALL_CAPS, prepareContinuable: prepare,
     }
     const unregister = subagents.registerProvider(provider)
-    const parent = await ctx.agents.create({ sessionId: brandString<SessionId>('provider-owner') })
+    const parent = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('provider-owner') })
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     const ensure = ctx.workingDirectory.ensure.bind(ctx.workingDirectory)
@@ -164,7 +164,7 @@ describe('SubagentRuntime', () => {
       expect(prepare).not.toHaveBeenCalled()
       expect(replacement.startCount).toBe(0)
       expect(replacementPrepare).not.toHaveBeenCalled()
-      expect(ctx.agents.list()).toEqual([parent.agent])
+      expect(ctx.deepersonal-agents.list()).toEqual([parent.agent])
       await expect(subagents.waitForTreeWork(parent.agent)).resolves.toBe(false)
     } finally {
       release.resolve(undefined)
@@ -256,7 +256,7 @@ describe('SubagentRuntime', () => {
 
   it('does not expose manager teardown and treats public drains as no-ops when no manager was bound', async () => {
     const { subagents } = await service(false)
-    // Without `ctx.agents` no manager exists, so nothing was ever materialized.
+    // Without `ctx.deepersonal-agents` no manager exists, so nothing was ever materialized.
     expect('drainContinuable' in subagents).toBe(false)
     await expect(subagents.drainDescendants([])).resolves.toBeUndefined()
   })
@@ -318,7 +318,7 @@ describe('SubagentRuntime', () => {
     const { ctx, subagents } = await service()
     const provider = new StubProvider('external')
     subagents.registerProvider(provider)
-    const { agent: parent } = await ctx.agents.create({ sessionId: brandString<SessionId>('reserved-parent') })
+    const { agent: parent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('reserved-parent') })
     await expect(subagents.startActivation({
       provider: provider.name,
       label: 'Reserved team child',
@@ -328,7 +328,7 @@ describe('SubagentRuntime', () => {
       delivery: 'caller',
     })).rejects.toMatchObject({ code: 'UNSUPPORTED_CAPABILITY' })
     expect(provider.startCount).toBe(0)
-    expect(ctx.agents.get(brandString<SessionId>('reserved-child'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('reserved-child'))).toBeUndefined()
   })
 
   it('validates depth and schema semantics before provider startup', async () => {
@@ -353,7 +353,7 @@ describe('SubagentRuntime', () => {
       inheritsParentContext: false,
       start: () => ready.promise,
     })
-    const parent = (await ctx.agents.create({ sessionId: brandString<SessionId>('delegator') })).agent
+    const parent = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('delegator') })).agent
     const events: string[] = []
     const scopedEvents: string[] = []
     parent.ctx.on('subagent/start', () => { scopedEvents.push('start') })
@@ -411,7 +411,7 @@ describe('SubagentRuntime', () => {
 
   it.each([false, true])('handles a rejected external result after catalog failure (disposal fails: %s)', async (failsDisposal) => {
     const { ctx, subagents } = await service()
-    const parent = (await ctx.agents.create({ sessionId: brandString<SessionId>('catalog-parent') })).agent
+    const parent = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('catalog-parent') })).agent
     const parentSession = parent.session
     const childId = brandString<SessionId>('catalog-child')
     const result = Promise.withResolvers<SubagentResult>()
@@ -717,7 +717,7 @@ it('rejects a disposed parent before starting provider execution', async () => {
   const { ctx, subagents } = await service()
   const provider = new StubProvider('external')
   subagents.registerProvider(provider)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('disposed-parent') })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('disposed-parent') })
   await handle.dispose()
   await expect(subagents.startActivation({
     provider: provider.name, label: 'work', delivery: 'caller', signal: new AbortController().signal,

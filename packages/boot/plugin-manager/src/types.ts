@@ -1,13 +1,13 @@
 /** Public plugin management records shared with clients. */
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { PluginLocalizedMeta } from '@deepseek-ai/dsh-package-manifest'
-import type { PluginInventoryEntry } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-export type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { DetailFailureReason } from '@deepseek-ai/dsh-plugin-detail/types'
+import type { Branded } from '@deepersonal/brand'
+import type { PluginLocalizedMeta } from '@deepersonal/package-manifest'
+import type { PluginInventoryEntry } from '@deepersonal/host-plugin-inventory/types'
+export type { PluginEntryId } from '@deepersonal/host-plugin-inventory/types'
+import type { PluginEntryId } from '@deepersonal/host-plugin-inventory/types'
+import type {} from '@deepersonal/typert-protocol'
+import type { DetailFailureReason } from '@deepersonal/plugin-detail/types'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@deepersonal/typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The profile lists no such bundle, or its directory cannot be resolved. */
     'plugin-manager/unknown-bundle': { readonly name: string }
@@ -30,7 +30,7 @@ export interface IncompatiblePlugin {
   name: string
   version: string
   runtimeVersion: string
-  /** Only the requirements the running version does not satisfy, keyed `engines.dsh` or by DSH peer package name. */
+  /** Only the requirements the running version does not satisfy, keyed `engines.deepersonal` or by DSH peer package name. */
   requirements: Record<string, string>
 }
 
@@ -291,7 +291,7 @@ export interface PluginVersion {
   readonly deprecated?: string
   /** Whether the version declares a `dsh.bundle`; a version that does not cannot replace a bundle. */
   readonly bundle: boolean
-  /** Present when the version's `engines.dsh` or DSH peers reject the running DSH version without an exemption for the exact pair. */
+  /** Present when the version's `engines.deepersonal` or DSH peers reject the running DSH version without an exemption for the exact pair. */
   readonly incompatible?: IncompatiblePlugin
 }
 
@@ -437,7 +437,7 @@ export type PluginOperation = {
   | { readonly phase: 'unknown' }
 )
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Events {
     /**
      * One manager invocation started or ended; subscribers run independently without delaying management.

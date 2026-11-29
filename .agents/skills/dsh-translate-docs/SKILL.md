@@ -21,7 +21,7 @@ Run this extended workflow only when the user explicitly invokes `dsh-translate-
 - **New pair** (no counterpart yet): follow [the whole-document path](#the-whole-document-path-new-pairs).
 - **Deleted or renamed doc**: delete or rename the counterpart and the `.i18n.yaml` alongside it — the gate reports an incomplete pair otherwise.
 
-Frozen Agent Notes under `.agents/notes/archived/` are not translation work. Their complete triplets are sealed by the archive verifier; never update, re-record, or repair either side after archival.
+Frozen Agent Notes under `.deepersonal-agents/notes/archived/` are not translation work. Their complete triplets are sealed by the archive verifier; never update, re-record, or repair either side after archival.
 
 ## The update path (briefing-driven)
 

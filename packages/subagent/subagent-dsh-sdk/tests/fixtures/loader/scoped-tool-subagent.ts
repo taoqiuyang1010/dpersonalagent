@@ -1,9 +1,9 @@
 /** Mount the SDK delegation tool in each fixture Agent's scope. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
-import type { Config } from '@deepseek-ai/dsh-tool-subagent'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import * as ToolSubagent from '@deepersonal/tool-subagent'
+import type { Config } from '@deepersonal/tool-subagent'
 
 export const name = 'scoped-tool-subagent'
 export const inject = ['agents', 'subagentModelSelection']
@@ -27,5 +27,5 @@ export function apply(ctx: Context, config: Config): void {
     })
   }
   ctx.on('agent/created', ({ agent }) => { install(agent) })
-  for (const agent of ctx.agents.list()) install(agent)
+  for (const agent of ctx.deepersonal-agents.list()) install(agent)
 }

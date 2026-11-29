@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/agent'
+import type {} from '@deepersonal/fs'
+import type {} from '@deepersonal/tools'
 
 export const name = 'workspace-context-global-failure'
 export const inject = ['fs']
@@ -43,8 +43,8 @@ export function apply(ctx: Context): void {
       || !('file_path' in exec.arguments)) return downstream
     const cwd = exec.agent.session.header.cwd
     if (cwd === undefined) throw new Error('Global instruction snapshot requires a session cwd')
-    const homeFile = join(cwd, '.dsh', 'AGENTS.md')
-    const sharedFile = join(cwd, '.agents', 'AGENTS.md')
+    const homeFile = join(cwd, '.deepersonal', 'AGENTS.md')
+    const sharedFile = join(cwd, '.deepersonal-agents', 'AGENTS.md')
     switch (exec.arguments.file_path) {
       case 'first.txt':
         await writeFile(homeFile, 'Updated global instruction B.\n')

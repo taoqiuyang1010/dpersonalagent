@@ -1,23 +1,23 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { agentPresetProjectionDefinition } from '@deepersonal/agent-preset-registry'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId } from '@deepersonal/session'
+import type { SessionHeader } from '@deepersonal/session'
+import { SessionAlreadyOwnedError } from '@deepersonal/session-persistence'
+import type { SessionObservation } from '@deepersonal/session-query'
+import TypertRegistry from '@deepersonal/typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiSessionAgentController,
   ApiSessionCwdConflict,
 } from '../src/agent.ts'
 import { installSessionReadTestServices, testSessionPersistence } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const roots: Context[] = []
 
@@ -89,7 +89,7 @@ describe('ApiSession Agent lookup and recovery', () => {
     const { ctx, agents } = await harness()
     const meta = header('observed-resume')
     const resumed = unpublishedAgent(ctx, meta)
-    const resume = vi.spyOn(ctx.agents, 'resume').mockResolvedValue({
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume').mockResolvedValue({
       agent: resumed,
       dispose: () => Promise.resolve(),
     })
@@ -118,7 +118,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   it('projects live Agent contexts and maps missing cold identities through Typert lookup failures', async () => {
     const { ctx } = await harness()
     const live = agent(ctx, header('live'))
-    await ctx.agents.register(live)
+    await ctx.deepersonal-agents.register(live)
     providePersistence(ctx, {
       list: () => Promise.resolve([]),
       inspect: vi.fn(),
@@ -138,11 +138,11 @@ describe('ApiSession Agent lookup and recovery', () => {
       inspect: () => Promise.resolve({ meta: ordinaryMeta, events: [] }),
     })
     const winner = agent(ordinary.ctx, ordinaryMeta)
-    vi.spyOn(ordinary.ctx.agents, 'resume').mockImplementation(async () => {
-      await ordinary.ctx.agents.register(winner)
+    vi.spyOn(ordinary.ctx.deepersonal-agents, 'resume').mockImplementation(async () => {
+      await ordinary.ctx.deepersonal-agents.register(winner)
       throw new Error('raced publication')
     })
-    await expect(ordinary.agents.resolveAgent(ordinaryMeta.id)).resolves.toEqual({ agent: winner })
+    await expect(ordinary.deepersonal-agents.resolveAgent(ordinaryMeta.id)).resolves.toEqual({ agent: winner })
 
     const child = await harness()
     const childMeta = header('child-race')
@@ -150,13 +150,13 @@ describe('ApiSession Agent lookup and recovery', () => {
       list: () => Promise.resolve([childMeta]),
       inspect: () => Promise.resolve({ meta: childMeta, events: [] }),
     })
-    vi.spyOn(child.ctx.agents, 'resume').mockImplementation(async () => {
+    vi.spyOn(child.ctx.deepersonal-agents, 'resume').mockImplementation(async () => {
       child.ctx.sessions.create(childMeta.id, {
         meta: { ...childMeta, parentSession: brandString<SessionId>('parent'), origin: 'subagent' },
       })
       throw new Error('raced child publication')
     })
-    await expect(child.agents.resolveAgent(childMeta.id)).resolves.toMatchObject({
+    await expect(child.deepersonal-agents.resolveAgent(childMeta.id)).resolves.toMatchObject({
       error: { code: 'session/agent-busy' },
     })
   })
@@ -167,7 +167,7 @@ describe('ApiSession Agent lookup and recovery', () => {
       list: () => Promise.resolve([]),
       inspect: vi.fn(),
     })
-    await expect(missing.agents.resolveAgent(brandString<SessionId>('missing'))).resolves.toMatchObject({
+    await expect(missing.deepersonal-agents.resolveAgent(brandString<SessionId>('missing'))).resolves.toMatchObject({
       error: { code: 'session/not-found' },
     })
 
@@ -177,8 +177,8 @@ describe('ApiSession Agent lookup and recovery', () => {
       list: () => Promise.resolve([meta]),
       inspect: () => Promise.resolve({ meta, events: [] }),
     })
-    vi.spyOn(failed.ctx.agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
-    await expect(failed.agents.resolveAgent(meta.id)).resolves.toMatchObject({
+    vi.spyOn(failed.ctx.deepersonal-agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
+    await expect(failed.deepersonal-agents.resolveAgent(meta.id)).resolves.toMatchObject({
       error: { code: 'gateway/internal', message: expect.stringContaining('factory unavailable') as string },
     })
   })
@@ -190,7 +190,7 @@ describe('ApiSession Agent lookup and recovery', () => {
       list: () => Promise.resolve([meta]),
       inspect: () => Promise.resolve({ meta, events: [] }),
     })
-    const resume = vi.spyOn(ctx.agents, 'resume').mockRejectedValue(new SessionAlreadyOwnedError(meta.id))
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume').mockRejectedValue(new SessionAlreadyOwnedError(meta.id))
     await expect(agents.resolveAgent(meta.id)).resolves.toMatchObject({
       error: { code: 'session/writer-held', details: { sessionId: meta.id } },
     })
@@ -208,7 +208,7 @@ describe('ApiSession Agent lookup and recovery', () => {
     const { ctx, agents } = await harness()
     const meta = header('memory-only-resume')
     ctx.sessions.create(meta.id, { meta })
-    vi.spyOn(ctx.agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
+    vi.spyOn(ctx.deepersonal-agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
     await expect(agents.resolveAgent(meta.id)).resolves.toMatchObject({
       error: { code: 'gateway/internal', message: expect.stringContaining('factory unavailable') as string },
     })
@@ -249,7 +249,7 @@ describe('ApiSession creation', () => {
       },
       mount: () => Promise.resolve(),
     } as never)
-    await expect(child.agents.resolveAgent(childMeta.id)).resolves.toMatchObject({
+    await expect(child.deepersonal-agents.resolveAgent(childMeta.id)).resolves.toMatchObject({
       error: { code: 'session/agent-busy' },
     })
   })

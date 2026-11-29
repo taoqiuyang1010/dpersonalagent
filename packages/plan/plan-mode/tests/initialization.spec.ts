@@ -1,13 +1,13 @@
 /** Prompt assembly must not omit plan guidance during activation. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import PlanModeController from '@deepersonal/plan-mode'
+import { Session, type SessionId } from '@deepersonal/session'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 describe('plan-mode activation', () => {
   it.each([false, true])('rejects premature requests with restored active=%s, then includes the complete plan contribution', async (active) => {
@@ -24,7 +24,7 @@ describe('plan-mode activation', () => {
     ctx.llm.registerAdapter(['mock'], adapter)
     const seed = Session.create(brandString<SessionId>('plan-seed'))
     seed.append('plan/mode', { active })
-    const { agent } = await ctx.agents.create({
+    const { agent } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('initial-plan'), seed: seed.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

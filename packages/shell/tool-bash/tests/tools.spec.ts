@@ -1,33 +1,33 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { escalationHintMarker, sandboxDenialMarker } from '@deepseek-ai/dsh-sandbox'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import { Context } from '@deepersonal/cordis'
+import type { ToolCallId } from '@deepersonal/llm'
+import { ShellExecutor } from '@deepersonal/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepersonal/shell'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepersonal/tools'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as ToolJobs from '@deepersonal/tool-jobs'
+import ApprovalService from '@deepersonal/user-approval'
+import type { ApprovalOutcome } from '@deepersonal/user-approval'
+import { LocalBashExecutor } from '@deepersonal/bash-local'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import { escalationHintMarker, sandboxDenialMarker } from '@deepersonal/sandbox'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import * as ToolBash from '@deepersonal/tool-bash'
+import * as BashEnvPlugin from '@deepersonal/shell-env'
 import { processOutcome } from '../src/background.ts'
 import { renderJobRead, renderResult } from '../src/render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Use the newest id returned by the real registry, including settled jobs. */
 function currentId(ctx: Context, owner?: Agent): string {
@@ -85,7 +85,7 @@ async function setupWithJobs() {
 
 /**
  * Build a fake {@link Agent} with the shared agent/session identity, give it a
- * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.agents`.
+ * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.deepersonal-agents`.
  */
 async function registerFakeAgent(ctx: Context, sessionId: string, inject: (...args: unknown[]) => void = () => {}): Promise<Agent> {
   const scopeFiber = ctx.plugin(() => {})
@@ -96,7 +96,7 @@ async function registerFakeAgent(ctx: Context, sessionId: string, inject: (...ar
     inject,
     session: { id, header: { version: 0, id, createdAt: 0 } },
   } as unknown as Agent
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   return agent
 }
 let callCounter = 0
@@ -648,7 +648,7 @@ describe('background execution through the job runtime', () => {
       isError: true,
       error: { info: { name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' } },
     })
-    expect(text(result)).toContain('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+    expect(text(result)).toContain('background jobs unavailable: load @deepersonal/jobs and @deepersonal/tool-jobs')
   })
 
   it('a pre-aborted call is skipped before the process starts', async () => {
@@ -889,7 +889,7 @@ describe('sandbox escalation through the generic task producer', () => {
     const { ctx, bash } = await setupSandboxed(true)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const agent = sandboxAgent(undefined, ctx)
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     const foreground = await executeToolFixture(ctx, {
       callId: brandString<ToolCallId>('sandbox-signal'),
       name: 'bash',
@@ -912,7 +912,7 @@ describe('sandbox escalation through the generic task producer', () => {
     const agent = sandboxAgent(undefined, ctx, (type) => {
       if (type === 'approval/decided') controller.abort()
     })
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const started = vi.spyOn(bash, 'execute')
 
@@ -1358,7 +1358,7 @@ describe('the model-facing bash tool builds its request from named args only (no
         ...request.signal ? { signal: request.signal } : {},
         ...request.stdin !== undefined ? { stdin: request.stdin } : {},
         ...request.env !== undefined ? { env: request.env } : {},
-        ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+        ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
         sandboxPolicy: request.sandboxPolicy,
       }
     }
@@ -1397,13 +1397,13 @@ describe('the model-facing bash tool builds its request from named args only (no
   it('describes the managed harness environment namespace to the model', async () => {
     const { ctx } = await setupRecording()
     const description = ctx.tools.get('bash')?.description ?? ''
-    expect(description).toContain('$DSH_*')
+    expect(description).toContain('$DEEPERSONAL_*')
   })
 
   it('injects built-ins and the stable session id into a foreground request', async () => {
     const { ctx, bash } = await setupRecording()
     const agent = await registerFakeAgent(ctx, 'request-fg', () => undefined)
-    const ambient = process.env.DSH_SESSION_ID
+    const ambient = process.env.DEEPERSONAL_SESSION_ID
 
     await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -1413,13 +1413,13 @@ describe('the model-facing bash tool builds its request from named args only (no
       agent,
     })
 
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DSH_HOME: recordingDshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SESSION_ID: 'request-fg',
-      DSH_SHELL: '1',
+    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+      DEEPERSONAL_HOME: recordingDshHome,
+      DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
+      DEEPERSONAL_SESSION_ID: 'request-fg',
+      DEEPERSONAL_SHELL: '1',
     })
-    expect(process.env.DSH_SESSION_ID).toBe(ambient)
+    expect(process.env.DEEPERSONAL_SESSION_ID).toBe(ambient)
   })
 
   it('injects the same trusted variables into a background request without forwarding model env', async () => {
@@ -1434,17 +1434,17 @@ describe('the model-facing bash tool builds its request from named args only (no
         command: 'sleep 1',
         description: 'run command',
         run_in_background: true,
-        env: { DSH_SESSION_ID: 'spoofed' },
+        env: { DEEPERSONAL_SESSION_ID: 'spoofed' },
       },
       agent,
     })
 
     expect(bash.requests[0]?.env).toBeUndefined()
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DSH_HOME: recordingDshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SESSION_ID: 'request-bg',
-      DSH_SHELL: '1',
+    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+      DEEPERSONAL_HOME: recordingDshHome,
+      DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
+      DEEPERSONAL_SESSION_ID: 'request-bg',
+      DEEPERSONAL_SHELL: '1',
     })
   })
 
@@ -1463,18 +1463,18 @@ describe('the model-facing bash tool builds its request from named args only (no
       })
     }
 
-    expect(bash.requests.map(request => request.dshEnv)).toEqual([
+    expect(bash.requests.map(request => request.deepersonalEnv)).toEqual([
       {
-        DSH_HOME: recordingDshHome,
-        DSH_NODE_EXECUTABLE: process.execPath,
-        DSH_SESSION_ID: 'request-parent',
-        DSH_SHELL: '1',
+        DEEPERSONAL_HOME: recordingDshHome,
+        DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
+        DEEPERSONAL_SESSION_ID: 'request-parent',
+        DEEPERSONAL_SHELL: '1',
       },
       {
-        DSH_HOME: recordingDshHome,
-        DSH_NODE_EXECUTABLE: process.execPath,
-        DSH_SESSION_ID: 'request-child',
-        DSH_SHELL: '1',
+        DEEPERSONAL_HOME: recordingDshHome,
+        DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
+        DEEPERSONAL_SESSION_ID: 'request-child',
+        DEEPERSONAL_SHELL: '1',
       },
     ])
   })

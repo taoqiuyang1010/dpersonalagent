@@ -1,9 +1,9 @@
 /** DeepSeek Files API transport. @module dsh-llm-deepseek/files-api */
 
 import { randomUUID } from 'node:crypto'
-import { attributionHeaders, LlmError } from '@deepseek-ai/dsh-llm'
-import type { ImageMediaType } from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { attributionHeaders, LlmError } from '@deepersonal/llm'
+import type { ImageMediaType } from '@deepersonal/attachment'
+import { brandString } from '@deepersonal/brand'
 import { retryAfterMs } from './transport.ts'
 import type { DeepSeekFileId as DeepSeekFileIdType } from './file-id.ts'
 import { messagesApiRoot, MESSAGES_FILES_BETA } from './messages-api.ts'
@@ -239,7 +239,7 @@ export class DeepSeekFilesClient {
       || input.expiresAfterSeconds > MAX_FILE_EXPIRY_SECONDS) {
       throw new LlmError('DeepSeek file expiry must be between 3600 and 2592000 seconds.', 'INVALID_REQUEST')
     }
-    const boundary = `----dsh-${randomUUID()}`
+    const boundary = `----deepersonal-${randomUUID()}`
     const response = await this.request('/files', {
       method: 'POST',
       headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },

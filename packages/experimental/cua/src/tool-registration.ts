@@ -1,15 +1,15 @@
 /** Agent-scoped raw CUA and persistent program tool registrations. */
 import { extname } from 'node:path'
-import type { Context, Fiber } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import NodePtcRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import { createRunCodeTool } from '@deepseek-ai/dsh-tool-executor-ptc/run-code'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { PromptSection } from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context, Fiber } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { createScope, type Scope } from '@deepersonal/scope'
+import NodePtcRuntime from '@deepersonal/ptc-runtime-node'
+import { createRunCodeTool } from '@deepersonal/tool-executor-ptc/run-code'
+import type { ToolDefinition } from '@deepersonal/tools'
+import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@deepersonal/attachment'
+import type { PromptSection } from '@deepersonal/system-prompt'
+import type {} from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/working-directory'
 import type { CuaConfig } from './index.ts'
 import type { CuaScreenshotTargetConfig } from './config.ts'
 import { CUA_PROMPT_SECTION_NAME } from './guidance.ts'
@@ -50,7 +50,7 @@ export interface CuaPrograms {
   screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     /** Present while the CUA provider owns a dedicated program runtime. */
     cuaPrograms: CuaPrograms
@@ -138,12 +138,12 @@ var cua = connectCua(() => tools.cua);
         mode === 'raw' ? rawPrompt : { ...prompt, text: programGuidance })
       entry.current = { definition, remove }
     }
-    const syncAll = (): void => { for (const agent of base.agents.list()) sync(agent) }
+    const syncAll = (): void => { for (const agent of base.deepersonal-agents.list()) sync(agent) }
     // A preset or registry change updates each Agent separately, so one failed registration leaves the others current.
     const resync = (agent: Agent): void => {
       try { sync(agent) } catch (error) { base.logger.warn(`CUA tool scope update failed: ${String(error)}`) }
     }
-    const resyncAll = (): void => { for (const agent of base.agents.list()) resync(agent) }
+    const resyncAll = (): void => { for (const agent of base.deepersonal-agents.list()) resync(agent) }
     base.effect(function* () {
       yield async () => { await Promise.all([...scopes.values()].map(({ scope }) => scope.dispose())) }
       const runtimeCtx = base.isolate('ptcRuntime')
@@ -215,7 +215,7 @@ var cua = connectCua(() => tools.cua);
         sync(agent)
       })
       yield base.on('agent-preset/selected', (id) => {
-        const agent = base.agents.get(id)
+        const agent = base.deepersonal-agents.get(id)
         if (agent !== undefined) resync(agent)
       })
       yield base.inject(['agentPresets'], (registry) => {

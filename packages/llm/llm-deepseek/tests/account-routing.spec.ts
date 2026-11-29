@@ -1,20 +1,20 @@
 /** Account route cancellation uses the real loop, registry, and tool lifecycle. */
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { afterEach, expect, it, vi } from 'vitest'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import * as AccountProvider from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepersonal/llm'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import * as DeepSeek from '@deepersonal/llm-deepseek-api-key'
+import * as AccountProvider from '@deepersonal/llm-deepseek-account'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 import { assemble } from './assemble.ts'
 
 const contexts: Context[] = []
@@ -56,7 +56,7 @@ class ScriptedAdapter extends LlmAdapter {
 }
 
 it('never falls back to an API key while signed out', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-api-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'fixture-api-key')
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
@@ -184,7 +184,7 @@ it('does not infer a provider while the first request is still being prepared', 
 
 
 it('never borrows an account token for a missing API key', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', '')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
   const ctx = new Context()
   contexts.push(ctx)
   const resolveToken = vi.fn(async (_url: string) => 'fixture-account-token')
@@ -238,7 +238,7 @@ it('cancels an account child without stopping its API-key parent', async () => {
     signal.throwIfAborted()
   })
   const parent = await ctx.agentLoop.create(brandString<SessionId>('parent'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' })
-  const childHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('child'),
+  const childHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('child'),
     agentOptions: { provider: 'deepseek-account', model: 'deepseek-v4-flash' } })
   send(parent)
   send(childHandle.agent)
@@ -252,8 +252,8 @@ it('cancels an account child without stopping its API-key parent', async () => {
 })
 
 it('lists each DeepSeek route only when its own credential is present', async () => {
-  vi.stubEnv('DEEPSEEK_BASE_URL', 'https://api.deepseek.com')
-  vi.stubEnv('DEEPSEEK_API_KEY', '')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'https://api.deepseek.com')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
   vi.stubGlobal('fetch', vi.fn((input: string | URL | Request) => Promise.resolve(listingRequest(input) ?? new Response(null, { status: 500 }))))
   const ctx = await harness()
   let token: string | undefined
@@ -263,7 +263,7 @@ it('lists each DeepSeek route only when its own credential is present', async ()
   token = 'fixture-account-token'
   expect(await ctx.llm.listModels('deepseek-account')).not.toHaveLength(0)
   expect(await ctx.llm.listModels('deepseek-official')).toEqual([])
-  vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'fixture-key')
   expect(await ctx.llm.listModels('deepseek-official')).not.toHaveLength(0)
   token = undefined
   expect(await ctx.llm.listModels('deepseek-account')).toEqual([])

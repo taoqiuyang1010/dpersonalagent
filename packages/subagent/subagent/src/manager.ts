@@ -3,22 +3,22 @@
  * One child lock orders input acceptance and closure; one activation map owns
  * capacity, runtime ownership, and resource release across all providers.
  *
- * @module @deepseek-ai/dsh-subagent/manager
+ * @module @deepersonal/subagent/manager
  */
 
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, resolve } from 'node:path'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentOptions, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ReasoningEffortId, contentHasImage, createUserMessage, errorChain } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session, SessionId, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionObservation, SessionQueryEngine } from '@deepseek-ai/dsh-session-query'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepersonal/working-directory'
+import { FiberState, type Context } from '@deepersonal/cordis'
+import type { Agent, AgentOptions, CreateAgentOptions } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import { type ReasoningEffortId, contentHasImage, createUserMessage, errorChain } from '@deepersonal/llm'
+import type { ContentBlock, MessageId, MessageSource } from '@deepersonal/llm'
+import { SessionLogOffset } from '@deepersonal/session'
+import type { Session, SessionId, SessionEvent, UserMessage } from '@deepersonal/session'
+import type { SessionPersistence } from '@deepersonal/session-persistence'
+import type { SessionObservation, SessionQueryEngine } from '@deepersonal/session-query'
+import type { ObjectJsonSchema } from '@deepersonal/tools'
 import {
   appendDelegatedPolicyOverrides, applyChildComposition, captureDelegatedPolicyOverrides,
   childSessionMeta, resolveChildAgentOptions, resolveChildDepth,
@@ -197,7 +197,7 @@ export class SubagentManager {
   ): void {
     if (authority.kind === 'ancestor') {
       const caller = authority.agent
-      if (this.ctx.agents.get(caller.id) !== caller) {
+      if (this.ctx.deepersonal-agents.get(caller.id) !== caller) {
         throw new SubagentError(
           `interrupting "${targetSessionId}" requires the exact live ancestor agent`,
           'UNAUTHORIZED',
@@ -287,7 +287,7 @@ export class SubagentManager {
    * @param parents - exact live subagent tree roots whose instances must stop.
    */
   async drainDescendants(parents: readonly Agent[]): Promise<void> {
-    const roots = new Set(parents.filter(root => this.ctx.agents.get(root.id) === root && this.rootOf(root) === root))
+    const roots = new Set(parents.filter(root => this.ctx.deepersonal-agents.get(root.id) === root && this.rootOf(root) === root))
     for (const root of roots) this.closingRoots.add(root)
     const pending = [...this.materializations].filter(item => roots.has(item.root))
     for (const item of pending) item.controller.abort()
@@ -508,14 +508,14 @@ export class SubagentManager {
    * @throws when the caller has no active runtime owner.
    */
   rootOf(caller: Agent): Agent {
-    if (this.ctx.agents.get(caller.id) !== caller) {
+    if (this.ctx.deepersonal-agents.get(caller.id) !== caller) {
       throw new SubagentError('subagent tree access requires the exact live caller', 'UNAUTHORIZED')
     }
     const identity = this.host.identityOf(caller.session)
     const delegated = caller.session.header.origin === 'subagent' || identity != null && caller.session.isOwnSeq(identity.seq)
     const activation = this.resident.get(caller.id)
     if (activation !== undefined && activationAgent(activation) === caller
-      && this.ctx.agents.get(activation.root.id) === activation.root) return activation.root
+      && this.ctx.deepersonal-agents.get(activation.root.id) === activation.root) return activation.root
     if (delegated || activation !== undefined) {
       throw new SubagentError('agent has no active runtime owner', 'UNAUTHORIZED')
     }
@@ -610,7 +610,7 @@ export class SubagentManager {
       ;({ header, projections, inheritedEventCount } = parent)
     }
     if (root === undefined && ancestors.length > 0 && header.origin !== 'subagent') {
-      const owner = this.ctx.agents.get(header.id)
+      const owner = this.ctx.deepersonal-agents.get(header.id)
       if (owner === undefined || this.rootOf(owner) !== owner) {
         throw new SubagentError('subagent tree root is not live', 'CONTINUATION_UNAVAILABLE')
       }
@@ -662,7 +662,7 @@ export class SubagentManager {
    * @param childId - proposed durable child session id.
    */
   private assertChildIdAvailable(childId: SessionId): void {
-    if (this.resident.has(childId) || this.ctx.agents.get(childId) !== undefined || this.ctx.get('sessions')?.get(childId) !== undefined) {
+    if (this.resident.has(childId) || this.ctx.deepersonal-agents.get(childId) !== undefined || this.ctx.get('sessions')?.get(childId) !== undefined) {
       throw new SubagentError(`subagent "${childId}" already exists`, 'DUPLICATE_CHILD')
     }
   }
@@ -863,13 +863,13 @@ export class SubagentManager {
         }
       }
       const handle = create === undefined
-        ? await this.ownerCtx.agents.resume({
+        ? await this.ownerCtx.deepersonal-agents.resume({
           resumeSessionId: childId,
           agentOptions: inputs.agentOptions,
           signal: inputs.signal,
           setup,
         })
-        : await this.ownerCtx.agents.create({
+        : await this.ownerCtx.deepersonal-agents.create({
           sessionId: childId,
           meta: create.meta,
           ...(create.seed === undefined ? {} : {
@@ -1137,7 +1137,7 @@ export class SubagentManager {
     if (!activation.accepted || activation.delivery === 'caller') return
     try {
       const parentId = activation.ancestors.at(-1) as SessionId
-      const parent = this.ctx.agents.get(parentId)
+      const parent = this.ctx.deepersonal-agents.get(parentId)
       if (parent === undefined || parent.ctx.fiber.state !== FiberState.ACTIVE
         || this.rootOf(parent) !== activation.root) return
       const message = createSettlementMessage(
@@ -1374,7 +1374,7 @@ export class SubagentManager {
     const query = this.ctx.get('sessionQuery')
     if (query === undefined) {
       throw new SubagentError(
-        'continuable subagents require session query (load @deepseek-ai/dsh-session-query)',
+        'continuable subagents require session query (load @deepersonal/session-query)',
         'CONTINUATION_UNAVAILABLE',
       )
     }

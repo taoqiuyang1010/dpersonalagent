@@ -1,37 +1,37 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@deepersonal/tool-testkit'
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, HarnessError } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { RUN_CODE_NAME, defineTool } from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId, HarnessError } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import { RUN_CODE_NAME, defineTool } from '@deepersonal/tools'
+import type { ToolExecutionResult } from '@deepersonal/tools'
+import type { Agent } from '@deepersonal/agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import NodeRuntime, { type Config as NodeRuntimeConfig } from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
-import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
-import * as CordisInspectProviders from '@deepseek-ai/dsh-tool-cordis/host'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { LocalBashExecutor } from '@deepersonal/bash-local'
+import * as BashEnvPlugin from '@deepersonal/shell-env'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import * as ToolBash from '@deepersonal/tool-bash'
+import * as LlmDeepSeek from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import NodeRuntime, { type Config as NodeRuntimeConfig } from '@deepersonal/ptc-runtime-node'
+import Sandbox from '@deepersonal/sandbox-local'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import LocalFileSystem from '@deepersonal/fs-local'
+import * as ToolFs from '@deepersonal/tool-fs'
+import * as AgentInstructions from '@deepersonal/agent-instructions'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as ToolJobs from '@deepersonal/tool-jobs'
+import CordisHostRunner from '@deepersonal/cordis-host-runner'
+import * as ToolCordis from '@deepersonal/tool-cordis'
+import * as CordisInspectProviders from '@deepersonal/tool-cordis/host'
 
 /**
  * With-key PTC mode proof: a real model receives only `run_code`, composes two
@@ -384,7 +384,7 @@ function waitForIdle(harness: Context, agent: Agent): Promise<void> {
   })
 }
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a program over real tools', () => {
+describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC mode: real model writes a program over real tools', () => {
   it('collapses the wire tool list to [run_code], bridges sub-calls, and returns curated output', async () => {
     workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-e2e-'))
     ctx = await ptcModeHarness(workdir)
@@ -437,7 +437,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a pr
     await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)
     await writeFile(join(workdir, 'pkg/deep/task.txt'), 'Touch this file to discover the nested instructions.\n')
     ctx = await workspacePtcModeHarness()
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('e2e-ptc-workspace-session'),
       meta: { cwd: workdir },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },

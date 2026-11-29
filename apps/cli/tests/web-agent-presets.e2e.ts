@@ -1,6 +1,6 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import { agentPresetProjectionDefinition } from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/tool-subagent/model-selection-settings'
 import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import {
   initProfile,
   createRuntimeResolution,
@@ -16,35 +16,35 @@ import {
   loadProfile,
   PluginPackages,
   type Profile,
-} from '@deepseek-ai/dsh-app-boot'
-import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
-import { type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+} from '@deepersonal/app-boot'
+import { provideCmdline } from '@deepersonal/cmdline'
+import { type SessionId, SessionLogOffset } from '@deepersonal/session'
+import type { Agent } from '@deepersonal/agent'
+import type { PatchOptions } from '@deepersonal/cordis-plugin-include'
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { bundlePatchPaths, composeEntries } from '@deepseek-ai/dsh-app-boot'
+import { bundlePatchPaths, composeEntries } from '@deepersonal/app-boot'
 import { createPluginProfile } from '../../desktop/src/project-manager.ts'
 /** Profile entry ids whose volatile fields these scenarios edit through Settings. */
 const SETTINGS_NAMESPACE = 'agent-preset-registry'
 const SUBAGENT_MODEL_SELECTION_SETTINGS_NAMESPACE = 'subagent-model-selection-settings'
-import { applyChildComposition, childSessionMeta } from '@deepseek-ai/dsh-subagent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, LlmAdapter, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-compaction-basic'
-import { codePointLength } from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import type {} from '@deepseek-ai/dsh-skill'
-import type {} from '@deepseek-ai/dsh-tools'
+import { applyChildComposition, childSessionMeta } from '@deepersonal/subagent'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, LlmAdapter, createUserMessage } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import type {} from '@deepersonal/compaction-basic'
+import { codePointLength } from '@deepersonal/compaction-tool-result-pruner'
+import type {} from '@deepersonal/skill'
+import type {} from '@deepersonal/tools'
 // Type-only: resolves `ctx.get('sessionProjections')` and `ctx.get('tokenMeter')`.
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-token-meter'
+import type {} from '@deepersonal/session-projection'
+import type {} from '@deepersonal/token-meter'
 
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-const { boot } = createRequire(import.meta.url)(join(REPO_ROOT, 'packages/boot/app-boot/lib/index.js')) as typeof import('@deepseek-ai/dsh-app-boot')
+const { boot } = createRequire(import.meta.url)(join(REPO_ROOT, 'packages/boot/app-boot/lib/index.js')) as typeof import('@deepersonal/app-boot')
 /** The shipped Web surface: the dsh-base and dsh-web-app bundle patches over an empty profile. */
 const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
 const WEB_BUNDLE = join(REPO_ROOT, 'packages/bundle/web-app')
-const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).dsh.bundle)
+const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).deepersonal.bundle)
 const webPatches = (label: string): PatchOptions[] => WEB_PATCHES.flatMap(file => loadOverlayPatches(label, file))
 const CODEX_PACKAGE_DIR = join(REPO_ROOT, 'packages/subagent/subagent-codex')
 const CLAUDE_CODE_PACKAGE_DIR = join(REPO_ROOT, 'packages/subagent/subagent-claude-code')
@@ -115,8 +115,8 @@ async function bootWeb(
 ): Promise<Context> {
   const storageRoot = join(profileHome, 'storages')
   const overrides: PatchOptions[] = [
-    // storage-json's root is anchored to the real $DSH_HOME. Unpinned, this
-    // file writes the developer's own `~/.dsh/storages/` — and then reads it
+    // storage-json's root is anchored to the real $DEEPERSONAL_HOME. Unpinned, this
+    // file writes the developer's own `~/.deepersonal/storages/` — and then reads it
     // back on the next run, so a stored document from any other build decides
     // this test's boot.
     { id: 'storage-json', config: { root: storageRoot } },
@@ -144,7 +144,7 @@ async function bootWeb(
     // A deployment-level skill on the host registry's GLOBAL layer — the same
     // registration shape a repository plugin's skill root uses. The layered
     // skills test below proves it reaches preset-composed agents.
-    { insert: [{ id: 'skill-badge', name: import.meta.resolve('@deepseek-ai/dsh-skill-badge') }] },
+    { insert: [{ id: 'skill-badge', name: import.meta.resolve('@deepersonal/skill-badge') }] },
     { id: 'modules', disabled: true },
     // The physical Connection row owns the disabled HTTP server. bootWeb
     // supplies only its in-process registries so Host services still prove
@@ -164,8 +164,8 @@ async function bootWeb(
     // supplies `directoryPicker` without one.
     { id: 'directory-picker', disabled: true },
     { insert: [
-      { id: 'directory-picker-browse', name: '@deepseek-ai/dsh-host-directory-picker-browse' },
-      { id: 'ui-directory-picker-browse', name: '@deepseek-ai/dsh-client-ui-directory-picker-browse' },
+      { id: 'directory-picker-browse', name: '@deepersonal/host-directory-picker-browse' },
+      { id: 'ui-directory-picker-browse', name: '@deepersonal/client-ui-directory-picker-browse' },
     ] },
     { id: 'agent-preset-registry', config: { default: 'standard' } },
     ...extra,
@@ -174,7 +174,7 @@ async function bootWeb(
   const profileDir = join(home, 'profiles', surface)
   await mkdir(profileDir, { recursive: true })
   if (surface === 'desktop') createPluginProfile(profileDir)
-  else if (profileBundles === undefined) initProfile(profileDir, ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
+  else if (profileBundles === undefined) initProfile(profileDir, ['@deepersonal/base', '@deepersonal/web-app'])
   // Product Bundles are installed into the Profile, not the dsh app. Model
   // pnpm's package link for only the selected products; their own production
   // dependencies resolve from the linked workspace packages, while shared
@@ -212,7 +212,7 @@ async function bootWeb(
   await writeFile(join(fixtureDir, 'package.json'), JSON.stringify({ name: fixtureName, version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
   await writeFile(join(fixtureDir, 'cordis.patch.yml'), JSON.stringify(overrides))
   const manifest = JSON.parse(await readFile(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-  manifest.dsh.profile.bundles.push(fixtureName)
+  manifest.deepersonal.profile.bundles.push(fixtureName)
   await writeFile(join(profileDir, 'package.json'), JSON.stringify(manifest))
   const resolution = await createRuntimeResolution({ installAnchor: INSTALL_ANCHOR, home, profile })
   const rootConfig = join(profileDir, 'cordis.yml')
@@ -220,7 +220,7 @@ async function bootWeb(
   return await boot('dsh-test', rootConfig, [...bundlePatches, ...overrides], async (bootCtx) => {
     bootCtx.provide('profileContext', { name: surface, dir: profileDir, patchPath: profile.patchPath,
       installAnchor: INSTALL_ANCHOR, home, cwd: home,
-      startedBundles: profileBundles ?? ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+      startedBundles: profileBundles ?? ['@deepersonal/base', '@deepersonal/web-app'],
       overlayPaths: [], telemetryDisabledEnv: '1' })
     await bootCtx.plugin(PluginPackages, { resolution })
     bootCtx.provide('connection', {
@@ -268,7 +268,7 @@ describe('the shipped Web composition', () => {
     expect(ctx.get('tokenMeter')).toBeDefined()
     const projections = ctx.get('sessionProjections')
     if (projections === undefined) throw new Error('the Web composition must compose a projection registry')
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-minimal-meter'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
     })
@@ -291,7 +291,7 @@ describe('the shipped Web composition', () => {
   })
 
   it.each(['standard', 'cordis', 'ptc'] as const)('keeps interruption disabled in %s with Team mode off or on', async (preset) => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-interrupt-${preset}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, preset).then(() => undefined),
     })
@@ -314,7 +314,7 @@ describe('the shipped Web composition', () => {
       .find(row => row.id === `preset-${preset}`)!.config as {
       id: string
       order: number
-      plugins: import('@deepseek-ai/cordis-plugin-loader').EntryOptions[]
+      plugins: import('@deepersonal/cordis-plugin-loader').EntryOptions[]
     }
     const configured = await bootWeb(root, [{
       id: `preset-${preset}`,
@@ -326,7 +326,7 @@ describe('the shipped Web composition', () => {
       },
     }])
     try {
-      const handle = await configured.agents.create({
+      const handle = await configured.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`preset-interrupt-enabled-${preset}`),
         setup: agentCtx => configured.agentPresets.mount(agentCtx, preset).then(() => undefined),
       })
@@ -340,7 +340,7 @@ describe('the shipped Web composition', () => {
   })
 
   it('composes the full agent from `standard`', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-standard'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -359,7 +359,7 @@ describe('the shipped Web composition', () => {
         'workflow', 'write',
       ])
       expect(ctx.commands.find(handle.agent, 'goal')).toBeDefined()
-      for (const query of [undefined, { platform: 'host', provider: 'Config', method: 'listConfigs', input: { name: '@deepseek-ai/dsh-agent-loop' } }] as const) {
+      for (const query of [undefined, { platform: 'host', provider: 'Config', method: 'listConfigs', input: { name: '@deepersonal/agent-loop' } }] as const) {
         const inspected = await executeToolFixture(ctx, {
           agent: handle.agent, callId: brandString<ToolCallId>(`standard-inspect-${query === undefined ? 'list' : 'query'}`), name: 'cordis_inspect',
           arguments: query === undefined ? {} : { query }, signal: new AbortController().signal,
@@ -368,7 +368,7 @@ describe('the shipped Web composition', () => {
         const text = inspected.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
         const value: unknown = JSON.parse(text)
         const path = query === undefined ? 'providers' : 'data.entries'
-        const entry = query === undefined ? { platform: 'host', id: 'Config' } : { name: '@deepseek-ai/dsh-agent-loop' }
+        const entry = query === undefined ? { platform: 'host', id: 'Config' } : { name: '@deepersonal/agent-loop' }
         expect(value).toHaveProperty(path, expect.arrayContaining([expect.objectContaining(entry)]))
       }
     } finally {
@@ -381,7 +381,7 @@ describe('the shipped Web composition', () => {
       enabled: false,
       allowedModels: [],
     })
-    const disabled = await ctx.agents.create({
+    const disabled = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-model-selection-disabled'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -389,7 +389,7 @@ describe('the shipped Web composition', () => {
       enabled: true,
       allowedModels: [{ provider: 'deepseek-official', model: 'deepseek-v4-flash' }],
     })
-    const enabled = await ctx.agents.create({
+    const enabled = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-model-selection-enabled'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -422,13 +422,13 @@ describe('the shipped Web composition', () => {
     const adapter = new MinimalCompactionAdapter()
     const unregister = ctx.llm.registerAdapter(['preset-round-trip'], adapter)
     onTestFinished(unregister)
-    const direct = await ctx.agents.create({
+    const direct = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-direct-${target}-${randomUUID()}`),
       agentOptions: { provider: 'preset-round-trip', model: 'preset-round-trip' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, target).then(() => undefined),
     })
     onTestFinished(() => direct.dispose())
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-round-trip-${target}-${randomUUID()}`),
       agentOptions: { provider: 'preset-round-trip', model: 'preset-round-trip' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, target).then(() => undefined),
@@ -462,7 +462,7 @@ describe('the shipped Web composition', () => {
   })
 
   it('composes the exact RL prompt and persistent shell from `minimal`', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-minimal'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
     })
@@ -496,7 +496,7 @@ describe('the shipped Web composition', () => {
     const adapter = new MinimalImageAdapter()
     const unregister = ctx.llm.registerAdapter(['minimal-image-test'], adapter)
     onTestFinished(unregister)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-minimal-image'), meta: { cwd },
       agentOptions: { provider: 'minimal-image-test', model: 'minimal-image-test' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
@@ -524,7 +524,7 @@ describe('the shipped Web composition', () => {
     const adapter = new MinimalCompactionAdapter()
     const unregister = ctx.llm.registerAdapter(['minimal-compaction-test'], adapter)
     onTestFinished(unregister)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-minimal-compaction'),
       agentOptions: { provider: 'minimal-compaction-test', model: 'minimal-compaction-test' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
@@ -558,7 +558,7 @@ describe('the shipped Web composition', () => {
     const adapter = new MinimalCompactionAdapter()
     const unregister = ctx.llm.registerAdapter(['minimal-pressure-test'], adapter)
     onTestFinished(unregister)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-minimal-pressure'),
       agentOptions: { provider: 'minimal-pressure-test', model: 'minimal-pressure-test' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
@@ -583,11 +583,11 @@ describe('the shipped Web composition', () => {
   })
 
   it('keeps two differently composed sessions independent', async () => {
-    const full = await ctx.agents.create({
+    const full = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-both-full'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
-    const minimal = await ctx.agents.create({
+    const minimal = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-both-minimal'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
     })
@@ -611,7 +611,7 @@ describe('the shipped Web composition', () => {
     const model = `recommendations-${preset}`
     const unregister = ctx.llm.registerAdapter([model], new MinimalCompactionAdapter())
     try {
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`${model}-${randomUUID()}`), agentOptions: { provider: model, model },
         setup: owner => ctx.agentPresets.mount(owner, preset === 'standard' ? 'cordis' : 'standard').then(() => undefined),
       })
@@ -638,7 +638,7 @@ describe('the shipped Web composition', () => {
   })
 
   it('composes the cordis agent with its own toolset', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-cordis'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'cordis').then(() => undefined),
     })
@@ -692,7 +692,7 @@ describe('the shipped Web composition', () => {
       }
 
       // Creator adds its DSH customization intent to the shared coding persona.
-      const standard = await ctx.agents.create({
+      const standard = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('preset-cordis-standard-persona'),
         setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
       })
@@ -708,7 +708,7 @@ describe('the shipped Web composition', () => {
           ? { ...section, text: `${section.text} You help the user customize DeepSeek Harness itself.` }
           : section))
         const definition = composeEntries([webPatches('Creator persona')])
-          .find(row => row.id === 'preset-cordis')!.config as import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition
+          .find(row => row.id === 'preset-cordis')!.config as import('@deepersonal/agent-preset-registry').PresetDefinition
         const unregister = await ctx.agentPresets.register({
           ...definition, id: 'cordis-coding-only',
           plugins: definition.plugins.map(row => row.id === 'persona'
@@ -716,7 +716,7 @@ describe('the shipped Web composition', () => {
             : row),
         })
         try {
-          const codingOnly = await ctx.agents.create({
+          const codingOnly = await ctx.deepersonal-agents.create({
             sessionId: brandString<SessionId>('preset-cordis-coding-only'),
             setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'cordis-coding-only').then(() => undefined),
           })
@@ -734,11 +734,11 @@ describe('the shipped Web composition', () => {
   })
 
   it('presents `ptc` as PTC mode without disturbing a native session beside it', async () => {
-    const coded = await ctx.agents.create({
+    const coded = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-ptc'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'ptc').then(() => undefined),
     })
-    const native = await ctx.agents.create({
+    const native = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-ptc-native'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -770,7 +770,7 @@ describe('the shipped Web composition', () => {
   })
 
   it('keeps the self-referential toolset out of every other preset', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-no-cordis'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -790,8 +790,8 @@ describe('the shipped Web composition', () => {
 
   it('merges the global skill layer into a preset agent\'s catalog, keeping local discovery preset-side', async () => {
     const proj = await mkdtemp(join(tmpdir(), 'dsh-preset-skill-proj-'))
-    await mkdir(join(proj, '.dsh', 'skills', 'project-proof'), { recursive: true })
-    await writeFile(join(proj, '.dsh', 'skills', 'project-proof', 'SKILL.md'), [
+    await mkdir(join(proj, '.deepersonal', 'skills', 'project-proof'), { recursive: true })
+    await writeFile(join(proj, '.deepersonal', 'skills', 'project-proof', 'SKILL.md'), [
       '---',
       'name: project-proof',
       'description: Proves the preset layer discovers project skills beside global ones.',
@@ -801,7 +801,7 @@ describe('the shipped Web composition', () => {
       '',
     ].join('\n'))
 
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       // Unique per run: the composition persists into the ambient DSH home,
       // and a fixed id would collide with a log an earlier run left there.
       sessionId: brandString<SessionId>(`preset-skills-standard-${randomUUID()}`),
@@ -836,7 +836,7 @@ describe('the shipped Web composition', () => {
   })
 
   it('shows a minimal agent the global layer but no loader tool', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-skills-minimal-${randomUUID()}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
     })
@@ -858,7 +858,7 @@ describe('the shipped Web composition', () => {
     // ended — so `PresetTree` refuses to write at all.
     const before = await Promise.all(WEB_PATCHES.map(file => readFile(file, 'utf8')))
 
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-readonly'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
@@ -883,7 +883,7 @@ describe('preset-selected delegation through the Web Loader', () => {
       try {
         const adapter = new MinimalCompactionAdapter()
         configured.llm.registerAdapter(['preset-switch'], adapter)
-        const { agent } = await configured.agents.create({
+        const { agent } = await configured.deepersonal-agents.create({
           sessionId: brandString<SessionId>(`configured-switch-${randomUUID()}`),
           agentOptions: { provider: 'preset-switch', model: 'preset-switch' },
           setup: owner => configured.agentPresets.mount(owner, 'delegate-a').then(() => undefined),
@@ -919,12 +919,12 @@ describe.each(['web', 'desktop'] as const)('%s native subagent bundles', (surfac
     const root = await mkdtemp(join(tmpdir(), `dsh-${surface}-native-bundles-`))
     onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
     return await bootWeb(root, extra, installed.map(packageDir), [
-      '@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', ...installed.map(product => `@deepseek-ai/dsh-subagent-${product}`),
+      '@deepersonal/base', '@deepersonal/web-app', ...installed.map(product => `@deepersonal/subagent-${product}`),
     ], surface)
   }
 
   async function presetTools(productCtx: Context, preset: string): Promise<string[]> {
-    const handle = await productCtx.agents.create({
+    const handle = await productCtx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`native-${surface}-${preset}-${randomUUID()}`),
       setup: owner => productCtx.agentPresets.mount(owner, preset).then(() => undefined),
     })
@@ -944,7 +944,7 @@ describe.each(['web', 'desktop'] as const)('%s native subagent bundles', (surfac
         for (const preset of ['standard', 'cordis', 'ptc', 'minimal']) {
           expect(await presetTools(productCtx, preset)).toEqual(expected)
         }
-        const handle = await productCtx.agents.create({
+        const handle = await productCtx.deepersonal-agents.create({
           sessionId: brandString<SessionId>(`native-${surface}-params-${randomUUID()}`),
           setup: owner => productCtx.agentPresets.mount(owner, 'standard').then(() => undefined),
         })
@@ -961,7 +961,7 @@ describe.each(['web', 'desktop'] as const)('%s native subagent bundles', (surfac
     }, 120_000)
 
   it('keeps provider identities and applies later Host row overrides', async () => {
-    const providerConfig = { model: 'adoption-model', env: { DSH_NATIVE_ADOPTION: 'preserved' } }
+    const providerConfig = { model: 'adoption-model', env: { DEEPERSONAL_NATIVE_ADOPTION: 'preserved' } }
     const productCtx = await bootSelected(products, [
       ...products.map(product => ({ id: `subagent-${product}`, config: providerConfig })),
       { id: 'tool-subagent-codex', disabled: true },
@@ -984,17 +984,17 @@ describe.each(['web', 'desktop'] as const)('%s native subagent bundles', (surfac
 describe('the standard preset documentation skill', () => {
   it.for([false, true])('loads the packaged skill without adding tools (badge skill: %s)', async (withBadge: boolean) => {
     const root = await mkdtemp(join(tmpdir(), 'dsh-standard-doc-'))
-    vi.stubEnv('DSH_HOME', join(root, 'home'))
-    vi.stubEnv('DSH_AGENTS_HOME', join(root, 'agents-home'))
-    vi.stubEnv('DSH_BUNDLED_SKILL_DIR', join(root, 'bundled-skills'))
+    vi.stubEnv('DEEPERSONAL_HOME', join(root, 'home'))
+    vi.stubEnv('DEEPERSONAL_AGENTS_HOME', join(root, 'agents-home'))
+    vi.stubEnv('DEEPERSONAL_BUNDLED_SKILL_DIR', join(root, 'bundled-skills'))
     let docCtx: Context | undefined
     try {
       const standard = composeEntries([webPatches('standard documentation')])
-        .find(row => row.id === 'preset-standard')!.config as import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition
+        .find(row => row.id === 'preset-standard')!.config as import('@deepersonal/agent-preset-registry').PresetDefinition
       docCtx = await bootWeb(root, [
         { id: 'skill-badge', disabled: !withBadge },
         { insert: [{
-          id: 'preset-standard-without-doc', name: '@deepseek-ai/dsh-agent-preset',
+          id: 'preset-standard-without-doc', name: '@deepersonal/agent-preset',
           config: {
             ...standard, id: 'standard-without-doc',
             plugins: standard.plugins.map(row => row.id === 'skill-filesystem'
@@ -1006,12 +1006,12 @@ describe('the standard preset documentation skill', () => {
       const testCtx = docCtx
       const adapter = new MinimalCompactionAdapter()
       testCtx.llm.registerAdapter(['standard-doc-test'], adapter)
-      const baseline = await testCtx.agents.create({
+      const baseline = await testCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('standard-doc-baseline'), meta: { cwd: root },
         agentOptions: { provider: 'standard-doc-test', model: 'standard-doc-test' },
         setup: agentCtx => testCtx.agentPresets.mount(agentCtx, 'standard-without-doc').then(() => undefined),
       })
-      const standardAgent = await testCtx.agents.create({
+      const standardAgent = await testCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('standard-doc-current'), meta: { cwd: root },
         agentOptions: { provider: 'standard-doc-test', model: 'standard-doc-test' },
         setup: agentCtx => testCtx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
@@ -1023,12 +1023,12 @@ describe('the standard preset documentation skill', () => {
       const definition = await testCtx.skills.get('dsh-doc', { cwd: root, scope: standardAgent.agent })
       expect(definition?.path).toBe(await realpath(join(REPO_ROOT, 'packages/preset/agent-preset/skills/dsh-doc/SKILL.md')))
       if (definition === undefined) throw new Error('standard has no packaged dsh-doc skill')
-      const creator = await testCtx.agents.create({
+      const creator = await testCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('standard-doc-creator'), meta: { cwd: root },
         setup: agentCtx => testCtx.agentPresets.mount(agentCtx, 'cordis').then(() => undefined),
       })
       expect((await testCtx.skills.get('dsh-doc', { cwd: root, scope: creator.agent }))?.path).toBe(definition.path)
-      const ptc = await testCtx.agents.create({
+      const ptc = await testCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('standard-doc-ptc'), meta: { cwd: root },
         setup: agentCtx => testCtx.agentPresets.mount(agentCtx, 'ptc').then(() => undefined),
       })
@@ -1094,9 +1094,9 @@ describe('the standard preset documentation skill', () => {
     const workspace = join(root, 'workspace')
     const projectAgents = join(root, 'project-agents')
     const projectDsh = join(root, 'project-dsh')
-    vi.stubEnv('DSH_HOME', home)
-    vi.stubEnv('DSH_AGENTS_HOME', agentsHome)
-    vi.stubEnv('DSH_BUNDLED_SKILL_DIR', join(root, 'bundled-skills'))
+    vi.stubEnv('DEEPERSONAL_HOME', home)
+    vi.stubEnv('DEEPERSONAL_AGENTS_HOME', agentsHome)
+    vi.stubEnv('DEEPERSONAL_BUNDLED_SKILL_DIR', join(root, 'bundled-skills'))
     let priorityCtx: Context | undefined
     try {
       await mkdir(workspace)
@@ -1104,9 +1104,9 @@ describe('the standard preset documentation skill', () => {
       for (const [directory, description] of [
         [join(home, 'skills'), 'User DSH skill'],
         [join(agentsHome, 'skills'), 'User agents skill'],
-        [join(projectAgents, '.agents/skills'), 'Project agents skill'],
-        [join(projectDsh, '.agents/skills'), 'Lower priority project skill'],
-        [join(projectDsh, '.dsh/skills'), 'Project DSH skill'],
+        [join(projectAgents, '.deepersonal-agents/skills'), 'Project agents skill'],
+        [join(projectDsh, '.deepersonal-agents/skills'), 'Lower priority project skill'],
+        [join(projectDsh, '.deepersonal/skills'), 'Project DSH skill'],
       ] as const) {
         const skill = join(directory, 'dsh-doc')
         await mkdir(skill, { recursive: true })
@@ -1114,14 +1114,14 @@ describe('the standard preset documentation skill', () => {
       }
       priorityCtx = await bootWeb(root)
       const testCtx = priorityCtx
-      const handle = await testCtx.agents.create({
+      const handle = await testCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('standard-doc-priority'), meta: { cwd: workspace },
         setup: agentCtx => testCtx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
       })
       for (const [cwd, path] of [
         [workspace, join(REPO_ROOT, 'packages/preset/agent-preset/skills/dsh-doc/SKILL.md')],
-        [projectAgents, join(projectAgents, '.agents/skills/dsh-doc/SKILL.md')],
-        [projectDsh, join(projectDsh, '.dsh/skills/dsh-doc/SKILL.md')],
+        [projectAgents, join(projectAgents, '.deepersonal-agents/skills/dsh-doc/SKILL.md')],
+        [projectDsh, join(projectDsh, '.deepersonal/skills/dsh-doc/SKILL.md')],
       ] as const) {
         const skills = await testCtx.skills.list({ cwd, scope: handle.agent })
         expect(skills.filter(skill => skill.name === 'dsh-doc')).toHaveLength(1)
@@ -1144,21 +1144,21 @@ describe('a user preset declared from the shipped cordis rows', () => {
 
   it('mounts beside the shipped `cordis` preset and reads the shared Host inspect providers', async () => {
     // The Host inspect providers are one process-global set registered by the
-    // host composition (`@deepseek-ai/dsh-tool-cordis/host`); each preset's
+    // host composition (`@deepersonal/tool-cordis/host`); each preset's
     // `tool-cordis` row only registers the tools. Before that split the copy
     // failed to mount: its row re-registered provider "Service".
     const root = await mkdtemp(join(tmpdir(), 'dsh-copied-preset-'))
-    const cordis = composeEntries([webPatches('test')]).find(row => row.id === 'preset-cordis')!.config as import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition
+    const cordis = composeEntries([webPatches('test')]).find(row => row.id === 'preset-cordis')!.config as import('@deepersonal/agent-preset-registry').PresetDefinition
     const copyCtx = await bootWeb(root, [{ insert: [{
-      id: 'preset-cordis-copy', name: '@deepseek-ai/dsh-agent-preset',
+      id: 'preset-cordis-copy', name: '@deepersonal/agent-preset',
       config: { ...cordis, id: 'cordis-copy', name: 'Cordis copy' },
     }] }])
     try {
-      const shipped = await copyCtx.agents.create({
+      const shipped = await copyCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`preset-cordis-shipped-${randomUUID()}`),
         setup: agentCtx => copyCtx.agentPresets.mount(agentCtx, 'cordis').then(() => undefined),
       })
-      const copied = await copyCtx.agents.create({
+      const copied = await copyCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`preset-cordis-copy-${randomUUID()}`),
         setup: agentCtx => copyCtx.agentPresets.mount(agentCtx, 'cordis-copy').then(() => undefined),
       })
@@ -1215,7 +1215,7 @@ describe('a user preset declared from the shipped cordis rows', () => {
           expect(page.isError, resultText(page)).toBe(false)
           return (JSON.parse(resultText(page)) as ConfigPage).data
         }
-        const toolsRows = await listConfigs({ name: '@deepseek-ai/dsh-agent-loop' }, 'copied-preset-inspect-configs')
+        const toolsRows = await listConfigs({ name: '@deepersonal/agent-loop' }, 'copied-preset-inspect-configs')
         const toolsRow = toolsRows.entries[0]
         expect(toolsRow).toMatchObject({ patchId: 'agent-loop', status: 'schema' })
         expect(toolsRows).toMatchObject({ total: 1, nextOffset: null })
@@ -1250,7 +1250,7 @@ describe('a user preset declared from the shipped cordis rows', () => {
 
 describe('a switch survives the session', () => {
   it('records the choice so the log states what the agent runs', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-switch-logged'),
       meta: { agentPreset: 'standard' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
@@ -1274,14 +1274,14 @@ describe('a switch survives the session', () => {
 
 describe('a forked session', () => {
   it('inherits the composition its seeded history was produced under', async () => {
-    const parent = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-fork-parent'),
       meta: { agentPreset: 'minimal' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),
     })
     const projection = await ctx.sessionProjections.register(agentPresetProjectionDefinition)
     const inherited = projection.stateOf(parent.agent.session) ?? undefined
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-fork-child'),
       seed: [],
       inheritedEventCount: SessionLogOffset(0),
@@ -1307,13 +1307,13 @@ describe('a forked session', () => {
 
 describe('a delegated child', () => {
   it.each([false, true])('inherits preset tools with seeded=%s and refuses child scheduled tasks', async (seeded) => {
-    const parent = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-child-parent-${seeded}`),
       meta: { agentPreset: 'standard' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
     // Exactly what an in-process subagent driver's creation window does.
-    const child = await parent.agent.ctx.agents.create({
+    const child = await parent.agent.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`preset-child-${seeded}`),
       meta: childSessionMeta(parent.agent, 1, seeded),
       ...(seeded ? { seed: [], inheritedEventCount: SessionLogOffset(0) } : {}),
@@ -1351,13 +1351,13 @@ describe('a delegated child', () => {
   })
 
   it('follows a parent that switched preset while blank', async () => {
-    const parent = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-child-switch-parent'),
       meta: { agentPreset: 'standard' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
     })
     await ctx.agentPresets.recompose(parent.agent.ctx, 'minimal')
-    const child = await parent.agent.ctx.agents.create({
+    const child = await parent.agent.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-child-switch'),
       meta: childSessionMeta(parent.agent, 1, false),
       setup: (agentCtx) => {
@@ -1384,7 +1384,7 @@ describe('the default preset as a user setting', () => {
     try {
       expect(ctx.agentPresets.defaultId).toBe('minimal')
 
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('preset-user-default'),
         setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
       })
@@ -1431,7 +1431,7 @@ describe('a profile patch stored before Developer tools owned preset selection',
     expect(legacy.settings.describe().find(row => row.ns === SETTINGS_NAMESPACE)?.value)
       .toEqual({ selectedDefault: 'minimal' })
 
-    const handle = await legacy.agents.create({
+    const handle = await legacy.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-legacy-patch'),
       setup: agentCtx => legacy.agentPresets.mount(agentCtx).then(() => undefined),
     })
@@ -1445,7 +1445,7 @@ describe('a profile patch stored before Developer tools owned preset selection',
 
 describe('a session keeps the preset it was created with', () => {
   it('refuses to adopt a live session under a different preset', async () => {
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('preset-locked'),
       meta: { agentPreset: 'minimal' },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;

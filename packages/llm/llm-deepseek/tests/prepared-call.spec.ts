@@ -1,10 +1,10 @@
 /** Prepared calls retain their endpoint and credential generation. */
 import { afterEach, expect, it } from 'vitest'
-import type { AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
+import type { AnonymousUserId } from '@deepersonal/anonymous-user-id'
 import { DeepSeekAdapter } from '../src/index.ts'
-import { Config } from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { plainOptions, resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek-api-key/src/config.ts'
-import type { ResolvedDeepSeekOptions as DeepSeekConnectionOptions } from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import { Config } from '@deepersonal/llm-deepseek-api-key'
+import { plainOptions, resolveAdapterOptions } from '@deepersonal/llm-deepseek-api-key/src/config.ts'
+import type { ResolvedDeepSeekOptions as DeepSeekConnectionOptions } from '@deepersonal/llm-deepseek-api-key'
 import { assemble, chunks, MODEL, options, server } from './helpers.ts'
 
 const close: (() => Promise<void>)[] = []
@@ -35,7 +35,7 @@ it.each([false, true])('uses Messages, schema=%s', async (schema) => {
   expect(http.requests).toHaveLength(1)
   expect(http.requests[0]).toMatchObject({
     path: '/anthropic/v1/messages',
-    headers: { 'x-api-key': 'key-for-DEEPSEEK_API_KEY', 'anthropic-version': '2023-06-01' },
+    headers: { 'x-api-key': 'key-for-DEEPERSONAL_DEEPSEEK_API_KEY', 'anthropic-version': '2023-06-01' },
     body: { model: MODEL, messages: [{ role: 'user', content: [{ type: 'text', text: 'hello' }] }] },
   })
 })

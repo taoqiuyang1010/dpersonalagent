@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-client",
+  "name": "@deepersonal/sdk-client",
   "description": "TypeScript client SDK for driving a DeepSeek Harness runtime subprocess over stdio JSON-RPC: the DeepSeekHarness high-level turns API and the lower-level HarnessClient",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -29,20 +29,20 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh": "workspace:*"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/app": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/sdk-protocol": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-translator": "workspace:*"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/sdk-protocol": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/experimental-translator": "workspace:*"
   }
 }

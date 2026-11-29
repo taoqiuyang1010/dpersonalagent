@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.common;
+package com.deepersonal.deepersonal.server.common;
 
 /**
  * Stable error payload returned by server APIs.

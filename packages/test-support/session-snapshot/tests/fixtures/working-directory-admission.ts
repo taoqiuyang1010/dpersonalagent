@@ -1,8 +1,8 @@
 /** Loader fixture selecting a directory after initial prompt assembly. */
 import assert from 'node:assert/strict'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/agent'
+import type {} from '@deepersonal/working-directory'
 
 /** Loader identity for the admission timing scene. */
 export const name = 'working-directory-admission'
@@ -22,7 +22,7 @@ export function apply(ctx: Context): void {
   ctx.on('llm/stream', (request, next) => {
     if (!first) return next()
     first = false
-    const agent = request.sessionId === undefined ? undefined : ctx.agents.get(request.sessionId)
+    const agent = request.sessionId === undefined ? undefined : ctx.deepersonal-agents.get(request.sessionId)
     assert(agent !== undefined, 'admission request has no live Agent')
     const current = `Current working directory: ${JSON.stringify(ctx.workingDirectory.get(agent.session))}.`
     const old = `Current working directory: ${JSON.stringify(agent.session.header.cwd)}.`

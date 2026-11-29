@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-executor-ptc",
+  "name": "@deepersonal/tool-executor-ptc",
   "description": "PTC program execution, tool bindings, and generated SDK prompts",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -47,39 +47,39 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/ptc-runtime": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*",
+    "@deepersonal/scope": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/user-approval": "workspace:*",
+    "@deepersonal/working-directory": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-executor-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/ptc-runtime": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*",
+    "@deepersonal/scope": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/tool-executor-native": "workspace:*",
+    "@deepersonal/tool-testkit": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/user-approval": "workspace:*",
+    "@deepersonal/working-directory": "workspace:*"
   }
 }

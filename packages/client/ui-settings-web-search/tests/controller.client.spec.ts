@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError, stubConfigForm, type StubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
+import type { SettingsPathOpView } from '@deepersonal/api-remotes/client'
+import { RemoteError, stubConfigForm, type StubConfigForm } from '@deepersonal/client-test-runtime'
 import {
   WebSearchCardController,
   type WebApiSettings, type WebLegacySettings, type WebProviderSelection,
@@ -44,7 +44,7 @@ type ProviderList = { search: ProviderEntry[]; fetch: ProviderEntry[] }
 type ProviderResponse = { ok: true; value: ProviderList } | { ok: false; error: RemoteError }
 
 /** The legacy key's default reference. */
-const LEGACY_KEY = 'DEEPSEEK_API_KEY'
+const LEGACY_KEY = 'DEEPERSONAL_DEEPSEEK_API_KEY'
 
 function remoteApi(configured: boolean | Record<string, boolean>) {
   const answer = (ref: string) => typeof configured === 'boolean' ? configured : configured[ref] ?? false

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-mcp-manager",
+  "name": "@deepersonal/mcp-manager",
   "description": "MCP server manager: a settings-driven fleet of mcp-client instances with runtime status, restart, and probe",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -50,35 +50,35 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*"
+    "@deepersonal/mcp-client": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/typert-protocol": "workspace:*",
+    "@deepersonal/credentials": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepersonal/timeout": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.2.0",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-mcp-client": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-config-editor": "workspace:*",
-    "@deepseek-ai/dsh-hmr": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@deepersonal/credentials": "workspace:*",
+    "@deepersonal/mcp-client": "workspace:*",
+    "@deepersonal/settings": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/tool-testkit": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/config-editor": "workspace:*",
+    "@deepersonal/hmr": "workspace:*",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/cordis-plugin-timer": "workspace:~",
+    "@deepersonal/typert-protocol": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*"
   }
 }

@@ -1,10 +1,10 @@
-package com.deepersonal.dsh.server.model.api;
+package com.deepersonal.deepersonal.server.model.api;
 
-import com.deepersonal.dsh.server.model.application.ModelAdminService;
-import com.deepersonal.dsh.server.model.domain.AccessRuleSummary;
-import com.deepersonal.dsh.server.model.domain.ConnectionTestResult;
-import com.deepersonal.dsh.server.model.domain.ModelSummary;
-import com.deepersonal.dsh.server.model.domain.ProviderSummary;
+import com.deepersonal.deepersonal.server.model.application.ModelAdminService;
+import com.deepersonal.deepersonal.server.model.domain.AccessRuleSummary;
+import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
+import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
+import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminModelController {
 
   private final ModelAdminService modelAdminService;
-  private final com.deepersonal.dsh.server.model.application.ModelAccessService accessService;
+  private final com.deepersonal.deepersonal.server.model.application.ModelAccessService accessService;
 
   /**
    * Creates the controller.
@@ -38,7 +38,7 @@ public class AdminModelController {
    */
   public AdminModelController(
       ModelAdminService modelAdminService,
-      com.deepersonal.dsh.server.model.application.ModelAccessService accessService) {
+      com.deepersonal.deepersonal.server.model.application.ModelAccessService accessService) {
     this.modelAdminService = modelAdminService;
     this.accessService = accessService;
   }

@@ -1,33 +1,33 @@
 import type { CompactionRowInjected } from '../src/client/chat/CompactionItem.tsx'
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
+import { syncedConfig } from '@deepersonal/client-test-runtime'
 import type { AssistantNodeInjected } from '../src/client/chat/AssistantNodeView.tsx'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { MessageId } from '@deepersonal/llm/types'
+import { apply as applyMenus, inject as injectMenus } from '@deepersonal/client-ui-context-menu/client'
 // @vitest-environment jsdom
 /** Chat inject factories exercised over independently mounted Conversation and Chat plugins. */
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@deepersonal/client-store'
 import { describe, expect, it, vi } from 'vitest'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ISession, SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
+import type { AttachmentId } from '@deepersonal/attachment/types'
+import { brandString } from '@deepersonal/brand'
+import type { ISession, SessionReference } from '@deepersonal/api-session-controller/client'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
 import {
   SlotTestRuntime, stubConfigForm, usePinnedBrowserLanguages,
-} from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionBehaviorOverrides } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ClientRemote } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+} from '@deepersonal/client-test-runtime'
+import type { SessionBehaviorOverrides } from '@deepersonal/client-test-runtime'
+import type { ClientRemote } from '@deepersonal/api-remotes/client'
+import type { ConnectionHandle } from '@deepersonal/client-connection/client'
 import {
   apply as applyConversation, inject as injectConversation,
   type GroupKey,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@deepersonal/client-ui-conversation/client'
 import {
   apply as applyChat, inject as injectChat, type ChatFlowDataInjected, type ChatViewInjected,
-} from '@deepseek-ai/dsh-client-ui-chat/client'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller/types'
-import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+} from '@deepersonal/client-ui-chat/client'
+import { RemoteError } from '@deepersonal/typert-protocol'
+import type { SessionWireEvent } from '@deepersonal/api-session-controller/types'
+import { SessionSeq, type SessionId } from '@deepersonal/session/types'
+import type { WorkspaceId } from '@deepersonal/workspace/types'
 import { createChatStore } from '../src/client/stores.ts'
 import { CHAT_SETTINGS_NAMESPACE, type ChatSettings } from '../src/chat-settings.ts'
 import type { LinkOpeningRowInjected } from '../src/client/settings/LinkOpeningRow.tsx'
@@ -340,25 +340,25 @@ describe('Chat inject API', () => {
     const b = await bench()
     const { injected } = b.chatViewApi(b.rootReference)
     vi.spyOn(b.runtime.ctx.contextMenus, 'open')
-    await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/proj/.agents/worktrees/w')
+    await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/proj/.deepersonal-agents/worktrees/w')
     // The address carries the path joined to the directory the Session works in at the click.
     await injected.openFile('src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
-    expect(injected.resolveFilePath('src/a.ts')).toBe('/proj/.agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.deepersonal-agents/worktrees/w/src/a.ts')
+    expect(injected.resolveFilePath('src/a.ts')).toBe('/proj/.deepersonal-agents/worktrees/w/src/a.ts')
     await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', null)
     expect(injected.resolveFilePath('file.ts')).toBe('/proj/file.ts')
-    await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/proj/.agents/worktrees/w')
+    await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/proj/.deepersonal-agents/worktrees/w')
 
     // A leading `./` names the same file, so the Sidebar reuses its tab.
     await injected.openFile('./src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.deepersonal-agents/worktrees/w/src/a.ts')
 
     // An absolute path keeps naming its file, inside the Session's directory or outside it.
     await injected.openFile('/proj/src/a.ts')
     expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts')
     await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/elsewhere')
-    await injected.openFile('/proj/.agents/worktrees/w/src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
+    await injected.openFile('/proj/.deepersonal-agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.deepersonal-agents/worktrees/w/src/a.ts')
     // A relative path follows the directory the Session works in at the click.
     await injected.openFile('src/a.ts')
     expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//elsewhere/src/a.ts')

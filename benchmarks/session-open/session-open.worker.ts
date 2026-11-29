@@ -1,22 +1,22 @@
 /** Isolated worker for cold Session phase, first-history, and Agent-resume benchmarks. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 import { performance } from 'node:perf_hooks'
 import { scheduler } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@deepersonal/agent-preset-registry'
 import SessionStore, {
   interruptedTurnClosers,
   type SessionId,
   SessionLogOffset,
   SessionPreparation,
-} from '@deepseek-ai/dsh-session'
-import AgentRegistry, { type AgentHandle } from '@deepseek-ai/dsh-agent'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
+} from '@deepersonal/session'
+import AgentRegistry, { type AgentHandle } from '@deepersonal/agent'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SessionQueryEngine from '@deepersonal/session-query'
 import type {
   SessionEventSearchPage,
   SessionEventSearchRequest,
@@ -24,11 +24,11 @@ import type {
   SessionSearchHit,
   SessionSearchPage,
   SessionSearchRequest,
-} from '@deepseek-ai/dsh-session-query'
-import * as SessionStatsPlugin from '@deepseek-ai/dsh-session-stats'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import * as SessionTurnOutlinePlugin from '@deepseek-ai/dsh-session-turn-outline'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
+} from '@deepersonal/session-query'
+import * as SessionStatsPlugin from '@deepersonal/session-stats'
+import SessionTitleService from '@deepersonal/session-title'
+import * as SessionTurnOutlinePlugin from '@deepersonal/session-turn-outline'
+import TokenMeter from '@deepersonal/token-meter'
 // These Host-only adapters have no public Node export and are compiled into the benchmark worker.
 import { HistoryController } from '../../packages/api/session-controller/src/history/controller.ts'
 import { WebController } from '../../packages/api/session-controller/src/web/controller.ts'
@@ -280,7 +280,7 @@ class SessionBenchmarkHost {
   }
 
   private async measureAgentResume(): Promise<{ readonly events: number }> {
-    const handle = await this.ctx.agents.resume({
+    const handle = await this.ctx.deepersonal-agents.resume({
       resumeSessionId: brandString<SessionId>(SYNTHETIC_SESSION_ID),
       agentOptions: { provider: 'bench', model: 'bench' },
     })
@@ -291,7 +291,7 @@ class SessionBenchmarkHost {
 }
 
 assertBuiltBenchmarkRuntime(import.meta.url, {
-  '@deepseek-ai/dsh-session-persistence-jsonl': import.meta.resolve('@deepseek-ai/dsh-session-persistence-jsonl'),
+  '@deepersonal/session-persistence-jsonl': import.meta.resolve('@deepersonal/session-persistence-jsonl'),
 })
 
 const [root, scenarioValue] = process.argv.slice(2)

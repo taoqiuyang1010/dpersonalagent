@@ -1,18 +1,18 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { Context } from '@deepseek-ai/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import LlmRuntime, { createUserMessage, markAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import SessionStore, { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import LlmRuntime, { createUserMessage, markAgentLoopRequest } from '@deepersonal/llm'
+import { deepFreeze } from '@deepersonal/util-values'
+import SessionStore, { type SessionId, SessionSeq } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { brandString } from '@deepersonal/brand'
+import type { SessionTitleProviderId } from '@deepersonal/session-title/types'
 import SessionTitleService, {
   type SessionTitleProvider,
   type SessionTitleProviderRequest,
   type SessionTitleProviderResult,
   type SessionTitleSnapshot,
-} from '@deepseek-ai/dsh-session-title'
+} from '@deepersonal/session-title'
 
 const CONFIG = {
   fallbackMaxWords: 5,

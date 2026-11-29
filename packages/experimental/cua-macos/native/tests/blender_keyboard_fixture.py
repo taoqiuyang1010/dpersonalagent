@@ -67,7 +67,7 @@ def selection_state(text):
 
 
 class WM_OT_dsh_cua_observe(bpy.types.Operator):
-    bl_idname = "wm.dsh_cua_observe"
+    bl_idname = "wm.deepersonal_cua_observe"
     bl_label = "Observe owned CUA keyboard fixture"
 
     def invoke(self, context, _event):
@@ -139,7 +139,7 @@ def initialize():
     bpy.utils.register_class(WM_OT_dsh_cua_observe)
     region = next(region for region in TARGET_AREA.regions if region.type == "WINDOW")
     with bpy.context.temp_override(window=TARGET_WINDOW, area=TARGET_AREA, region=region):
-        result = bpy.ops.wm.dsh_cua_observe("INVOKE_DEFAULT")
+        result = bpy.ops.wm.deepersonal_cua_observe("INVOKE_DEFAULT")
     if "RUNNING_MODAL" not in result:
         raise RuntimeError("Blender event observer did not start: " + repr(result))
     bpy.app.timers.register(publish, first_interval=0.05)

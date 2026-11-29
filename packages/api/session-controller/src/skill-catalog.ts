@@ -1,15 +1,15 @@
 /** Session-addressed, cold-readable skill catalog Remote. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
-import { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import { isUserInvocable } from '@deepseek-ai/dsh-skill'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/agent-preset-registry/types'
+import { SessionQueryError } from '@deepersonal/session-query'
+import { isUserInvocable } from '@deepersonal/skill'
+import type {} from '@deepersonal/working-directory'
+import type { ScopeKey } from '@deepersonal/scope'
+import { Remote, RemoteError, TypertRemoteService } from '@deepersonal/typert-protocol'
 import type { SkillListRequest, SkillListValue } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     /** Host owner of the Session-addressed `skills` Remote namespace. */
     sessionSkillCatalog: SessionSkillCatalog
@@ -46,7 +46,7 @@ export class SessionSkillCatalog extends TypertRemoteService {
         ?? observation.header.cwd
         ?? this.ctx.workingDirectory.defaultDirectory
       agentPreset = observation.projections.values.agentPreset ?? undefined
-      const live = this.ctx.agents.get(sessionId)
+      const live = this.ctx.deepersonal-agents.get(sessionId)
       if (live !== undefined) cwd = await this.ctx.workingDirectory.ensure(live, signal)
     } catch (error: unknown) {
       if (error instanceof SessionQueryError
@@ -60,14 +60,14 @@ export class SessionSkillCatalog extends TypertRemoteService {
       )
     }
 
-    const live = this.ctx.agents.get(sessionId)
+    const live = this.ctx.deepersonal-agents.get(sessionId)
     const presets = this.ctx.get('agentPresets')
     const scoped = live === undefined ? undefined : presets?.serviceFor(live, 'skills')
     const skillRegistry = scoped ?? this.ctx.get('skills')
     if (skillRegistry === undefined) {
       throw new RemoteError(
         'gateway/internal',
-        'skill registry is absent: neither this session\'s agent preset nor the host composition mounts @deepseek-ai/dsh-skill',
+        'skill registry is absent: neither this session\'s agent preset nor the host composition mounts @deepersonal/skill',
         {},
       )
     }

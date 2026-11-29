@@ -28,13 +28,13 @@ def _resource_sidecars(executable: Path, native_targets: tuple[str, ...] = ("dar
     tag = executable.name.removeprefix("deepseek-harness-sdk-runtime-").removesuffix(".exe")
     native = tag.replace("win-", "win32-").replace("macos-", "darwin-")
     engine = native if native in native_targets else "wasm"
-    for required in ("@deepseek-ai/libreoffice-kit/package.json", f"@deepseek-ai/libreoffice-kit-{engine}/prebuilds.json"):
+    for required in ("@deepersonal/libreoffice-kit/package.json", f"@deepersonal/libreoffice-kit-{engine}/prebuilds.json"):
         path = office / "node_modules" / required
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{}")
-    adapter = office / "node_modules/@deepseek-ai/libreoffice-kit/package.json"
+    adapter = office / "node_modules/@deepersonal/libreoffice-kit/package.json"
     adapter.write_text(json.dumps({"optionalDependencies": {
-        f"@deepseek-ai/libreoffice-kit-{target}": "0.0.1" for target in (*native_targets, "wasm")
+        f"@deepersonal/libreoffice-kit-{target}": "0.0.1" for target in (*native_targets, "wasm")
     }}), encoding="utf-8")
     resources = executable.with_name(tag)
     resources.mkdir(parents=True, exist_ok=True)
@@ -199,7 +199,7 @@ def test_runtime_requires_complete_resource_sidecars(
         runtime.bundled_runtime_path()
     office = _resource_sidecars(executable)
     assert runtime.bundled_runtime_path() == executable
-    (office / "node_modules/@deepseek-ai/libreoffice-kit-wasm/prebuilds.json").unlink()
+    (office / "node_modules/@deepersonal/libreoffice-kit-wasm/prebuilds.json").unlink()
     assert runtime.bundled_runtime_path() == executable
     shutil.rmtree(executable.with_name("linux-x64") / "primary-runtime")
     assert runtime.bundled_runtime_path() == executable
@@ -220,25 +220,25 @@ def test_node_mode_runs_the_deployed_dsh_cli(
 def test_python_dsh_command_requires_explicit_home(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.delenv("DSH_HOME", raising=False)
+    monkeypatch.delenv("DEEPERSONAL_HOME", raising=False)
 
     with pytest.raises(SystemExit) as excinfo:
         main()
 
     assert excinfo.value.code == 2
-    assert "explicit DSH_HOME" in capsys.readouterr().err
+    assert "explicit DEEPERSONAL_HOME" in capsys.readouterr().err
 
 
 def test_python_dsh_command_executes_the_bundled_cli(
     monkeypatch: pytest.MonkeyPatch
 ) -> None:
     called: dict[str, object] = {}
-    monkeypatch.setenv("DSH_HOME", "/explicit/home")
+    monkeypatch.setenv("DEEPERSONAL_HOME", "/explicit/home")
     monkeypatch.setattr(runtime, "resolve_bundled_launch_args", lambda: ("/runtime",))
     monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="linux", argv=["dsh", "plugin", "--profile", "sdk", "list"]))
 
     def execvpe(file: str, args: tuple[str, ...], env: dict[str, str]) -> None:
-        called.update(file=file, args=args, home=env.get("DSH_HOME"))
+        called.update(file=file, args=args, home=env.get("DEEPERSONAL_HOME"))
 
     monkeypatch.setattr(runtime.os, "execvpe", execvpe)
 
@@ -253,7 +253,7 @@ def test_python_dsh_command_executes_the_bundled_cli(
 
 @pytest.mark.parametrize("returncode", [0, 37, 513])
 def test_windows_console_waits_and_forwards_runtime_status(monkeypatch: pytest.MonkeyPatch, returncode: int) -> None:
-    monkeypatch.setenv("DSH_HOME", "/explicit/home")
+    monkeypatch.setenv("DEEPERSONAL_HOME", "/explicit/home")
     monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="win32", argv=["dsh", "plugin", "argument with spaces", "中文"]))
     monkeypatch.setattr(runtime, "resolve_bundled_launch_args", lambda: ("runtime.exe",))
     called = []
@@ -292,7 +292,7 @@ def test_windows_console_branch_preserves_real_child_io_and_completion(tmp_path:
         f"runtime.resolve_bundled_launch_args = lambda: ({sys.executable!r}, {str(child)!r}); runtime.main()"
     )
     result = subprocess.run([sys.executable, "-c", driver], capture_output=True, text=True, encoding="utf-8",
-                            env={**os.environ, "DSH_HOME": str(tmp_path), "PYTHONIOENCODING": "utf-8"}, timeout=15)
+                            env={**os.environ, "DEEPERSONAL_HOME": str(tmp_path), "PYTHONIOENCODING": "utf-8"}, timeout=15)
     assert result.returncode == returncode, result.stderr
     assert result.stdout == "stdout-中文\n"
     assert result.stderr == "stderr-中文\n"
@@ -318,9 +318,9 @@ def test_runtime_starts_independently_of_office_engine(
     monkeypatch.setattr(runtime, "bundled_package_dir", lambda: tmp_path)
     monkeypatch.setattr(runtime, "_current_platform_tag", lambda: target)
     assert runtime.bundled_runtime_path() == executable
-    engine = next(office.glob("node_modules/@deepseek-ai/libreoffice-kit-*/prebuilds.json"))
+    engine = next(office.glob("node_modules/@deepersonal/libreoffice-kit-*/prebuilds.json"))
     engine.unlink()
-    foreign = office / "node_modules/@deepseek-ai" / ("libreoffice-kit-darwin-arm64" if engine.parent.name == "libreoffice-kit-wasm" else "libreoffice-kit-wasm") / "prebuilds.json"
+    foreign = office / "node_modules/@deepersonal" / ("libreoffice-kit-darwin-arm64" if engine.parent.name == "libreoffice-kit-wasm" else "libreoffice-kit-wasm") / "prebuilds.json"
     foreign.parent.mkdir(parents=True, exist_ok=True)
     foreign.write_text("{}")
     assert runtime.bundled_runtime_path() == executable
@@ -339,9 +339,9 @@ def test_explicit_download_uses_runtime_without_a_harness_home(
     monkeypatch.setattr(runtime, "_current_platform_tag", lambda: "linux-x64")
     script = tmp_path / "download.py"
     destination = root / "linux-x64/primary-runtime" if resource == "primary" else root
-    script.write_text("import json,os,sys\n" + f"assert os.environ['DSH_RUNTIME_DOWNLOAD'] == {resource!r}\n"
+    script.write_text("import json,os,sys\n" + f"assert os.environ['DEEPERSONAL_RUNTIME_DOWNLOAD'] == {resource!r}\n"
                       + f"sys.stdout.buffer.write(json.dumps({str(destination)!r}, ensure_ascii=False).encode('utf-8'))\n", encoding="utf-8")
-    monkeypatch.delenv("DSH_HOME", raising=False)
+    monkeypatch.delenv("DEEPERSONAL_HOME", raising=False)
     monkeypatch.setattr(runtime, "resolve_bundled_launch_args", lambda: (sys.executable, str(script)))
     assert function() == destination
     script.write_text("import sys\nsys.stderr.buffer.write('下载失败'.encode('utf-8'))\nsys.exit(2)\n", encoding="utf-8")
@@ -383,13 +383,13 @@ def test_office_resolution_requires_explicit_download(tmp_path: Path, monkeypatc
     executable = tmp_path / "deepseek-harness-sdk-runtime-linux-x64"
     _resource_sidecars(executable)
     cache = tmp_path / "cache"
-    monkeypatch.setenv("DSH_RESOURCE_CACHE", str(cache))
-    monkeypatch.delenv("DSH_OFFICE_SIDECAR", raising=False)
+    monkeypatch.setenv("DEEPERSONAL_RESOURCE_CACHE", str(cache))
+    monkeypatch.delenv("DEEPERSONAL_OFFICE_SIDECAR", raising=False)
     with pytest.raises(FileNotFoundError, match=r"download_office\(\)"):
         office_launch_args(tmp_path / "linux-x64", "linux-x64")
     office = cache / ("a" * 64) / "office"
     node = office / "node/bin/node"
-    cli = office / "node_modules/@deepseek-ai/libreoffice-kit/lib/cli.js"
+    cli = office / "node_modules/@deepersonal/libreoffice-kit/lib/cli.js"
     for path in (node, cli):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
@@ -401,7 +401,7 @@ def test_office_resolution_requires_explicit_download(tmp_path: Path, monkeypatc
     (office / "complete").write_text("a" * 64, encoding="utf-8")
     assert office_launch_args(tmp_path / "linux-x64", "linux-x64") == (str(node), str(cli))
     (office / "complete").unlink()
-    monkeypatch.setenv("DSH_OFFICE_SIDECAR", str(office))
+    monkeypatch.setenv("DEEPERSONAL_OFFICE_SIDECAR", str(office))
     assert office_launch_args(tmp_path / "linux-x64", "linux-x64") == (str(node), str(cli))
 
 

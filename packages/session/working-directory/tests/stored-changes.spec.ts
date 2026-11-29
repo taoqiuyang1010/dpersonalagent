@@ -2,20 +2,20 @@
 import { mkdtemp, mkdir, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it } from 'vitest'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import LocalFileSystem from '@deepersonal/fs-local'
+import WorkingDirectory from '@deepersonal/working-directory'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import type { Session, SessionId } from '@deepersonal/session'
+import { renderContextSnapshot } from '@deepersonal/system-prompt'
+import { brandString } from '@deepersonal/brand'
 
 async function fixture() {
   const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-stored-changes-')))
   const project = join(scratch, 'repo')
   const inside = join(project, 'packages', 'foo')
-  const worktree = join(project, '.agents', 'worktrees', 'topic')
+  const worktree = join(project, '.deepersonal-agents', 'worktrees', 'topic')
   const outside = join(scratch, 'outside')
   for (const directory of [inside, worktree, outside, `${project}-sibling`]) await mkdir(directory, { recursive: true })
   const ctx = new Context()

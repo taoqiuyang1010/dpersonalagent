@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-sidebar",
+  "name": "@deepersonal/client-ui-sidebar",
   "description": "Sidebar plugin: session multi-level tree, search, grouping, state dots",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -29,13 +29,13 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-workspace-controller",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-shortcuts"
+        "@deepersonal/api-workspace-controller",
+        "@deepersonal/client-ui-renderer",
+        "@deepersonal/client-ui-layout",
+        "@deepersonal/client-ui-session",
+        "@deepersonal/client-ui-workspace",
+        "@deepersonal/client-locale",
+        "@deepersonal/client-shortcuts"
       ],
       "platform": "web"
     }
@@ -46,24 +46,24 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-workspace": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@deepersonal/api-workspace-controller": "workspace:*",
+    "@deepersonal/client-locale": "workspace:*",
+    "@deepersonal/client-store": "workspace:*",
+    "@deepersonal/client-test-runtime": "workspace:*",
+    "@deepersonal/client-ui-layout": "workspace:*",
+    "@deepersonal/client-ui-primitives": "workspace:*",
+    "@deepersonal/client-ui-renderer": "workspace:*",
+    "@deepersonal/client-ui-slots": "workspace:*",
+    "@deepersonal/client-ui-session": "workspace:*",
+    "@deepersonal/client-ui-workspace": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
     "react": "^18.2.0",
     "clsx": "^2.0.0",
-    "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*"
+    "@deepersonal/client-shortcuts": "workspace:*",
+    "@deepersonal/client-product-analytics": "workspace:*"
   },
   "files": [
     "locale/*.json",

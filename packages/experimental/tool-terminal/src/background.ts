@@ -2,11 +2,11 @@
  * Generic-job adaptation for background terminal sends: the registry pull
  * source over the backend's consuming send reader.
  *
- * @module @deepseek-ai/dsh-tool-terminal/background
+ * @module @deepersonal/tool-terminal/background
  */
 
-import type { JobOutputSource } from '@deepseek-ai/dsh-jobs'
-import type { TerminalSendOperation } from '@deepseek-ai/dsh-terminal'
+import type { JobOutputSource } from '@deepersonal/jobs'
+import type { TerminalSendOperation } from '@deepersonal/terminal'
 import { renderSendRead } from './render.ts'
 
 /**

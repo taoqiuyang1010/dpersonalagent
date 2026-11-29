@@ -1,9 +1,9 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, EMPTY_RESPONSE_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import type { Fiber } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, EMPTY_RESPONSE_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@deepersonal/llm'
 import type {
   AlwaysRetryPolicyConfig,
   BackoffConfig,
@@ -12,17 +12,17 @@ import type {
   ResolvedRetryPolicy,
   RetryPolicyConfig,
   StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import type { LlmRetryEventData } from '@deepseek-ai/dsh-llm-retry/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, RequestErrorAction } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+} from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { SessionEvent, SessionEventMap } from '@deepersonal/session'
+import type { LlmRetryEventData } from '@deepersonal/llm-retry/types'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent, RequestErrorAction } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
 import type { Config as retryConfig, RetryInternals as retryRetryInternals } from '../src/index.ts'
 import * as retry from '../src/index.ts'
 

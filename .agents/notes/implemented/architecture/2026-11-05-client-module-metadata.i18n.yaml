@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-05-client-module-metadata.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-client-module-metadata.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-11-05-client-module-metadata.md
 /agent-note-client-metadata-and-renderer-owned-stylesheet-installation:
   en: 4f12a147e4cbe9a6
   zh: 8021e4c1c8fd2d4b

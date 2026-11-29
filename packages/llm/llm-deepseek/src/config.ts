@@ -1,13 +1,13 @@
 /** Plugin configuration and complete request-local resolution for DeepSeek. */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@deepersonal/cordis'
 
-import z from '@deepseek-ai/schemastery'
-import { isVolatile } from '@deepseek-ai/cosmokit'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
-import { resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
-import type { ModelModality, RetryPolicyConfig } from '@deepseek-ai/dsh-llm'
-import type { LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@deepersonal/schemastery'
+import { isVolatile } from '@deepersonal/cosmokit'
+import { deepEqualJson } from '@deepersonal/util-values'
+import { resolveRetryPolicy, RetryPolicySchema } from '@deepersonal/llm'
+import type { ModelModality, RetryPolicyConfig } from '@deepersonal/llm'
+import type { LaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
+import { MAX_TIMER_DELAY_MS } from '@deepersonal/timeout'
 import type { DeepSeekCatalogModel, DeepSeekConnectionOptions } from './types.ts'
 import { DEFAULT_MODELS } from './models.ts'
 import { MAX_IMAGE_BYTES, MAX_FILE_UPLOAD_CONCURRENCY, MAX_FILE_UPLOAD_RETRIES, DEFAULT_FILE_UPLOAD_RETRY_DELAY_MS, DEFAULT_STREAM_IDLE_TIMEOUT_MS, DEFAULT_CONTEXT_WINDOW, DEFAULT_MAX_TOKENS, DEFAULT_MAX_INLINE_REQUEST_IMAGE_BYTES, DEFAULT_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_INLINE_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_IMAGE_OFFLOAD_COUNT_QUANTUM, DEFAULT_FILE_EXPIRY_SECONDS, DEFAULT_FILE_REFRESH_MARGIN_SECONDS, DEFAULT_FILE_QUOTA_CLEANUP_BATCH, DEFAULT_FILES_API_TIMEOUT_MS } from './defaults.ts'
@@ -17,7 +17,7 @@ const MODEL_MODALITIES = ['text', 'image'] as const satisfies readonly ModelModa
 
 /** Shared Messages request configuration, without provider credential selection. */
 export interface Config {
-  /** Endpoint base; falls back to $DEEPSEEK_BASE_URL from a trusted environment layer, then the public API. */
+  /** Endpoint base; falls back to $DEEPERSONAL_DEEPSEEK_BASE_URL from a trusted environment layer, then the public API. */
   baseURL: Volatile<string | undefined>
   /** Deployment thinking policy; `disabled` limits every conversation request to `off`. */
   thinking: Volatile<'enabled' | 'disabled' | undefined>
@@ -121,11 +121,11 @@ export const deepSeekConfigFields = {
 
 export const Config = z.object(deepSeekConfigFields)
 
-/** Public API default; the internal endpoint comes from $DEEPSEEK_BASE_URL. */
+/** Public API default; the internal endpoint comes from $DEEPERSONAL_DEEPSEEK_BASE_URL. */
 export const PUBLIC_BASE_URL = 'https://api.deepseek.com/anthropic'
 
 /** Environment variable naming this provider's endpoint, honored only from trusted layers. */
-const BASE_URL_ENV = 'DEEPSEEK_BASE_URL'
+const BASE_URL_ENV = 'DEEPERSONAL_DEEPSEEK_BASE_URL'
 
 /** Complete protocol settings captured for one request operation. */
 export type ResolvedDeepSeekOptions = DeepSeekConnectionOptions

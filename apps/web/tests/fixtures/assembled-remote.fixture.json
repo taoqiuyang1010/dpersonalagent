@@ -38,7 +38,7 @@
           "ns": "llm-deepseek",
           "schema": {},
           "value": {
-            "apiKeyEnv": "DEEPSEEK_API_KEY"
+            "apiKeyEnv": "DEEPERSONAL_DEEPSEEK_API_KEY"
           },
           "applies": "live",
           "secrets": [
@@ -57,7 +57,7 @@
   "credentialsDescribe": {
     "ok": true,
     "value": {
-      "DEEPSEEK_API_KEY": {
+      "DEEPERSONAL_DEEPSEEK_API_KEY": {
         "configured": true,
         "source": "file",
         "writable": true
@@ -199,7 +199,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-command-goal",
+        "definitionId": "@deepersonal/command-goal",
         "name": "goal",
         "description": "Set or view the goal for a long-running task",
         "input": {
@@ -208,7 +208,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-permission-presets",
+        "definitionId": "@deepersonal/permission-presets",
         "name": "permission",
         "description": "Switch the permission preset (sandbox mode + approval policy)",
         "input": {
@@ -216,7 +216,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-plan-mode",
+        "definitionId": "@deepersonal/plan-mode",
         "name": "plan",
         "description": "Enter or leave plan mode",
         "input": {

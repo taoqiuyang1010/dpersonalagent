@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-05-paid-native-flash-reasoning-translation.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-05-paid-native-flash-reasoning-translation.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-05-paid-native-flash-reasoning-translation.md
 /agent-note-paid-native-flash-translation-uses-independent-queries:
   en: 37a2416d68e5a73d
   zh: ae439aa6ec6a2feb

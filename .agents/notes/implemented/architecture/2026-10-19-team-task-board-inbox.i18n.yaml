@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-19-team-task-board-inbox.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-team-task-board-inbox.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-19-team-task-board-inbox.md
 /agent-note-team-task-boards-share-ordinary-subagent-waits:
   en: 7f19734715f5d50f
   zh: 95af09c9d855d1af

@@ -1,13 +1,13 @@
 /** Conditionally available task-board tools and guidance for Agent Teams. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
-import type { TeamTaskId, TeamTaskView } from '@deepseek-ai/dsh-agent-team'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { InferValue, ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import type { Agent } from '@deepersonal/agent'
+import { SubagentError } from '@deepersonal/subagent'
+import type { TeamTaskId, TeamTaskView } from '@deepersonal/agent-team'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepersonal/tools'
+import type { InferValue, ValueSchemaSpec } from '@deepersonal/tools'
+import { brandString } from '@deepersonal/brand'
 
 /** Cordis plugin name. */
 export const name = 'tool-agent-team'

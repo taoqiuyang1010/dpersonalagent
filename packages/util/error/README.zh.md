@@ -3,7 +3,7 @@ description: "无依赖的 HarnessError 基类，其稳定 code 让工具结果�
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-error
+# @deepersonal/error
 
 [English](README.md) | 中文
 
@@ -26,14 +26,14 @@ kind: "package-library"
 每个所属包或领域继承出一个 `HarnessError` 子类，并为每种失败指定稳定的 `UPPER_SNAKE_CASE` code：
 
 ```ts
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { HarnessError } from '@deepersonal/error'
 
 export class ArchiveError extends HarnessError {}
 
 throw new ArchiveError('archive entry is missing', 'ARCHIVE_ENTRY_NOT_FOUND')
 ```
 
-打包工具可能重命名类时，在子类构造函数中把 `this.name` 赋为字符串字面量，因为 `name` 会被持久化。可以从 `@deepseek-ai/dsh-error` 导入该类，也可以使用 `@deepseek-ai/dsh-llm` 的重新导出；两者是同一个类，因此 `instanceof` 判断结果一致。[错误类与 code 指南](../../../.agents/skills/dsh-error-handling/references/error-codes.md)规定了类的选择、命名与 code 约定。
+打包工具可能重命名类时，在子类构造函数中把 `this.name` 赋为字符串字面量，因为 `name` 会被持久化。可以从 `@deepersonal/error` 导入该类，也可以使用 `@deepersonal/llm` 的重新导出；两者是同一个类，因此 `instanceof` 判断结果一致。[错误类与 code 指南](../../../.deepersonal-agents/skills/dsh-error-handling/references/error-codes.md)规定了类的选择、命名与 code 约定。
 
 -----
 
@@ -51,7 +51,7 @@ throw new ArchiveError('archive entry is missing', 'ARCHIVE_ENTRY_NOT_FOUND')
 
 ### 为什么保持无依赖
 
-`dsh-llm` 依赖 `dsh-attachment`、`dsh-typert-protocol` 等更底层的包，定义在其中的基类无法被这些包继承，否则会形成依赖环。把该类放在没有依赖的包中，所有包都可以继承它；[决策记录](../../../.agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.zh.md)记录了这次迁移。
+`dsh-llm` 依赖 `dsh-attachment`、`dsh-typert-protocol` 等更底层的包，定义在其中的基类无法被这些包继承，否则会形成依赖环。把该类放在没有依赖的包中，所有包都可以继承它；[决策记录](../../../.deepersonal-agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.zh.md)记录了这次迁移。
 
 </details>
 
@@ -61,7 +61,7 @@ throw new ArchiveError('archive entry is missing', 'ARCHIVE_ENTRY_NOT_FOUND')
 ## 进一步探索
 
 - [工具子系统](../../../docs/subsystems/tools.zh.md) — 注册表如何根据抛出的 `HarnessError` 记录 `ToolErrorInfo`。
-- [错误处理规则](../../../.agents/skills/dsh-error-handling/SKILL.md) — 何时必须抛出 `HarnessError`。
+- [错误处理规则](../../../.deepersonal-agents/skills/dsh-error-handling/SKILL.md) — 何时必须抛出 `HarnessError`。
 
 -----
 

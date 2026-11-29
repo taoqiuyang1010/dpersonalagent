@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.app.local;
+package com.deepersonal.deepersonal.server.app.local;
 
-import com.deepersonal.dsh.server.identity.domain.UserAccount;
-import com.deepersonal.dsh.server.identity.domain.UserAccountRepository;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccount;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccountRepository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;

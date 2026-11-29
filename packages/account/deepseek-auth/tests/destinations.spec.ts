@@ -32,26 +32,26 @@ describe('absolute destinations', () => {
 })
 
 describe('the account deployment without a connected account route', () => {
-  it.each([[{}], [{ DEEPSEEK_BASE_URL: '' }]])('is the official API for environment %j', async (environment) => {
+  it.each([[{}], [{ DEEPERSONAL_DEEPSEEK_BASE_URL: '' }]])('is the official API for environment %j', async (environment) => {
     const ctx = await mount({ environment })
     expect(summary(ctx.deepseekAuth.candidates(request({ billing: 'account' })))).toEqual(['account https://api.deepseek.com/v1/tools/search'])
   })
 
-  it('is the origin DEEPSEEK_BASE_URL names', async () => {
-    const ctx = await mount({ environment: { DEEPSEEK_BASE_URL: 'https://gateway.deepseek.test/anthropic' } })
+  it('is the origin DEEPERSONAL_DEEPSEEK_BASE_URL names', async () => {
+    const ctx = await mount({ environment: { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://gateway.deepseek.test/anthropic' } })
     expect(summary(ctx.deepseekAuth.candidates(request({ billing: 'account' })))).toEqual(['account https://gateway.deepseek.test/v1/tools/search'])
   })
 
   it.each(['not a url', 'ftp://gateway.deepseek.test', 'https://user:secret@gateway.deepseek.test'])(
-    'is unresolved for DEEPSEEK_BASE_URL=%s, naming the deployment', async (value) => {
-      const ctx = await mount({ environment: { DEEPSEEK_BASE_URL: value } })
+    'is unresolved for DEEPERSONAL_DEEPSEEK_BASE_URL=%s, naming the deployment', async (value) => {
+      const ctx = await mount({ environment: { DEEPERSONAL_DEEPSEEK_BASE_URL: value } })
       const [entry] = ctx.deepseekAuth.candidates(request({ billing: 'account' }))
       expect(entry).toMatchObject({ kind: 'account', unresolved: 'deployment' })
       expect(entry).toHaveProperty('error', expect.any(Error))
     })
 
   it('does not move the API key, which stays at the official API', async () => {
-    const ctx = await mount({ environment: { DEEPSEEK_BASE_URL: 'https://gateway.deepseek.test/anthropic' } })
+    const ctx = await mount({ environment: { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://gateway.deepseek.test/anthropic' } })
     expect(summary(ctx.deepseekAuth.candidates(request({ billing: 'api-key' })))).toEqual(['api-key https://api.deepseek.com/v1/tools/search'])
   })
 })

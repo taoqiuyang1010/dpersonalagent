@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-10-session-developer-transition.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-developer-transition.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/architecture/2026-09-10-session-developer-transition.md
 /agent-note-session-developer-transition-rules:
   en: e5554b1d8a98818d
   zh: e1ed935f755924b6

@@ -3,7 +3,7 @@ description: "Frozen released-v1 Session reader and cardinality-changing migrati
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-format-v1-to-v2
+# @deepersonal/session-format-v1-to-v2
 
 English | [中文](README.zh.md)
 
@@ -78,7 +78,7 @@ The incremental edge retains one unsettled Assistant attempt, events whose outpu
 - [Released v0 to v1 edge](../session-format-v0-to-v1/README.md) — the source codec and frozen historical vocabulary reused here.
 - [Static catalog](../session-format-catalog/README.md) — build-owned codec and migration ordering.
 - [Session persistence subsystem](../../../docs/subsystems/persistence.md) — immutable generation selection and publication.
-- [Embedded Assistant stream decision](../../../.agents/notes/implemented/architecture/2026-09-01-v2-embedded-assistant-streams.md) — rationale, alternatives, and consequences.
+- [Embedded Assistant stream decision](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-01-v2-embedded-assistant-streams.md) — rationale, alternatives, and consequences.
 
 -----
 

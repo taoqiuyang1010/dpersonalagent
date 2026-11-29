@@ -7,12 +7,12 @@ import { readFileSync } from 'node:fs'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
+import { brandString } from '@deepersonal/brand'
 import {
   createAssistantMessage, createMessage, createUserMessage, type ToolCallId,
   type AssistantStreamRecord, type TokenUsage,
-} from '@deepseek-ai/dsh-llm'
+} from '@deepersonal/llm'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
@@ -52,7 +52,7 @@ function stream(firstTokenAt: number): AssistantStreamRecord[] {
 describe('Statistics view overlay', () => {
   it('mounts the experimental client plugin over the shipped Web surface', () => {
     expect(profileEntries(OVERLAY)).toEqual([{
-      insert: [{ id: 'ui-client-ui-stats', name: '@deepseek-ai/dsh-experimental-client-ui-stats' }],
+      insert: [{ id: 'ui-client-ui-stats', name: '@deepersonal/experimental-client-ui-stats' }],
     }])
   })
 })
@@ -74,7 +74,7 @@ describe('web e2e: Statistics view', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined) throw new Error('connected workspace did not create an Agent')
     agent.session.append('turn/start', { turn: 1 })
     agent.session.append('user/message', createUserMessage({

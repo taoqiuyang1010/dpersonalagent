@@ -8,7 +8,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-DSH requires Node.js 24.22.3 or a newer 24.x release, or Node.js 26.13.1 or newer (`engines.node` is `^24.22.3 || >=26.13.1`). These are the first releases whose bundled undici includes the November 2026 security fixes. The previous release supported Node.js 24.9 and newer, including every Node.js 26 release. This change affects npm installations, source checkouts, and the Python SDK's explicit `DSH_RUNTIME_MODE=node` development carrier. Packaged desktop applications and the Python SDK's bundled executable provide their own Node.js 24.22.3 runtime.
+DSH requires Node.js 24.22.3 or a newer 24.x release, or Node.js 26.13.1 or newer (`engines.node` is `^24.22.3 || >=26.13.1`). These are the first releases whose bundled undici includes the November 2026 security fixes. The previous release supported Node.js 24.9 and newer, including every Node.js 26 release. This change affects npm installations, source checkouts, and the Python SDK's explicit `DEEPERSONAL_RUNTIME_MODE=node` development carrier. Packaged desktop applications and the Python SDK's bundled executable provide their own Node.js 24.22.3 runtime.
 
 ## Migration
 

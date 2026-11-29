@@ -6,9 +6,9 @@ import { chromium, type Browser, type Page } from 'playwright'
 import { unzipSync, strFromU8 } from 'fflate'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { tmpdir, release } from 'node:os'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-tool-present/types'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
+import type { SessionEvent, SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/tool-present/types'
 import {
   acknowledgeReloadConnectionLoss, assertFinalWorkspaceSnapshot, captureExpandedTurnProcessAria,
   compareOrRefreshGolden, fixtureUserPrompts, launchWebScaffold, recordFixture,
@@ -99,7 +99,7 @@ fs.appendFileSync(${JSON.stringify(openLog)}, JSON.stringify({ path, action, con
     await input.fill(PROMPT)
     await input.press('Enter')
     sessionId = await settled
-    const workspace = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
+    const workspace = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
     if (workspace === undefined) throw new Error('present Session has no workspace')
     cwd = workspace
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)

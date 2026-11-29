@@ -1,11 +1,11 @@
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@deepseek-ai/dsh-experimental-forge'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { appendPluginRecord, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
+import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@deepersonal/experimental-forge'
+import { setSandboxMode } from '@deepersonal/sandbox-policy'
+import { appendPluginRecord, type SessionId } from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import WorktreeService from '@deepersonal/experimental-worktree'
 import ForgePanelController from '../src/index.ts'
 import type { Config, ForgeLocalDiff, ForgePanelState, ForgeSessionWorktree, ForgeWorktreeState } from '../src/index.ts'
 import { GitOutputTooLarge } from '../src/git.ts'
@@ -16,7 +16,7 @@ import {
   rejectionOf, repository, scratch, sendPrompt, shellTurn, snapshot, startStep, startTurn,
 } from './harness.ts'
 import type { Bench, BenchOptions, Follower } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -366,7 +366,7 @@ describe('forgePanel.follow', () => {
 
   it('drops an inspection for a directory the Session left and inspects the new one', async () => {
     const { repo } = await project()
-    const linked = join(repo, '.agents', 'worktrees', 'feat')
+    const linked = join(repo, '.deepersonal-agents', 'worktrees', 'feat')
     await git(repo, 'worktree', 'add', '-b', 'feat', linked)
     const opened = await open(repo)
     const gate: PromiseWithResolvers<void> = Promise.withResolvers()
@@ -1098,7 +1098,7 @@ describe('forgePanel worktree requests', () => {
     expect(opened.agent.wakes).toBe(1)
 
     const worktree: ForgeSessionWorktree = {
-      path: join(repo, '.agents', 'worktrees', 'dsh', '0a1b2c3d'), branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo,
+      path: join(repo, '.deepersonal-agents', 'worktrees', 'dsh', '0a1b2c3d'), branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo,
     }
     recordWorktree(opened.session, worktree)
     await expect(opened.ctx.forgePanel.restoreWorktree(opened.session, signal)).rejects.toMatchObject({ code: 'forgePanel/worktrees-unavailable' })
@@ -1292,7 +1292,7 @@ describe('forgePanel worktree creation while a message waits', () => {
     expect(moved.worktree).toEqual({ ...IN_WORKTREE, request: { from: null, name: null }, created })
     expect(moved.checkout).toEqual({ state: 'ready', checkout: { root: created?.path, branch, linked: true, commit: COMMIT } })
     expect(created).toEqual({
-      path: join(repo, '.agents', 'worktrees', ...branch.split('/')),
+      path: join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/')),
       branch: GENERATED_BRANCH,
       from: null,
       baseCommit: await git(repo, 'rev-parse', 'HEAD'),
@@ -2383,7 +2383,7 @@ describe('worktree recovery and unload', () => {
     const opened = await open(repo, {}, { worktrees: true })
     const created = await startInWorktree(opened)
     await rm(created.path, { recursive: true, force: true })
-    const occupied = join(repo, '.agents/worktrees/occupied')
+    const occupied = join(repo, '.deepersonal-agents/worktrees/occupied')
     await git(repo, 'worktree', 'add', '--force', occupied, created.branch)
     await expect(opened.ctx.forgePanel.restoreWorktree(opened.session, signal)).rejects.toMatchObject({ code: 'forgePanel/restore-failed' })
     await expect(access(created.path)).resolves.toBeUndefined()
@@ -2424,7 +2424,7 @@ describe('worktree recovery and unload', () => {
     })
     const create = vi.spyOn(opened.ctx.worktrees, 'create').mockImplementation(async (_agent, _request, signal) => {
       cancellation = signal; entered.resolve(); await released.promise
-      return { path: join(repo, '.agents/worktrees/pending'), branch: 'pending', repositoryRoot: repo, baseCommit: 'a'.repeat(40) }
+      return { path: join(repo, '.deepersonal-agents/worktrees/pending'), branch: 'pending', repositoryRoot: repo, baseCommit: 'a'.repeat(40) }
     })
     const restore = vi.spyOn(opened.ctx.worktrees, 'restore').mockImplementation(async (_agent, request, signal) => {
       cancellation = signal; entered.resolve(); await released.promise

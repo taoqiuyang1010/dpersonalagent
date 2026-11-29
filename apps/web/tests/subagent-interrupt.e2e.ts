@@ -11,10 +11,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { SessionId as sessionId, SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { SessionId as sessionId, SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/agent'
 import { launchWebScaffold, readPersistedEvents, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const MODE = webSnapshotMode()
 const INITIAL = 'Explain event sourcing in one sentence.'
@@ -106,7 +106,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
     })
     if (!created.ok) throw new Error(`session.create failed: ${created.error.code}`)
     parentId = brandString<sessionId>(created.value.sessionId)
-    const parent = scaffold.ctx.agents.get(parentId)
+    const parent = scaffold.ctx.deepersonal-agents.get(parentId)
     if (parent === undefined) throw new Error('created parent session did not publish a live Agent')
 
     const started = await scaffold.ctx.subagents.startActivation({
@@ -153,7 +153,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
 
     // Parked, not resumed: the Activation stays resident with an idle driver,
     // the follow-up is retained, and no second turn opened.
-    const child = scaffold.ctx.agents.get(childId)
+    const child = scaffold.ctx.deepersonal-agents.get(childId)
     expect(child).toBeDefined()
     expect(child!.status).toBe('idle')
     expect(child!.inbox.nextTurn).toHaveLength(1)
@@ -172,7 +172,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
       },
     })
     expect(waking).toMatchObject({ ok: true })
-    await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 60_000 }).toBeUndefined()
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId), { timeout: 60_000 }).toBeUndefined()
 
     // The settled child's loop appended every turn's closing events durably,
     // so the physical log carries the complete record asserted here.

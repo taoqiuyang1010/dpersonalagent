@@ -34,7 +34,7 @@ const CONFIG_GLOB = 'packages/*/*/tsdown.config.ts'
 const PLATFORM_SOURCE = 'packages/client/web/src/platform.ts'
 const PARSER_PRELOAD_SOURCE = 'packages/client/modules/src/index.ts'
 const STATIC_PRESET_SOURCE = 'packages/client/tsdown.client.ts'
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@deepersonal/cordis'
 /** Stylesheet requests the dynamic build preset compiles: CSS Modules, global sheets, and `?inline` text. */
 const STYLESHEET_REQUEST = /\.css(?:\?inline)?$/u
 const INLINE_STYLESHEET_QUERY = /\?inline$/u
@@ -235,7 +235,7 @@ export function fixClientPackageManifests(root: string, facts: ClientPackageFact
   const baseline = new Set([...facts.platformModules, ...facts.preloadedExternals])
   for (const declaration of facts.declarations.filter(entry => entry.dynamic)) {
     const target = document(declaration.manifest)
-    const dsh = isRecord(target.manifest.dsh) ? target.manifest.dsh : undefined
+    const dsh = isRecord(target.manifest.deepersonal) ? target.manifest.deepersonal : undefined
     const client = isRecord(dsh?.client) ? dsh.client : undefined
     if (client === undefined) continue
     target.changed = normalizeClientArray(client, 'inject', () => false) || target.changed
@@ -360,8 +360,8 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
         violations.push(pkg.manifest + ': dsh.client.external names its own row ' + JSON.stringify(specifier))
       } else if (supplier !== undefined) {
         // The iframe provider shares the registry's Realm error identity; this is an infrastructure edge, not UI composition.
-        const realmProvider = pkg.name === '@deepseek-ai/dsh-client-script-realm-iframe'
-          && specifier === '@deepseek-ai/dsh-client-script-realm/client'
+        const realmProvider = pkg.name === '@deepersonal/client-script-realm-iframe'
+          && specifier === '@deepersonal/client-script-realm/client'
         if (pkg.manifest.startsWith(CLIENT_FEATURE_PREFIX) && !isInfrastructureRow(byName.get(supplier)) && !realmProvider) {
           violations.push(
             pkg.manifest + ': client feature package requests runtime external ' + JSON.stringify(specifier)
@@ -515,7 +515,7 @@ function readDeclaration(
 ): ClientDeclaration | undefined {
   const manifest = JSON.parse(readFileSync(resolve(root, manifestPath), 'utf8')) as Manifest
   if (typeof manifest.name !== 'string') return undefined
-  const dsh = isRecord(manifest.dsh) ? manifest.dsh : undefined
+  const dsh = isRecord(manifest.deepersonal) ? manifest.deepersonal : undefined
   const rawClient = dsh?.client
   const assetExport = isRecord(manifest.exports) ? manifest.exports[PACKAGE_ASSET_EXPORT] : undefined
   const rowless = {
@@ -568,7 +568,7 @@ async function readStaticLinkedRoster(root: string): Promise<Set<string>> {
     const loaded = await import(pathToFileURL(resolve(root, configPath)).href) as { default?: unknown }
     if (typeof loaded.default !== 'function') continue
     const configs = (loaded.default as (input: { env: Record<string, string> }) => unknown)({
-      env: { DSH_BUILD_FACE: 'client' },
+      env: { DEEPERSONAL_BUILD_FACE: 'client' },
     })
     if (!Array.isArray(configs) || !predicate(configs)) continue
     const manifest = JSON.parse(

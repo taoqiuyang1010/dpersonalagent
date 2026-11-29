@@ -4,29 +4,29 @@
  * policy-service dependency. Assertions read files back byte-for-byte rather than trusting tool
  * messages.
  */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { executeToolFixture, executeModelToolFixture } from '@deepersonal/tool-testkit'
 
-import * as PtcToolExecutor from '@deepseek-ai/dsh-tool-executor-ptc'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as PtcToolExecutor from '@deepersonal/tool-executor-ptc'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@deepersonal/cordis'
+import type { SessionId } from '@deepersonal/session'
+import AgentLoop from '@deepersonal/agent-loop'
+import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepersonal/ptc-runtime'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { FsVersion } from '@deepersonal/fs'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepersonal/tools'
+import { LocalFileSystem } from '@deepersonal/fs-local'
+import * as FsPolicy from '@deepersonal/fs-observation-policy'
+import * as ToolFs from '@deepersonal/tool-fs'
+import { brandString } from '@deepersonal/brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -607,7 +607,7 @@ describe('current working directory', () => {
       await ctx.plugin(AgentLoop, { agents: [] })
       await ctx.plugin(SandboxPolicyService, { mode: 'workspace-write', workspaceRoot: dir })
       fiber = await ctx.plugin(ToolFs)
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('current-directory-files'), meta: { cwd: dir },
         agentOptions: { provider: 'mock', model: 'mock' },
       })

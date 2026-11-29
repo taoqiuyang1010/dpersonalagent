@@ -1,28 +1,28 @@
 /** API-key configuration resolved together with one Messages endpoint generation and its model listing. */
-import type { Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { credentialRef, type CredentialRef } from '@deepseek-ai/dsh-credentials'
-import type { LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import type { Volatile } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import { credentialRef, type CredentialRef } from '@deepersonal/credentials'
+import type { LaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import {
   deepSeekConfigFields, isBuiltInCatalog, modelListingConfigFields, modelListingURL, plainOptions as protocolOptions, PUBLIC_BASE_URL,
   resolveAdapterOptions as resolveProtocolOptions, resolveListingTiming,
-} from '@deepseek-ai/dsh-llm-deepseek'
+} from '@deepersonal/llm-deepseek'
 import type {
   Config as ProtocolConfig, DeepSeekConnectionOptions, ListingSettings, ModelListingConfig, ModelListingOptions, Options as ProtocolOptions,
-} from '@deepseek-ai/dsh-llm-deepseek'
+} from '@deepersonal/llm-deepseek'
 
 /** Origin of the official API, the only endpoint whose `/models` listing this route follows. */
 const OFFICIAL_ORIGIN = new URL(PUBLIC_BASE_URL).origin
 
 /** Messages configuration with a per-request API-key reference. */
 export interface Config extends ProtocolConfig, ModelListingConfig {
-  /** Credential reference resolved per request; defaults to DEEPSEEK_API_KEY. */
+  /** Credential reference resolved per request; defaults to DEEPERSONAL_DEEPSEEK_API_KEY. */
   apiKeyEnv: Volatile<string>
 }
 export const Config = z.object({
   ...deepSeekConfigFields,
   ...modelListingConfigFields,
-  apiKeyEnv: z.string().role('credential-ref').default('DEEPSEEK_API_KEY').volatile(),
+  apiKeyEnv: z.string().role('credential-ref').default('DEEPERSONAL_DEEPSEEK_API_KEY').volatile(),
 })
 /** Plain deployment inputs for the API-key provider. */
 export type Options = ProtocolOptions & ModelListingOptions & { apiKeyEnv?: string }
@@ -55,7 +55,7 @@ export function resolveAdapterOptions(config: Options, environment?: LaunchEnvir
   const listed = new URL(connection.baseURL).origin === OFFICIAL_ORIGIN && isBuiltInCatalog(connection.models)
   return {
     ...connection,
-    apiKeyEnv: credentialRef(apiKeyEnv ?? 'DEEPSEEK_API_KEY'),
+    apiKeyEnv: credentialRef(apiKeyEnv ?? 'DEEPERSONAL_DEEPSEEK_API_KEY'),
     ...listed ? { listing: { url: modelListingURL(connection.baseURL), ...timing } } : {},
   }
 }

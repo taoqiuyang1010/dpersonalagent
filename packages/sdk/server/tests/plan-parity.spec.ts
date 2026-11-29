@@ -2,19 +2,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PlanMode from '@deepseek-ai/dsh-plan-mode'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import UserQuestions, { UserQuestionError } from '@deepseek-ai/dsh-user-questions'
-import type { AskUserQuestionRequest } from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import CommandRuntime from '@deepersonal/commands'
+import PlanMode from '@deepersonal/plan-mode'
+import type { SessionId } from '@deepersonal/session'
+import UserQuestions, { UserQuestionError } from '@deepersonal/user-questions'
+import type { AskUserQuestionRequest } from '@deepersonal/user-questions'
 import { expect, it } from 'vitest'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
 import { modelInput } from './command-model-input.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const PLAN = '# Native plan\n\n- Inspect.\n- Implement after approval.'
 const GUIDANCE = 'You are in plan mode. Do not edit or write files. Present the plan through exit_plan_mode.'
@@ -56,7 +56,7 @@ async function scenario(path: 'sdk' | 'native', outcome: 'approve' | 'dismiss', 
     const sessionId = brandString<SessionId>('plan-parity')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Begin the same task.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.agents.get(sessionId)
+    const agent = ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const line = '/plan Design the change.'
     const result = path === 'sdk'

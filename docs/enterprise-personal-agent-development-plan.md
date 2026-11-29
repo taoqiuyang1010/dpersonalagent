@@ -29,13 +29,13 @@ The client and the admin console share one pnpm workspace but never share a UI s
 | `dsh-credentials-keychain` | `serviceName` | OS keychain round trip per platform |
 | `dsh-enterprise` | Profile rows | Profile load, row override, unload |
 
-Each package declares `@deepseek-ai/cordis` as a peer dependency, registers services with `ctx.effect()`, and exposes validated configuration at mount time. The bundle package carries no behavior of its own; it only composes the rows.
+Each package declares `@deepersonal/cordis` as a peer dependency, registers services with `ctx.effect()`, and exposes validated configuration at mount time. The bundle package carries no behavior of its own; it only composes the rows.
 
 ### Dependencies
 
 | Package | Baseline | Purpose |
 |---|---|---|
-| `@deepseek-ai/cordis` | Repository workspace | Plugin context, services, effects |
+| `@deepersonal/cordis` | Repository workspace | Plugin context, services, effects |
 | `openid-client` | 6.9.1 | OIDC discovery, PKCE, token refresh |
 | `@napi-rs/keyring` | 2.1.2 | Native OS credential store |
 | `eventsource-parser` | 4.1.3 | Server-sent event parsing |
@@ -237,7 +237,7 @@ The SPA authenticates with `POST /api/admin/auth/login`; Java returns a fifteen-
 
 ## Directory and naming rules
 
-- Server base package is `com.<company>.dsh.server`, and the third segment is the Maven module name; a module never imports another module's `infrastructure` package.
+- Server base package is `com.<company>.deepersonal.server`, and the third segment is the Maven module name; a module never imports another module's `infrastructure` package.
 - Mapper XML and Flyway migrations belong to the module that owns the table; migration versions are timestamped (`V20261128120000__...sql`) so modules never collide.
 - Vue features are singular domain slices (`models`, `users`, `monitoring`); cross-feature access goes through `src/api` or `src/components`, never through another feature's `views` or `components`.
 - `src/api/generated` is written only by `openapi-typescript`; a hand edit is rejected in review, and the generator runs before typecheck.

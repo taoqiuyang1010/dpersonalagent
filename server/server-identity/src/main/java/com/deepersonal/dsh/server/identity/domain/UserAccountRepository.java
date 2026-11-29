@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.domain;
+package com.deepersonal.deepersonal.server.identity.domain;
 
 import java.util.List;
 import java.util.Optional;

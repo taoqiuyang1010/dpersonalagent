@@ -1,33 +1,33 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { ToolExecutionPipeline } from '@deepersonal/tools/pipeline'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus, Inbox } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalRef } from '@deepseek-ai/dsh-goal'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentRegistry, { agentEvents } from '@deepersonal/agent'
+import type { Agent, AgentStatus, Inbox } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import type { GoalId } from '@deepersonal/goal/types'
+import GoalService from '@deepersonal/goal'
+import type { GoalRef } from '@deepersonal/goal'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import { createUserMessage } from '@deepersonal/llm'
+import type { MessageSource } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
 import SessionStore, {
   SESSION_FORMAT_VERSION,
   Session,
   type SessionId,
   SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import * as toolGoal from '@deepseek-ai/dsh-tool-goal'
-import { unsupportedModel, createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import type { ToolExecutionResult } from '@deepersonal/tools'
+import * as toolGoal from '@deepersonal/tool-goal'
+import { unsupportedModel, createInboxStub } from '@deepersonal/agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -129,7 +129,7 @@ async function harness(config: toolGoal.Config = {}) {
   await ctx.plugin(GoalService)
   const fiber = await ctx.plugin(toolGoal, config)
   const root = stubAgent(`goal-tool-root-${Math.random()}`, undefined, ctx)
-  await ctx.agents.register(root.agent)
+  await ctx.deepersonal-agents.register(root.agent)
   return { ctx, fiber, root }
 }
 
@@ -148,7 +148,7 @@ async function execute(
     arguments: args,
     ...agent === undefined ? {} : { agent },
   })
-  return initiator === undefined ? run() : ctx.agents.withInitiator(initiator, run)
+  return initiator === undefined ? run() : ctx.deepersonal-agents.withInitiator(initiator, run)
 }
 
 /** Parse the compact JSON returned by a successful goal tool. */
@@ -301,8 +301,8 @@ describe('goal tool execution authority', () => {
     closeTurn(root, 2)
 
     const child = stubAgent('goal-tool-child', ctx.sessions.create(brandString<SessionId>('goal-tool-child'), { meta: { origin: 'subagent' } }), ctx)
-    ctx.agents.enter(child.agent)
-    await ctx.agents.announce(child.agent, 'startup')
+    ctx.deepersonal-agents.enter(child.agent)
+    await ctx.deepersonal-agents.announce(child.agent, 'startup')
     openTurn(child, { kind: 'user' })
     const childResult = await execute(ctx, 'create_goal', { objective: 'child goal' }, child.agent)
     expect(childResult.error?.info?.code).toBe('GOAL_TOOL_AUTHORITY_REQUIRED')
@@ -336,7 +336,7 @@ describe('goal tool execution authority', () => {
       isSeeded: true,
     }, SessionLogOffset(root.session.seq))
     const fork = stubAgent(forkId, forkSession)
-    await ctx.agents.register(fork.agent)
+    await ctx.deepersonal-agents.register(fork.agent)
     expect(ctx.goals.get(fork.agent)).toMatchObject({ id: created.id, activation: 'disarmed' })
 
     openTurn(fork, { kind: 'user' }, '继续这个目标')
@@ -411,7 +411,7 @@ describe('goal tool execution authority', () => {
   it('rejects an initiator different from exec.agent', async () => {
     const { ctx, root } = await harness()
     const other = stubAgent('goal-tool-other')
-    await ctx.agents.register(other.agent)
+    await ctx.deepersonal-agents.register(other.agent)
     openTurn(other, { kind: 'user' })
     const result = await execute(ctx, 'get_goal', {}, other.agent, root.agent)
     expect(result.error?.info?.code).toBe('GOAL_TOOL_DRIVER_REQUIRED')

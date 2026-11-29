@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-subagent-fork-in-process",
+  "name": "@deepersonal/subagent-fork-in-process",
   "description": "In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subagent-spawn-in-process": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/subagent-spawn-in-process": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*"
   }
 }

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-03-pi-plugins-compatibility.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-03-pi-plugins-compatibility.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/feature/2026-10-03-pi-plugins-compatibility.md
 /agent-note-pi-plugins-compatibility-levels-of-support:
   en: 68e63fd54584ecbc
   zh: e1cedbf64975bc53

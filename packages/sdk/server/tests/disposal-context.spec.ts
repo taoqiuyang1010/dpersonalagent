@@ -1,21 +1,21 @@
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 /** A liveness failure states whether the runtime or only the agent loop went away, and what the server observed. */
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepersonal/subagent'
+import SystemPrompt from '@deepersonal/system-prompt'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import ToolRuntime from '@deepersonal/tools'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer, type RuntimeProcessEvent } from '../src/server.ts'
 
@@ -52,7 +52,7 @@ async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = (
   })
   await server.initialize({ cwd: root, provider: 'mock', model: 'mock' })
   await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-  const main = ctx.agents.get(brandString<SessionId>('main'))!
+  const main = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
   await main.whenIdle()
   return { ctx, server, main, systemPrompt }
 }
@@ -105,7 +105,7 @@ describe('SDK liveness failure context', () => {
       `session agent was disposed outside the server: main; the runtime is shutting down; ${context}`,
     )
 
-    const agents = ctx.agents
+    const agents = ctx.deepersonal-agents
     const disposing = ctx.fiber.dispose()
     // The wait is still joined to the child, so it reads the registry only after the root Agent has left.
     await vi.waitFor(() => { expect(agents.get(main.id)).toBeUndefined() })

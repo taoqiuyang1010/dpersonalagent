@@ -1,9 +1,9 @@
-package com.deepersonal.dsh.server.directory.api;
+package com.deepersonal.deepersonal.server.directory.api;
 
-import com.deepersonal.dsh.server.directory.application.DirectoryService;
-import com.deepersonal.dsh.server.directory.domain.PagedResult;
-import com.deepersonal.dsh.server.directory.domain.RoleSummary;
-import com.deepersonal.dsh.server.directory.domain.UserSummary;
+import com.deepersonal.deepersonal.server.directory.application.DirectoryService;
+import com.deepersonal.deepersonal.server.directory.domain.PagedResult;
+import com.deepersonal.deepersonal.server.directory.domain.RoleSummary;
+import com.deepersonal.deepersonal.server.directory.domain.UserSummary;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

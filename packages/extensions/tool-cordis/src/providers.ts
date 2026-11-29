@@ -1,9 +1,9 @@
 /** First-party Host inspect providers registered by the Cordis tool package. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import { InspectError, type HostCordisInspectProviderRegistration } from '@deepseek-ai/dsh-cordis-host-runner'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@deepersonal/cordis'
+import { getDshRuntimeVersion } from '@deepersonal/app-boot'
+import { InspectError, type HostCordisInspectProviderRegistration } from '@deepersonal/cordis-host-runner'
+import type { JsonValue } from '@deepersonal/util-values'
 import { EVENT_API, queryEventApi, queryServiceApi } from './api-catalog.ts'
 import { queryLiveConfig } from './config.ts'
 
@@ -68,7 +68,7 @@ export function hostInspectProviders(ctx: Context): HostCordisInspectProviderReg
     ),
     registration(
       'Runtime',
-      'Running DSH version, the version that plugin engines.dsh ranges and DSH peer dependencies are checked against.',
+      'Running DSH version, the version that plugin engines.deepersonal ranges and DSH peer dependencies are checked against.',
       'getVersion',
       () => ({ version: getDshRuntimeVersion() }),
       undefined,

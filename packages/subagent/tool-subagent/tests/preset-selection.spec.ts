@@ -3,25 +3,25 @@ import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-direc
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SubagentRuntime, { applyChildComposition } from '@deepseek-ai/dsh-subagent'
-import { assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import AgentPresets from '@deepersonal/agent-preset-registry'
+import SubagentRuntime, { applyChildComposition } from '@deepersonal/subagent'
+import { assembleContextFor } from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import { createUserMessage } from '@deepersonal/llm'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as tool from '../src/index.ts'
 import { SubagentPresetSelection } from '../src/preset-selection.ts'
 import { mountScriptedProvider, type Config as ProviderConfig } from './scripted-provider.ts'
 import { callSubagent, text } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -158,13 +158,13 @@ describe('spawn preset selection', () => {
     const { ctx, provider } = await setup(config)
     await provider.dispose()
     await mountSpawn(ctx, 'custom-spawn')
-    const parent = await ctx.agents.create({ sessionId: brandString<SessionId>('missing-child-preset') })
+    const parent = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('missing-child-preset') })
     const sessions = ctx.sessions.list()
     const result = await callSubagent(ctx, { ...args, ...selection }, { agent: parent.agent })
     expect(result.isError).toBe(true)
     expect(text(result)).toContain('Unknown agent preset: absent')
     expect(result.error?.info).toEqual({ name: 'RemoteError', code: 'agent-preset/not-found' })
-    expect(ctx.agents.list()).toEqual([parent.agent])
+    expect(ctx.deepersonal-agents.list()).toEqual([parent.agent])
     expect(ctx.sessions.list()).toEqual(sessions)
   })
 
@@ -176,13 +176,13 @@ describe('spawn preset selection', () => {
     await ctx.agentPresets.register({
       id: 'reviewer', plugins: [{ name: 'cordis:missing-plugin' }],
     })
-    const parent = await ctx.agents.create({ sessionId: brandString<SessionId>('broken-child-preset') })
+    const parent = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('broken-child-preset') })
     const sessions = ctx.sessions.list()
     const result = await callSubagent(ctx, args, { agent: parent.agent })
     expect(result.isError).toBe(true)
     expect(text(result)).toContain('missing-plugin')
     expect(result.error?.info).toEqual({ name: 'RemoteError', code: 'agent-preset/invalid' })
-    expect(ctx.agents.list()).toEqual([parent.agent])
+    expect(ctx.deepersonal-agents.list()).toEqual([parent.agent])
     expect(ctx.sessions.list()).toEqual(sessions)
   })
 
@@ -195,7 +195,7 @@ describe('spawn preset selection', () => {
         config: { provider: 'custom-spawn', toolName: 'self_delegate', allowedAgentPresets: ['self'] },
       }],
     })
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('self-selecting-preset'),
       setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'self') },
     })
@@ -219,7 +219,7 @@ describe('spawn preset selection', () => {
     }
     for (const id of [first, second]) {
       const other = id === 'alpha' ? 'beta' : 'alpha'
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`mutually-selecting-${id}`),
         setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, id) },
       })
@@ -239,7 +239,7 @@ describe('spawn preset selection', () => {
         } }],
       }))
     }
-    const create = (id: string, preset: string) => ctx.agents.create({
+    const create = (id: string, preset: string) => ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(id),
       setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, preset) },
     })
@@ -284,7 +284,7 @@ describe('spawn preset selection', () => {
     }
     const adapter = new MockAdapter([textResponse('Ready.')])
     ctx.llm.registerAdapter(['mock'], adapter)
-    const { agent } = await ctx.agents.create({
+    const { agent } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('switch-ready'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async (owner) => { await ctx.agentPresets.mount(owner, 'planning') },
@@ -311,13 +311,13 @@ describe('spawn preset selection', () => {
       await ctx.agentPresets.register({ id: 'delegating', plugins: [{
         name: 'cordis:subagentTool', config: { provider: 'custom-spawn', agentPreset: 'reviewer' },
       }] })
-      const create = (id: string) => ctx.agents.create({
+      const create = (id: string) => ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(id),
         setup: async (owner) => { await ctx.agentPresets.mount(owner, 'delegating') },
       })
       const parent = await create('restricted-parent')
       const peer = await create('unrestricted-peer')
-      const subject = mode === 'agent restriction' ? parent : await ctx.agents.create({
+      const subject = mode === 'agent restriction' ? parent : await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('restricted-child'),
         setup: owner => applyChildComposition(owner, parent.agent, {
           ...mode === 'selected historical filter' ? { agentPreset: 'delegating' } : {},
@@ -357,7 +357,7 @@ describe('spawn preset selection', () => {
     const definition = ctx.tools.get('subagent', lease.key)
     expect(definition).toBeDefined()
     await lease[Symbol.asyncDispose]()
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('retry-preset'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'writer') },

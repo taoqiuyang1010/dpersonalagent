@@ -5,16 +5,16 @@
  * authoritative log-only event and does not start model work. The append is
  * eager but unflushed, so acknowledgement reports that the entry is logged,
  * not that it reached disk.
- * @module @deepseek-ai/dsh-command-feedback
+ * @module @deepersonal/command-feedback
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
-import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import { TypertRemoteService, Remote } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { CommandDefinitionId } from '@deepersonal/commands/types'
+import type { CommandInvocation, CommandResult } from '@deepersonal/commands'
+import type { Session } from '@deepersonal/session'
+import { getOrCreateAnonymousUserId } from '@deepersonal/anonymous-user-id'
+import { TypertRemoteService, Remote } from '@deepersonal/typert-protocol'
 import type {
   FeedbackCategory,
   FeedbackRecord,
@@ -43,7 +43,7 @@ export const inject = ['commands']
 
 const USAGE = 'Usage: /feedback <text>'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     sessionFeedback: SessionFeedbackService
   }
@@ -118,7 +118,7 @@ export class SessionFeedbackService extends TypertRemoteService {
 export function apply(ctx: Context): void {
   ctx.plugin(SessionFeedbackService)
   ctx.commands.register({
-    definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-feedback'),
+    definitionId: brandString<CommandDefinitionId>('@deepersonal/command-feedback'),
     name: 'feedback',
     description: 'Record feedback about this session',
     input: { hint: '<text>' },

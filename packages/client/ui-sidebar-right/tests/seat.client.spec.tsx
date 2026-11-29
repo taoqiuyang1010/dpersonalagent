@@ -1,27 +1,27 @@
 // @vitest-environment jsdom
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import { syncedConfig } from '@deepersonal/client-test-runtime'
+import { apply as applyMenus, inject as injectMenus } from '@deepersonal/client-ui-context-menu/client'
 /** Sidebar presentation and tab subscriptions through the production slot renderer. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, waitFor } from '@testing-library/react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { SlotTestRuntime, type SlotView } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { PaneId, SplitId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
-import { dockPaneIds, getPane } from '@deepseek-ai/dsh-client-ui-dockkit'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { SlotTestRuntime, type SlotView } from '@deepersonal/client-test-runtime'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
+import { createSnapshotStore } from '@deepersonal/client-store'
+import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepersonal/client-shortcuts/client'
+import type { PropsRuntime } from '@deepersonal/client-ui-slots'
+import type { MainPanelId } from '@deepersonal/client-ui-layout/client'
+import type { PaneId, SplitId, TabId } from '@deepersonal/client-ui-dockkit'
+import { dockPaneIds, getPane } from '@deepersonal/client-ui-dockkit'
+import type { SessionId } from '@deepersonal/session/types'
 import { apply, inject } from '../src/client/index.ts'
 import { intentsFor } from '../src/client/shell/SidebarRight.tsx'
 import { registerSidebarShortcuts } from '../src/client/shortcuts.ts'
-import { ShortcutRegistry } from '@deepseek-ai/dsh-client-shortcuts/src/client/registry.ts'
+import { ShortcutRegistry } from '@deepersonal/client-shortcuts/src/client/registry.ts'
 import type { SidebarRightTabInfo, SidebarRightTabMenuOwnerProps } from '../src/client/contract/slots.ts'
 import type { createSidebarRightStore } from '../src/client/stores.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
+declare module '@deepersonal/client-ui-sidebar-right/client' {
   interface SidebarRightTabParamsMap {
     'transient-view': { text: string }
   }
@@ -33,7 +33,7 @@ declare module '../src/client/contract/params.ts' {
   }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepersonal/client-ui-slots' {
   interface SlotMap {
     /** A Conversation-column stand-in rendered before the seat, opening a resource as soon as a seat is mounted. */
     'sidebar-right.test.opener': { kind: 'single'; scope: 'session'; owner: { armed: boolean } }
@@ -681,11 +681,11 @@ describe('RightbarSeat presentation', () => {
     expect(h.view.container.querySelectorAll('[data-dockkit-pane]')).toHaveLength(2)
     for (const width of [518, 620]) {
       h.view.update({ width, viewportWidth: 1440, canShow: true })
-      expect(panel.style.getPropertyValue('--dsh-sidebar-right-panel-width')).toBe(`${width}px`)
-      expect(panel.style.getPropertyValue('--dsh-sidebar-width')).toBe('')
+      expect(panel.style.getPropertyValue('--deepersonal-sidebar-right-panel-width')).toBe(`${width}px`)
+      expect(panel.style.getPropertyValue('--deepersonal-sidebar-width')).toBe('')
     }
     act(() => { h.actions.setExpanded(SESSION, false) })
-    expect(panel.style.getPropertyValue('--dsh-sidebar-right-panel-width')).toBe('620px')
+    expect(panel.style.getPropertyValue('--deepersonal-sidebar-right-panel-width')).toBe('620px')
   })
 
   it('fills the viewport without replacing the content tree or releasing the wide track', async () => {
@@ -693,16 +693,16 @@ describe('RightbarSeat presentation', () => {
     const tab = h.open()
     const panel = element(h.view.container, '[data-sidebar-right-panel]')
     const body = element(h.view.container, '[data-tab-body]')
-    expect(panel.style.getPropertyValue('--dsh-sidebar-right-panel-width')).toBe('420px')
+    expect(panel.style.getPropertyValue('--deepersonal-sidebar-right-panel-width')).toBe('420px')
     fireEvent.click(element(h.view.container, '[data-sidebar-right-mode]'))
     expect(h.layout().mode).toBe('fullscreen')
-    expect(panel.style.getPropertyValue('--dsh-sidebar-right-panel-width')).toBe('calc(100vw + 1px)')
+    expect(panel.style.getPropertyValue('--deepersonal-sidebar-right-panel-width')).toBe('calc(100vw + 1px)')
     expect(panel.dataset['sidebarRightPanel']).toBe('fullscreen')
     expect(element(h.view.container, '[data-tab-body]')).toBe(body)
     expect(h.frame.openRightbar).toHaveBeenLastCalledWith(true, true)
     expect(h.bodies.get(tab.id)?.sidebar).toEqual({ expanded: true, fullscreen: true })
     fireEvent.click(element(h.view.container, '[data-sidebar-right-mode]'))
-    expect(panel.style.getPropertyValue('--dsh-sidebar-right-panel-width')).toBe('420px')
+    expect(panel.style.getPropertyValue('--deepersonal-sidebar-right-panel-width')).toBe('420px')
     expect(element(h.view.container, '[data-tab-body]')).toBe(body)
     expect(h.frame.openRightbar).toHaveBeenLastCalledWith(true, false)
     fireEvent.click(element(h.view.container, '[data-sidebar-right-toggle]'))

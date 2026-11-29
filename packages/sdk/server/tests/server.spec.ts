@@ -1,30 +1,30 @@
 import { MESSAGES_RESPONSE } from './messages-response.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
-import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
+import { Context } from '@deepersonal/cordis'
+import { scopeTarget } from '@deepersonal/scope'
 import { randomUUID } from 'node:crypto'
-import AgentRegistry, { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentHandle } from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepersonal/agent-loop-testkit'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-import SessionStore, { Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import type { JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
+import SessionStore, { Session, type SessionId, type SessionEvent } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import * as LlmDeepSeek from '@deepersonal/llm-deepseek-api-key'
+import { brandString } from '@deepersonal/brand'
+import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@deepersonal/subagent'
+import type { JsonRpcTransportPeer } from '@deepersonal/sdk-protocol'
 import { HarnessSdkJsonRpcServer } from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 
 class FakeTransport implements JsonRpcTransportPeer {
   notifications: { method: string; params?: Record<string, unknown> }[] = []
@@ -174,12 +174,12 @@ describe('HarnessSdkJsonRpcServer', () => {
     const transport = new FakeTransport()
     const server = new HarnessSdkJsonRpcServer(ctx, transport)
     try {
-      const root = await ctx.agents.create({ sessionId: brandString<SessionId>('root'), meta: { cwd: storageDir } })
-      const creator = await ctx.agents.create({
+      const root = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('root'), meta: { cwd: storageDir } })
+      const creator = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('creator'),
         meta: { cwd: storageDir, parentSession: root.agent.id, origin: 'subagent' },
       })
-      const child = await ctx.agents.create({
+      const child = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('leaf'),
         meta: { cwd: storageDir, parentSession: creator.agent.id, origin: 'subagent' },
       })
@@ -225,9 +225,9 @@ describe('HarnessSdkJsonRpcServer', () => {
       await server.initialize({ cwd: storageDir, provider: 'mock', model: 'mock' })
       await expect(server.handleRequest('session/wait', {})).rejects.toThrow('sessionId string')
       await expect(server.handleRequest('session/wait', { sessionId: 'missing' })).rejects.toThrow('unknown SDK session')
-      expect(ctx.agents.get(brandString<SessionId>('missing'))).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(brandString<SessionId>('missing'))).toBeUndefined()
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'delegate' }] })
-      const parent = ctx.agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       const observed = Promise.withResolvers<undefined>()
       const children = Promise.withResolvers<boolean>()
       vi.spyOn(ctx.subagents, 'waitForTreeWork')
@@ -265,7 +265,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         .rejects.toThrow('SDK server is not initialized')
       await expect(server.handleRequest('session/working-directory/set', { sessionId: 'a', path: child }))
         .rejects.toThrow('SDK server is not initialized')
-      expect(ctx.agents.list()).toEqual([])
+      expect(ctx.deepersonal-agents.list()).toEqual([])
       await server.initialize({ cwd: root, provider: 'mock', model: 'mock' })
       // The header carries the canonical spelling of the configured directory.
       const canonicalRoot = await realpath(root)
@@ -273,7 +273,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       const selected = await realpath(child)
       await expect(server.handleRequest('session/working-directory/set', { sessionId: 'a', path: 'child' })).resolves.toEqual({ cwd: selected })
       await expect(server.handleRequest('session/working-directory/get', { sessionId: 'b' })).resolves.toEqual({ cwd: canonicalRoot })
-      const agent = ctx.agents.get(brandString<SessionId>('a'))!
+      const agent = ctx.deepersonal-agents.get(brandString<SessionId>('a'))!
       expect(agent.session.header.cwd).toBe(canonicalRoot)
       await server.prompt({ sessionId: 'a', contentBlocks: [{ type: 'text', text: 'where' }] })
       await agent.whenIdle()
@@ -291,8 +291,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('creates a harness agent and calls the configured OpenAI-compatible endpoint', { timeout: 15_000 }, async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -342,7 +342,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       })
       await vi.waitFor(() => { expect(llmServer.requests).toHaveLength(2) })
 
-      const orphanHandle = await ctx.agents.create({
+      const orphanHandle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('orphan-session'),
         meta: { cwd: storageDir },
         agentOptions: { provider: 'deepseek-official', model: 'dsagent-model' },
@@ -649,8 +649,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('creates an SDK session without an optional system prompt', { timeout: 15_000 }, async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-no-system-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
@@ -676,17 +676,17 @@ describe('HarnessSdkJsonRpcServer', () => {
       const transport = new FakeTransport()
       const server = new HarnessSdkJsonRpcServer(ctx, transport)
 
-      const parentHandle = await ctx.agents.create({
+      const parentHandle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('main'),
         meta: { cwd: storageDir },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
       })
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('main') },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
       })
-      const parentlessHandle = await parentHandle.agent.ctx.agents.create({
+      const parentlessHandle = await parentHandle.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('parentless-child-session'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
@@ -743,12 +743,12 @@ describe('HarnessSdkJsonRpcServer', () => {
     try {
       const transport = new FakeTransport()
       const server = new HarnessSdkJsonRpcServer(ctx, transport)
-      const parentHandle = await ctx.agents.create({
+      const parentHandle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('collision-parent'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
       })
-      const collidingChild = await parentHandle.agent.ctx.agents.create({
+      const collidingChild = await parentHandle.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('remote-run-id'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('collision-parent') },
         agentOptions: { model: 'deepseek-official' },
@@ -781,12 +781,12 @@ describe('HarnessSdkJsonRpcServer', () => {
     try {
       const transport = new FakeTransport()
       const server = new HarnessSdkJsonRpcServer(ctx, transport)
-      const parentHandle = await ctx.agents.create({
+      const parentHandle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('continuation-parent'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
       })
-      const childHandle = await parentHandle.agent.ctx.agents.create({
+      const childHandle = await parentHandle.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('continuation-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('continuation-parent') },
         agentOptions: { model: 'deepseek-official' },
@@ -826,12 +826,12 @@ describe('HarnessSdkJsonRpcServer', () => {
     try {
       const transport = new FakeTransport()
       const server = new HarnessSdkJsonRpcServer(ctx, transport)
-      const oldParent = await ctx.agents.create({
+      const oldParent = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('old-parent'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
       })
-      const oldChild = await oldParent.agent.ctx.agents.create({
+      const oldChild = await oldParent.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('old-parent') },
         agentOptions: { model: 'deepseek-official' },
@@ -869,12 +869,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       sameLifetime.resolve({ output: [{ type: 'text', text: 'same lifetime' }], stopReason: 'completed' })
       await sameLifetimeRun.result
       await oldChild.dispose()
-      const newParent = await ctx.agents.create({
+      const newParent = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('new-parent'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
       })
-      const newChild = await newParent.agent.ctx.agents.create({
+      const newChild = await newParent.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('new-parent') },
         agentOptions: { model: 'deepseek-official' },
@@ -926,12 +926,12 @@ describe('HarnessSdkJsonRpcServer', () => {
     try {
       const transport = new FakeTransport()
       const server = new HarnessSdkJsonRpcServer(ctx, transport)
-      const parent = await ctx.agents.create({
+      const parent = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('provider-reuse-parent'),
         meta: { cwd: storageDir },
         agentOptions: { model: 'deepseek-official' },
       })
-      const child = await parent.agent.ctx.agents.create({
+      const child = await parent.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('provider-reuse-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('provider-reuse-parent') },
         agentOptions: { model: 'deepseek-official' },
@@ -1023,18 +1023,18 @@ describe('HarnessSdkJsonRpcServer', () => {
     let handle: AgentHandle | undefined
     let failedHandle: AgentHandle | undefined
     try {
-      parentHandle = await ctx.agents.create({
+      parentHandle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('fallback-parent'),
         meta: { cwd: storageDir },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
       })
-      handle = await parentHandle.agent.ctx.agents.create({
+      handle = await parentHandle.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('fallback-child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('fallback-parent') },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
       })
       const fallbackChild = handle.agent
-      failedHandle = await parentHandle.agent.ctx.agents.create({
+      failedHandle = await parentHandle.agent.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('failed-child-session'),
         meta: { cwd: storageDir },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
@@ -1131,7 +1131,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('does not re-register an LLM adapter whose provider already has an owner', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-existing-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     await ctx.plugin(DeepSeekAuth)
     await ctx.plugin(LlmDeepSeek, { models: [{ id: 'preinstalled-model' }] })
     try {
@@ -1156,9 +1156,9 @@ describe('HarnessSdkJsonRpcServer', () => {
   ] as const)('mounts the official route for %s and removes at shutdown only what it mounted', async (_composition, mounted) => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-auth-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
     if (mounted) await ctx.plugin(DeepSeekAuth)
     const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'deepseek-official') ?? false
     // Reported as a boolean: a failed assertion must not print the service and its context.
@@ -1181,9 +1181,9 @@ describe('HarnessSdkJsonRpcServer', () => {
   ] as const)('leaves %s as it was when the fallback route does not mount', async (_composition, mounted) => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-failed-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     // The official route rejects a base URL that is no HTTP(S) root while it mounts.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'ftp://deepseek.test/anthropic')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'ftp://deepseek.test/anthropic')
     if (mounted) await ctx.plugin(DeepSeekAuth)
     const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
     try {
@@ -1202,8 +1202,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('removes the DeepSeek authentication it mounted when the fallback route fails to dispose', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-dispose-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
       await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
@@ -1226,7 +1226,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('rejects a missing non-DeepSeek provider when an LLM service already exists', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-new-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     await ctx.plugin(DeepSeekAuth)
     await ctx.plugin(LlmDeepSeek)
     try {
@@ -1356,9 +1356,9 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('rejects an unsupported reasoning effort during initialize', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unsupported-reasoning-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.handleRequest('initialize', {
@@ -1447,7 +1447,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('answer')], {
       efforts: [{ id: brandString<ReasoningEffortId>('high'), name: 'High' }],
     }))
-    const create = vi.spyOn(ctx.agents, 'create')
+    const create = vi.spyOn(ctx.deepersonal-agents, 'create')
     const resolveCallConfig = vi.spyOn(ctx.llm, 'resolveCallConfig')
     const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
     try {

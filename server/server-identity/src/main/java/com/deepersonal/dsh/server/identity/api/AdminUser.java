@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.api;
+package com.deepersonal.deepersonal.server.identity.api;
 
 /**
  * Administrator identity returned to the admin SPA.

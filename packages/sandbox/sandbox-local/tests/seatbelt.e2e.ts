@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
+import { Context } from '@deepersonal/cordis'
+import type { SandboxPolicy } from '@deepersonal/sandbox'
+import { LocalSandboxProvider } from '@deepersonal/sandbox-local'
 import { seatbeltProfileArgs } from '../src/profiles.ts'
 import { checkExtraWrites, checkRedirectedRoot } from './extra-roots.ts'
 
@@ -130,7 +130,7 @@ describe.skipIf(!seatbeltUsable)('sandbox-local: real Seatbelt confinement throu
     // the extra grant is what makes the common git directory writable.
     const primary = await tempDir(homedir())
     const linked = placement === 'inside'
-      ? join(primary, '.agents', 'worktrees', 'linked')
+      ? join(primary, '.deepersonal-agents', 'worktrees', 'linked')
       : join(await tempDir(homedir()), 'linked')
     const gitEnv = {
       ...process.env,

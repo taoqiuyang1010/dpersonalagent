@@ -7,7 +7,7 @@
  */
 
 import { packageAssetResolver } from '../package-assets.ts'
-import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
+import type { IndexInjection } from '@deepersonal/host-webserver'
 import type {
   TunnelAbortFrame as AbortFrame,
   TunnelOutboundFrame as ResponseFrame,
@@ -64,7 +64,7 @@ class TunnelLogicalStreamError extends Error {
   constructor(failure: TunnelStreamErrorFrame['failure'], options?: ErrorOptions) {
     super(failure.message, options)
     this.name = 'TunnelLogicalStreamError'
-    this.dshRemoteStreamFailure = failure.kind === 'remote'
+    this.deepersonalRemoteStreamFailure = failure.kind === 'remote'
       ? { kind: 'remote', code: failure.code, details: failure.details }
       : { kind: 'carrier' }
   }

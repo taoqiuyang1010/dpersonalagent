@@ -41,8 +41,8 @@ describe('CLI help child budget', () => {
   })
 
   it.each(['0', '-1', '1.5', '2workers', '02', '9007199254740992'])('rejects %j before spawning help', async (raw) => {
-    vi.stubEnv('DSH_CLI_HELP_CONCURRENCY', raw)
-    await expect(main()).rejects.toThrow('DSH_CLI_HELP_CONCURRENCY must be a positive integer')
+    vi.stubEnv('DEEPERSONAL_CLI_HELP_CONCURRENCY', raw)
+    await expect(main()).rejects.toThrow('DEEPERSONAL_CLI_HELP_CONCURRENCY must be a positive integer')
     expect(execFile).not.toHaveBeenCalled()
   })
 })

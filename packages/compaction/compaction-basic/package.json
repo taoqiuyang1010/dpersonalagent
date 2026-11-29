@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-compaction-basic",
+  "name": "@deepersonal/compaction-basic",
   "description": "Token-meter-driven compaction policy and LLM summarization backend for the DeepSeek Harness",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,44 +32,44 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-token-meter": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/commands": "workspace:*",
+    "@deepersonal/compaction": "workspace:*",
+    "@deepersonal/compaction-tool-result-pruner": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/token-meter": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": {
+    "@deepersonal/compaction-tool-result-pruner": {
       "optional": true
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-retry": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-token-meter": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-compaction-image-offload": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/commands": "workspace:*",
+    "@deepersonal/compaction": "workspace:*",
+    "@deepersonal/compaction-tool-result-pruner": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/llm-retry": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/token-meter": "workspace:*",
+    "@deepersonal/tool-testkit": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/compaction-image-offload": "workspace:*"
   }
 }

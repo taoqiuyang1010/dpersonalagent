@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-21-desktop-page-close-shortcuts.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-21-desktop-page-close-shortcuts.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-09-21-desktop-page-close-shortcuts.md
 /agent-note-desktop-close-shortcuts-follow-page-focus:
   en: e6ce0bc9592af8ba
   zh: b43fa4c48c634e27

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook } from '@deepersonal/client-test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { allowAllAccess, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { HoverCardGroup, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import type { WorkspaceId } from '@deepersonal/api-workspace-controller/client'
+import type { SessionId } from '@deepersonal/session/types'
+import { allowAllAccess, makeTranslate } from '@deepersonal/client-test-runtime'
+import { en as commonEn } from '@deepersonal/client-locale/src/locales/en.ts'
+import { HoverCardGroup, Tooltip } from '@deepersonal/client-ui-primitives'
+import type { PropsRenderSlots } from '@deepersonal/client-ui-slots'
+import { zh as commonZh } from '@deepersonal/client-locale/src/locales/zh.ts'
 import type { RowDragProps } from '../src/client/rows/Rows.tsx'
 import {
   ProjectRowItem as ProjectRowItemComponent, SearchResultItem, SessionNodeItem as SessionNodeItemComponent,
@@ -420,7 +420,7 @@ describe('workspace browser rows', () => {
       Object.defineProperty(title, 'clientWidth', { value: clientWidth, configurable: true })
     }
     const marquee = (): (string | undefined)[] =>
-      [title.dataset.marquee, title.style.getPropertyValue('--dsh-marquee-range'), title.style.getPropertyValue('--dsh-marquee-duration')]
+      [title.dataset.marquee, title.style.getPropertyValue('--deepersonal-marquee-range'), title.style.getPropertyValue('--deepersonal-marquee-duration')]
 
     geometry(320, 180)
     const touch = new Event('pointerover', { bubbles: true })
@@ -462,7 +462,7 @@ describe('workspace browser rows', () => {
     Object.defineProperty(title, 'scrollWidth', { value: 400, configurable: true })
     Object.defineProperty(title, 'clientWidth', { value: 160, configurable: true })
     fireEvent.pointerEnter(row)
-    expect(title.style.getPropertyValue('--dsh-marquee-range')).toBe('240px')
+    expect(title.style.getPropertyValue('--deepersonal-marquee-range')).toBe('240px')
     view.rerender(<SessionNodeItem {...props} useContextMenuTarget={select => select({ kind: 'session',
       value: { sessionId: node.id, displayTitle: node.title } })} />)
     fireEvent.pointerLeave(row)

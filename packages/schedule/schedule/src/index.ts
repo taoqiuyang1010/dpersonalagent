@@ -1,17 +1,17 @@
 /** Host-wide durable reminders and shared human/model management. */
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import z from '@deepseek-ai/schemastery'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { RemoteError, TypertRemoteService, Remote } from '@deepseek-ai/dsh-typert-protocol'
-import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import { delegationDepthOf } from '@deepseek-ai/dsh-subagent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionActivity } from '@deepseek-ai/dsh-workspace'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
+import z from '@deepersonal/schemastery'
+import { Context, Service } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import { RemoteError, TypertRemoteService, Remote } from '@deepersonal/typert-protocol'
+import type { Domain } from '@deepersonal/storage-domain'
+import { delegationDepthOf } from '@deepersonal/subagent'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session/types'
+import type { SessionActivity } from '@deepersonal/workspace'
+import type {} from '@deepersonal/api-session-controller'
 import { ScheduleRuntime, type ScheduleRuntimeLimits } from './runtime.ts'
 import { scheduleDomain, scheduleTaskSchema, type ScheduleTask } from './storage.ts'
 import { deliveryHistoryPage } from './delivery-history.ts'
@@ -61,7 +61,7 @@ export {
 } from './domain.ts'
 
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Events {
     /**
      * Restore a reminder's Session through its embedding's owning controller.
@@ -654,7 +654,7 @@ export class ScheduleService extends TypertRemoteService {
     if (this.ctx.get('workspaceRegistry')?.archivedSessionIds.includes(target.sessionId)) {
       throw new ScheduleInputError('invalid_rule', `target Session "${target.sessionId}" is archived.`)
     }
-    const agent = this.ctx.agents.get(target.sessionId)
+    const agent = this.ctx.deepersonal-agents.get(target.sessionId)
     if (agent !== undefined) {
       if (delegationDepthOf(agent) > 0) throw new ScheduleInputError('subagent_session', SUBAGENT_SESSION_REFUSAL)
       return
@@ -716,7 +716,7 @@ export class ScheduleService extends TypertRemoteService {
     ].join('\n')
     for (const sessionId of task.involvedSessionIds) {
       if (sessionId === actorSessionId) continue
-      const agent = this.ctx.agents.get(sessionId)
+      const agent = this.ctx.deepersonal-agents.get(sessionId)
       if (agent === undefined) continue
       try {
         const needsFlush = agent.status === 'idle'

@@ -9,24 +9,24 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AuthorizationService from '@deepseek-ai/dsh-authorization'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import DeepSeekAccount, { type AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account'
-import LlmRuntime, { type StreamChunk } from '@deepseek-ai/dsh-llm'
-import * as AccountRoute from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { Context } from '@deepersonal/cordis'
+import Include from '@deepersonal/cordis-plugin-include'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import AuthorizationService from '@deepersonal/authorization'
+import { brandString } from '@deepersonal/brand'
+import { credentialKey } from '@deepersonal/credentials'
+import LocalCredentials from '@deepersonal/credentials-local'
+import DeepSeekAccount, { type AccountClientMetadata } from '@deepersonal/deepseek-account'
+import LlmRuntime, { type StreamChunk } from '@deepersonal/llm'
+import * as AccountRoute from '@deepersonal/llm-deepseek-account'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
 import { sourceModuleLoader, sse, start, user } from './helpers.ts'
 
@@ -102,22 +102,22 @@ async function upstream() {
 async function boot(origin: string) {
   const home = await mkdtemp(join(tmpdir(), 'dsh-account-signout-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DEEPSEEK_BASE_URL', '')
+  vi.stubEnv('DEEPERSONAL_HOME', home)
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', '')
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   const modules = new Map<string, { module: unknown; config?: object }>([
-    ['@deepseek-ai/dsh-llm', { module: LlmRuntime }], ['@deepseek-ai/dsh-session', { module: SessionStore }],
-    ['@deepseek-ai/dsh-session-projection', { module: SessionProjectionRegistry }], ['@deepseek-ai/dsh-system-prompt', { module: SystemPrompt }],
-    ['@deepseek-ai/dsh-tools', { module: ToolRuntime }], ['@deepseek-ai/dsh-tool-executor-native', { module: NativeToolExecutor }],
-    ['@deepseek-ai/dsh-agent', { module: AgentRegistry }], ['@deepseek-ai/dsh-agent-loop', { module: AgentLoop, config: { agents: [] } }],
-    ['@deepseek-ai/dsh-credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
-    ['@deepseek-ai/dsh-authorization', { module: AuthorizationService }],
-    ['@deepseek-ai/dsh-deepseek-account', { module: DeepSeekAccount, config: {
+    ['@deepersonal/llm', { module: LlmRuntime }], ['@deepersonal/session', { module: SessionStore }],
+    ['@deepersonal/session-projection', { module: SessionProjectionRegistry }], ['@deepersonal/system-prompt', { module: SystemPrompt }],
+    ['@deepersonal/tools', { module: ToolRuntime }], ['@deepersonal/tool-executor-native', { module: NativeToolExecutor }],
+    ['@deepersonal/agent', { module: AgentRegistry }], ['@deepersonal/agent-loop', { module: AgentLoop, config: { agents: [] } }],
+    ['@deepersonal/credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
+    ['@deepersonal/authorization', { module: AuthorizationService }],
+    ['@deepersonal/deepseek-account', { module: DeepSeekAccount, config: {
       platformOrigin: origin, inferenceOrigin: origin, allowLoopbackHttp: true, logoutRetryDelayMs: 1,
     } }],
-    ['@deepseek-ai/dsh-deepseek-auth', { module: DeepSeekAuth }],
-    ['@deepseek-ai/dsh-llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
+    ['@deepersonal/deepseek-auth', { module: DeepSeekAuth }],
+    ['@deepersonal/llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
   ])
   await writeFile(join(home, 'cordis.yml'), JSON.stringify(
     [...modules].map(([name, { config }]) => ({ name, ...config === undefined ? {} : { config } })),

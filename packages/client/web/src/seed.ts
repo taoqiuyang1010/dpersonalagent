@@ -3,14 +3,14 @@ import * as React from 'react'
 import * as ReactJsxRuntime from 'react/jsx-runtime'
 import * as ReactDom from 'react-dom'
 import * as ReactDomClient from 'react-dom/client'
-import * as Cordis from '@deepseek-ai/cordis'
+import * as Cordis from '@deepersonal/cordis'
 import * as Zod from 'zod'
 import * as ReactVirtual from '@tanstack/react-virtual'
-import * as ClientStore from '@deepseek-ai/dsh-client-store'
-import * as UiSlots from '@deepseek-ai/dsh-client-ui-slots'
-import * as UiPrimitives from '@deepseek-ai/dsh-client-ui-primitives'
-import * as UiDockkit from '@deepseek-ai/dsh-client-ui-dockkit'
-import type { DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
+import * as ClientStore from '@deepersonal/client-store'
+import * as UiSlots from '@deepersonal/client-ui-slots'
+import * as UiPrimitives from '@deepersonal/client-ui-primitives'
+import * as UiDockkit from '@deepersonal/client-ui-dockkit'
+import type { DshClientModuleManifest } from '@deepersonal/package-manifest'
 import { STATIC_MODULE_MANIFEST_EXPORT, type PlatformModule } from './platform.ts'
 
 /** Read the manifest a `staticLinked` library exports beside its ordinary exports. */
@@ -39,12 +39,12 @@ export function getStaticModules(): readonly DshClientModuleManifest[] {
     'react/jsx-runtime': platform('react/jsx-runtime', ReactJsxRuntime),
     'react-dom': platform('react-dom', ReactDom),
     'react-dom/client': platform('react-dom/client', ReactDomClient),
-    '@deepseek-ai/cordis': platform('@deepseek-ai/cordis', Cordis),
+    '@deepersonal/cordis': platform('@deepersonal/cordis', Cordis),
     'zod': platform('zod', Zod),
     '@tanstack/react-virtual': platform('@tanstack/react-virtual', ReactVirtual),
-    '@deepseek-ai/dsh-client-store': compiledModule('@deepseek-ai/dsh-client-store', ClientStore),
-    '@deepseek-ai/dsh-client-ui-slots': compiledModule('@deepseek-ai/dsh-client-ui-slots', UiSlots),
-    '@deepseek-ai/dsh-client-ui-primitives': compiledModule('@deepseek-ai/dsh-client-ui-primitives', UiPrimitives),
-    '@deepseek-ai/dsh-client-ui-dockkit': compiledModule('@deepseek-ai/dsh-client-ui-dockkit', UiDockkit),
+    '@deepersonal/client-store': compiledModule('@deepersonal/client-store', ClientStore),
+    '@deepersonal/client-ui-slots': compiledModule('@deepersonal/client-ui-slots', UiSlots),
+    '@deepersonal/client-ui-primitives': compiledModule('@deepersonal/client-ui-primitives', UiPrimitives),
+    '@deepersonal/client-ui-dockkit': compiledModule('@deepersonal/client-ui-dockkit', UiDockkit),
   } satisfies Record<PlatformModule, DshClientModuleManifest>)
 }

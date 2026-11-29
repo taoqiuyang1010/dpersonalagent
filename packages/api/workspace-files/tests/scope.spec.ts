@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, type SessionHeader } from '@deepseek-ai/dsh-session'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@deepersonal/cordis'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, type SessionHeader } from '@deepersonal/session'
+import TypertRegistry from '@deepersonal/typert-registry'
 import { describe, expect, it, vi } from 'vitest'
 import WorkspaceFiles from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const CAPS = {
   maxBytes: 1024,
@@ -31,7 +31,7 @@ describe('Workspace Files Session scope lookup', () => {
     const coldId = brandString<SessionId>('cold-relocated')
     const plainId = brandString<SessionId>('cold-plain')
     const liveRoot = resolve('live-workspace')
-    const liveWorktree = resolve('live-workspace', '.agents', 'worktrees', 'topic')
+    const liveWorktree = resolve('live-workspace', '.deepersonal-agents', 'worktrees', 'topic')
     const coldRoot = resolve('cold-workspace')
     const coldWorktree = resolve('elsewhere', 'cold-topic')
     const stat = vi.fn(async (id: SessionId) => {
@@ -101,8 +101,8 @@ describe('Workspace Files Session scope lookup', () => {
         wire: 'workspaceFileScopeId',
         // A method taking a scope reads the scope's Session as its access-control resource.
         resource: 'session',
-        hostTypeSymbol: '@deepseek-ai/dsh-api-workspace-files#WorkspaceFileScope',
-        wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+        hostTypeSymbol: '@deepersonal/api-workspace-files#WorkspaceFileScope',
+        wireTypeSymbol: '@deepersonal/session/types#SessionId',
       })
       if (lookup === undefined) throw new Error('workspaceFileScope lookup did not register')
 

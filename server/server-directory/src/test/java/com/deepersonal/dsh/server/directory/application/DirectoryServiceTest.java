@@ -1,13 +1,13 @@
-package com.deepersonal.dsh.server.directory.application;
+package com.deepersonal.deepersonal.server.directory.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.deepersonal.dsh.server.directory.domain.DirectoryRepository;
-import com.deepersonal.dsh.server.directory.domain.RoleSummary;
-import com.deepersonal.dsh.server.directory.domain.UserSummary;
+import com.deepersonal.deepersonal.server.directory.domain.DirectoryRepository;
+import com.deepersonal.deepersonal.server.directory.domain.RoleSummary;
+import com.deepersonal.deepersonal.server.directory.domain.UserSummary;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;

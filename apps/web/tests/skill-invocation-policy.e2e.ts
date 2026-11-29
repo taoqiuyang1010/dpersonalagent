@@ -56,7 +56,7 @@ const SKILLS: readonly SeedSkill[] = [
 
 async function seedSkills(workspaceCwd: string): Promise<void> {
   for (const skill of SKILLS) {
-    const root = join(workspaceCwd, 'workspace', '.agents', 'skills')
+    const root = join(workspaceCwd, 'workspace', '.deepersonal-agents', 'skills')
     const directory = skill.name === 'policy-shared' ? join(workspaceCwd, 'linked-skills', skill.name) : join(root, skill.name)
     await mkdir(directory, { recursive: true })
     const policyLines = skill.frontmatter === '' ? [] : skill.frontmatter.trimEnd().split('\n')

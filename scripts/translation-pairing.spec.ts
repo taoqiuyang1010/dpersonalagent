@@ -384,7 +384,7 @@ describe('translation scope discovery', () => {
     'future/subtree/readme.md',
     'packages/example/README.zh.md',
     'native/example/README.i18n.yaml',
-    '.agents/notes/proposed/feature.md',
+    '.deepersonal-agents/notes/proposed/feature.md',
     'docs/guide.md',
     'python/guide.md',
     'python/sdk-runtime/README.md',

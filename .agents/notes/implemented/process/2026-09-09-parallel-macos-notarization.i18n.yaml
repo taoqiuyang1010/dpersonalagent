@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-09-parallel-macos-notarization.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-09-parallel-macos-notarization.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-09-09-parallel-macos-notarization.md
 /agent-note-parallel-macos-notarization-from-isolated-app-copies:
   en: 610808eedf6e8fdd
   zh: 2db10903004a3ebd

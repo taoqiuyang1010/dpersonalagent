@@ -3,7 +3,7 @@ description: "Run workflow orchestration through the shared sandboxed PTC Node p
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-workflow-ptc
+# @deepersonal/workflow-ptc
 
 English | [中文](README.zh.md)
 
@@ -32,8 +32,8 @@ Mount this engine in a composition that provides subagents, sandbox policy and t
 With those dependencies available, mount the engine and its model-facing consumer:
 
 ```yaml
-- name: '@deepseek-ai/dsh-workflow-ptc'
-- name: '@deepseek-ai/dsh-tool-workflow'
+- name: '@deepersonal/workflow-ptc'
+- name: '@deepersonal/tool-workflow'
 ```
 
 | Field | Default | Meaning |
@@ -110,7 +110,7 @@ Use these references for the shared execution guarantees and workflow contracts.
 - [Node PTC runtime](../../ptc-runtime/ptc-runtime-node/README.md) — file policy, process limits and deployment choices.
 - [workflow tool](../tool-workflow/README.md) — model-facing scripted orchestration.
 - [Ralph tool](../../experimental/tool-ralph/README.md) — opt-in fixed fresh-agent iteration.
-- [Workflow sandbox reuse](../../../.agents/notes/implemented/architecture/2026-09-13-workflow-ptc-sandbox-reuse.md) — execution ownership and tradeoffs.
+- [Workflow sandbox reuse](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-13-workflow-ptc-sandbox-reuse.md) — execution ownership and tradeoffs.
 
 -----
 

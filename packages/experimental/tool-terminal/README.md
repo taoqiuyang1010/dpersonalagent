@@ -3,7 +3,7 @@ description: "Six model-facing persistent terminal tools with owner isolation, b
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-terminal
+# @deepersonal/tool-terminal
 
 English | [中文](README.zh.md)
 
@@ -43,12 +43,12 @@ Enable these tools when the composition mounts a terminal backend and the model 
 ### Composition
 
 ```yaml
-- name: '@deepseek-ai/dsh-terminal'
-- name: '@deepseek-ai/dsh-terminal-bash'
-- name: '@deepseek-ai/dsh-tool-terminal'
+- name: '@deepersonal/terminal'
+- name: '@deepersonal/terminal-bash'
+- name: '@deepersonal/tool-terminal'
 ```
 
-The tools need `ctx.terminals` — a backend must be mounted — and the system-prompt service for the guidance section. Background sends additionally require the jobs service and its model-facing controller (`@deepseek-ai/dsh-tool-jobs`).
+The tools need `ctx.terminals` — a backend must be mounted — and the system-prompt service for the guidance section. Background sends additionally require the jobs service and its model-facing controller (`@deepersonal/tool-jobs`).
 
 ### Configuration
 
@@ -110,7 +110,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [terminal service](../../terminal/terminal/README.md) — session operations, owner fencing, and cleanup semantics.
 - [terminal-bash backend](../../terminal/terminal-bash/README.md) — the shipped shell backend that provides sessions.
 - [jobs package map](../../jobs/README.md) — the background-job surface that collects and kills background sends.
-- [Persistent PTY Agent Note](../../../.agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md) — the capability design and deferred boundaries.
+- [Persistent PTY Agent Note](../../../.deepersonal-agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md) — the capability design and deferred boundaries.
 
 -----
 
@@ -173,7 +173,7 @@ Append-only; new results follow the reusable request prefix.
 These limits define the model-facing surface that is absent. They are current package constraints, not a task backlog.
 
 - **No TUI or key-sequence surface** — named key sequences, full-screen TUI interaction, BEL, resize, and auto-start are not exposed in any schema.
-- **Background mode requires the jobs surface** — `run_in_background` needs both `@deepseek-ai/dsh-jobs` and its model-facing controller (`@deepseek-ai/dsh-tool-jobs`); without them the argument is rejected.
+- **Background mode requires the jobs surface** — `run_in_background` needs both `@deepersonal/jobs` and its model-facing controller (`@deepersonal/tool-jobs`); without them the argument is rejected.
 
 <a id="dev-note"></a>
 ### Dev Note

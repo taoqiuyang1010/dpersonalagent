@@ -1,20 +1,20 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as HooksCodex from '@deepseek-ai/dsh-hooks-codex'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { LocalBashExecutor } from '@deepersonal/bash-local'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import * as HooksCodex from '@deepersonal/hooks-codex'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
 /**
@@ -114,8 +114,8 @@ describe('hooks-codex bridge', () => {
     const inject = vi.fn()
     const agent = { id: session.id, session, ctx, inject } as unknown as Agent
 
-    ctx.effect(() => ctx.agents.enter(agent))
-    await ctx.agents.announce(agent, 'resume')
+    ctx.effect(() => ctx.deepersonal-agents.enter(agent))
+    await ctx.deepersonal-agents.announce(agent, 'resume')
 
     expect(inject).toHaveBeenCalledWith(expect.objectContaining({
       content: [{ type: 'text', text: 'resumed context' }],

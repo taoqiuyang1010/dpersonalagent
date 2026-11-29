@@ -8,7 +8,7 @@ import {
   launchAcpTestAgent,
   type AgentUnderTest,
   type LaunchedAcpTestAgent,
-} from '@deepseek-ai/dsh-session-snapshot'
+} from '@deepersonal/session-snapshot'
 import { cleanupAcpExampleTest } from './cleanup.ts'
 
 /**
@@ -27,7 +27,7 @@ const AGENT: AgentUnderTest = {
   profile: 'acp',
   tsconfigPath: fileURLToPath(new URL('../../../../../../tsconfig.json', import.meta.url)),
 }
-const DANGER_FULL_ACCESS_ENV = { DSH_PERMISSION_MODE: 'danger-full-access' }
+const DANGER_FULL_ACCESS_ENV = { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' }
 
 let spawned: LaunchedAcpTestAgent | undefined
 let workdir: string | undefined
@@ -51,7 +51,7 @@ describe('acp-agent over real stdio (no key required)', () => {
       agent: AGENT,
       cwd: workdir,
       env: {
-        DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? 'sk-dummy-for-boot',
+        DEEPERSONAL_DEEPSEEK_API_KEY: process.env.DEEPERSONAL_DEEPSEEK_API_KEY ?? 'sk-dummy-for-boot',
         ...DANGER_FULL_ACCESS_ENV,
       },
     })
@@ -69,7 +69,7 @@ describe('acp-agent over real stdio (no key required)', () => {
   it('session/new succeeds over real stdio (no model call)', async () => {
     // REGRESSION GUARD (this exact RPC exposed the missing-inject Loader bug):
     // `session/new` drives the
-    // full bridge → `ctx.agents.create({sessionId, meta:{cwd}})` → AgentLoop →
+    // full bridge → `ctx.deepersonal-agents.create({sessionId, meta:{cwd}})` → AgentLoop →
     // registry/persistence path, ALL of which run from the JSON-RPC read loop
     // OUTSIDE the bridge plugin's injection scope. A lazy `ctx.<service>` read
     // on that path throws and the RPC fails with an Internal error — yet the
@@ -85,7 +85,7 @@ describe('acp-agent over real stdio (no key required)', () => {
       agent: AGENT,
       cwd: workdir,
       env: {
-        DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? 'sk-dummy-for-boot',
+        DEEPERSONAL_DEEPSEEK_API_KEY: process.env.DEEPERSONAL_DEEPSEEK_API_KEY ?? 'sk-dummy-for-boot',
         ...DANGER_FULL_ACCESS_ENV,
       },
     })
@@ -98,7 +98,7 @@ describe('acp-agent over real stdio (no key required)', () => {
   }, 60_000)
 })
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('acp-agent e2e: real prompt over ACP', () => {
+describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('acp-agent e2e: real prompt over ACP', () => {
   it('runs a real turn and the agent writes the requested file (verified on disk)', async () => {
     workdir = await mkdtemp(join(tmpdir(), 'acp-e2e-'))
     spawned = launchAcpTestAgent({ agent: AGENT, cwd: workdir, env: DANGER_FULL_ACCESS_ENV })

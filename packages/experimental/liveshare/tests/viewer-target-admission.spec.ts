@@ -5,21 +5,21 @@
  * cancel, and every dispatched call speaks for the reader's own Peer, so the Gateway decides the same
  * policy on the resources it resolves from the call's actual wire arguments.
  */
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@deepersonal/cordis'
+import type { AttachmentId, ImageAttachmentRef } from '@deepersonal/attachment/types'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import { TypertGatewayService } from '@deepersonal/api-gateway'
+import RemoteAccessService from '@deepersonal/api-remote-access'
+import { TypertRegistry } from '@deepersonal/typert-registry'
+import type { PeerScope } from '@deepersonal/typert-protocol'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { ConnectionAuthentication } from '@deepseek-ai/dsh-client-connection'
+import { ConnectionAuthentication } from '@deepersonal/client-connection'
 import { HostConnectionService } from '../../../client/connection/src/rpc-host.ts'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
@@ -134,7 +134,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   it.each(['session/prompt', 'session/cancel'])(
     'refuses %s carrying both a Session id and an address before the target child runs', async (method) => {
       const fixture = await harness()
-      const childAgent = fixture.agents[1]
+      const childAgent = fixture.deepersonal-agents[1]
       if (childAgent === undefined) throw new Error('the harness created no child Agent')
       const followup = vi.spyOn(childAgent, 'followup')
       const cancel = vi.spyOn(childAgent, 'cancel')
@@ -283,7 +283,7 @@ describe('viewer target admission through the share-viewer policy and the real G
         address: { kind: 'session', sessionId }, throughSeq: 0,
       }), actor)).toMatchObject({ status: 200, body: { result: { ok: true } } })
     }
-    await Promise.all(fixture.agents.map(agent => agent.whenIdle()))
+    await Promise.all(fixture.deepersonal-agents.map(agent => agent.whenIdle()))
     expect(fixture.followup).not.toHaveBeenCalled()
     // Every call and stream spoke for one Peer: this reader of this share.
     expect(fixture.peers).toHaveLength(1)

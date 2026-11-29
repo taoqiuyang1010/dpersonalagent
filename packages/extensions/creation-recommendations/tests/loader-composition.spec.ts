@@ -3,27 +3,27 @@ import { mkdtemp, mkdir, writeFile, readFile, rename, symlink, rm } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import Sessions, { type SessionId } from '@deepseek-ai/dsh-session'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import Agents from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import Llm, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import * as NativeExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import Access from '@deepseek-ai/dsh-api-remote-access'
-import * as ActionCards from '@deepseek-ai/dsh-action-cards'
-import type { SubagentActivation, SubagentActivationSpec } from '@deepseek-ai/dsh-subagent'
+import type { Context } from '@deepersonal/cordis'
+import Timer from '@deepersonal/cordis-plugin-timer'
+import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@deepersonal/app-boot'
+import Hmr from '@deepersonal/hmr'
+import PluginManager from '@deepersonal/plugin-manager'
+import Sessions, { type SessionId } from '@deepersonal/session'
+import Projections from '@deepersonal/session-projection'
+import Agents from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { brandString } from '@deepersonal/brand'
+import Llm, { createUserMessage } from '@deepersonal/llm'
+import Skills from '@deepersonal/skill'
+import * as SkillTool from '@deepersonal/tool-skill'
+import SystemPrompt from '@deepersonal/system-prompt'
+import Tools from '@deepersonal/tools'
+import * as NativeExecutor from '@deepersonal/tool-executor-native'
+import FsLocal from '@deepersonal/fs-local'
+import WorkingDirectory from '@deepersonal/working-directory'
+import Access from '@deepersonal/api-remote-access'
+import * as ActionCards from '@deepersonal/action-cards'
+import type { SubagentActivation, SubagentActivationSpec } from '@deepersonal/subagent'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as Recommendations from '../src/index.ts'
 import { writeBundle } from './fixture.ts'
@@ -111,13 +111,13 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
     expect([...ctx.loader.entries()].find(entry => entry.options.id === 'access')).toBe(access)
     expect(access?.options.name).toBe('cordis:access')
     expect(access?.fiber).toBeDefined()
-    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['fixture-base'])
+    expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['fixture-base'])
     return
   }
   await vi.waitFor(() => { expect(receipt()?.phase).toBe('installed') }, { timeout: 20_000 })
   expect(receipt()?.data?.application).toBe('applied')
   expect(starts[0]?.agentPreset).toBe('cordis')
-  expect(starts[0]?.cwd?.startsWith(join(home, '.dsh-created-plugins'))).toBe(true)
+  expect(starts[0]?.cwd?.startsWith(join(home, '.deepersonal-created-plugins'))).toBe(true)
   await rm(starts[0]!.cwd!, { recursive: true })
   const name = receipt()?.data?.bundleName
   if (typeof name !== 'string') throw new Error('the installed card records no bundle name')
@@ -125,11 +125,11 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
   expect((await ctx.pluginManager.setBundleEnabled(name, true)).application).toBe('applied')
   const live = () => [...ctx.loader.entries()].find(entry => entry.options.id === name + ':counter')?.fiber
   expect(live()).toBeDefined()
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toContain(name)
   await ctx.actionCards.act(agent, cardId, 'undo')
   expect(receipt()?.phase).toBe('removed')
   expect(live()).toBeUndefined()
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['fixture-base'])
+  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['fixture-base'])
   expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.installed).not.toBe(true)
   const feature = [...ctx.loader.entries()].find(entry => entry.options.id === 'recommendations')
   expect(feature?.fiber).toBeDefined()

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-10-session-data-compatibility.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-data-compatibility.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/architecture/2026-09-10-session-data-compatibility.md
 /agent-note-session-historical-data-compatibility:
   en: bcc2d17eb800361c
   zh: 8f74cc9e1c9f3729

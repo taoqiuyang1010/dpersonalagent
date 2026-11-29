@@ -17,14 +17,14 @@ import { join, sep } from 'node:path'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionId } from '@deepersonal/session'
 import { logPath } from '../../../packages/session/session-persistence-jsonl/src/format.ts'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, readPersistedEvents, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { newEnglishPage, saveFailureShot } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/workspace-management', import.meta.url))
 // The seed is another scenario's committed fixture, reused read-only: this
@@ -93,7 +93,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
    * browser's Session switch and composer focus before starting another flow.
    */
   async function adoptDirectory(path: string, options: { waitForAgent?: boolean } = {}): Promise<void> {
-    const agentsBefore = scaffold.ctx.agents.list().length
+    const agentsBefore = scaffold.ctx.deepersonal-agents.list().length
     const dialog = await browseTo(path)
     await dialog.getByRole('button', { name: 'Open', exact: true }).click()
     await dialog.waitFor({ state: 'hidden', timeout: 10_000 })
@@ -106,7 +106,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     // a delete mints a fresh blank Session+Agent too (no cwd-based reuse
     // exists), so callers opt in only where a fresh attach is possible.
     if (options.waitForAgent === true) {
-      await expect.poll(() => scaffold.ctx.agents.list().length, { timeout: 10_000 })
+      await expect.poll(() => scaffold.ctx.deepersonal-agents.list().length, { timeout: 10_000 })
         .toBeGreaterThan(agentsBefore)
       // Host publication precedes the create RPC response. A late Session
       // switch focuses the composer and cancels an open path editor on blur.
@@ -941,11 +941,11 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     const childWorkspace = (await scaffold.ctx.workspaceRegistry.resolveByPath(join(parentPath, 'project-one')))!
     const childSessionIds = [...childWorkspace.sessionIds]
     const workspaceCount = scaffold.ctx.workspaceRegistry.list().length
-    const agentCount = scaffold.ctx.agents.list().length
+    const agentCount = scaffold.ctx.deepersonal-agents.list().length
     await adoptDirectory(parentPath, { waitForAgent: true })
     expect(await page.getByRole('dialog', { name: 'Add workspace', exact: true }).count()).toBe(0)
     expect(scaffold.ctx.workspaceRegistry.list()).toHaveLength(workspaceCount + 1)
-    expect(scaffold.ctx.agents.list()).toHaveLength(agentCount + 1)
+    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(agentCount + 1)
     expect([...childWorkspace.sessionIds]).toEqual(childSessionIds)
     const parentWorkspace = (await scaffold.ctx.workspaceRegistry.resolveByPath(parentPath))!
     expect(parentWorkspace.sessionIds).toHaveLength(1)
@@ -1145,7 +1145,7 @@ it('web e2e: finds a workspace beyond the picker scroll cap and opens a new Sess
   await expect.poll(() => rows.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
   const viewportStyle = await rows.evaluate((node) => {
     const style = getComputedStyle(node)
-    const rowHeight = parseFloat(style.getPropertyValue('--dsh-menu-row-height'))
+    const rowHeight = parseFloat(style.getPropertyValue('--deepersonal-menu-row-height'))
     return { overflowY: style.overflowY, maxRows: parseFloat(style.maxHeight) / rowHeight }
   })
   expect(viewportStyle.overflowY).toBe('auto')

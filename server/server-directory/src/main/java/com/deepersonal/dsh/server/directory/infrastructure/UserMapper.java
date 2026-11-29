@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.directory.infrastructure;
+package com.deepersonal.deepersonal.server.directory.infrastructure;
 
 import java.time.Instant;
 import java.util.List;

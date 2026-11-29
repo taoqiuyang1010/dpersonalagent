@@ -1,18 +1,18 @@
-import { Context } from '@deepseek-ai/cordis'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore, { SESSION_FORMAT_VERSION, SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
+import { Context } from '@deepersonal/cordis'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
+import AgentRegistry from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { Agent } from '@deepersonal/agent'
+import SessionStore, { SESSION_FORMAT_VERSION, SessionSeq, type SessionId } from '@deepersonal/session'
+import type { SessionEvent, SessionHeader } from '@deepersonal/session'
+import SubagentRuntime from '@deepersonal/subagent'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createSessionTestController,
   installSessionReadTestServices,
   testSessionPersistence,
 } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const defaults = {
   defaultModelSelection: () => ({ provider: 'fixture', model: 'fixture-model' }),
@@ -102,7 +102,7 @@ describe('SessionController subagent catalog', () => {
       : stored)
     const observe = vi.spyOn(ctx.sessionQuery, 'observeSession')
     const open = vi.spyOn(ctx.sessionPersistence, 'open')
-    const resume = vi.spyOn(ctx.agents, 'resume').mockRejectedValue(new Error('unexpected Agent resume'))
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume').mockRejectedValue(new Error('unexpected Agent resume'))
     const signal = new AbortController().signal
 
     await expect(controller.projections({ sessionId: PARENT }, signal)).resolves.toMatchObject({
@@ -113,7 +113,7 @@ describe('SessionController subagent catalog', () => {
     expect(open).toHaveBeenCalledWith(PARENT, 'read', { signal })
     expect(resume).not.toHaveBeenCalled()
     expect(ctx.sessions.get(PARENT)).toBeUndefined()
-    expect(ctx.agents.get(PARENT)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(PARENT)).toBeUndefined()
   })
 
   it('uses disk migration status instead of the normalized header version to defer a cold catalog read', async () => {
@@ -134,7 +134,7 @@ describe('SessionController subagent catalog', () => {
     expect(observe).not.toHaveBeenCalled()
     expect(open).not.toHaveBeenCalled()
     expect(ctx.sessions.get(PARENT)).toBeUndefined()
-    expect(ctx.agents.get(PARENT)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(PARENT)).toBeUndefined()
   })
 
   it('serves a live parent from its maintained registry state without folding its log', async () => {
@@ -169,7 +169,7 @@ describe('SessionController subagent catalog', () => {
     })
     const summaries: boolean[] = []
     ctx.on('api-session/added', (summary) => { summaries.push(summary.agentAvailable) })
-    const dispose = ctx.agents.register({ id: PARENT, session: parent, status: 'idle', ctx } as Agent)
+    const dispose = ctx.deepersonal-agents.register({ id: PARENT, session: parent, status: 'idle', ctx } as Agent)
     await dispose
     expect(summaries).toEqual([true])
     const available = await controller.list({}, new AbortController().signal)
@@ -186,7 +186,7 @@ describe('SessionController subagent catalog', () => {
     const { ctx } = await bench()
     const session = ctx.sessions.prepare(brandString<SessionId>('detached'), { meta: { cwd: '/workspace' } })
     const detach = ctx.sessions.enter(session)
-    const disposeAgent = ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+    const disposeAgent = ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
     await disposeAgent
     const added = vi.fn()
     ctx.on('api-session/added', added)
@@ -208,7 +208,7 @@ describe('SessionController subagent catalog', () => {
     expect(expected.values.subagentCatalog).toBeUndefined()
     await expect(controller.projections({ sessionId: PARENT }, new AbortController().signal))
       .resolves.toEqual({ kind: 'sequenced', ...expected })
-    expect(ctx.agents.get(PARENT)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(PARENT)).toBeUndefined()
   })
 
   it('validates the parent id and keeps not-found distinct from cancellation', async () => {

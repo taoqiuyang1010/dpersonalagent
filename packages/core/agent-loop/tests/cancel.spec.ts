@@ -6,20 +6,20 @@
  * the cause each cancelled turn records.
  * @module dsh-agent-loop/tests/cancel
  */
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage, expandAssistantStream } from '@deepseek-ai/dsh-llm'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createUserMessage, expandAssistantStream } from '@deepersonal/llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId, SessionLogOffset, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent, type AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import LlmRuntime from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId, SessionLogOffset, TurnEndReason } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import AgentRegistry, { type Agent, type AgentCancelCause } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
 function driverDone(agent: Agent): Promise<void> {
@@ -314,7 +314,7 @@ describe('Agent.cancel()', () => {
   it('does not latch a wake landing after disposal begins', async () => {
     const adapter = new MockAdapter(['hang-slow', textResponse('late reply')])
     const ctx = await harness(adapter)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('dispose-window-wake'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -339,7 +339,7 @@ describe('Agent.cancel()', () => {
     const releaseCleanup = Promise.withResolvers<undefined>()
     let disposal: Promise<void> | undefined
     try {
-      const handle = await ctx.agents.create({
+      const handle = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('idle-disposal-wake'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -387,7 +387,7 @@ describe('Agent.cancel()', () => {
   it('disposal from the running notification drops queued work before turn start', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
     const ctx = await harness(adapter)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('dispose-running-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -868,7 +868,7 @@ describe('Agent.cancel()', () => {
     await ctx.plugin(AgentLoop, { agents: [] })
     ctx.llm.registerAdapter(['mock'], adapter)
 
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('dispose-step-start-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1098,7 +1098,7 @@ describe('Agent.cancel()', () => {
   it('preserves the first user cancellation when lifecycle teardown races it', async () => {
     const adapter = new MockAdapter(['hang'])
     const ctx = await harness(adapter)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('cancel-dispose-race'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

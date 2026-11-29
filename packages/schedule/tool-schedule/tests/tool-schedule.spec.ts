@@ -1,13 +1,13 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as PtcToolExecutor from '@deepseek-ai/dsh-tool-executor-ptc'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as PtcToolExecutor from '@deepersonal/tool-executor-ptc'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type { ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { createScope } from '@deepersonal/scope'
+import { renderPrompt } from '@deepersonal/system-prompt'
+import type { ToolExecutionToken } from '@deepersonal/tools'
 import ScheduleService, {
   DEFAULT_LIST_LIMIT,
   MAX_LIST_LIMIT,
@@ -16,12 +16,12 @@ import ScheduleService, {
   ScheduleInputError,
   createAfterScheduleRecord,
   formatScheduleLocalTime,
-} from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
-import type { ScheduleCatalogEntry, ScheduleRecord } from '@deepseek-ai/dsh-schedule'
+} from '@deepersonal/schedule'
+import type { ScheduleId } from '@deepersonal/schedule/client'
+import type { ScheduleCatalogEntry, ScheduleRecord } from '@deepersonal/schedule'
 import * as ToolSchedule from '../src/index.ts'
 import { agentFor, boundTask, harness, mountToolSchedule, PromptRuntime, seedTasks } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const TOOL_NAMES = ['schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view']
 const AUTHORIZATION = 'Only create or modify scheduled tasks at the user\'s explicit request; '
@@ -231,7 +231,7 @@ describe('Schedule model tools', () => {
   it('refuses every call from a registered delegated child whose scope mounts the tools', async () => {
     const test = await harness(); tests.push(test)
     const child = agentFor(test.ctx, 'delegated-child', { delegationDepth: 1 })
-    await test.ctx.agents.register(child)
+    await test.ctx.deepersonal-agents.register(child)
     await mountToolSchedule(test.ctx, child)
     for (const [name, args] of CALLS) {
       const result = await executeToolFixture(test.ctx, {
@@ -246,7 +246,7 @@ describe('Schedule model tools', () => {
   it('fails with the coded depth error when the caller carries an invalid runtime delegation depth', async () => {
     const test = await harness(); tests.push(test)
     const caller = { ...agentFor(test.ctx, 'invalid-depth'), options: { subagentDepth: -1 } }
-    await test.ctx.agents.register(caller)
+    await test.ctx.deepersonal-agents.register(caller)
     await mountToolSchedule(test.ctx, caller)
     for (const [name, args] of CALLS) {
       const result = await executeToolFixture(test.ctx, {

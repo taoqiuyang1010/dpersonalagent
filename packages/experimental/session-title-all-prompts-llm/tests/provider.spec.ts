@@ -1,16 +1,16 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { Context } from '@deepseek-ai/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { brandString } from '@deepersonal/brand'
+import type { SessionTitleProviderId } from '@deepersonal/session-title/types'
 import SessionTitleService, {
   type SessionTitleUserMessage,
-} from '@deepseek-ai/dsh-session-title'
-import * as providerPlugin from '@deepseek-ai/dsh-session-title-all-prompts-llm'
+} from '@deepersonal/session-title'
+import * as providerPlugin from '@deepersonal/session-title-all-prompts-llm'
 
 class RecordingAdapter extends LlmAdapter {
   readonly requests: GenerateOptions[] = []

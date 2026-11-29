@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-goal-round-driver",
+  "name": "@deepersonal/goal-round-driver",
   "description": "Race-fenced same-session goal-round driver",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,29 +32,29 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subagent": "workspace:*"
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/goal": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/subagent": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/goal": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/subagent": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-subagent": {
+    "@deepersonal/subagent": {
       "optional": true
     }
   }

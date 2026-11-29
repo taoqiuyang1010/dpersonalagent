@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Agent } from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { MessageId } from '@deepersonal/llm/types'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import { ScheduleRuntime, MAX_TIMER_DELAY_MS } from '../src/runtime.ts'
 import {
   createAfterScheduleRecord,
@@ -691,7 +691,7 @@ describe('Schedule dispatch failures and concurrent changes', () => {
     runtimes.push(runtime)
     test.ctx.effect(() => () => runtime.dispose())
     const stop = vi.spyOn(runtime, 'dispose')
-    const admission = vi.spyOn(test.ctx.agents, 'withoutInitiator')
+    const admission = vi.spyOn(test.ctx.deepersonal-agents, 'withoutInitiator')
     const warning = vi.spyOn(test.ctx.logger, 'warn')
     let unloading: Promise<void> | undefined
     try {

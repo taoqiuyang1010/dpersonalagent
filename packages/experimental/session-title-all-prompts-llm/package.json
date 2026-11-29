@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-title-all-prompts-llm",
+  "name": "@deepersonal/session-title-all-prompts-llm",
   "description": "All-user-messages LLM provider plugin for DeepSeek Harness session titles",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -24,24 +24,24 @@
   "files": ["locale/*.json", "lib/index.js", "lib/types/**/*.d.ts", "lib/types/**/*.d.ts.map", "lib/**/*.js.map", "src"],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-title": "workspace:*",
+    "@deepersonal/session-title-llm": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-title": "workspace:*",
+    "@deepersonal/session-title-llm": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*"
   }
 }

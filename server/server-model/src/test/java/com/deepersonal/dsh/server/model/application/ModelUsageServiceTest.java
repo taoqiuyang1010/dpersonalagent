@@ -1,12 +1,12 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.deepersonal.dsh.server.model.domain.TokenUsage;
-import com.deepersonal.dsh.server.model.infrastructure.ModelUsageMapper;
+import com.deepersonal.deepersonal.server.model.domain.TokenUsage;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelUsageMapper;
 import org.junit.jupiter.api.Test;
 
 class ModelUsageServiceTest {

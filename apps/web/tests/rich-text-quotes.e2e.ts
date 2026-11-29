@@ -6,17 +6,17 @@ import { join } from 'node:path'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { formatSessionReferenceMention } from '@deepseek-ai/dsh-session-reference'
-import { formatQuoteText } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { ReplayOverrideDoc } from '@deepersonal/llm-replay'
+import type { SessionId } from '@deepersonal/session'
+import { formatSessionReferenceMention } from '@deepersonal/session-reference'
+import { formatQuoteText } from '@deepersonal/client-ui-primitives'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold,
   parseSeedFixture, renderSeedFixture, seedSession, selectedSessionFixture, watchConsole, webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
 import { newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/rich-text-quotes', import.meta.url))
 const BORROWED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/session.jsonl', import.meta.url))
@@ -301,7 +301,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
       replayFixture: join(replayDir, 'override-only.jsonl'),
       replayOverride,
     })
-    const skillDir = join(scaffold.workspaceCwd, '.agents', 'skills', 'quoted-demo')
+    const skillDir = join(scaffold.workspaceCwd, '.deepersonal-agents', 'skills', 'quoted-demo')
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), [
       '---',
@@ -560,7 +560,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     } finally {
       await page.setViewportSize(viewport)
     }
-    const beforeOffset = scaffold.ctx.agents.get(brandString<SessionId>(SESSION_ID))!.session.seq
+    const beforeOffset = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SESSION_ID))!.session.seq
     const settled = scaffold.whenTurnSettled()
     await page.getByRole('button', { name: 'Send message' }).click()
     const settledSessionId = await settled
@@ -583,7 +583,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     expect(textAppearance.fontSize).toBe(quoteStyle.fontSize)
     expect(textAppearance.lineHeight).toBe(quoteStyle.lineHeight)
     expect(await longSentQuote.locator('[data-secret], [data-ref-chip], strong').count()).toBe(0)
-    const events = scaffold.ctx.agents.get(settledSessionId)!.session.snapshotEvents(beforeOffset)
+    const events = scaffold.ctx.deepersonal-agents.get(settledSessionId)!.session.snapshotEvents(beforeOffset)
     expect(events.some(event => event.type === 'user/message'
       && event.data.source.kind === 'skill-invocation')).toBe(true)
     expect(events.some(event => event.type === 'user/message'

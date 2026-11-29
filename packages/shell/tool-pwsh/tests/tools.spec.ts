@@ -4,40 +4,40 @@
  * registry. The fake executor makes every seam outcome scriptable — output
  * text, truncation, timeout, abort, nonzero exits, background handles — so
  * these tests verify the schema, argument validation, workdir derivation,
- * managed `DSH_*` collection, abort translation, canonical result projection,
+ * managed `DEEPERSONAL_*` collection, abort translation, canonical result projection,
  * sandbox denial rendering with the escalation surface, rendering,
  * background job wiring, and the UI presenters. Real-pwsh behavior
  * is pinned separately in integration.spec.ts.
  */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve as resolvePath } from 'node:path'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { escalationHintMarker, sandboxDenialMarker } from '@deepseek-ai/dsh-sandbox'
-import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import type { ToolCallId } from '@deepersonal/llm'
+import SystemPrompt, { renderPrompt } from '@deepersonal/system-prompt'
+import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepersonal/tools'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as ToolJobs from '@deepersonal/tool-jobs'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import ApprovalService from '@deepersonal/user-approval'
+import type { ApprovalOutcome } from '@deepersonal/user-approval'
+import { ShellExecutor } from '@deepersonal/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepersonal/shell'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import { escalationHintMarker, sandboxDenialMarker } from '@deepersonal/sandbox'
+import * as ToolPwsh from '@deepersonal/tool-pwsh'
+import * as BashEnvPlugin from '@deepersonal/shell-env'
 import { processOutcome } from '../src/background.ts'
 import { renderPwshJobRead, renderPwshResult } from '../src/render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Empty offset readers for fakes that never produce output. */
 const silentReader = { readFrom: (fromByte: number) => ({ text: '', nextOffset: fromByte, lossy: false }) }
@@ -80,7 +80,7 @@ class FakeBash extends ShellExecutor {
       ...request.signal ? { signal: request.signal } : {},
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -206,7 +206,7 @@ class ConfiningFakeBash extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -304,7 +304,7 @@ function sandboxAgent(
 
 /**
  * Build a fake {@link Agent} with the shared agent/session identity, give it a
- * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.agents`.
+ * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.deepersonal-agents`.
  * The fake session carries an empty event log (the sandbox-policy resolver
  * folds the log for mode overrides, mirroring a real session).
  */
@@ -324,7 +324,7 @@ async function registerFakeAgent(ctx: Context, sessionId: string): Promise<Agent
       snapshotEvents: () => [],
     },
   } as unknown as Agent
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   return agent
 }
 
@@ -448,7 +448,7 @@ describe('argument validation', () => {
 })
 
 describe('execution through the bash seam', () => {
-  it('forwards command, session cwd, timeout, and managed DSH_* environment', async () => {
+  it('forwards command, session cwd, timeout, and managed DEEPERSONAL_* environment', async () => {
     const dshHome = mkdtempSync(join(tmpdir(), 'dsh-tool-pwsh-home-'))
     tempDirs.push(dshHome)
     const { ctx, bash } = await setup({}, dshHome)
@@ -465,11 +465,11 @@ describe('execution through the bash seam', () => {
     expect(request?.command).toBe('Write-Output hi')
     expect(request?.workdir).toBe('/sessions/s1')
     expect(request?.timeoutMs).toBe(1234)
-    expect(request?.dshEnv).toEqual({
-      DSH_HOME: dshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SHELL: '1',
-      DSH_SESSION_ID: 'session-1',
+    expect(request?.deepersonalEnv).toEqual({
+      DEEPERSONAL_HOME: dshHome,
+      DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
+      DEEPERSONAL_SHELL: '1',
+      DEEPERSONAL_SESSION_ID: 'session-1',
     })
     expect(bash.specs[0]?.workdir).toBe('/sessions/s1')
   })
@@ -490,11 +490,11 @@ describe('execution through the bash seam', () => {
     bash.handler = () => runResult('ok\n')
     await call(ctx, 'pwsh', { command: 'Write-Output ok', description: 'ok' })
     expect(bash.requests[0]).not.toHaveProperty('workdir')
-    const dshEnv = bash.requests[0]?.dshEnv
+    const dshEnv = bash.requests[0]?.deepersonalEnv
     expect(dshEnv).toBeDefined()
-    expect(dshEnv?.['DSH_SHELL']).toBe('1')
-    expect(dshEnv?.['DSH_HOME']).toEqual(expect.any(String))
-    expect(dshEnv).not.toHaveProperty('DSH_SESSION_ID')
+    expect(dshEnv?.['DEEPERSONAL_SHELL']).toBe('1')
+    expect(dshEnv?.['DEEPERSONAL_HOME']).toEqual(expect.any(String))
+    expect(dshEnv).not.toHaveProperty('DEEPERSONAL_SESSION_ID')
   })
 
   it('forwards exec.signal into the resolved request', async () => {
@@ -750,7 +750,7 @@ describe('sandbox escalation through ctx.approval', () => {
     const { ctx, bash } = await setupSandboxed(true)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const agent = sandboxAgent(undefined, ctx)
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     const foreground = await executeToolFixture(ctx, {
       callId: brandString<ToolCallId>('sandbox-signal'),
       name: 'pwsh',
@@ -773,7 +773,7 @@ describe('sandbox escalation through ctx.approval', () => {
     const agent = sandboxAgent(undefined, ctx, (type) => {
       if (type === 'approval/decided') controller.abort()
     })
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const started = vi.spyOn(bash, 'execute')
 
@@ -891,7 +891,7 @@ describe('background execution through the job runtime', () => {
       isError: true,
       error: { info: { name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' } },
     })
-    expect(text(result)).toContain('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+    expect(text(result)).toContain('background jobs unavailable: load @deepersonal/jobs and @deepersonal/tool-jobs')
   })
 
   it('a pre-aborted call is skipped before the process starts', async () => {

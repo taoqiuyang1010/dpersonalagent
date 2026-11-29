@@ -1,7 +1,7 @@
 /** Projection of the section list's registrations into the titles the panel draws, in the reader's order. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { resolveSlotLabel, type StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
+import type { Context as ClientContext } from '@deepersonal/cordis'
+import { createSnapshotStore, type ObservableSnapshot } from '@deepersonal/client-store'
+import { resolveSlotLabel, type StoredEntry } from '@deepersonal/client-ui-slots'
 import type { SessionPanelSectionEntry } from './slots.ts'
 
 const SECTION_SLOT = 'conversation.session.panel.section'

@@ -3,29 +3,29 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import FileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime, { createUserMessage, LlmAdapter, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import * as PtcToolExecutor from '@deepseek-ai/dsh-tool-executor-ptc'
-import type {} from '@deepseek-ai/dsh-tool-executor-ptc/types'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@deepersonal/cordis'
+import Include from '@deepersonal/cordis-plugin-include'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import AgentPresets from '@deepersonal/agent-preset-registry'
+import LocalAttachmentStore from '@deepersonal/attachment-local'
+import ComputerUseRegistry from '@deepersonal/computer-use'
+import FileSystem from '@deepersonal/fs-local'
+import LlmRuntime, { createUserMessage, LlmAdapter, type ToolCallId } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import NodeRuntime from '@deepersonal/ptc-runtime-node'
+import Sandbox from '@deepersonal/sandbox-local'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import Subprocess from '@deepersonal/subprocess-local'
+import SystemPrompt from '@deepersonal/system-prompt'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import * as PtcToolExecutor from '@deepersonal/tool-executor-ptc'
+import type {} from '@deepersonal/tool-executor-ptc/types'
+import ToolRuntime, { defineTool } from '@deepersonal/tools'
+import WorkingDirectory from '@deepersonal/working-directory'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { createNativeFixture, png } from '../../../../snapshots/session/cua-run-code/native-channel.mjs'
@@ -33,7 +33,7 @@ import { CuaConfig, installCua } from '../src/index.ts'
 import { COMMON_GUIDANCE } from '../src/guidance.ts'
 import { Request } from '../src/protocol.ts'
 import { NativeClient } from '../src/native-client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const programs = [
   'globalThis.visits = 1; var initialCua = cua; var app = await cua.getApp("test.fixture"); var win = await app.getWindow("7"); await win.getAccessibilityTree(); await win.click("0"); var screenshot = await win.getScreenshot(); inspect(JSON.stringify({ visits, bindings: Object.keys(tools), app: app.appHandle, window: win.windowId, pid: process.pid })); inspect(screenshot)',
@@ -139,7 +139,7 @@ async function setup(programs: readonly string[], platform = 'macos', selectorPi
   for (const entry of ctx.loader.entries()) await entry.fiber?.await()
   const model = new ProgramModel(programs)
   ctx.llm.registerAdapter(['cua-fixture'], model)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-standard-composition'), meta: { cwd: directory },
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-standard-composition'), meta: { cwd: directory },
     agentOptions: { provider: 'cua-fixture', model: 'vision' },
     ...presetFree ? {} : { setup: async (owner: Context) => { await ctx.agentPresets.mount(owner, 'standard') } },
   })
@@ -374,7 +374,7 @@ it('forwards per-read accessibility limits to the Windows backend', async () => 
 const holdProgram = 'var app = await cua.getApp("test.fixture"); await app.sendKeyEvent("w", "down")'
 const holdWindowProgram = 'var app = await cua.getApp("test.fixture"); var win = await app.getWindow("7"); await win.sendKeyEvent("w", "down")'
 
-function reminders(agent: { session: { snapshotEvents(): readonly import('@deepseek-ai/dsh-session').SessionEvent[] } },
+function reminders(agent: { session: { snapshotEvents(): readonly import('@deepersonal/session').SessionEvent[] } },
   kind: 'cua-held-inputs' | 'cua-inputs-released' = 'cua-held-inputs') {
   return agent.session.snapshotEvents().filter(event => event.type === 'user/message' && event.data.source.kind === kind)
     .flatMap(event => event.type === 'user/message' ? event.data.content.filter(block => block.type === 'text').map(block => block.text) : [])
@@ -496,7 +496,7 @@ it('a late policy refusal closes only the owner captured by that execution', asy
   const running = f.run()
   await entered.promise
   const openedChannels = f.native.state.openedChannels
-  const execute = (id: string, code: string) => f.ctx.agents.withInitiator(f.agent, () => f.ctx.tools.execute({
+  const execute = (id: string, code: string) => f.ctx.deepersonal-agents.withInitiator(f.agent, () => f.ctx.tools.execute({
     agent: f.agent, signal: new AbortController().signal,
     calls: [{ type: 'tool-call', id: brandString<ToolCallId>(id), name: 'cua_run_code', arguments: JSON.stringify({ code, description: id }) }],
   }))
@@ -760,7 +760,7 @@ it('reports and releases only the owning task inputs', async () => {
   const f = await setup([holdProgram], 'macos', undefined, true, true)
   const peerModel = new ProgramModel([holdProgram.replace('"w"', '"d"')])
   f.ctx.llm.registerAdapter(['peer-fixture'], peerModel)
-  const peer = await f.ctx.agents.create({ sessionId: brandString<SessionId>('peer-held-input'), meta: { cwd: process.cwd() },
+  const peer = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('peer-held-input'), meta: { cwd: process.cwd() },
     agentOptions: { provider: 'peer-fixture', model: 'vision' } })
   await f.run()
   peer.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Hold D' }], source: { kind: 'user' } }))

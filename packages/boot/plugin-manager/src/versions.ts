@@ -65,7 +65,7 @@ export function newerVersions(answer: unknown, installed: string): PublishedVers
  */
 export function versionFacts(answer: unknown, name: string, version: string): VersionFacts {
   const fields = recordOf(answer) ?? {}
-  const dsh = recordOf(fields.dsh)
+  const dsh = recordOf(fields.deepersonal)
   const deprecated = fields.deprecated
   return {
     manifest: {

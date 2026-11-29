@@ -4,7 +4,7 @@ export const inject = ['tools', 'agents', 'subagents']
 
 /**
  * Install task-local barriers over real tool, Agent, and subagent lifecycle events.
- * @param {import('@deepseek-ai/cordis').Context} ctx - Scenario host context.
+ * @param {import('@deepersonal/cordis').Context} ctx - Scenario host context.
  */
 export function apply(ctx) {
   const firstRecorded = Promise.withResolvers()
@@ -40,7 +40,7 @@ export function apply(ctx) {
     if (event.type !== 'subagent/catalog') return
     children.push(event.data.childId)
     if (children.length === 2) {
-      overlapping = children.every(id => ctx.agents.get(id) !== undefined)
+      overlapping = children.every(id => ctx.deepersonal-agents.get(id) !== undefined)
       bothAccepted.resolve()
     }
   })

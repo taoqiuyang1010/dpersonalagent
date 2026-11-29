@@ -1,23 +1,23 @@
-import { CompactionId } from '@deepseek-ai/dsh-compaction'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { CompactionId } from '@deepersonal/compaction'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { toPiContext } from '@deepseek-ai/dsh-llm-pi-ai/src/context.ts'
-import SessionStore, { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { type Agent, type ModelSelection } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { installModelSelection } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@deepersonal/llm'
+import { toPiContext } from '@deepersonal/llm-pi-ai/src/context.ts'
+import SessionStore, { Session, type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
-    'test-compaction': { kind: 'test-compaction' } & import('@deepseek-ai/dsh-llm').ContextFormed
+    'test-compaction': { kind: 'test-compaction' } & import('@deepersonal/llm').ContextFormed
   }
 }
 
@@ -54,7 +54,7 @@ async function harness(capable = new MockAdapter(Array.from({ length: 8 }, () =>
   installModelSelection(agent.ctx)
   ctx.on('llm/stream', (request, next) => {
     // Rebuild from copied source events, not the live projection's cached state.
-    const subject = ctx.agents.get(request.sessionId!)!
+    const subject = ctx.deepersonal-agents.get(request.sessionId!)!
     const replay = Session.create(subject.id, subject.session.snapshotEvents())
     expect(request.messages).toEqual(replay.deriveMessages())
     expect(request.system).toBeUndefined()
@@ -68,8 +68,8 @@ async function send(agent: Agent, text: string) {
   await agent.whenIdle()
 }
 
-function compact(agent: Agent, start: import('@deepseek-ai/dsh-session').SessionSeq,
-  end: import('@deepseek-ai/dsh-session').SessionSeq, turn: number | null) {
+function compact(agent: Agent, start: import('@deepersonal/session').SessionSeq,
+  end: import('@deepersonal/session').SessionSeq, turn: number | null) {
   const session = agent.session
   const nodes = session.surface.nodes
   const shadowedSeqs = nodes.slice(nodes.indexOf(start), nodes.indexOf(end) + 1)
@@ -223,7 +223,7 @@ describe('prepared-route prompt admission', () => {
     expect(systemTexts(h.capable.requests.at(-1)!).at(-1)).toEqual([{ type: 'text', text: 'These instructions no longer apply.' }])
     const count = h.agent.session.snapshotEvents().filter(event => event.type === 'system/message').length
     await send(h.agent, 'still retired')
-    const { agent: resumed } = await h.ctx.agents.create({
+    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('retired-resume'), agentOptions: { provider: 'capable', model: 'model' },
       seed: [...h.agent.session.snapshotEvents()],
     })
@@ -443,7 +443,7 @@ describe('prepared-route prompt admission', () => {
     compact(h.agent, seq, seq, null)
     const seed = h.agent.session.snapshotEvents()
     expect(seed.filter(event => event.type === 'system/message')).toHaveLength(2)
-    const { agent: resumed } = await h.ctx.agents.create({
+    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('compacted-resume'), agentOptions: { provider: 'capable', model: 'model' }, seed: [...seed],
     })
     h.setPrompt('uncommitted current text')
@@ -526,7 +526,7 @@ describe('prepared-route prompt admission', () => {
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
-    const { agent: resumed } = await h.ctx.agents.create({
+    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('resumed-capable'), agentOptions: { provider: 'capable', model: 'model' },
       seed: [...h.agent.session.snapshotEvents()],
     })
@@ -559,7 +559,7 @@ describe('prepared-route prompt admission', () => {
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
     const seed = h.agent.session.snapshotEvents()
-    const { agent: resumed } = await h.ctx.agents.create({
+    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('resumed'),
       agentOptions: { provider: 'plain', model: 'model' },
       seed: [...seed],

@@ -3,15 +3,15 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 /** External execution ownership, result delivery, and process cleanup. */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import type { SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import SubagentRuntime from '../src/index.ts'
 import { TestSessionQuery } from './test-session-query.ts'
 import type { SubagentStartRequest, SubagentCapabilities, SubagentResult, SubagentRun } from '../src/types.ts'
 import { externalTestParent } from './external-activation-helpers.ts'
 import { subagentManager } from './manager-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const capabilities: SubagentCapabilities = {
   agentOptions: false, agentPreset: false, outputSchema: false, depthLimit: false,
@@ -91,7 +91,7 @@ describe('external subagent activations', () => {
       })
       const session = fixture.ctx.sessions.create(brandString<SessionId>('publication-parent'))
       const parent = { ...fixture.parent, id: session.id, session }
-      const detachParent = fixture.ctx.agents.enter(parent)
+      const detachParent = fixture.ctx.deepersonal-agents.enter(parent)
       let detachReplacement: (() => void) | undefined
       let drain = Promise.resolve()
       fixture.ctx.on('subagent/start', () => {
@@ -100,7 +100,7 @@ describe('external subagent activations', () => {
         } else {
           detachParent()
           if (change === 'parent-replace') {
-            detachReplacement = fixture.ctx.agents.enter({ ...parent })
+            detachReplacement = fixture.ctx.deepersonal-agents.enter({ ...parent })
           }
         }
       })

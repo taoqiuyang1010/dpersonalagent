@@ -608,7 +608,7 @@ class HarnessClient:
         return "\n".join(parts)
 
     def _default_launch_args(self, env: dict[str, str]) -> tuple[str, ...]:
-        if self.config.dsh_bin is None:
+        if self.config.deepersonal_bin is None:
             try:
                 from deepseek_harness_runtime import resolve_bundled_launch_args
             except ImportError as exc:
@@ -618,16 +618,16 @@ class HarnessClient:
                 ) from exc
             base = resolve_bundled_launch_args()
         else:
-            base = (str(Path(self.config.dsh_bin).expanduser().resolve()),)
+            base = (str(Path(self.config.deepersonal_bin).expanduser().resolve()),)
 
-        if self.config.dsh_home is not None:
-            if not self.config.dsh_home.strip():
+        if self.config.deepersonal_home is not None:
+            if not self.config.deepersonal_home.strip():
                 raise ValueError("HarnessConfig requires a non-empty dsh_home")
-            env["DSH_HOME"] = str(Path(self.config.dsh_home).expanduser().resolve())
-        elif not env.get("DSH_HOME", "").strip():
+            env["DEEPERSONAL_HOME"] = str(Path(self.config.deepersonal_home).expanduser().resolve())
+        elif not env.get("DEEPERSONAL_HOME", "").strip():
             raise ValueError(
-                "HarnessConfig requires an explicit dsh_home or non-empty DSH_HOME; "
-                "the Python SDK never uses ~/.dsh implicitly"
+                "HarnessConfig requires an explicit dsh_home or non-empty DEEPERSONAL_HOME; "
+                "the Python SDK never uses ~/.deepersonal implicitly"
             )
 
         patches = tuple(

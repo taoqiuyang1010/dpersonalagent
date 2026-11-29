@@ -1,23 +1,23 @@
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent, InboxTarget } from '@deepseek-ai/dsh-agent'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { AgentModel, modelSelectionProjectionDefinition } from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { Context, FiberState } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { createInboxStub } from '@deepersonal/agent-loop-testkit'
+import type { Agent, InboxTarget } from '@deepersonal/agent'
+import AttachmentStore from '@deepersonal/attachment'
+import type { AttachmentId } from '@deepersonal/attachment/types'
+import { brandString } from '@deepersonal/brand'
 import type {
   FileAttachmentRef, ImageAttachmentLimits, ImageAttachmentRef, SaveFileAttachment, SaveFileStreamAttachment,
   SaveImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageSource, UserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId, SessionLogOffset, type SessionEvent } from '@deepseek-ai/dsh-session'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import FileUploads from '@deepseek-ai/dsh-client-file-upload'
-import type { FileUploadReceiptId } from '@deepseek-ai/dsh-client-file-upload/types'
+} from '@deepersonal/attachment'
+import { createUserMessage } from '@deepersonal/llm'
+import type { MessageSource, UserMessage } from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId, SessionLogOffset, type SessionEvent } from '@deepersonal/session'
+import CommandRuntime from '@deepersonal/commands'
+import { createScope } from '@deepersonal/scope'
+import FileUploads from '@deepersonal/client-file-upload'
+import type { FileUploadReceiptId } from '@deepersonal/client-file-upload/types'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { ApiSessionAgentController } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
@@ -98,7 +98,7 @@ async function uploadHarness(
     cancel: vi.fn(),
   } satisfies Agent
   agent.ctx = createScope(ctx, agent).ctx
-  const disposeAgent = await ctx.agents.register(agent)
+  const disposeAgent = await ctx.deepersonal-agents.register(agent)
   const saveFile = vi.fn((input: SaveFileAttachment): Promise<FileAttachmentRef> => Promise.resolve({
     attachmentId: brandString<AttachmentId>(`sha256:${'cd'.repeat(32)}`),
     name: input.name ?? 'file',
@@ -419,7 +419,7 @@ describe('Session file uploads', () => {
     const { ctx, uploads, agent, disposeAgent } = await uploadHarness()
     await disposeAgent()
     const resolveAgent = vi.fn(async () => {
-      await ctx.agents.register(agent)
+      await ctx.deepersonal-agents.register(agent)
       return agent
     })
     const resolverOwner = {

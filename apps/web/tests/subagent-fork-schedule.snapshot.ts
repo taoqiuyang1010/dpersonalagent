@@ -3,19 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SubagentPromptRequestId } from '@deepseek-ai/dsh-subagent'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import { parseSessionLog, prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { brandString } from '@deepersonal/brand'
+import type { SubagentPromptRequestId } from '@deepersonal/subagent'
+import { createUserMessage, type ContentBlock } from '@deepersonal/llm'
+import { parseSessionLog, prepareSessionSnapshotFixtureForComparison } from '@deepersonal/llm-replay'
+import type { Session } from '@deepersonal/session'
 import {
   fixtureContext, normalizeSessionSnapshots, normalizedSystemPrompts, normalizedToolSchemas,
   formatSystemPromptSnapshot, parseToolSchemasSnapshot, redactSessionSnapshotIds, refreshFixtureReplacements,
   scrubSessionSnapshot, stabilizeFixtureMessageIds, stabilizeRefreshLog, tokenizeSessionFixtureCwd,
-} from '@deepseek-ai/dsh-session-snapshot'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-schedule'
-import type {} from '@deepseek-ai/dsh-subagent'
+} from '@deepersonal/session-snapshot'
+import type {} from '@deepersonal/api-session-controller'
+import type {} from '@deepersonal/schedule'
+import type {} from '@deepersonal/subagent'
 import {
   fixtureUserPrompts, launchWebScaffold, normalizeWebSessionVolatiles, rawSessionLog, readPersistedEvents,
   recordedSessionFixturePath, selectedSessionFixture, webSnapshotMode,
@@ -37,7 +37,7 @@ it.skipIf(MODE === 'record')('replays inherited schedule tools and refusals in a
     const sessions: Session[] = []
     scaffold.ctx.on('session/created', (session) => { sessions.push(session) })
     const { sessionId } = await scaffold.ctx.sessionController.create({ cwd: scaffold.workspaceCwd })
-    const parent = scaffold.ctx.agents.get(sessionId)
+    const parent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (parent === undefined) throw new Error('created parent has no Agent')
     const prompt = fixtureUserPrompts(expected[0]!)[0]
     if (prompt === undefined) throw new Error('parent fixture has no user prompt')
@@ -87,14 +87,14 @@ it.skipIf(MODE === 'record')('distinguishes the delegated task from a direct hum
   })
   try {
     const { sessionId } = await scaffold.ctx.sessionController.create({ cwd: scaffold.workspaceCwd })
-    const parent = scaffold.ctx.agents.get(sessionId)!
+    const parent = scaffold.ctx.deepersonal-agents.get(sessionId)!
     parent.followup(createUserMessage({
       content: [{ type: 'text', text: fixtureUserPrompts(expected[0]!)[0]! }],
       source: { kind: 'user', rpcId: brandString<SubagentPromptRequestId>('root-question') },
     }))
     await parent.whenIdle()
     let child: Session | undefined
-    scaffold.ctx.on('subagent/start', (info) => { child = scaffold.ctx.agents.get(info.id)!.session })
+    scaffold.ctx.on('subagent/start', (info) => { child = scaffold.ctx.deepersonal-agents.get(info.id)!.session })
     const inputs = fixtureChildInputs(expected[1]!)
     const activation = await scaffold.ctx.subagents.startActivation({
       provider: 'fork', label: 'Identify direct human messages', delivery: 'caller',
@@ -105,7 +105,7 @@ it.skipIf(MODE === 'record')('distinguishes the delegated task from a direct hum
     } finally {
       await activation.dispose()
     }
-    expect(scaffold.ctx.agents.get(activation.childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(activation.childId)).toBeUndefined()
     const settled = Promise.withResolvers<undefined>()
     scaffold.ctx.on('subagent/end', (info) => {
       if (info.id === activation.childId) settled.resolve(undefined)

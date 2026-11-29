@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-14-no-top-level-await-in-packages.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-14-no-top-level-await-in-packages.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-10-14-no-top-level-await-in-packages.md
 /agent-note-package-sources-must-not-use-top-level-await:
   en: d7409565b91b608c
   zh: 855807c10ac7e44a

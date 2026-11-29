@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { prepareSessionSnapshotFixtureForComparison } from '@deepersonal/llm-replay'
+import type { SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/agent'
+import type {} from '@deepersonal/subagent'
 import { launchWebScaffold, selectedSessionFixture, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings, saveFailureShot, showSessionPanel } from './support.ts'
 
@@ -27,7 +27,7 @@ function childFixture(source: string, fixtureId: string): string {
 
 async function waitForAgentToSettle(scaffold: WebScaffold, id: SessionId): Promise<void> {
   const deadline = Date.now() + 30_000
-  while (scaffold.ctx.agents.get(id) !== undefined) {
+  while (scaffold.ctx.deepersonal-agents.get(id) !== undefined) {
     if (Date.now() >= deadline) throw new Error(`subagent ${id} did not settle`)
     await new Promise<void>(resolve => setTimeout(resolve, 10))
   }
@@ -91,7 +91,7 @@ describe('web e2e: composer paste routing', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const parent = scaffold.ctx.agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
+    const parent = scaffold.ctx.deepersonal-agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
     if (parent === undefined) throw new Error('fresh workspace did not publish its parent Agent')
     const parentSettled = scaffold.whenTurnSettled()
     const parentInput = page.locator('[data-composer-input][contenteditable="true"]').first()

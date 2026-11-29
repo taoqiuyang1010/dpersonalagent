@@ -3,7 +3,7 @@ description: "Caller-relative lazy loading for CommonJS-compatible Host dependen
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-lazy-require
+# @deepersonal/lazy-require
 
 English | [中文](README.zh.md)
 
@@ -28,7 +28,7 @@ English | [中文](README.zh.md)
 Pass the dependency's literal specifier and the caller's `import.meta.url`:
 
 ```ts
-import { createLazyRequire } from '@deepseek-ai/dsh-lazy-require'
+import { createLazyRequire } from '@deepersonal/lazy-require'
 
 interface NativeModule { open(): void }
 const requireNative = createLazyRequire<NativeModule>('native-package', import.meta.url)
@@ -60,7 +60,7 @@ The utility creates Node's `require` from the supplied caller URL and caches onl
 ## Further Exploration
 
 - [Utility package map](../README.md) — adjacent shared primitives.
-- [NPM release sequences](../../../.agents/notes/implemented/process/2026-08-10-npm-release-sequences.md) — published dependency classification and first-use loading policy.
+- [NPM release sequences](../../../.deepersonal-agents/notes/implemented/process/2026-08-10-npm-release-sequences.md) — published dependency classification and first-use loading policy.
 
 -----
 

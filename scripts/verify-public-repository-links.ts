@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..')
 const unavailableOwner = ['deepseek', 'ai'].join('-')
 const unavailableRepositoryName = ['deepseek', 'harness', 'sdk'].join('-')
 const unavailableRepository = `${unavailableOwner}/${unavailableRepositoryName}`
-const archivedAgentNotePrefix = '.agents/notes/archived/'
+const archivedAgentNotePrefix = '.deepersonal-agents/notes/archived/'
 
 const namedReferenceCharacters: Readonly<Record<string, string>> = {
   hyphen: '-',

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 /** Thrown when an access rule request is invalid. */
 public class InvalidAccessRuleException extends RuntimeException {

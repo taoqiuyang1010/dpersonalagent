@@ -1,15 +1,15 @@
 import { executeTool } from './execute-tool.ts'
 // Independent Host process: use the shipped entry and published SDK, with no network or provider key.
-import { Context } from '@deepseek-ai/cordis'
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@deepersonal/cordis'
+import { LlmAdapter, ToolCallId } from '@deepersonal/llm'
+import { SessionId } from '@deepersonal/session'
+import { SessionAlreadyOwnedError } from '@deepersonal/session-persistence'
+import * as Jsonl from '@deepersonal/session-persistence-jsonl'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Timeline from '@deepseek-ai/dsh-timeline'
+} from '@deepersonal/agent-loop-testkit'
+import * as Timeline from '@deepersonal/timeline'
 
 const [mode, root, id] = process.argv.slice(2)
 const ctx = new Context()
@@ -37,7 +37,7 @@ try {
     ctx.llm.registerAdapter(['fixture'], new Adapter())
     await ctx.plugin(Timeline, { intervalMs: 86400000, rollupFactors: [] })
     await mountAgentLoopTestHarness(ctx)
-    const { agent } = await ctx.agents.create({
+    const { agent } = await ctx.deepersonal-agents.create({
       sessionId: SessionId(id),
       meta: { cwd: process.cwd() },
       agentOptions: { provider: 'fixture', model: 'timeline' },

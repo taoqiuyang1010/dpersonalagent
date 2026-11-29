@@ -1,8 +1,8 @@
-package com.deepersonal.dsh.server.directory.api;
+package com.deepersonal.deepersonal.server.directory.api;
 
-import com.deepersonal.dsh.server.directory.application.DuplicateLoginException;
-import com.deepersonal.dsh.server.directory.application.InvalidRoleException;
-import com.deepersonal.dsh.server.directory.application.UserNotFoundException;
+import com.deepersonal.deepersonal.server.directory.application.DuplicateLoginException;
+import com.deepersonal.deepersonal.server.directory.application.InvalidRoleException;
+import com.deepersonal.deepersonal.server.directory.application.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

@@ -203,7 +203,7 @@ describe('unknown assertion source discovery', () => {
   it('includes untracked source while excluding ignored files, vendor, archives and other extensions', () => {
     const root = fixture()
     write(root, '.gitignore', 'ignored/\n')
-    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
+    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.deepersonal-agents/notes/archived/input.ts', 'docs/input.md']) {
       write(root, file, assertion)
     }
     git(root, 'add', '.')

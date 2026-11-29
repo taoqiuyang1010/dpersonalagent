@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-16-separate-instruction-chain-budgets.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-separate-instruction-chain-budgets.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-16-separate-instruction-chain-budgets.md
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains:
   en: 8ad05eb6bd0511b9
   zh: bd0658fa58edc70d

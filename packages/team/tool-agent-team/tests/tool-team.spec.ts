@@ -1,32 +1,32 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import { type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import SubagentService, { NO_START_CAPABILITIES, SubagentError, type SubagentActivation } from '@deepseek-ai/dsh-subagent'
-import * as SubagentFork from '@deepseek-ai/dsh-subagent-fork-in-process'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import { renderPrompt, renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import * as ToolSubagentControl from '@deepseek-ai/dsh-tool-subagent-control'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek'
-import { serialize } from '@deepseek-ai/dsh-llm-deepseek/src/serialize.ts'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { type ToolCallId, createUserMessage } from '@deepersonal/llm'
+import { scopeOf } from '@deepersonal/scope'
+import { type SessionId, SessionLogOffset } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionQueryEngine from '@deepersonal/session-query'
+import SubagentService, { NO_START_CAPABILITIES, SubagentError, type SubagentActivation } from '@deepersonal/subagent'
+import * as SubagentFork from '@deepersonal/subagent-fork-in-process'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import { renderPrompt, renderContextSnapshot } from '@deepersonal/system-prompt'
+import * as ToolSubagentControl from '@deepersonal/tool-subagent-control'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import { resolveAdapterOptions } from '@deepersonal/llm-deepseek'
+import { serialize } from '@deepersonal/llm-deepseek/src/serialize.ts'
+import type { GenerateOptions } from '@deepersonal/llm'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import TeamService, { type TeamId } from '../../agent-team/src/index.ts'
 import * as toolTeam from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 function serializeRequest(request: GenerateOptions) {
   const connection = resolveAdapterOptions({ models: [{ id: request.model, systemPromptUpdate: 'in-history' }] })
@@ -173,14 +173,14 @@ async function runTurn(agent: Agent, text: string): Promise<void> {
 
 async function waitRunning(ctx: Context, id: SessionId): Promise<Agent> {
   return vi.waitFor(() => {
-    const child = ctx.agents.get(id)
+    const child = ctx.deepersonal-agents.get(id)
     expect(child?.status).toBe('running')
     return child!
   }, { timeout: 5_000 })
 }
 
 async function waitNoAgent(ctx: Context, id: SessionId): Promise<void> {
-  await vi.waitFor(() => { expect(ctx.agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
+  await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
 }
 
 describe('dsh-tool-team', () => {
@@ -253,7 +253,7 @@ describe('dsh-tool-team', () => {
     })
     try {
       expect(await activation.result).toMatchObject({ stopReason: 'completed' })
-      expect(ctx.agents.get(externalId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(externalId)).toBeUndefined()
       expect(await execute(ctx, lead, 'team_task_list', {})).toMatchObject({ isError: false })
     } finally {
       await activation.dispose()
@@ -327,7 +327,7 @@ describe('dsh-tool-team', () => {
     const { ctx, lead, adapter } = await setup([textResponse('parent answer'), textResponse('fork answer')])
     await runTurn(lead, 'Parent task')
     const seed = lead.session.snapshotEvents()
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('ordinary-team-fork'),
       seed,
       inheritedEventCount: SessionLogOffset(seed.length),
@@ -353,12 +353,12 @@ describe('dsh-tool-team', () => {
 
   it('identifies nested descendants with the tree root rather than their direct parent', async () => {
     const { ctx, lead } = await setup([])
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('identity-child'),
       meta: { parentSession: lead.id, origin: 'subagent' },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead) },
     })
-    const nested = await ctx.agents.create({
+    const nested = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('identity-nested'),
       meta: { parentSession: child.agent.id, origin: 'subagent' },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead, [lead.id, child.agent.id]) },
@@ -375,7 +375,7 @@ describe('dsh-tool-team', () => {
     await waitNoAgent(ctx, teammateId)
     await using persisted = await ctx.sessionPersistence.open(teammateId, 'read')
     const { events: seed } = await persisted.read()
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('fork-from-teammate'),
       seed,
       inheritedEventCount: SessionLogOffset(seed.length),
@@ -605,7 +605,7 @@ describe('dsh-tool-team', () => {
       owner: childId,
     })).isError).toBe(true)
 
-    const child = ctx.agents.get(childId)!
+    const child = ctx.deepersonal-agents.get(childId)!
     child.inbox.clear()
     const { result: wait } = await startWait(ctx, child)
     let returned = false
@@ -725,7 +725,7 @@ describe('dsh-tool-team', () => {
       expect(teamTools(assembled)).toEqual([])
       expect(assembled.contexts.some(context => context.name === 'team:identity')).toBe(false)
     }
-    expect(ctx.agents.get(childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(childId)).toBe(child)
 
     const replacement = await ctx.plugin(toolTeam)
     for (const agent of [lead, child]) {
@@ -745,10 +745,10 @@ describe('dsh-tool-team', () => {
     await fiber.dispose()
     const id = brandString<SessionId>('install-during-publication')
     const stop = ctx.on('internal/dispatch', (_type, name) => {
-      if (name === 'agent/created' && ctx.agents.get(id) !== undefined) toolTeam.apply(ctx)
+      if (name === 'agent/created' && ctx.deepersonal-agents.get(id) !== undefined) toolTeam.apply(ctx)
     })
     try {
-      const child = await ctx.agents.create({
+      const child = await ctx.deepersonal-agents.create({
         sessionId: id, agentOptions: { provider: 'mock', model: 'mock' },
         meta: { origin: 'subagent', parentSession: lead.id },
         setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead) },
@@ -767,12 +767,12 @@ describe('dsh-tool-team', () => {
 
   it('leaves all current waits pending when tasks change', async () => {
     const { ctx, lead, adapter } = await setup([])
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('waiting-child'), agentOptions: { provider: 'mock', model: 'mock' },
       meta: { origin: 'subagent', parentSession: lead.id },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead) },
     })
-    const unrelated = await ctx.agents.create({
+    const unrelated = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('unrelated-root'), agentOptions: { provider: 'mock', model: 'mock' },
     })
     vi.useFakeTimers()
@@ -881,7 +881,7 @@ describe('dsh-tool-team', () => {
 
   it('switches tools and guidance for one tree while preserving tasks and ordinary subagents', async () => {
     const { ctx, lead } = await setup(['hang'], false)
-    const other = await ctx.agents.create({ sessionId: brandString<SessionId>('other-root'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const other = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('other-root'), agentOptions: { provider: 'mock', model: 'mock' } })
     const child = await waitRunning(ctx, (await spawn(ctx, lead, 'ordinary-child', 'work')).childId)
     for (const agent of [lead, child, other.agent]) expect(teamTools(await assembly(ctx, agent))).toEqual([])
     await ctx.agentTeams.setEnabled(lead, true)
@@ -894,7 +894,7 @@ describe('dsh-tool-team', () => {
       expect(teamTools(built)).toEqual([])
       expect(renderPrompt(built)).not.toContain('Agent Teams is available')
     }
-    expect(ctx.agents.get(child.id)).toBe(child)
+    expect(ctx.deepersonal-agents.get(child.id)).toBe(child)
     expect(() => ctx.agentTeams.listTasks(child)).toThrow('enable Agent Teams')
     await ctx.agentTeams.setEnabled(lead, true)
     expect(ctx.agentTeams.listTasks(lead)).toEqual([task])
@@ -1054,7 +1054,7 @@ describe('dsh-tool-team', () => {
     const { ctx, lead, adapter } = await setup([
       textResponse('child done'), textResponse('parent received settlement'), textResponse('independent work done'),
     ])
-    const parent = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('temporary-parent'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1064,7 +1064,7 @@ describe('dsh-tool-team', () => {
     await vi.waitFor(() => { expect(adapter.requests.filter(request => request.sessionId === parent.agent.id)).toHaveLength(1) })
     await parent.agent.whenIdle()
     await parent.dispose()
-    const orphan = await ctx.agents.resume({
+    const orphan = await ctx.deepersonal-agents.resume({
       resumeSessionId: childId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })

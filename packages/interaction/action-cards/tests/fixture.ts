@@ -1,13 +1,13 @@
 /** Real Agent and projections with the card service and one scripted test kind. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { brandString } from '@deepersonal/brand'
+import { createAssistantMessage } from '@deepersonal/llm'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import RemoteAccess from '@deepersonal/api-remote-access'
+import type { Agent } from '@deepersonal/agent'
 import ActionCards from '../src/index.ts'
 import type { ActionCardFields, ActionCardId, ActionCardKind, ActionCardProposalOf, ActionCardResult } from '../src/index.ts'
 
@@ -46,7 +46,7 @@ export async function fixture(kind: Partial<ActionCardKind<TestDetails>> = {}) {
       act, ...kind,
     })
   } })
-  const agentHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('cards-root') })
+  const agentHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cards-root') })
   const agent = agentHandle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })

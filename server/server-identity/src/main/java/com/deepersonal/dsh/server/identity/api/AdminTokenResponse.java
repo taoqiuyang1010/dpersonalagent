@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.api;
+package com.deepersonal.deepersonal.server.identity.api;
 
 /**
  * Admin login or refresh response. The refresh token travels only in an HttpOnly cookie.

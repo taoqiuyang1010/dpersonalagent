@@ -1,30 +1,30 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import AgentRegistry from '@deepersonal/agent'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { type ToolCallId,
   LlmAdapter, type ReasoningEffortId,
-} from '@deepseek-ai/dsh-llm'
+} from '@deepersonal/llm'
 import type {
   GenerateOptions,
   LlmModelInfo,
   LlmResolvedModelInfo,
   StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+} from '@deepersonal/llm'
+import ToolRuntime from '@deepersonal/tools'
+import SystemPrompt from '@deepersonal/system-prompt'
+import SubagentRuntime from '@deepersonal/subagent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { SessionId } from '@deepersonal/session'
 import * as tool from '../src/index.ts'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@deepersonal/agent-loop'
+import type { Agent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
 import SubagentModelSelectionConfig from '../src/model-selection-settings.ts'
 import { modelSelectionSetupAgent, ownContext, setup, testToolSignal, text } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 class CatalogAdapter extends LlmAdapter {
   constructor(private readonly empty = false) {
@@ -80,7 +80,7 @@ async function setupListTool(routes = [
   await mountWorkingDirectoryFixture(ctx)
   await ctx.plugin(SubagentRuntime)
   await ctx.plugin(tool, { provider: 'unused', modelDiscovery: true })
-  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('discovery-parent') })
+  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('discovery-parent') })
   callingAgents.set(ctx, agent)
   return ctx
 }
@@ -149,8 +149,8 @@ describe('list_subagent_models', () => {
 
   it('keeps discovery registration and disposal local to each tool scope', async () => {
     const ctx = await setup({ provider: 'mock' })
-    const first = await ctx.agents.create({ sessionId: brandString<SessionId>('first-discovery-owner') })
-    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second-discovery-owner') })
+    const first = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first-discovery-owner') })
+    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second-discovery-owner') })
     const config = { provider: 'mock', toolName: 'scoped_subagent', modelDiscovery: true }
     const firstOwner = await first.agent.ctx.plugin(tool, config)
     const secondOwner = await second.agent.ctx.plugin(tool, config)

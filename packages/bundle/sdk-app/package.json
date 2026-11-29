@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-app",
+  "name": "@deepersonal/sdk-app",
   "description": "The dsh SDK profile bundle: stdio JSON-RPC serving and process lifecycle over dsh-base",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -39,34 +39,34 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-creation-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-office-kit": "workspace:*",
-    "@deepseek-ai/dsh-plugin-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-sdk-jsonrpc-server": "workspace:*",
-    "@deepseek-ai/dsh-tool-office": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepersonal/action-cards": "workspace:*",
+    "@deepersonal/agent-preset": "workspace:*",
+    "@deepersonal/cmdline": "workspace:*",
+    "@deepersonal/creation-recommendations": "workspace:*",
+    "@deepersonal/office-kit": "workspace:*",
+    "@deepersonal/plugin-recommendations": "workspace:*",
+    "@deepersonal/sdk-jsonrpc-server": "workspace:*",
+    "@deepersonal/tool-office": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
     "commander": "^15.0.0",
-    "@deepseek-ai/dsh-skill-office": "workspace:*",
-    "@deepseek-ai/dsh-tool-workspace-dependencies": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-file-upload": "workspace:*",
-    "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-time-context": "workspace:*",
-    "@deepseek-ai/dsh-tool-schedule": "workspace:*",
-    "@deepseek-ai/dsh-tool-ask-user": "workspace:*",
-    "@deepseek-ai/dsh-tool-present": "workspace:*",
-    "@deepseek-ai/dsh-file-reference-local": "workspace:*",
-    "@deepseek-ai/dsh-deliverable-file-references": "workspace:*"
+    "@deepersonal/skill-office": "workspace:*",
+    "@deepersonal/tool-workspace-dependencies": "workspace:*",
+    "@deepersonal/client-connection": "workspace:*",
+    "@deepersonal/client-file-upload": "workspace:*",
+    "@deepersonal/workspace": "workspace:*",
+    "@deepersonal/schedule": "workspace:*",
+    "@deepersonal/time-context": "workspace:*",
+    "@deepersonal/tool-schedule": "workspace:*",
+    "@deepersonal/tool-ask-user": "workspace:*",
+    "@deepersonal/tool-present": "workspace:*",
+    "@deepersonal/file-reference-local": "workspace:*",
+    "@deepersonal/deliverable-file-references": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/cordis": "workspace:~"
   }
 }

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-07-26-remove-packed-session-fixture-migrator.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-07-26-remove-packed-session-fixture-migrator.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/process/2026-07-26-remove-packed-session-fixture-migrator.md
 /agent-note-remove-the-packed-session-fixture-branch-migrator:
   en: 0a308bd6231fb8ad
   zh: c72bd0f6f327fadd

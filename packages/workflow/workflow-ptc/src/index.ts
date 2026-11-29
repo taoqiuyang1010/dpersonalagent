@@ -1,21 +1,21 @@
 /**
  * Workflow orchestration through the shared sandboxed Node PTC executor.
  * The VM supplies script helpers; the process applies the calling Session's file policy.
- * @module @deepseek-ai/dsh-workflow-ptc
+ * @module @deepersonal/workflow-ptc
  */
 
 import { randomUUID } from 'node:crypto'
 import { availableParallelism } from 'node:os'
 import * as vm from 'node:vm'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { WorkflowRunId } from '@deepseek-ai/dsh-workflow/types'
-import WorkflowEngine, { WorkflowError } from '@deepseek-ai/dsh-workflow'
-import type { WorkflowRun, WorkflowRunInfo, WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/ptc-runtime'
+import type {} from '@deepersonal/sandbox-policy'
+import type {} from '@deepersonal/working-directory'
+import z from '@deepersonal/schemastery'
+import { brandString } from '@deepersonal/brand'
+import type { WorkflowRunId } from '@deepersonal/workflow/types'
+import WorkflowEngine, { WorkflowError } from '@deepersonal/workflow'
+import type { WorkflowRun, WorkflowRunInfo, WorkflowStartRequest } from '@deepersonal/workflow'
 import { PtcWorkflowRun } from './host.ts'
 import { validateMeta } from './meta.ts'
 import type { WorkerInit, WorkerLimits } from './types.ts'
@@ -184,7 +184,7 @@ class PtcWorkflowEngine extends WorkflowEngine {
         stopReason: settled.stopReason,
         ...settled.error !== undefined ? { error: settled.error } : {},
         ...settled.errorCode !== undefined ? { errorCode: settled.errorCode } : {},
-        agentsStarted: settled.agentsStarted,
+        agentsStarted: settled.deepersonal-agentsStarted,
       })
     })
 

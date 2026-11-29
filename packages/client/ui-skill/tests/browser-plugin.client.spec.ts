@@ -9,22 +9,22 @@ import { es, fr, de, ru, pt } from '../src/client/locales.ts'
  * prewarm, plugin-manager/changed and connection/reset clears), shared fuzzy
  * name ranking, RPC-failure
  * rejection, pick → plain-text outcome (the plain-text-reference decision:
- * .agents/notes/archived/architecture/2026-07-25-web-input-machine-and-slash-pipeline.md),
+ * .deepersonal-agents/notes/archived/architecture/2026-07-25-web-input-machine-and-slash-pipeline.md),
  * the synchronous
  * lexicon reads over the settled cache, and the reference codec's two
  * projections. Direct driving is deliberate: this spec owns only the
  * source's own contract.
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { InputTriggerService } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import { RemoteError, TestRemote, TestSessions } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionFixture } from '@deepseek-ai/dsh-client-test-runtime'
-import type { InjectParams } from '@deepseek-ai/dsh-client-ui-slots'
-import type { RemoteFailure } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ClientSessionContext, InputTriggerSource } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
+import type { SessionId } from '@deepersonal/session/types'
+import { SlotRegistry } from '@deepersonal/client-ui-renderer/client'
+import { InputTriggerService } from '@deepersonal/client-ui-input-trigger/client'
+import { RemoteError, TestRemote, TestSessions } from '@deepersonal/client-test-runtime'
+import type { SessionFixture } from '@deepersonal/client-test-runtime'
+import type { InjectParams } from '@deepersonal/client-ui-slots'
+import type { RemoteFailure } from '@deepersonal/api-remotes/client'
+import type { ClientSessionContext, InputTriggerSource } from '@deepersonal/client-ui-input-trigger/client'
 import { apply, inject } from '../src/client/index.ts'
 import { SkillRow as SkillToolRow } from '../src/client/SkillRow.tsx'
 import { SkillReference, type SkillReferenceInjected } from '../src/client/SkillReference.tsx'

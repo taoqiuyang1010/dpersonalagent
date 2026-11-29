@@ -8,7 +8,7 @@ import { once } from 'node:events'
 import { gunzipSync } from 'node:zlib'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionEvent, SessionId } from '@deepersonal/session'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria, captureStableAria,
@@ -64,7 +64,7 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
   }
 
   async function expectFeedbackRelease(type: SessionEvent['type'], count: number): Promise<void> {
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('feedback session has no active agent')
     await scaffold.ctx.sessions.flush(agent.session)
     const events = await readPersistedEvents(scaffold, sessionId)
@@ -81,7 +81,7 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     expect(uploadedEvents).toEqual(authorized)
     suffixes.push(authorized.slice(releasedCount).map(event => event.type))
     releasedCount = authorized.length
-    expect(scaffold.ctx.agents.get(sessionId)).toBe(agent)
+    expect(scaffold.ctx.deepersonal-agents.get(sessionId)).toBe(agent)
   }
 
   async function selectModel(name: string): Promise<void> {
@@ -167,7 +167,7 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     await input.fill(PROMPT)
     await input.press('Enter')
     sessionId = await settled
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     expect(agent?.session.requestHeader()?.config.provider).toBe(provider)
     expect(uploads).toEqual([])
     // Both routes render the same composer without changing the actual request header.
@@ -246,7 +246,7 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     await rated.click()
     await expect.poll(() => page.getByRole('button', { name: 'Bad response' }).getAttribute('aria-pressed')).toBe('false')
     await expectFeedbackRelease('feedback/message-delete', 1)
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('feedback session has no active agent')
     await scaffold.ctx.sessions.flush(agent.session)
     const events = await readPersistedEvents(scaffold, sessionId)

@@ -3,7 +3,7 @@ description: "面向用户与维护者的系统提示词组装说明，用于添
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-system-prompt
+# @deepersonal/system-prompt
 
 [English](README.md) | 中文
 
@@ -35,7 +35,7 @@ kind: "package-reference"
 配置拥有固定开场白、runtime 上下文、部署 persona 前缀与后缀与工具顺序；其余一切来自已注册的贡献。
 
 ```yaml
-- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@deepersonal/system-prompt'
   config:
     includeHarnessIdentity: true
     includeRuntimeContext: true
@@ -153,8 +153,8 @@ ctx.systemPrompt.variable('response_language', () => 'English')
 
 - [系统提示词子系统](../../../docs/subsystems/system-prompt.zh.md)——确切的跨包类型与生成的服务 API。
 - [tools 包](../tools/README.zh.md)——其 schema 流入组装的工具注册表。
-- [提示词变量 Agent Note](../../../.agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.zh.md)——哪些提示词事实归谁所有。
-- [第一方提示词顺序 Agent Note](../../../.agents/notes/archived/architecture/2026-08-25-sparse-first-party-prompt-section-orders.md)——稀疏具名顺序分配。
+- [提示词变量 Agent Note](../../../.deepersonal-agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.zh.md)——哪些提示词事实归谁所有。
+- [第一方提示词顺序 Agent Note](../../../.deepersonal-agents/notes/archived/architecture/2026-08-25-sparse-first-party-prompt-section-orders.md)——稀疏具名顺序分配。
 - [core 分组地图](../README.zh.md)——core 各包如何组合。
 
 -----

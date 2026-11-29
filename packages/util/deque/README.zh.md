@@ -3,7 +3,7 @@ description: "供 Host 和浏览器包使用的环形双端队列，提供摊销
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-deque
+# @deepersonal/deque
 
 [English](README.md) | 中文
 
@@ -34,7 +34,7 @@ kind: "package-library"
 导入双端队列，在尾部追加条目；当条目类型可能包含 `undefined` 时，在移除前检查 `size`：
 
 ```ts
-import { Deque } from '@deepseek-ai/dsh-deque'
+import { Deque } from '@deepersonal/deque'
 
 const frames = new Deque<string>()
 frames.pushBack('first')
@@ -73,7 +73,7 @@ while (frames.size > 0) {
 ## 进一步探索
 
 - [工具包映射](../README.zh.md)——跨包组共享的其他零依赖原语。
-- [线性流队列决策](../../../.agents/notes/archived/bug-fix/2026-08-28-linear-stream-queue-drain.md)——生产流为何使用本双端队列而非数组头部移除。
+- [线性流队列决策](../../../.deepersonal-agents/notes/archived/bug-fix/2026-08-28-linear-stream-queue-drain.md)——生产流为何使用本双端队列而非数组头部移除。
 
 -----
 

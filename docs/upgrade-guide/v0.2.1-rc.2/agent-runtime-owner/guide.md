@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-`CreateAgentOptions` and `ResumeAgentOptions` in `@deepseek-ai/dsh-agent` replace `parentAgent` with `ownerAgent`. This affects plugins and custom factories calling `ctx.agents.create()` or `ctx.agents.resume()`. The field selects the live Agent that owns the runtime instance; omitting it creates a runtime root.
+`CreateAgentOptions` and `ResumeAgentOptions` in `@deepersonal/agent` replace `parentAgent` with `ownerAgent`. This affects plugins and custom factories calling `ctx.deepersonal-agents.create()` or `ctx.deepersonal-agents.resume()`. The field selects the live Agent that owns the runtime instance; omitting it creates a runtime root.
 
 Session creation lineage remains in `meta.parentSession`. For a nested subagent, the runtime owner can be the tree root while the direct creator is another descendant. Persisted Session fields and formats are unchanged.
 
@@ -17,4 +17,4 @@ Session creation lineage remains in `meta.parentSession`. For a nested subagent,
 
 1. Rename the `parentAgent` option to `ownerAgent` in creation and resume calls, and update custom `AgentFactory` implementations that read or forward it. Pass the same Agent as before.
 2. Keep `meta.parentSession` and stored `parentSession` values unchanged. Do not substitute the runtime owner for the direct creator.
-3. Typecheck consumers against the updated package, then verify that `ctx.agents.isOwnedBy(id, owner)` and `ctx.agents.roots()` report the same runtime relationships after creation and resume.
+3. Typecheck consumers against the updated package, then verify that `ctx.deepersonal-agents.isOwnedBy(id, owner)` and `ctx.deepersonal-agents.roots()` report the same runtime relationships after creation and resume.

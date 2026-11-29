@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.model.api;
+package com.deepersonal.deepersonal.server.model.api;
 
-import com.deepersonal.dsh.server.model.application.ModelAdminService;
-import com.deepersonal.dsh.server.model.domain.ClientModel;
+import com.deepersonal.deepersonal.server.model.application.ModelAdminService;
+import com.deepersonal.deepersonal.server.model.domain.ClientModel;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;

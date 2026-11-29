@@ -1,9 +1,9 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.deepersonal.dsh.server.identity.domain.UserAccount;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccount;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
+import { type SessionId, SessionSeq } from '@deepersonal/session'
 import { agentFor, boundTask, gatedScheduleBackend, harness, recordOf, seededTask, seedTasks } from './harness.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import { scheduleDomain } from '../src/storage.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import type { ScheduleCatalogEntry, ScheduleId } from '../src/types.ts'
 import { createAfterScheduleRecord, createAtScheduleRecord, createEveryScheduleRecord } from '../src/domain.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const NOW = '2026-09-16T00:00:00.000Z'
 const tests: Awaited<ReturnType<typeof harness>>[] = []
@@ -50,7 +50,7 @@ describe('shared Schedule management', () => {
     const test = await harness({ sessionController: false })
     tests.push(test)
     const agent = agentFor(test.ctx)
-    await test.ctx.agents.register(agent)
+    await test.ctx.deepersonal-agents.register(agent)
     test.resolve.mockResolvedValue({ agent })
     const warn = vi.spyOn(test.ctx.logger, 'warn').mockImplementation(() => {})
     const controller = {
@@ -82,7 +82,7 @@ describe('shared Schedule management', () => {
     const test = await harness({ sessionController: false })
     tests.push(test)
     const agent = agentFor(test.ctx)
-    await test.ctx.agents.register(agent)
+    await test.ctx.deepersonal-agents.register(agent)
     test.resolve.mockResolvedValue({ agent })
     await test.service.create({ prompt: 'Stopped', title: 'Stopped', timing: { kind: 'after', after_seconds: 1 }, target: { kind: 'session', sessionId: agent.session.id } }, agent.session.id)
     await test.fiber.dispose()
@@ -309,7 +309,7 @@ describe('shared Schedule management', () => {
     expect(resolve).not.toHaveBeenCalled()
     expect(stat).not.toHaveBeenCalled()
     expect(flush).not.toHaveBeenCalled()
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
     expect(ctx.sessions.get(firstSession)).toBeUndefined()
     expect(ctx.sessions.get(secondSession)).toBeUndefined()
   })
@@ -569,13 +569,13 @@ describe('Schedule activation and shutdown', () => {
   it('registers no tools for existing roots or their owned children', async () => {
     const test = await harness({ beforeService: async (ctx) => {
       const parent = agentFor(ctx, 'existing-root')
-      ctx.effect(() => ctx.agents.enter(parent))
+      ctx.effect(() => ctx.deepersonal-agents.enter(parent))
     } })
     tests.push(test)
-    const parent = test.ctx.agents.get(brandString<SessionId>('existing-root'))!
+    const parent = test.ctx.deepersonal-agents.get(brandString<SessionId>('existing-root'))!
     const child = agentFor(test.ctx, 'owned-child')
-    test.ctx.effect(() => test.ctx.agents.enter(child))
-    expect(test.ctx.agents.list()).toEqual([parent, child])
+    test.ctx.effect(() => test.ctx.deepersonal-agents.enter(child))
+    expect(test.ctx.deepersonal-agents.list()).toEqual([parent, child])
     for (const name of ['schedule_create', 'schedule_list', 'schedule_view', 'schedule_edit']) {
       expect(test.ctx.tools.get(name, parent)).toBeUndefined()
       expect(test.ctx.tools.get(name, child)).toBeUndefined()
@@ -586,7 +586,7 @@ describe('Schedule activation and shutdown', () => {
   it('registers no tools for a new root and rejects management after service teardown', async () => {
     const test = await setup()
     const agent = agentFor(test.ctx, 'new-root')
-    await test.ctx.agents.register(agent)
+    await test.ctx.deepersonal-agents.register(agent)
     expect(test.ctx.tools.get('schedule_create', agent)).toBeUndefined()
     await test.ctx.fiber.dispose()
     await expect(test.service.edit({ action: 'delete', id: brandString<ScheduleId>('gone') }))

@@ -1,18 +1,18 @@
 /** Native browser ownership through real Agent, Session, and ToolRuntime services. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { StagehandDrainError } from '../src/native.ts'
 import type { NativeBrowserConfig } from '../src/native.ts'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types'
-import { LlmAdapter, type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import BrowserUseRegistry from '@deepersonal/browser-use'
+import { brandString } from '@deepersonal/brand'
+import type { BrowserUseProviderName } from '@deepersonal/browser-use/types'
+import { LlmAdapter, type ToolCallId, createUserMessage } from '@deepersonal/llm'
+import type { StreamChunk } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
 import * as Provider from '../src/index.ts'
 import { fixture, nativeModel, resetFixture } from './fixtures/stagehand.ts'
 
@@ -315,7 +315,7 @@ it.each([false, true])('disposes a real AgentHandle while its screenshot waits, 
   }
   ctx.llm.registerAdapter(['screenshot'], new ScreenshotModel())
   await ctx.plugin(Provider, { model: nativeModel, mode: 'launch' })
-  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('screenshot-disposal'), agentOptions: { provider: 'screenshot', model: 'fixture' } })
+  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('screenshot-disposal'), agentOptions: { provider: 'screenshot', model: 'fixture' } })
   try {
     owner.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Take a screenshot.' }], source: { kind: 'user' } }))
     await entered.promise
@@ -325,7 +325,7 @@ it.each([false, true])('disposes a real AgentHandle while its screenshot waits, 
     }
     await owner.dispose()
     expect(fixture.browsers[0]?.closed).toBe(true)
-    expect(ctx.agents.get(owner.agent.id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBeUndefined()
   } finally {
     stopped.resolve()
     await owner.dispose()

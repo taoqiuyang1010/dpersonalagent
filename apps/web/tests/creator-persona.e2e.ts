@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
-import type {} from '@deepseek-ai/dsh-token-meter'
+import type {} from '@deepersonal/token-meter'
 import { fixtureUserPrompts, launchWebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage } from './support.ts'
 
@@ -29,7 +29,7 @@ it('sends the Creator customization intent without taking actions for an ordinar
       await composer.fill(prompts[0]!)
       await composer.press('Enter')
       const sessionId = await settled
-      const agent = scaffold.ctx.agents.get(sessionId)
+      const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
       if (agent === undefined) throw new Error('Creator persona session is missing')
       expect(agent.session.header.agentPreset).toBe('cordis')
       const system = agent.session.deriveMessages().find(message => message.role === 'system')

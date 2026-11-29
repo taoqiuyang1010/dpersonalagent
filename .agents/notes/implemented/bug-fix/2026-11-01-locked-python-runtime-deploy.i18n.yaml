@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-01-locked-python-runtime-deploy.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-01-locked-python-runtime-deploy.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/bug-fix/2026-11-01-locked-python-runtime-deploy.md
 /agent-note-locked-python-runtime-deployment:
   en: 6a06f1078957df51
   zh: d7c2146381443ced

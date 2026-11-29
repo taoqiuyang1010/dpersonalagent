@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-title-first-prompt-llm",
+  "name": "@deepersonal/session-title-first-prompt-llm",
   "description": "First-message LLM provider plugin for DeepSeek Harness session titles",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -31,30 +31,30 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-title": "workspace:*",
+    "@deepersonal/session-title-llm": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-pi-ai": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/llm-deepseek": "workspace:*",
+    "@deepersonal/llm-deepseek-api-key": "workspace:*",
+    "@deepersonal/llm-pi-ai": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-title": "workspace:*",
+    "@deepersonal/session-title-llm": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/deepseek-auth": "workspace:*"
   }
 }

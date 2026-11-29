@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-agent-team",
+  "name": "@deepersonal/agent-team",
   "description": "Shared task DAG and change waits for subagent trees",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -54,35 +54,35 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-persistence": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-query": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subagent-fork-in-process": "workspace:*",
-    "@deepseek-ai/dsh-subagent-spawn-in-process": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-persistence": "workspace:*",
+    "@deepersonal/session-persistence-jsonl": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/session-query": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/subagent-fork-in-process": "workspace:*",
+    "@deepersonal/subagent-spawn-in-process": "workspace:*",
+    "@deepersonal/commands": "workspace:*",
+    "@deepersonal/typert-protocol": "workspace:*"
   }
 }

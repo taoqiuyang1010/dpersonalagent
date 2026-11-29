@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-cordis",
+  "name": "@deepersonal/tool-cordis",
   "description": "Read-only runtime API inspection for Harness plugin development",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -39,24 +39,24 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/cordis-host-runner": "workspace:*",
+    "@deepersonal/tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-group": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-executor-native": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-group": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/cordis-host-runner": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/tool-executor-native": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*"
   }
 }

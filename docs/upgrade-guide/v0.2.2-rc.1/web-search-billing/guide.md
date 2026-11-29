@@ -20,7 +20,7 @@ With an `AbortSignal`, credential-read errors now retain the original `Error` as
 1. To disable the new account fallback, set both capabilities to `api-key` on the `web-deepseek-api` row, or choose **DeepSeek API key** under **Plugins > Built-in plugin settings > Web search and fetch** when each DeepSeek API is selected:
 
    ```yaml
-   - name: '@deepseek-ai/dsh-web-deepseek-api'
+   - name: '@deepersonal/web-deepseek-api'
      config:
        searchBilling: api-key
        fetchBilling: api-key
@@ -32,7 +32,7 @@ With an `AbortSignal`, credential-read errors now retain the original `Error` as
    | Old option | Replacement |
    |---|---|
    | `baseURL: base`, `auth.apiKey: key` | `auth.sources: [{ kind: 'api-key', baseURL: base, key }]` |
-   | `auth.resolveApiKey`, `auth.apiKeyEnv` | An API-key source with `key: { ref, configured, resolve }`. Keep the reference (`DEEPSEEK_API_KEY` when omitted); `configured()` checks presence without reading the value, and `resolve()` reads it. |
+   | `auth.resolveApiKey`, `auth.apiKeyEnv` | An API-key source with `key: { ref, configured, resolve }`. Keep the reference (`DEEPERSONAL_DEEPSEEK_API_KEY` when omitted); `configured()` checks presence without reading the value, and `resolve()` reads it. |
    | `auth.account` | `{ kind: 'account', ...account }`; preserve its address and callbacks. Place it before the Key source to retain account-first behavior. |
    | `auth.missingKeyMessage` | `auth.missingCredentialMessage` |
    | `auth.invalidRoute` | `{ kind: 'misconfigured', message }` at the position of the invalid source; it fails only when reached. |

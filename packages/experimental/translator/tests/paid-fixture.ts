@@ -1,24 +1,24 @@
 /** Real Loader/native adapters with fixture-owned credentials and a bounded loopback wire. */
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SqliteSessionQuery from '@deepseek-ai/dsh-session-query-sqlite'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as Account from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import type { ModuleLoaderV2 } from '@deepersonal/cordis-plugin-loader'
+import { boot } from '@deepersonal/app-boot'
+import LlmRuntime from '@deepersonal/llm'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@deepersonal/session'
+import * as JsonlPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SqliteSessionQuery from '@deepersonal/session-query-sqlite'
+import * as Official from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import * as Account from '@deepersonal/llm-deepseek-account'
+import DeepSeekLlmApiExtensionRegistry from '@deepersonal/deepseek-llm-api-extensions'
+import * as SessionLogDeepSeek from '@deepersonal/session-log-deepseek'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import { once } from 'node:events'
 import { createServer, type ServerResponse } from 'node:http'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Translator, { type Config } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
 
 /** Provider-visible request, without credential values. */
@@ -76,11 +76,11 @@ export interface RestartOptions {
 export async function paidFixture(cleanups: Array<() => Promise<void>>, options: FixtureOptions = {}) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-paid-translator-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
-  const previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = root
+  const previousHome = process.env.DEEPERSONAL_HOME
+  process.env.DEEPERSONAL_HOME = root
   cleanups.push(async () => {
-    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DSH_HOME')
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DEEPERSONAL_HOME')
+    else process.env.DEEPERSONAL_HOME = previousHome
   })
   const requests: NativeRequest[] = [], errors: unknown[] = [], handlers = new Set<Promise<void>>()
   let auditId = brandString<SessionId>('paid-translation')
@@ -129,34 +129,34 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   const configPath = join(root, 'cordis.yml'), storedRoot = join(root, 'sessions')
   let translator = options.translator ?? {}, withNativeOwners = true
   const rows = () => [
-    { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-    { id: 'session', name: '@deepseek-ai/dsh-session' },
-    { id: 'storage', name: '@deepseek-ai/dsh-session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
-    { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-    { id: 'official-custom-id', name: options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', disabled: !withNativeOwners, config: {
+    { id: 'llm', name: '@deepersonal/llm' },
+    { id: 'session', name: '@deepersonal/session' },
+    { id: 'storage', name: '@deepersonal/session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
+    { id: 'deepseek-auth', name: '@deepersonal/deepseek-auth' },
+    { id: 'official-custom-id', name: options.officialName ?? '@deepersonal/llm-deepseek-api-key', disabled: !withNativeOwners, config: {
       baseURL, apiKeyEnv: 'PAID_TRANSLATION_FIXTURE_KEY', models: options.officialModels ?? [{ id: 'deepseek-flash', name: 'Flash version-independent name' }],
     } },
-    { id: 'account-custom-id', name: '@deepseek-ai/dsh-llm-deepseek-account', disabled: !withNativeOwners, config: { baseURL } },
-    { id: 'translator', name: '@deepseek-ai/dsh-experimental-translator', config: translator },
+    { id: 'account-custom-id', name: '@deepersonal/llm-deepseek-account', disabled: !withNativeOwners, config: { baseURL } },
+    { id: 'translator', name: '@deepersonal/experimental-translator', config: translator },
     ...options.withSessionQuery === true ? [
-      { id: 'projections', name: '@deepseek-ai/dsh-session-projection' },
-      { id: 'query', name: '@deepseek-ai/dsh-session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
+      { id: 'projections', name: '@deepersonal/session-projection' },
+      { id: 'query', name: '@deepersonal/session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
     ] : [],
     ...options.withSessionLog === true ? [
-      { id: 'deepseek-llm-api-extensions', name: '@deepseek-ai/dsh-deepseek-llm-api-extensions' },
-      { id: 'session-log-deepseek', name: '@deepseek-ai/dsh-session-log-deepseek' },
+      { id: 'deepseek-llm-api-extensions', name: '@deepersonal/deepseek-llm-api-extensions' },
+      { id: 'session-log-deepseek', name: '@deepersonal/session-log-deepseek' },
     ] : [],
   ]
   await writeFile(configPath, JSON.stringify(rows()))
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-session', SessionStore],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlPersistence], ['@deepseek-ai/dsh-session-query-sqlite', SqliteSessionQuery],
-    ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    [options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', Official],
-    ['@deepseek-ai/dsh-llm-deepseek-account', Account], ['@deepseek-ai/dsh-experimental-translator', Translator],
-    ['@deepseek-ai/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
-    ['@deepseek-ai/dsh-session-log-deepseek', SessionLogDeepSeek],
+    ['@deepersonal/llm', LlmRuntime], ['@deepersonal/session', SessionStore],
+    ['@deepersonal/session-persistence-jsonl', JsonlPersistence], ['@deepersonal/session-query-sqlite', SqliteSessionQuery],
+    ['@deepersonal/deepseek-auth', DeepSeekAuth],
+    ['@deepersonal/session-projection', SessionProjectionRegistry],
+    [options.officialName ?? '@deepersonal/llm-deepseek-api-key', Official],
+    ['@deepersonal/llm-deepseek-account', Account], ['@deepersonal/experimental-translator', Translator],
+    ['@deepersonal/deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
+    ['@deepersonal/session-log-deepseek', SessionLogDeepSeek],
   ])
   const start = () => boot('paid-translator-composition', configPath, [], (host) => {
     const sourceModules: ModuleLoaderV2 = {

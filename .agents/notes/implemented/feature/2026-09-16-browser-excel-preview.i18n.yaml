@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-16-browser-excel-preview.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-16-browser-excel-preview.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-09-16-browser-excel-preview.md
 /agent-note-browser-excel-preview-with-saved-formula-results:
   en: 2437d7b03a82ed8b
   zh: 7ca514afeba1ffde

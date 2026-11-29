@@ -1,20 +1,20 @@
 import { setImmediate } from 'node:timers/promises'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import LlmRuntime, { createUserMessage, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import type { JobId, JobOutcome } from '@deepseek-ai/dsh-jobs'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import LlmRuntime, { createUserMessage, type StreamChunk } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture, executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import type { JobId, JobOutcome } from '@deepersonal/jobs'
+import * as ToolJobs from '@deepersonal/tool-jobs'
 import { ScriptedAdapter, type ScriptedCall } from './scripted-adapter.ts'
 
 const message = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
@@ -57,7 +57,7 @@ async function setup(build?: (id: JobId) => ScriptedCall[]) {
   // script is appended once the registry has issued it.
   const adapter = new ScriptedAdapter([])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('steer-wait'), agentOptions: { provider: 'mock', model: 'mock' } })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('steer-wait'), agentOptions: { provider: 'mock', model: 'mock' } })
   const agent = handle.agent
   const done = Promise.withResolvers<JobOutcome>()
   const cancel = vi.fn(() => { done.resolve({ status: 'killed' }) })

@@ -5,24 +5,24 @@
  * replacement or header change explains the difference.
  */
 
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId, foldRequestHeader } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@deepersonal/llm'
+import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId, foldRequestHeader } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'outer-wrapper': { kind: 'outer-wrapper' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
@@ -251,7 +251,7 @@ describe('request stability across the loop', () => {
     ] as const) {
       const resumedAdapter = new MockAdapter([textResponse('resumed')], reasoning)
       const resumedCtx = await harness(resumedAdapter)
-      const resumedHandle = await resumedCtx.agents.create({
+      const resumedHandle = await resumedCtx.deepersonal-agents.create({
         sessionId: brandString<SessionId>(`effort-${model}`),
         seed: structuredClone(agent.session.snapshotEvents()),
         agentOptions: { provider: 'mock', model },
@@ -414,7 +414,7 @@ describe('request stability across the loop', () => {
       }
     }([])
     const ctx = await harness(adapter)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('reasoning-dispose'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -797,7 +797,7 @@ describe('request stability across the loop', () => {
     // one's full log (the resume/fork path).
     const adapter2 = new MockAdapter([textResponse('two')])
     const ctx2 = await harness(adapter2)
-    const handle = await ctx2.agents.create({
+    const handle = await ctx2.deepersonal-agents.create({
       sessionId: brandString<SessionId>('gen2-session'),
       seed: agent.session.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },

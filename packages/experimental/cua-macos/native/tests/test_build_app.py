@@ -206,7 +206,7 @@ class SigningOptionsTests(unittest.TestCase):
             self.assertEqual(publish.call_args.args[4:], ("dev", keychain))
 
     def test_invalid_or_retired_signing_options_fail_before_building(self):
-        for flags in (["--signing", "local-identity"], ["--dsh-home", "/home/example"],
+        for flags in (["--signing", "local-identity"], ["--deepersonal-home", "/home/example"],
                       ["--keychain", "/keychains/user"], ["--identity", "Example", "--keychain", "relative"], ["--identity", " "]):
             with self.subTest(flags=flags), patch.object(sys, "argv", ["build_app.py", *flags]), \
                  patch.object(builder.subprocess, "run") as run, contextlib.redirect_stderr(io.StringIO()):

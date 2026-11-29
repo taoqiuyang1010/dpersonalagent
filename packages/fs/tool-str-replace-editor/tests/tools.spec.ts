@@ -1,25 +1,25 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import SandboxedFileSystem from '@deepseek-ai/dsh-fs-sandbox'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as ToolStrReplaceEditor from '@deepseek-ai/dsh-tool-str-replace-editor'
-import { unsupportedModel, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@deepersonal/cordis'
+import type { FsVersion } from '@deepersonal/fs'
+import type { ToolCallId } from '@deepersonal/llm'
+import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepersonal/session'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import LocalFileSystem from '@deepersonal/fs-local'
+import * as FsPolicy from '@deepersonal/fs-observation-policy'
+import SandboxedFileSystem from '@deepersonal/fs-sandbox'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import * as ToolStrReplaceEditor from '@deepersonal/tool-str-replace-editor'
+import { unsupportedModel, unsupportedInbox } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -52,7 +52,7 @@ async function agent(ctx: Context, cwd: string): Promise<Agent> {
     runMaintenance: task => task(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
-  await ctx.agents.register(value)
+  await ctx.deepersonal-agents.register(value)
   return value
 }
 

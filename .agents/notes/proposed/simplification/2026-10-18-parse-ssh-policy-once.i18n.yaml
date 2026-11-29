@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-18-parse-ssh-policy-once.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-10-18-parse-ssh-policy-once.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/simplification/2026-10-18-parse-ssh-policy-once.md
 /agent-note-parse-ssh-policies-once-at-request-admission:
   en: 0c215d7a2d291857
   zh: df3c91383d122974

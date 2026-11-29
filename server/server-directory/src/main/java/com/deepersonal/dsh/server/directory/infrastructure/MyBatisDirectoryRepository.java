@@ -1,8 +1,8 @@
-package com.deepersonal.dsh.server.directory.infrastructure;
+package com.deepersonal.deepersonal.server.directory.infrastructure;
 
-import com.deepersonal.dsh.server.directory.domain.DirectoryRepository;
-import com.deepersonal.dsh.server.directory.domain.RoleSummary;
-import com.deepersonal.dsh.server.directory.domain.UserSummary;
+import com.deepersonal.deepersonal.server.directory.domain.DirectoryRepository;
+import com.deepersonal.deepersonal.server.directory.domain.RoleSummary;
+import com.deepersonal.deepersonal.server.directory.domain.UserSummary;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Repository;

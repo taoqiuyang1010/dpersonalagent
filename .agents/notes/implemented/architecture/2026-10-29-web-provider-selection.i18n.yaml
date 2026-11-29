@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-29-web-provider-selection.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md
 /agent-note-web-provider-selection-independent-menus-over-registered-providers:
   en: 2a2fa1def8a81625
   zh: 317d8b115f34e677

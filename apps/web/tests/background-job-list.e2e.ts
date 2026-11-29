@@ -1,4 +1,4 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 // The Session panel's background-jobs section driven by a real `ctx.jobs`
 // entry. No model call is involved.
 import { readFile, writeFile } from 'node:fs/promises'
@@ -7,11 +7,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent } from '@deepersonal/agent'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import type { JobId } from '@deepersonal/jobs'
+import { brandString } from '@deepersonal/brand'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -41,7 +41,7 @@ const COMMAND = `for _ in $(seq 1 3000); do [ -e ${RELEASE} ] && break; sleep 0.
 async function liveAgent(scaffold: WebScaffold, sessionId: SessionId): Promise<Agent> {
   const deadline = Date.now() + 30_000
   for (;;) {
-    const found = scaffold.ctx.agents.get(sessionId)
+    const found = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (found !== undefined) return found
     if (Date.now() > deadline) throw new Error(`opening session "${sessionId}" published no live Agent`)
     await new Promise(resolve => setTimeout(resolve, 100))
@@ -238,7 +238,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
       callId: brandString<ToolCallId>('background-job-list-nonzero-e2e'),
       name: 'bash',
       arguments: { command: 'exit 3', description: 'Exit with a failure', run_in_background: true },
-      agent: scaffold.ctx.agents.list()[0]!,
+      agent: scaffold.ctx.deepersonal-agents.list()[0]!,
     })
     const panel = await showSessionPanel(page)
     const row = panel.locator(SECTION).getByRole('listitem').filter({ hasText: 'exit 3' })

@@ -2,13 +2,13 @@
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { type ReasoningEffortId } from '@deepersonal/llm'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import * as ApiKey from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import * as ApiKey from '@deepersonal/llm-deepseek-api-key'
 import * as Account from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 
 const MESSAGES = { output_modalities: ['text'], api_capabilities: { anthropic_messages: {} } }
 const FLASH = {
@@ -57,7 +57,7 @@ async function host(origin: string, token: () => string | undefined = () => 'fix
 }
 
 it('keeps discovery and disposal independent across the two credential routes', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-api-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'fixture-api-key')
   const server = await listing(json({ data: [FLASH, PRO] }))
   let token: string | undefined = 'fixture-account-token'
   const ctx = await host(server.origin, () => token)

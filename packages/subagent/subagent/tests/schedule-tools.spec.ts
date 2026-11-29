@@ -9,25 +9,25 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import AgentPresets from '@deepersonal/agent-preset-registry'
+import type { SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
 import * as JsonlSessionPersistence from '../../../session/session-persistence-jsonl/src/index.ts'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import SubagentRuntime from '@deepersonal/subagent'
+import * as Spawn from '@deepersonal/subagent-spawn-in-process'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import Storage from '../../../storage/storage/src/index.ts'
 import { DomainFacility } from '../../../storage/storage-domain/src/index.ts'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import ScheduleService from '../../../schedule/schedule/src/index.ts'
 import * as ToolSchedule from '../../../schedule/tool-schedule/src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures')
 const contexts: Context[] = []
@@ -78,7 +78,7 @@ async function setupScheduleHost(): Promise<{ ctx: Context; parent: Agent; dispa
     }),
     textResponse('child done'),
   ]))
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('parent'),
     agentOptions: { provider: 'mock', model: 'mock' },
     setup: async (agentCtx: Context) => void await ctx.agentPresets.mount(agentCtx, 'coding'),
@@ -103,7 +103,7 @@ describe('a delegated child under a preset that mounts the Schedule tools', () =
       parent, prompt: [{ type: 'text', text: 'child task' }],
     })
 
-    const child = ctx.agents.get(run.childId)
+    const child = ctx.deepersonal-agents.get(run.childId)
     if (child === undefined) throw new Error('the child run published no agent')
     expect(child.session.header.origin).toBe('subagent')
     expect(ctx.tools.schemas(child).map(schema => schema.name)).toEqual(expect.arrayContaining([

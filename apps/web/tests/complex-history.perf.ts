@@ -9,8 +9,8 @@ import { performance } from 'node:perf_hooks'
 import type { Browser, CDPSession, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
 import {
   type ToolCallId,
   createAssistantMessage,
@@ -18,16 +18,16 @@ import {
   createToolResultMessage,
   createUserMessage,
   expandAssistantStream,
-} from '@deepseek-ai/dsh-llm'
-import type { ReplayEntry, ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent, SessionSeq } from '@deepseek-ai/dsh-session'
+} from '@deepersonal/llm'
+import type { ReplayEntry, ReplayOverrideDoc } from '@deepersonal/llm-replay'
+import type { SessionEvent, SessionSeq } from '@deepersonal/session'
 import {
   SESSION_FORMAT_VERSION,
   Session,
   type SessionId,
-} from '@deepseek-ai/dsh-session'
+} from '@deepersonal/session'
 // Carries the session/title event declaration into the fixture builder.
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@deepersonal/session-title'
 import {
   launchWebScaffold,
   seedSession,
@@ -1131,7 +1131,7 @@ async function measurePostSoakUserRender(
   expect(chunks).toHaveLength(spec.deltas.length + 4)
   expect(turnEvents.filter(event => event.type === 'tool/call')).toHaveLength(0)
   expect(turnEvents.filter(event => event.type === 'tool/result')).toHaveLength(0)
-  expect(world.scaffold.ctx.agents.get(settledSessionId)).toBeDefined()
+  expect(world.scaffold.ctx.deepersonal-agents.get(settledSessionId)).toBeDefined()
   expect(await conversationTurns(world.page)).toBe(POST_SOAK_RENDER_TURN)
 
   return {

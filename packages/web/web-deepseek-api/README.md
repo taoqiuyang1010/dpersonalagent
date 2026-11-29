@@ -3,7 +3,7 @@ description: "DeepSeek Search and Fetch API providers, their shared authenticati
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-deepseek-api
+# @deepersonal/web-deepseek-api
 
 English | [中文](README.zh.md)
 
@@ -27,15 +27,15 @@ Search and fetch the web through the DeepSeek Search and Fetch APIs: one direct 
 Mount the plugin alongside `dsh-web` and [`dsh-deepseek-auth`](../../account/deepseek-auth/README.md), which releases its credentials, and select its providers. Shipped profiles mount it, configure no search provider, and select local HTTP fetch for fetch; an unconfigured search runs its Search API (`deepseek-search-api`) except for a model request on a DeepSeek model route, which runs [legacy Messages search](../web/README.md#provider-selection). In **Plugins > Built-in plugin settings > Web search and fetch**, choosing **DeepSeek Search API** in the **Search** menu selects `deepseek-search-api` and choosing **DeepSeek Fetch API** in the **Fetch** menu selects `deepseek-fetch-api`; each menu is saved independently, and choosing another entry restores another provider. While a menu selects one of these providers, its **Billing** menu below writes `searchBilling` or `fetchBilling`: **Automatic**, **Signed-in DeepSeek account**, or **DeepSeek API key**. A saved selection applies to the next operation.
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@deepersonal/web'
   config:
     searchProvider: deepseek-search-api
     fetchProvider: deepseek-fetch-api
-- name: '@deepseek-ai/dsh-deepseek-auth'
-- name: '@deepseek-ai/dsh-web-deepseek-api'
+- name: '@deepersonal/deepseek-auth'
+- name: '@deepersonal/web-deepseek-api'
   config:
     searchBaseURL: https://search.example.test/api/v1/tools
-    searchApiKeyEnv: DEEPSEEK_SEARCH_API_KEY
+    searchApiKeyEnv: DEEPERSONAL_DEEPSEEK_SEARCH_API_KEY
 ```
 
 | Field | Default | Meaning |
@@ -45,29 +45,29 @@ Mount the plugin alongside `dsh-web` and [`dsh-deepseek-auth`](../../account/dee
 | `sendOriginalQuestion` | `true` | Send the triggering human prompt, cut to 128 characters, as the Search API's `ori_question` |
 | `searchBilling` | `auto` | Credential Search sends without own settings: `auto`, `account`, or `api-key` ([authentication](#authentication)) |
 | `fetchBilling` | `auto` | Credential Fetch sends without own settings, with the same values |
-| `searchBaseURL` | omitted | Search API base including its path prefix; `/search` is appended. Set alone, `searchApiKeyEnv` defaults to `DEEPSEEK_API_KEY` ([authentication](#authentication)) |
+| `searchBaseURL` | omitted | Search API base including its path prefix; `/search` is appended. Set alone, `searchApiKeyEnv` defaults to `DEEPERSONAL_DEEPSEEK_API_KEY` ([authentication](#authentication)) |
 | `searchApiKeyEnv` | omitted | Search credential reference. Set alone, `searchBaseURL` defaults to `https://api.deepseek.com/v1/tools` |
 | `fetchBaseURL` | omitted | Fetch API base including its path prefix; `/fetch` is appended, with the same defaults |
 | `fetchApiKeyEnv` | omitted | Fetch credential reference, with the same defaults |
 
-A capability with neither field follows its billing and reaches `/v1/tools/search` and `/v1/tools/fetch` under the origin of the selected DeepSeek model route's resolved Messages base URL, so the official `https://api.deepseek.com/anthropic`, or a `DEEPSEEK_BASE_URL` override, becomes `https://api.deepseek.com/v1/tools`, or the override's origin with `/v1/tools`. The `dsh` launcher accepts `DEEPSEEK_BASE_URL` from the launching environment or `$DSH_HOME/.env`, never from a project `.env` ([app-boot](../../boot/app-boot/README.md)). Fill an own base URL with the complete API base, including its path prefix and excluding the operation name; a deployment with another prefix, such as `/api/v1/tools`, needs its complete base. An empty field counts as unset. The own fields are YAML-only and take precedence over billing; the settings page shows only the billing menu for these providers. Stored `baseURL`, `apiKeyEnv`, and `apiKey` fields of earlier settings load without error and have no effect.
+A capability with neither field follows its billing and reaches `/v1/tools/search` and `/v1/tools/fetch` under the origin of the selected DeepSeek model route's resolved Messages base URL, so the official `https://api.deepseek.com/anthropic`, or a `DEEPERSONAL_DEEPSEEK_BASE_URL` override, becomes `https://api.deepseek.com/v1/tools`, or the override's origin with `/v1/tools`. The `dsh` launcher accepts `DEEPERSONAL_DEEPSEEK_BASE_URL` from the launching environment or `$DEEPERSONAL_HOME/.env`, never from a project `.env` ([app-boot](../../boot/app-boot/README.md)). Fill an own base URL with the complete API base, including its path prefix and excluding the operation name; a deployment with another prefix, such as `/api/v1/tools`, needs its complete base. An empty field counts as unset. The own fields are YAML-only and take precedence over billing; the settings page shows only the billing menu for these providers. Stored `baseURL`, `apiKeyEnv`, and `apiKey` fields of earlier settings load without error and have no effect.
 
-Run the real API tests with `DEEPSEEK_API_KEY` and `DEEPSEEK_SEARCH_API_TEST_BASE_URL`; both are required, and the latter includes the API path prefix.
+Run the real API tests with `DEEPERSONAL_DEEPSEEK_API_KEY` and `DEEPSEEK_SEARCH_API_TEST_BASE_URL`; both are required, and the latter includes the API path prefix.
 
 <a id="authentication"></a>
 ### Authentication
 
 Search and Fetch each resolve their endpoint and credential from one settings snapshot per operation, so a saved setting, a model-provider change, a sign-in, or a stored key applies to the next operation. The conversation's route is the `provider` of the initiating Session's latest request context; `ready()` uses the route of the model request being prepared.
 
-- **Own settings.** A capability with a non-empty `*BaseURL` or `*ApiKeyEnv` sends only the key under its `*ApiKeyEnv` (`DEEPSEEK_API_KEY` when unset) as `Authorization: Bearer` to its `*BaseURL` (`https://api.deepseek.com/v1/tools` when unset) on every route, and never the account token. Without the key, the operation fails with a diagnostic that names the reference and the `*ApiKeyEnv` field.
-- **Account credential.** The operation sends the credential `ctx.deepseekAccount` releases for the dispatch endpoint as `x-dsh-auth-token`; the public Search and Fetch routes accepted it on 2026-10-16. With the `deepseek-account` model route mounted, the endpoint is under the origin of that route's base URL; without that route, it is under the origin `DEEPSEEK_BASE_URL` names, `https://api.deepseek.com` by default. No sign-in or no account service means no credential. A failed credential read fails the operation without trying another credential. A mounted route whose settings do not resolve, or a `DEEPSEEK_BASE_URL` that is not an HTTP(S) URL without credentials, fails the operation before the credential is read when the operation reaches this source.
-- **API key.** With the `deepseek-official` model route mounted, the operation sends that route's key, read under the route's `apiKeyEnv` (`DEEPSEEK_API_KEY` by default), as `Authorization: Bearer` to the origin of the route's base URL. Without that route, it sends `DEEPSEEK_API_KEY` to `https://api.deepseek.com/v1/tools`. A mounted route whose settings do not resolve fails each operation that needs the key, before the key is read; the operation never substitutes the official endpoint or `DEEPSEEK_API_KEY`.
+- **Own settings.** A capability with a non-empty `*BaseURL` or `*ApiKeyEnv` sends only the key under its `*ApiKeyEnv` (`DEEPERSONAL_DEEPSEEK_API_KEY` when unset) as `Authorization: Bearer` to its `*BaseURL` (`https://api.deepseek.com/v1/tools` when unset) on every route, and never the account token. Without the key, the operation fails with a diagnostic that names the reference and the `*ApiKeyEnv` field.
+- **Account credential.** The operation sends the credential `ctx.deepseekAccount` releases for the dispatch endpoint as `x-dsh-auth-token`; the public Search and Fetch routes accepted it on 2026-10-16. With the `deepseek-account` model route mounted, the endpoint is under the origin of that route's base URL; without that route, it is under the origin `DEEPERSONAL_DEEPSEEK_BASE_URL` names, `https://api.deepseek.com` by default. No sign-in or no account service means no credential. A failed credential read fails the operation without trying another credential. A mounted route whose settings do not resolve, or a `DEEPERSONAL_DEEPSEEK_BASE_URL` that is not an HTTP(S) URL without credentials, fails the operation before the credential is read when the operation reaches this source.
+- **API key.** With the `deepseek-official` model route mounted, the operation sends that route's key, read under the route's `apiKeyEnv` (`DEEPERSONAL_DEEPSEEK_API_KEY` by default), as `Authorization: Bearer` to the origin of the route's base URL. Without that route, it sends `DEEPERSONAL_DEEPSEEK_API_KEY` to `https://api.deepseek.com/v1/tools`. A mounted route whose settings do not resolve fails each operation that needs the key, before the key is read; the operation never substitutes the official endpoint or `DEEPERSONAL_DEEPSEEK_API_KEY`.
 - **`auto` billing** follows the conversation. On the mounted `deepseek-account` route it sends the account credential, and without one the API key. On the mounted `deepseek-official` route it sends only the API key. On any other route, on either of those route ids while its plugin is not mounted, or outside a Session it sends the API key, and without a key the account credential; without a key, a mounted account route whose settings do not resolve fails the operation.
 - **`account` billing** sends only the account credential on every route, and **`api-key` billing** only the API key; neither falls back to the other credential.
 
 Without a credential, the operation fails with a diagnostic for its billing that names the missing sign-in or the Models page and the key reference, and the `*Billing` field on the Web search and fetch settings page.
 
-`ctx.deepseekAuth` reads every key, the API-key route's, `DEEPSEEK_API_KEY` without that route, and the own `*ApiKeyEnv`, through the credential reference helpers of [`dsh-credentials`](../../credentials/credentials/README.md): `ctx.credentials` is authoritative, with launch-environment lookup only when that service is absent. Every key receives the same whitespace normalization and format validation as model requests; malformed keys fail before dispatch.
+`ctx.deepseekAuth` reads every key, the API-key route's, `DEEPERSONAL_DEEPSEEK_API_KEY` without that route, and the own `*ApiKeyEnv`, through the credential reference helpers of [`dsh-credentials`](../../credentials/credentials/README.md): `ctx.credentials` is authoritative, with launch-environment lookup only when that service is absent. Every key receives the same whitespace normalization and format validation as model requests; malformed keys fail before dispatch.
 
 Each provider's `ready()` answers whether its next operation for that route has a credential, in the order its billing resolves them: an account credential the account service releases for the endpoint, or a key that `ctx.credentials.describe` reports configured (without that service, the launch environment must carry it). A failed credential or credential-store read, or a needed route whose settings do not resolve, answers false. While these providers are selected, [`dsh-tool-web`](../tool-web/README.md#search-readiness) withholds `web_search` and `web_fetch` with their prompt guidance from each request for which they answer false. Only presence is checked: a wrong key counts as ready and fails each call.
 
@@ -133,7 +133,7 @@ A returning or removed web tool changes the declared tools as [`dsh-tool-web`](.
 - API query and URL constraints are enforced by the remote service. An unresolvable Fetch target returned HTTP 500 rather than the documented 404 on 2026-10-16, and its failure carries the same endpoint guidance as an endpoint failure. Fetch exposes neither the target status nor the final redirect URL, so results report HTTP 200 and the requested URL; the provider discards the API's page title.
 - `available()` cannot query asynchronous credential stores; `ready()` does, so model steps withhold the tools when the store lacks the key. A direct `ctx.web.search()` or `ctx.web.fetch()` call can still fail with a missing-credential error.
 - Search pacing limits send times within one plugin instance. Other processes and clients on the same account share the account-wide 5 QPS limit without coordination, and network jitter can still bunch arrivals; an HTTP 429 fails that search, and `dsh-tool-web` then fails the whole multi-query call. Fetch is not paced, so parallel `web_fetch` calls can exceed the Fetch limit.
-- Route endpoints, credentials, and the `auto` order follow what the `llm-deepseek-api-key` and `llm-deepseek-account` plugins connect to `ctx.deepseekAuth`. Another adapter registered as `deepseek-official` or `deepseek-account`, such as a test replay adapter, counts as no DeepSeek route: under `auto` billing its conversations send `DEEPSEEK_API_KEY` to the official base and, without a key, the account credential, and `account` billing asks the account service as it does without the account route.
+- Route endpoints, credentials, and the `auto` order follow what the `llm-deepseek-api-key` and `llm-deepseek-account` plugins connect to `ctx.deepseekAuth`. Another adapter registered as `deepseek-official` or `deepseek-account`, such as a test replay adapter, counts as no DeepSeek route: under `auto` billing its conversations send `DEEPERSONAL_DEEPSEEK_API_KEY` to the official base and, without a key, the account credential, and `account` billing asks the account service as it does without the account route.
 
 <a id="dev-note"></a>
 ### Dev Note

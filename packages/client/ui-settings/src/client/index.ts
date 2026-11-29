@@ -1,13 +1,13 @@
 /** Shared configuration forms and their Host describe mirror. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 // Type-only: the ctx.remote merge and the carrier's `connection/reset`
 // lifecycle event, all through the assembly package.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import type {} from '@deepersonal/api-remotes/client'
 // Type-only pair supplying `$on` and its key face without dragging a build
 // artifact into the Host graph (rationale beside the same pair in
 // config-form.ts).
-import type {} from '@deepseek-ai/dsh-api-remotes/types'
-import type {} from '@deepseek-ai/dsh-settings/types'
+import type {} from '@deepersonal/api-remotes/types'
+import type {} from '@deepersonal/settings/types'
 import { SettingsSchemaService } from './schema.ts'
 import { ConfigForms } from './config-form.ts'
 import { SettingsDescribeMirror } from './settings-mirror.ts'
@@ -36,7 +36,7 @@ export const inject = ['remote', 'remote.settings']
 export function apply(ctx: Context): void {
   const schema = new SettingsSchemaService(ctx)
   // Persistence policy: every authenticated browser persists through the Host document
-  // (.agents/notes/implemented/bug-fix/2026-09-15-authenticated-browser-host-preferences.md).
+  // (.deepersonal-agents/notes/implemented/bug-fix/2026-09-15-authenticated-browser-host-preferences.md).
   const mirror = new SettingsDescribeMirror(ctx)
   ctx.effect(() => {
     const disposers = [

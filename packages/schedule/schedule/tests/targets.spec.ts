@@ -4,13 +4,13 @@
  * of each Session that a delivery creates.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type MessageId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError, SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Agent } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type MessageId, type UserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { SessionAlreadyOwnedError, SessionPersistenceNotFoundError } from '@deepersonal/session-persistence'
+import SessionTitleService from '@deepersonal/session-title'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import type { ScheduleId } from '../src/types.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { ScheduleRuntime, type ScheduleRuntimeLimits } from '../src/runtime.ts'
@@ -71,7 +71,7 @@ async function placement(test: Awaited<ReturnType<typeof setup>>) {
     return path === '/work' ? { attachSession } : undefined
   })
   test.ctx.provide('workspaceRegistry', { resolveByPath, archivedSessionIds: [] })
-  const title = (id: SessionId): string | undefined => test.ctx.sessionTitle.get(test.agents.get(id)!.session)?.title
+  const title = (id: SessionId): string | undefined => test.ctx.sessionTitle.get(test.deepersonal-agents.get(id)!.session)?.title
   return { attachSession, resolveByPath, title }
 }
 
@@ -96,7 +96,7 @@ function keepCreatedSessionsBusy(test: Awaited<ReturnType<typeof setup>>): void 
   const create = test.createSession.getMockImplementation()!
   test.createSession.mockImplementation(async (request) => {
     const created = await create(request)
-    const agent = test.agents.get(created.sessionId)!
+    const agent = test.deepersonal-agents.get(created.sessionId)!
     const nextTurn: UserMessage[] = []
     agent.followup.mockImplementation((message) => { nextTurn.push(message) })
     Object.assign(agent, { status: 'running', inbox: { ...agent.inbox, nextTurn }, whenIdle: () => new Promise<void>(() => {}) })
@@ -108,7 +108,7 @@ it('delivers to a designated Session and retains an ended receipt', async () => 
   const tasks = [task({ kind: 'session', sessionId: brandString<SessionId>('target') })]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, 'target')
-  test.agents.set('target', agent)
+  test.deepersonal-agents.set('target', agent)
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   expect(agent.followup).toHaveBeenCalledOnce()
@@ -142,7 +142,7 @@ it.each(['new_once', 'new'] as const)('keeps a stored %s task and reports failur
   await vi.advanceTimersByTimeAsync(1000)
   expect(warn).toHaveBeenCalledExactlyOnceWith('schedule: reminders ["task"] were not acknowledged: Error: schedule: no Session creation provider')
   expect(test.createSession).not.toHaveBeenCalled()
-  expect(test.agents.size).toBe(0)
+  expect(test.deepersonal-agents.size).toBe(0)
   expect(tasks[0]).toMatchObject({ record: original.record, target: original.target, status: 'active' })
   expect(tasks[0]?.lastDelivery).toBeUndefined()
   if (kind === 'new') {
@@ -190,7 +190,7 @@ it('delivers the latest missed occurrence once and keeps the next occurrence on 
   const tasks = [task({ kind: 'session', sessionId: target }, 'DTSTART:20260916T000001Z\nRRULE:FREQ=MINUTELY;COUNT=5')]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   vi.setSystemTime('2026-09-16T00:02:30Z')
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(0)
@@ -215,7 +215,7 @@ it('keeps minutely occurrences on time when each Session flush takes time', asyn
   const tasks = [task({ kind: 'session', sessionId: target }, 'DTSTART:20260916T000001Z\nRRULE:FREQ=MINUTELY;COUNT=4')]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   const enqueuedAt: string[] = []
   agent.followup.mockImplementation(() => { enqueuedAt.push(new Date(Date.now()).toISOString()) })
   test.flush.mockImplementation(async () => { vi.setSystemTime(Date.now() + 20) })
@@ -232,7 +232,7 @@ it('holds only the occurrence that falls inside the interval of a manual run', a
   const tasks = [task({ kind: 'session', sessionId: target }, 'DTSTART:20260916T000101Z\nRRULE:FREQ=MINUTELY;COUNT=3')]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   const enqueuedAt: string[] = []
   agent.followup.mockImplementation(() => { enqueuedAt.push(new Date(Date.now()).toISOString()) })
   vi.setSystemTime('2026-09-16T00:00:31Z')
@@ -253,7 +253,7 @@ it('delivers two tasks of one Session in one message again after a manual run he
   ))
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   vi.setSystemTime('2026-09-16T00:00:46Z')
   expect(await test.runtime.runNow(brandString<ScheduleId>('first'))).toMatchObject({ admitted: true })
   await vi.advanceTimersByTimeAsync(15_000)
@@ -319,7 +319,7 @@ it('wakes the idle earlier Session of a new-Session task and still launches the 
   const waiting = agentFor(test.ctx, previous)
   const remove = vi.fn()
   Object.assign(waiting, { inbox: { ...waiting.inbox, nextTurn: [earlier], remove } })
-  test.agents.set(previous, waiting)
+  test.deepersonal-agents.set(previous, waiting)
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   expect(remove).toHaveBeenCalledExactlyOnceWith(earlier.id)
@@ -341,7 +341,7 @@ it('falls through from an unavailable restart receipt to a fresh execution', asy
   })
   const test = await setup([recovering])
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   test.resolve.mockResolvedValueOnce({ error: new Error('unavailable') } as never)
   expect(await test.runtime.runNow(recovering.record.id)).toMatchObject({ admitted: true })
   expect(agent.followup).toHaveBeenCalledOnce()
@@ -372,7 +372,7 @@ it.each(['session', 'new_once', 'new'] as const)('refuses a manual execution who
   })]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   archive(test, target)
   await expect(test.runtime.runNow(tasks[0]!.record.id)).rejects.toMatchObject({
     code: 'schedule/target-archived', details: { sessionId: target },
@@ -391,7 +391,7 @@ it.each(['session', 'new_once', 'new'] as const)('keeps a due %s task while its 
   kind === 'new' ? { pendingDelivery: { targetSessionId: target } } : {})]
   const test = await setup(tasks)
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   const archived = archive(test, target)
   const warn = vi.spyOn(test.ctx.logger, 'warn')
   test.runtime.requestDrive()
@@ -423,7 +423,7 @@ it('runs a per-occurrence task in a fresh Session while its earlier reminder wai
   const test = await setup(tasks)
   const waiting = agentFor(test.ctx, previous)
   Object.assign(waiting, { status: 'running', inbox: { ...waiting.inbox, nextTurn: [earlier] } })
-  test.agents.set(previous, waiting)
+  test.deepersonal-agents.set(previous, waiting)
   archive(test, previous)
   expect(await test.runtime.runNow(tasks[0]!.record.id)).toMatchObject({ admitted: true })
   expect(test.resolve).not.toHaveBeenCalledWith(previous)
@@ -467,7 +467,7 @@ it('retries a failed receipt write in the Session that the first attempt created
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   // The reminder that preceded the failed write arrives again in the same Session.
-  expect(test.agents.get(reserved)?.followup).toHaveBeenCalledTimes(2)
+  expect(test.deepersonal-agents.get(reserved)?.followup).toHaveBeenCalledTimes(2)
   expect(test.createSession).toHaveBeenCalledOnce()
   expect(tasks[0]).toMatchObject({ status: 'ended', target: { kind: 'session', sessionId: reserved } })
 })
@@ -499,11 +499,11 @@ it('retries in the created Session whose Agent did not resolve after creation', 
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   const reserved = tasks[0]?.pendingDelivery?.targetSessionId
-  expect(test.agents.get(reserved!)?.followup).not.toHaveBeenCalled()
+  expect(test.deepersonal-agents.get(reserved!)?.followup).not.toHaveBeenCalled()
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
   expect(test.createSession).toHaveBeenCalledOnce()
-  expect(test.agents.get(reserved!)?.followup).toHaveBeenCalledOnce()
+  expect(test.deepersonal-agents.get(reserved!)?.followup).toHaveBeenCalledOnce()
   expect(tasks[0]).toMatchObject({ status: 'ended', lastDelivery: { targetSessionId: reserved } })
 })
 
@@ -519,7 +519,7 @@ it('keeps the timer of a failed member that restoration moved back into the futu
   await vi.advanceTimersByTimeAsync(1000)
   expect(test.commit).not.toHaveBeenCalled()
   const agent = agentFor(test.ctx, target)
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   await vi.advanceTimersByTimeAsync(1000)
   expect(agent.followup).toHaveBeenCalledOnce()
   expect(tasks[0]?.status).toBe('ended')
@@ -541,7 +541,7 @@ it('creates no Session for a new-target task that a clock rollback made future b
   await vi.advanceTimersByTimeAsync(1000)
   expect(test.commit).not.toHaveBeenCalled()
   expect(test.createSession).not.toHaveBeenCalled()
-  test.agents.set(target, agent)
+  test.deepersonal-agents.set(target, agent)
   await vi.advanceTimersByTimeAsync(1000)
   expect(test.createSession).toHaveBeenCalledOnce()
   expect(tasks.map(item => item.status)).toEqual(['ended', 'ended'])
@@ -574,7 +574,7 @@ it('joins a created Session to the Workspace at its directory and names it after
   await vi.advanceTimersByTimeAsync(1000)
   expect(placed.attachSession).toHaveBeenCalledExactlyOnceWith(reserved)
   expect(placed.title(reserved)).toBe('Task')
-  expect(test.agents.get(reserved)?.followup).toHaveBeenCalledOnce()
+  expect(test.deepersonal-agents.get(reserved)?.followup).toHaveBeenCalledOnce()
 })
 
 it('names each per-occurrence Session with its launch minute in the task time zone', async () => {
@@ -597,7 +597,7 @@ it('delivers to the Session that an earlier delivery attempt created and keeps i
   const test = await setup(tasks)
   const placed = await placement(test)
   const agent = agentFor(test.ctx, reserved)
-  test.agents.set(reserved, agent)
+  test.deepersonal-agents.set(reserved, agent)
   test.ctx.sessionTitle.rename(agent.session, 'Earlier name')
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
@@ -631,7 +631,7 @@ it('delivers when the Workspace join and the naming of a created Session fail', 
   const warn = vi.spyOn(test.ctx.logger, 'warn')
   test.runtime.requestDrive()
   await vi.advanceTimersByTimeAsync(1000)
-  expect(test.agents.get(reserved)?.followup).toHaveBeenCalledOnce()
+  expect(test.deepersonal-agents.get(reserved)?.followup).toHaveBeenCalledOnce()
   expect(tasks[0]).toMatchObject({ status: 'ended', target: { kind: 'session', sessionId: reserved } })
   expect(placed.title(reserved)).toBeUndefined()
   expect(warn.mock.calls).toEqual([

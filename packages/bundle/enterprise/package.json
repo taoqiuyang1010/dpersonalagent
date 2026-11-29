@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-enterprise",
+  "name": "@deepersonal/enterprise",
   "description": "Enterprise personal-agent bundle: route dsh model calls through the Java enterprise gateway",
   "version": "0.2.3-alpha.2",
   "private": true,

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-05-harness-error-dependency-free-base.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.md
 /agent-note-keep-the-harnesserror-base-in-a-dependency-free-package:
   en: 6ff178be521c3318
   zh: 18a9a8cc261fe975

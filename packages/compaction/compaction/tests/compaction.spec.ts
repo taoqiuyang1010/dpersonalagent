@@ -1,21 +1,21 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { CompactionId } from '@deepersonal/compaction/types'
 import {
   CompactionEngine,
   compactCheckpointSource,
   isCompactCheckpointSource,
-} from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult, CompactionTrigger } from '@deepseek-ai/dsh-compaction'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { CompactionAgentContext } from '@deepseek-ai/dsh-compaction'
-import type { ManualCompactAgentContext } from '@deepseek-ai/dsh-compaction'
+} from '@deepersonal/compaction'
+import type { CompactionResult, CompactionTrigger } from '@deepersonal/compaction'
+import { Session, type SessionId } from '@deepersonal/session'
+import type { SessionSeq } from '@deepersonal/session'
+import type { CompactionAgentContext } from '@deepersonal/compaction'
+import type { ManualCompactAgentContext } from '@deepersonal/compaction'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'other': { kind: 'other' } & ContextFormed
   }

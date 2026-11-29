@@ -1,4 +1,4 @@
-/** Evaluate plugin dsh requirements (`engines.dsh`, else dsh peers) without importing plugin code. */
+/** Evaluate plugin dsh requirements (`engines.deepersonal`, else dsh peers) without importing plugin code. */
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +9,7 @@ export interface PluginCompatibility {
   name: string
   version: string
   runtimeVersion: string
-  /** Only requirements the running dsh version does not satisfy: `engines.dsh`, or dsh peer package names. */
+  /** Only requirements the running dsh version does not satisfy: `engines.deepersonal`, or dsh peer package names. */
   requirements: Record<string, string>
   exempted: boolean
 }
@@ -55,9 +55,9 @@ function satisfies(runtimeVersion: string, range: string): boolean {
 function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
   const engines = Object.hasOwn(fields, 'engines') ? objectOf(fields.engines, 'Plugin manifest engines') : {}
   if (Object.hasOwn(engines, 'dsh')) {
-    const range = engines.dsh
-    if (typeof range !== 'string') throw new Error('Plugin manifest engines.dsh must be a string')
-    return satisfies(runtimeVersion, range) ? {} : { 'engines.dsh': range }
+    const range = engines.deepersonal
+    if (typeof range !== 'string') throw new Error('Plugin manifest engines.deepersonal must be a string')
+    return satisfies(runtimeVersion, range) ? {} : { 'engines.deepersonal': range }
   }
   if (!Object.hasOwn(fields, 'peerDependencies')) return {}
   const dependencies = objectOf(fields.peerDependencies, 'Plugin manifest peerDependencies')
@@ -66,7 +66,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
     if (typeof range !== 'string') {
       throw new Error(`Plugin manifest peerDependencies[${JSON.stringify(name)}] must be a string`)
     }
-    if (name !== '@deepseek-ai/dsh' && !name.startsWith('@deepseek-ai/dsh-')) continue
+    if (name !== '@deepersonal/app' && !name.startsWith('@deepersonal/')) continue
     const requirement = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range
     if (!satisfies(runtimeVersion, requirement)) unmet[name] = range
   }
@@ -74,10 +74,10 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 }
 
 /**
- * Check the plugin's dsh requirements against the runtime. An own `engines.dsh` range decides alone and
- * peerDependencies are ignored; otherwise every @deepseek-ai/dsh or @deepseek-ai/dsh-* peer must match.
+ * Check the plugin's dsh requirements against the runtime. An own `engines.deepersonal` range decides alone and
+ * peerDependencies are ignored; otherwise every @deepersonal/app or @deepersonal/* peer must match.
  * Prereleases participate in ranges. For peers only, workspace:^, workspace:~, and workspace:* refer to
- * the current runtime; other empty or invalid ranges, including any workspace: `engines.dsh`, are unmet.
+ * the current runtime; other empty or invalid ranges, including any workspace: `engines.deepersonal`, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.
  * @param exemptions - exact plugin name@version keys mapped to exact runtime versions.
  * @param runtimeVersion - running dsh version, defaulting to this app-boot package.

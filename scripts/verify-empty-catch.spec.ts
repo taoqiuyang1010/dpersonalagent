@@ -172,7 +172,7 @@ describe('empty catch inventory', () => {
   it('points a rejection at the repository guidance for discarding an error', () => {
     const root = fixture()
     write(root, sourcePath, broken)
-    const skillPath = '.agents/skills/dsh-error-handling/SKILL.md'
+    const skillPath = '.deepersonal-agents/skills/dsh-error-handling/SKILL.md'
     expect(() => verifyEmptyCatch(root)).toThrow(`(see ${skillPath}#empty-catch-clauses)`)
     expect(readFileSync(join(import.meta.dirname, '..', skillPath), 'utf8')).toMatch(/^### Empty catch clauses$/mu)
   })
@@ -240,7 +240,7 @@ describe('empty catch source discovery', () => {
   it('includes untracked source while excluding ignored files, vendor, archives and other extensions', () => {
     const root = fixture()
     write(root, '.gitignore', 'ignored/\n')
-    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
+    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.deepersonal-agents/notes/archived/input.ts', 'docs/input.md']) {
       write(root, file, broken)
     }
     git(root, 'add', '.')

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Message, ToolSchema } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import type { PiAiProviderProfile } from '@deepseek-ai/dsh-llm-pi-ai'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId } from '@deepersonal/llm'
+import type { Message, ToolSchema } from '@deepersonal/llm'
+import * as LlmPiAi from '@deepersonal/llm-pi-ai'
+import type { PiAiProviderProfile } from '@deepersonal/llm-pi-ai'
+import * as LlmDeepSeek from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 import { assemble, type AssembledResult } from './assemble.ts'
 
 /**
@@ -25,7 +25,7 @@ async function harness(_model: string, config: Partial<PiAiProviderProfile> = {}
   await ctx.plugin(LlmPiAi, {
     providers: {
       deepseek: {
-        ...process.env.DEEPSEEK_API_KEY === undefined ? {} : { apiKey: process.env.DEEPSEEK_API_KEY },
+        ...process.env.DEEPERSONAL_DEEPSEEK_API_KEY === undefined ? {} : { apiKey: process.env.DEEPERSONAL_DEEPSEEK_API_KEY },
         ...config,
       },
     },
@@ -65,7 +65,7 @@ const weatherTool: ToolSchema = {
   },
 }
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () => {
+describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () => {
   it(`${FLASH} + provider-default reasoning: plain text generation`, async () => {
     const ctx = await harness(FLASH)
     const result = await assemble(ctx,{

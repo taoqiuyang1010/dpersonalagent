@@ -3,7 +3,7 @@
     "kind": "chunks",
     "chunks": [
       { "type": "block-start", "index": 0, "blockType": "tool-call" },
-      { "type": "block-end", "index": 0, "block": { "type": "tool-call", "id": "code-image-source", "name": "run_code", "arguments": "{\"code\":\"const image = await tools.read_image({ file_path: 'red.png' }); inspect(image.path.slice(image.path.lastIndexOf('/.dsh/') + 1), image);\",\"description\":\"Read the source image\"}" } },
+      { "type": "block-end", "index": 0, "block": { "type": "tool-call", "id": "code-image-source", "name": "run_code", "arguments": "{\"code\":\"const image = await tools.read_image({ file_path: 'red.png' }); inspect(image.path.slice(image.path.lastIndexOf('/.deepersonal/') + 1), image);\",\"description\":\"Read the source image\"}" } },
       { "type": "usage", "usage": { "inputTokens": 3, "outputTokens": 3 } },
       { "type": "finish", "reason": { "kind": "tool-calls" } }
     ]

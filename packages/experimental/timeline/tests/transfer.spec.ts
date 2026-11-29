@@ -1,12 +1,12 @@
-import { pluginRecordOf, SessionId } from '@deepseek-ai/dsh-session'
+import { pluginRecordOf, SessionId } from '@deepersonal/session'
 import { executeTool } from './execute-tool.ts'
 import { cp, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Commands from '@deepseek-ai/dsh-commands'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import Commands from '@deepersonal/commands'
+import FsLocal from '@deepersonal/fs-local'
+import { ToolCallId } from '@deepersonal/llm'
 import { Checkpoint } from '../src/checkpoint.ts'
 import { Adapter, setup } from './fixture.ts'
 import checkpoint from './checkpoint.timeline.json' with { type: 'json' }
@@ -92,12 +92,12 @@ describe('task-tree transfer through public storage', () => {
       Promise.resolve(denied ? { error: new Error('Session writer is held elsewhere') } : { agent: f.agent }),
     )
     f.ctx.provide('sessionController', { resolveAgent })
-    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(undefined)
+    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(undefined)
     await imported(f)
     expect(resolveAgent).toHaveBeenCalledWith(f.agent.session.id)
     expect(f.adapter.main).toHaveLength(0)
     denied = true
-    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(undefined)
+    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(undefined)
     await expect(imported(f, 'denied', true)).rejects.toThrow('Session writer is held elsewhere')
     expect(f.ctx.timeline.stateOf(f.agent.session).view.trees).toHaveLength(1)
   })
@@ -315,7 +315,7 @@ describe('human Timeline command', () => {
     const f = await fixture()
     await f.ctx.plugin(Commands)
     await f.ctx.plugin(FsLocal, { cwd: f.root })
-    const { agent } = await f.ctx.agents.create({
+    const { agent } = await f.ctx.deepersonal-agents.create({
       sessionId: SessionId('no-working-directory'),
       agentOptions: { provider: 'fixture', model: 'timeline' },
     })

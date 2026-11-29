@@ -1,14 +1,14 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { afterEach } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import type { Agent, AgentOptions } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import type { Agent, AgentOptions } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SubagentRuntime from '@deepersonal/subagent'
+import type { SessionId } from '@deepersonal/session'
 import * as mock from './scripted-provider.ts'
 import type { Config as toolConfig } from '../src/index.ts'
 import * as tool from '../src/index.ts'
@@ -65,7 +65,7 @@ export async function setup(toolConfig: SetupConfig, mockConfig: Partial<mock.Co
     await ctx.plugin(SubagentRuntime)
     const provider = await mock.mountScriptedProvider(ctx, { name: 'mock', ...mockConfig })
     setupProviders.set(ctx, provider)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(`model-selection-setup-${++setupAgentCounter}`),
       ...parentAgentOptions !== undefined ? { agentOptions: parentAgentOptions } : {},
       setup: async (agentCtx) => {
@@ -84,7 +84,7 @@ export async function setup(toolConfig: SetupConfig, mockConfig: Partial<mock.Co
   const provider = await mock.mountScriptedProvider(ctx, { name: 'mock', ...mockConfig })
   setupProviders.set(ctx, provider)
   await ctx.plugin(tool, config)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>(`tool-setup-${++setupAgentCounter}`), ...parentAgentOptions === undefined ? {} : { agentOptions: parentAgentOptions } })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`tool-setup-${++setupAgentCounter}`), ...parentAgentOptions === undefined ? {} : { agentOptions: parentAgentOptions } })
   setupAgents.set(ctx, handle.agent)
   return ctx
 }
@@ -116,7 +116,7 @@ export async function callSubagent(
   // `{ agent: undefined }` (test the no-agent path). Under
   // exactOptionalPropertyTypes the key is omitted rather than set to undefined.
   const agent = 'agent' in over ? over.agent : setupAgents.get(ctx)
-    ?? (await ctx.agents.create({ sessionId: brandString<SessionId>(`tool-call-parent-${++setupAgentCounter}`) })).agent
+    ?? (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`tool-call-parent-${++setupAgentCounter}`) })).agent
   return executeToolFixture(ctx, {
     signal: testToolSignal,
     callId: brandString<ToolCallId>(`call-${++callCounter}`),

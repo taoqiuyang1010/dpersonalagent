@@ -3,7 +3,7 @@ description: "Declare accessible files as deliverables with present; configurati
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-present
+# @deepersonal/tool-present
 
 English | [中文](README.zh.md)
 
@@ -34,7 +34,7 @@ The `standard`, `ptc`, and `cordis` agent presets mount this plugin. Call `prese
 Mount it in an agent's Cordis composition with `tools`, `fs`, and the `turnBoundary` Session projection available:
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-present'
+- name: '@deepersonal/tool-present'
   config:
     maxFiles: 8
 ```
@@ -66,7 +66,7 @@ The pure `./types` entry declares `PresentedFile` and the Session event without 
 
 - [Filesystem subsystem](../../../docs/subsystems/filesystem.md) — provider paths and errors.
 - [Web deliverables](../../client/ui-deliverables/README.md) — source-file opening and cards.
-- [Delivery decision](../../../.agents/notes/implemented/feature/2026-09-08-present-workspace-source-files.md) — Session ownership and required-on-read events.
+- [Delivery decision](../../../.deepersonal-agents/notes/implemented/feature/2026-09-08-present-workspace-source-files.md) — Session ownership and required-on-read events.
 
 <a id="model-experience"></a>
 ## Model Experience

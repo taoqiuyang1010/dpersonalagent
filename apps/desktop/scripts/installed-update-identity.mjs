@@ -12,7 +12,7 @@ import { join } from 'node:path'
  */
 export function configureInstalledUpdateIdentity(app, run, metadata, environment) {
   if (!/^[a-f0-9]{24}$/u.test(run.id) || run.versions.length !== 2
-    || metadata.dshDesktopAppId !== `com.deepseek.dsh.qualification.q${run.id}`
+    || metadata.deepersonalDesktopAppId !== `com.deepseek.deepersonal.qualification.q${run.id}`
     || !run.versions.includes(metadata.version)) {
     throw new Error('installed update: qualification package identity does not match its bootstrap')
   }
@@ -21,7 +21,7 @@ export function configureInstalledUpdateIdentity(app, run, metadata, environment
   for (const directory of [paths.userData, paths.harnessHome, paths.journals]) mkdirSync(directory, { recursive: true })
   app.setPath('userData', paths.userData)
   app.setPath('sessionData', paths.userData)
-  environment.DSH_HOME = paths.harnessHome
-  environment.DSH_DESKTOP_UPDATE_JOURNAL_DIR = paths.journals
+  environment.DEEPERSONAL_HOME = paths.harnessHome
+  environment.DEEPERSONAL_DESKTOP_UPDATE_JOURNAL_DIR = paths.journals
   return paths
 }

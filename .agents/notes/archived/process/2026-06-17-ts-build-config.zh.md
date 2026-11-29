@@ -48,10 +48,10 @@ Archived: 2026-09-30
 ```sh
 pnpm run build:
 tsc -b tsconfig.host.json
-tsdown --env.DSH_BUILD_FACE host
-pnpm --filter @deepseek-ai/dsh-desktop run bundle
+tsdown --env.DEEPERSONAL_BUILD_FACE host
+pnpm --filter @deepersonal/desktop run bundle
 tsc -b tsconfig.client.json
-tsdown --env.DSH_BUILD_FACE client
+tsdown --env.DEEPERSONAL_BUILD_FACE client
 pnpm run build:web
 
 pnpm run verify-node-next-types:

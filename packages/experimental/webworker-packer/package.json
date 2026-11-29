@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-webworker-packer",
+  "name": "@deepersonal/experimental-webworker-packer",
   "description": "Build-time packer for the browser runtime's base VFS image and ordered data-overlay archives",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -36,20 +36,20 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-experimental-webworker-runtime": "workspace:*",
-    "@deepseek-ai/dsh-official-bundles": "workspace:*",
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-session-format-catalog": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v3-to-v4": "workspace:*",
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/experimental-webworker-runtime": "workspace:*",
+    "@deepersonal/official-bundles": "workspace:*",
+    "@deepersonal/session-format": "workspace:*",
+    "@deepersonal/session-format-catalog": "workspace:*",
+    "@deepersonal/session-format-v3-to-v4": "workspace:*",
     "picomatch": "^4.0.7"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
+    "@deepersonal/cordis": "workspace:~",
     "@types/picomatch": "^4.0.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   }
 }

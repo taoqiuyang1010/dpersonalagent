@@ -1,23 +1,23 @@
 /**
  * Same-session goal domain: event-sourced state, compare-and-set mutations,
  * and process-local continuation activation.
- * @module @deepseek-ai/dsh-goal
+ * @module @deepersonal/goal
  */
 
 import { randomUUID } from 'node:crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 import type { GoalId } from './types.ts'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
 import { z as zod } from 'zod'
 import type { ZodType } from 'zod'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { TypertRemoteService, Remote } from '@deepseek-ai/dsh-typert-protocol'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import { agentEvents } from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { SessionSeq } from '@deepersonal/session'
+import type { Session, SessionEvent, SessionLogOffset } from '@deepersonal/session'
+import { TypertRemoteService, Remote } from '@deepersonal/typert-protocol'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import type { ProjectionDefinition } from '@deepersonal/session-projection'
 import {
   applyGoalEvent,
   goalChangeRef,
@@ -53,7 +53,7 @@ export type * from './domain.ts'
 export { GOAL_CHANGE_VERSION, GoalError, GoalId } from './runtime.ts'
 export { decodeGoalChange, foldGoal, goalChangeRef } from './fold.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     goals: GoalService
   }
@@ -470,7 +470,7 @@ export class GoalService extends TypertRemoteService {
 
   /** Enforce exact live-agent identity rather than trusting a matching id. */
   private assertLive(agent: Agent): void {
-    if (this.ctx.agents.get(agent.id) !== agent) {
+    if (this.ctx.deepersonal-agents.get(agent.id) !== agent) {
       throw new GoalError(`agent "${agent.id}" is not live in this registry`, 'GOAL_AGENT_NOT_LIVE')
     }
   }

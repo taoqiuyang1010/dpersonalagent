@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-04-dsh-home-path-categories.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md
 /agent-note-harness-home-path-categories:
   en: 007593701a0d6bf5
   zh: 3bf266378e3bba08

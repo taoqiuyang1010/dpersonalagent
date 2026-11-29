@@ -135,7 +135,7 @@ if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
     violations.push(`cannot check guides added since ${values.base ?? ''}: ${error instanceof Error ? error.message : String(error)}`)
   }
   if (violations.length > 0) {
-    process.stderr.write('verify-upgrade-guides: violations found (see .agents/skills/dsh-create-upgrade-guide/SKILL.md):\n')
+    process.stderr.write('verify-upgrade-guides: violations found (see .deepersonal-agents/skills/dsh-create-upgrade-guide/SKILL.md):\n')
     for (const violation of violations) process.stderr.write(`  ${violation}\n`)
     process.exit(1)
   }

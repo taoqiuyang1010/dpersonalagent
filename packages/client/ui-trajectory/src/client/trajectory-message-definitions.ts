@@ -1,14 +1,14 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import type {
   ContextMessageNode, ConversationNodeDefinition, ConversationPreviousContext,
   SteeringMessageNode, UserMessageNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-agent/types'
+} from '@deepersonal/client-ui-conversation/client'
+import type {} from '@deepersonal/agent/types'
 import { trajectoryNode } from './trajectory-definition-common.ts'
 import { contextForm, contextProducer } from './trajectory-event-projection.ts'
 
 /* jscpd:ignore-start -- Target-owned Definitions intentionally keep their event
- * state machines independent; see ../../../../../.agents/notes/implemented/
+ * state machines independent; see ../../../../../.deepersonal-agents/notes/implemented/
  * architecture/2026-08-09-client-conversation-node-assembly.md. */
 interface InboxIdentity {
   readonly id: string

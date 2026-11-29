@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@deepersonal/client-store'
 /** Global panel rows and DOM focus through the production slot renderer. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import { IconGlobeOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { ILayout, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { PropsRenderSlots, PropsRuntime, SlotLabel } from '@deepseek-ai/dsh-client-ui-slots'
-import type { TrackProductEvent } from '@deepseek-ai/dsh-client-product-analytics/client'
+import { SlotTestRuntime } from '@deepersonal/client-test-runtime'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
+import { en as commonEn } from '@deepersonal/client-locale/src/locales/en.ts'
+import { zh as commonZh } from '@deepersonal/client-locale/src/locales/zh.ts'
+import { IconGlobeOutlineRegular } from '@deepersonal/client-ui-primitives'
+import type { ILayout, MainPanelId } from '@deepersonal/client-ui-layout/client'
+import type { PropsRenderSlots, PropsRuntime, SlotLabel } from '@deepersonal/client-ui-slots'
+import type { TrackProductEvent } from '@deepersonal/client-product-analytics/client'
 import { apply, inject } from '../src/client/index.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepersonal/client-ui-slots' {
   interface LocaleNamespaceMap {
     'sidebar-panel-test': 'alpha'
   }

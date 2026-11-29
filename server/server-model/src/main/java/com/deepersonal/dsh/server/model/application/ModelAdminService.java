@@ -1,13 +1,13 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
-import com.deepersonal.dsh.server.model.domain.ClientModel;
-import com.deepersonal.dsh.server.model.domain.ConnectionTestResult;
-import com.deepersonal.dsh.server.model.domain.ModelSummary;
-import com.deepersonal.dsh.server.model.domain.ProviderSummary;
-import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelRow;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import com.deepersonal.deepersonal.server.model.domain.ClientModel;
+import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
+import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
+import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;

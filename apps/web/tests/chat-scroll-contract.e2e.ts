@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page, Route } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import type { ReplayEntry, ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import type { StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepersonal/llm'
+import type { AssistantStreamFrame } from '@deepersonal/agent'
+import type { ReplayEntry, ReplayOverrideDoc } from '@deepersonal/llm-replay'
+import type { SessionEvent } from '@deepersonal/session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@deepersonal/session'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import {
   launchWebScaffold,
@@ -1335,7 +1335,7 @@ describe('web e2e: long Chat scroll contract', () => {
           for (const contentWidth of [901, 900, 899, 901]) {
             await frame.evaluate((element, { clearance, contentWidth }) => {
               element.style.width = `${contentWidth + 2 * (clearance + 16)}px`
-              element.style.setProperty('--dsh-composer-side-clearance', `${clearance}px`)
+              element.style.setProperty('--deepersonal-composer-side-clearance', `${clearance}px`)
             }, { clearance, contentWidth })
             await expect.poll(() => rail.isVisible()).toBe(contentWidth > 900)
           }

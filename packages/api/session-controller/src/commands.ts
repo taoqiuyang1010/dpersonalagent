@@ -1,31 +1,31 @@
 /** Session commands whose activation policy is explicit at each Remote method. */
 
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
 import { continuationProjectionDefinition, type ContinuationState } from './continuation.ts'
 
 import { modelAvailable } from './catalog.ts'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
+import type { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { Agent, ModelSelection as AgentModelSelection } from '@deepersonal/agent'
+import { AttachmentError } from '@deepersonal/attachment'
 import type {
   AttachmentAdmissionPart,
-} from '@deepseek-ai/dsh-attachment'
-import type { FileUploadReceiptId, StagedAttachment } from '@deepseek-ai/dsh-client-file-upload/types'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
+} from '@deepersonal/attachment'
+import type { FileUploadReceiptId, StagedAttachment } from '@deepersonal/client-file-upload/types'
+import type {} from '@deepersonal/client-file-upload'
 import {
   type ReasoningEffortId, createUserMessage, freezeMessage,
-} from '@deepseek-ai/dsh-llm'
-import type { MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed } from '@deepseek-ai/dsh-session/fork'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { SessionTitleInvalidError } from '@deepseek-ai/dsh-session-title'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+} from '@deepersonal/llm'
+import type { MessageId, MessageSource } from '@deepersonal/llm'
+import { buildForkSeed } from '@deepersonal/session/fork'
+import { SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@deepersonal/session'
+import { SessionQueryError, type SessionObservation } from '@deepersonal/session-query'
+import { SessionTitleInvalidError } from '@deepersonal/session-title'
+import { assertNever } from '@deepersonal/util-values'
+import { RemoteError, remoteErrorOf } from '@deepersonal/typert-protocol'
+import type { Workspace } from '@deepersonal/workspace'
 import {
   ApiSessionAgentController,
   ApiSessionCwdConflict,
@@ -133,7 +133,7 @@ export class SessionCommandController {
     const cwd = workspace?.path ?? request.cwd ?? this.defaultCwd
     let created: ApiSessionCreated
     try {
-      created = await this.agents.createSession({
+      created = await this.deepersonal-agents.createSession({
         ...(request.sessionId === undefined ? {} : { sessionId: request.sessionId }),
         cwd,
         ...(request.agentPreset === undefined ? {} : { agentPreset: request.agentPreset }),
@@ -165,7 +165,7 @@ export class SessionCommandController {
    */
   async selectModel(request: SessionSelectModelRequest): Promise<SessionSelectModelValue> {
     const agent = await this.resolveAgent(request.sessionId)
-    return this.agents.serializeImageAdmission(agent, async () => {
+    return this.deepersonal-agents.serializeImageAdmission(agent, async () => {
       try {
         await this.requireModel(request)
         const selected: AgentModelSelection = {
@@ -274,10 +274,10 @@ export class SessionCommandController {
       )
     }
     const childId = brandString<SessionId>(`session-${randomUUID()}`)
-    const composition = await this.agents.composeAgent(this.agents.presetForObservation(source))
+    const composition = await this.deepersonal-agents.composeAgent(this.deepersonal-agents.presetForObservation(source))
     try {
       const { provider, model } = this.ctx.agentDefaultModel.currentSelection()
-      await this.ctx.agents.create({
+      await this.ctx.deepersonal-agents.create({
         sessionId: childId,
         seed,
         parentSource: { sessionId: request.sessionId, endSeq },
@@ -364,7 +364,7 @@ export class SessionCommandController {
         const content = await this.ctx.attachments.admitPromptContent(admission.content)
         if (this.hasPromptRequest(agent.session, request.requestId)) return { accepted: true }
         const message: UserMessage = createUserMessage({ content, source })
-        if (this.ctx.agents.get(agent.id) !== agent) {
+        if (this.ctx.deepersonal-agents.get(agent.id) !== agent) {
           throw new RemoteError(
             'session/not-found',
             `session "${agent.id}" was disposed during prompt admission`,
@@ -385,7 +385,7 @@ export class SessionCommandController {
       }
       return { accepted: true }
     }
-    return hasImage ? this.agents.serializeImageAdmission(agent, admit) : admit()
+    return hasImage ? this.deepersonal-agents.serializeImageAdmission(agent, admit) : admit()
   }
 
   /** Recover first input acceptance, including claimed or removed messages, from unseen log entries. */
@@ -464,9 +464,9 @@ export class SessionCommandController {
         )
       }
     }
-    let agent = this.ctx.agents.get(request.sessionId)
+    let agent = this.ctx.deepersonal-agents.get(request.sessionId)
     if (agent === undefined) {
-      const found = await this.agents.resolveAgent(request.sessionId)
+      const found = await this.deepersonal-agents.resolveAgent(request.sessionId)
       if ('error' in found) {
         if (found.error.code !== 'session/not-found') throw found.error
         throw new RemoteError('session/queue-item-not-found', 'queued item is no longer pending', { itemId: request.itemId })
@@ -526,7 +526,7 @@ export class SessionCommandController {
    * @returns acknowledgement that cancellation was requested.
    */
   cancel(request: SessionCancelRequest): SessionCancelValue {
-    const agent = this.ctx.agents.get(request.sessionId)
+    const agent = this.ctx.deepersonal-agents.get(request.sessionId)
     if (agent === undefined) {
       throw new RemoteError(
         'session/not-found',
@@ -542,7 +542,7 @@ export class SessionCommandController {
   }
 
   private async resolveAgent(sessionId: SessionId): Promise<Agent> {
-    const found = await this.agents.resolveAgent(sessionId)
+    const found = await this.deepersonal-agents.resolveAgent(sessionId)
     if ('error' in found) throw found.error
     return found.agent
   }

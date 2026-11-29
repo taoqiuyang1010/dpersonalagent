@@ -1,16 +1,16 @@
 /** Session panel geometry with an expanded background job beside the normal Browser dock in the shipped Web composition. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent } from '@deepersonal/agent'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import type { JobId } from '@deepersonal/jobs'
+import { brandString } from '@deepersonal/brand'
 import {
   assertFixtureInventory, compareOrRefreshGolden, launchWebScaffold, seedSession,
   watchConsole, webSnapshotMode, type WebScaffold,
@@ -110,8 +110,8 @@ describe.skipIf(MODE === 'record')('web e2e: jobs panel layering', () => {
       return session.isVisible()
     }, { timeout: 15_000 }).toBe(true)
     await session.click()
-    await expect.poll(() => scaffold.ctx.agents.get(SEED_ID), { timeout: 30_000 }).toBeDefined()
-    const opened = scaffold.ctx.agents.get(SEED_ID)
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(SEED_ID), { timeout: 30_000 }).toBeDefined()
+    const opened = scaffold.ctx.deepersonal-agents.get(SEED_ID)
     if (opened === undefined) throw new Error('opened session has no live Agent')
     agent = opened
     const started = await executeToolFixture(scaffold.ctx, {

@@ -17,7 +17,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execa } from 'execa'
 import { describe, expect, it } from 'vitest'
-import { resolveExampleLaunch } from '@deepseek-ai/dsh-loader-smoke'
+import { resolveExampleLaunch } from '@deepersonal/loader-smoke'
 
 const dshBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
 const tsconfigPath = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
@@ -32,10 +32,10 @@ async function run(cwd: string, home: string, args: readonly string[]) {
     // Source diagnostics use the hook the launch contract names; artifact acceptance uses built lib.
     sourceImport: 'tsx/esm',
     env: {
-      DSH_HOME: home,
-      DSH_AGENTS_HOME: join(cwd, '.agents'),
-      DSH_TELEMETRY_DISABLED: '1',
-      DEEPSEEK_API_KEY: '',
+      DEEPERSONAL_HOME: home,
+      DEEPERSONAL_AGENTS_HOME: join(cwd, '.deepersonal-agents'),
+      DEEPERSONAL_TELEMETRY_DISABLED: '1',
+      DEEPERSONAL_DEEPSEEK_API_KEY: '',
       NODE_OPTIONS: [
         process.env.NODE_OPTIONS,
         '--disable-warning=ExperimentalWarning',
@@ -84,15 +84,15 @@ describe('three-mode acceptance: real-profile base', () => {
   it('completes one real turn, writes through the real tool, and reclaims the workspace', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'liveshare-profile-'))
     try {
-      const home = join(cwd, '.dsh')
+      const home = join(cwd, '.deepersonal')
       const sessions = join(home, 'sessions')
       const profileDir = join(home, 'profiles', 'headless')
       await mkdir(profileDir, { recursive: true })
       await writeFile(join(profileDir, 'package.json'), JSON.stringify({
         name: 'dsh-profile-headless',
         private: true,
-        dependencies: { '@deepseek-ai/dsh-experimental-liveshare': 'workspace:^' },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] } },
+        dependencies: { '@deepersonal/experimental-liveshare': 'workspace:^' },
+        dsh: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless'] } },
       }, undefined, 2) + '\n')
       await writeFile(join(profileDir, 'cordis.patch.yml'), [
         '- id: llm-deepseek',

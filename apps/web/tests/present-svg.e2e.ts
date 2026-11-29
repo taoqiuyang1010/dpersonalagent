@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import WebSocket from 'ws'
-import type {} from '@deepseek-ai/dsh-tool-present/types'
-import { deriveReplayScript, parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
+import type {} from '@deepersonal/tool-present/types'
+import { deriveReplayScript, parseSessionLog } from '@deepersonal/llm-replay'
 import {
   assertFinalWorkspaceSnapshot, captureExpandedTurnProcessAria, compareOrRefreshGolden,
   fixtureUserPrompts, launchWebScaffold, recordFixture, watchConsole,
@@ -134,7 +134,7 @@ describe('web e2e: requested SVG is explicitly delivered', () => {
     await input.fill(prompts[0]!)
     await input.press('Enter')
     const sessionId = await settled
-    const session = scaffold.ctx.agents.get(sessionId)?.session
+    const session = scaffold.ctx.deepersonal-agents.get(sessionId)?.session
     if (session?.header.cwd === undefined) throw new Error('SVG Session has no workspace')
     cwd = session.header.cwd
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)

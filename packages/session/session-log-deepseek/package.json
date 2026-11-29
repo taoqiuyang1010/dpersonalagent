@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-log-deepseek",
+  "name": "@deepersonal/session-log-deepseek",
   "description": "Incremental lossless session-log request extension for the official DeepSeek LLM API",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -37,28 +37,28 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/deepseek-llm-api-extensions": "workspace:*",
+    "@deepersonal/session": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-mock-server": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-include": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/command-feedback": "workspace:*",
+    "@deepersonal/deepseek-llm-api-extensions": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/llm-deepseek": "workspace:*",
+    "@deepersonal/llm-deepseek-api-key": "workspace:*",
+    "@deepersonal/llm-mock-server": "workspace:*",
+    "@deepersonal/message-feedback": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-persistence-jsonl": "workspace:*",
+    "@deepersonal/deepseek-auth": "workspace:*"
   }
 }

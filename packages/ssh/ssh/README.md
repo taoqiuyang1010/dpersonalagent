@@ -3,7 +3,7 @@ description: "OpenSSH connection configuration and remote helper lifecycle for d
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-ssh
+# @deepersonal/ssh
 
 English | [中文](README.zh.md)
 
@@ -79,7 +79,7 @@ The connection disables the helper’s SIGUSR1 debugger activation: the script i
 ## Further Exploration
 
 - [SSH subsystem](../../../docs/subsystems/ssh.md) — execution coordinates, transport semantics and lifecycle ownership.
-- [POSIX SSH decision](../../../.agents/notes/implemented/architecture/2026-09-11-posix-ssh-runtime.md) — rationale, alternatives and required verification.
+- [POSIX SSH decision](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-11-posix-ssh-runtime.md) — rationale, alternatives and required verification.
 
 -----
 

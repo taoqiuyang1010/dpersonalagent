@@ -8,16 +8,16 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough, Writable } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
+import { LlmAdapter } from '@deepersonal/llm'
+import type { GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepersonal/subagent'
 import * as jsonrpc from '../src/index.ts'
 
 /**
@@ -182,7 +182,7 @@ async function mockCompletionServer(): Promise<{ url: string; requests: unknown[
 describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   it('serves initialize over the injected stdio pair', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-init-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     const harness = await mountPlugin(storageDir)
     try {
       harness.send({ jsonrpc: '2.0', id: 'init-1', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } })
@@ -202,7 +202,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
 
   it('waits for Loader-owned adapter registration before initialize', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-readiness-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     let markStarted!: () => void
     let release!: () => void
     const started = new Promise<void>((resolve) => { markStarted = resolve })
@@ -258,8 +258,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   it('drives a session/prompt turn end-to-end and forwards session notifications as output frames', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-prompt-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', llmServer.url)
     const harness = await mountPlugin(storageDir)
     try {
       harness.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'dsagent-model' } })
@@ -300,8 +300,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   it('reports the signal that preceded runtime shutdown to a pending session/wait', async () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-signal-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', llmServer.url)
     const harness = await mountPlugin(storageDir, {
       beforeServer: async (ctx) => { await ctx.plugin(SubagentRuntime) },
     })
@@ -316,7 +316,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
           && (frame.params as { status?: string } | undefined)?.status === 'idle',
         'idle session status',
       )
-      const main = ctx.agents.get(brandString<SessionId>('main'))!
+      const main = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       const entered = Promise.withResolvers<undefined>()
       ctx.on('agent/pre-step', async ({ agent }, next) => {
         if (agent.session.header.parentSession !== undefined) {
@@ -339,7 +339,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       await settle()
 
       harness.processEvents.emit('SIGTERM')
-      const agents = ctx.agents
+      const agents = ctx.deepersonal-agents
       const disposing = harness.dispose()
       await vi.waitFor(() => { expect(agents.get(main.id)).toBeUndefined() })
       release.resolve(undefined)

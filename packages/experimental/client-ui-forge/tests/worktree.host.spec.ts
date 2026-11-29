@@ -1,22 +1,22 @@
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import { CREATED_RECORD } from '@deepseek-ai/dsh-experimental-worktree'
-import type {} from '@deepseek-ai/dsh-experimental-forge-session'
-import SessionStore, { appendPluginRecord, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@deepersonal/cordis'
+import type { AgentCancelCause } from '@deepersonal/agent'
+import { CREATED_RECORD } from '@deepersonal/experimental-worktree'
+import type {} from '@deepersonal/experimental-forge-session'
+import SessionStore, { appendPluginRecord, type SessionId } from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import type {} from '@deepersonal/working-directory'
 import type { ForgeSessionWorktree, ForgeWorktreeCreation, ForgeWorktreeState } from '../src/index.ts'
 import { CreationFailure, forgeWorktreeProjection, WORKTREE_RECORD, WorktreeCreations } from '../src/worktree.ts'
 import {
   branches, commitAt, git, hold, notice, plainSession, prompt, proposeStep, rejectionOf, repository, runtime, scratch, startStep, startTurn,
 } from './harness.ts'
 import type { Runtime } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -27,7 +27,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 const WORKTREE: ForgeSessionWorktree = {
-  path: '/work/repo/.agents/worktrees/dsh/0a1b2c3d', branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
+  path: '/work/repo/.deepersonal-agents/worktrees/dsh/0a1b2c3d', branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
 }
 
 /** The state before any worktree record, turn, step, or directory change of a Session without a recorded directory. */
@@ -302,7 +302,7 @@ describe('creating a requested worktree', () => {
 
     const branch = result.branch
     expect(branch).toMatch(/^dsh-[0-9a-f]{8}$/)
-    const path = join(repo, '.agents', 'worktrees', ...branch.split('/'))
+    const path = join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/'))
     const created = { path, branch, from: null, baseCommit: head, repositoryRoot: repo }
     expect(result).toEqual({ path, branch, baseCommit: head, repositoryRoot: repo })
     expect(worktreeOf(opened)).toEqual(created)
@@ -354,7 +354,7 @@ describe('creating a requested worktree', () => {
     const result = await opened.creations.create(opened.agent, { from: null, name: null }, signal, false, false)
 
     expect(result.branch).toMatch(/^agent\/task-[0-9a-f]{8}$/)
-    expect(opened.ctx.workingDirectory.get(opened.session)).toBe(join(repo, '.agents', 'worktrees', ...result.branch.split('/')))
+    expect(opened.ctx.workingDirectory.get(opened.session)).toBe(join(repo, '.deepersonal-agents', 'worktrees', ...result.branch.split('/')))
   })
 
   it('fails with the branch and step of a failed attempt, recording nothing and keeping the request open', async () => {
@@ -395,7 +395,7 @@ describe('creating a requested worktree', () => {
     await expect(attempt).rejects.toMatchObject({
       branch,
       phase: 'checkout',
-      reason: `Could not finish worktree ${branch} at ${join(repo, '.agents', 'worktrees', ...branch.split('/'))}. `
+      reason: `Could not finish worktree ${branch} at ${join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/'))}. `
         + 'Any created checkout and branch are retained. checkout refused',
     })
     expect(opened.changes.map(change => change?.phase ?? null)).toEqual(['prepare', 'prepare', 'checkout', null])
@@ -412,7 +412,7 @@ describe('creating a requested worktree', () => {
 
     expect(result.branch).toBe('fix/login')
     expect(opened.changes[0]).toMatchObject({ branch: 'fix/login', phase: 'prepare', fetch: false })
-    expect(opened.ctx.workingDirectory.get(opened.session)).toBe(join(repo, '.agents', 'worktrees', 'fix', 'login'))
+    expect(opened.ctx.workingDirectory.get(opened.session)).toBe(join(repo, '.deepersonal-agents', 'worktrees', 'fix', 'login'))
   })
 
   it('fetches a remote base branch first, then starts from the fetched commit', async () => {
@@ -473,7 +473,7 @@ describe('worktree creation at the first step proposal', () => {
     const created = worktreeOf(opened)
     const branch = created?.branch ?? ''
     expect(branch).toMatch(/^dsh-[0-9a-f]{8}$/)
-    const path = join(repo, '.agents', 'worktrees', ...branch.split('/'))
+    const path = join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/'))
     expect(created).toEqual({ path, branch, from: null, baseCommit: head, repositoryRoot: repo })
     expect(opened.records).toEqual([{ action: 'request', from: null }])
     expect(opened.created).toHaveLength(1)

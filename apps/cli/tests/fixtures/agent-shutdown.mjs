@@ -1,7 +1,7 @@
 /** Scope-owned cancellation during shutdown of the shipped Web profile. */
 import { existsSync, writeFileSync } from 'node:fs'
 import { setImmediate } from 'node:timers/promises'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter } from '@deepersonal/llm'
 
 export const name = 'agent-shutdown-fixture'
 export const inject = ['agents', 'llm', 'appReady', 'appExit']
@@ -34,7 +34,7 @@ export function apply(ctx, config) {
 }
 
 async function start(ctx, config) {
-  const { agent } = await ctx.agents.create({
+  const { agent } = await ctx.deepersonal-agents.create({
     sessionId: 'shutdown-fixture',
     agentOptions: { provider: 'shutdown-fixture', model: 'shutdown-fixture' },
     meta: { cwd: config.root },

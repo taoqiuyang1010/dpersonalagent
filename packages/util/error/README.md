@@ -3,7 +3,7 @@ description: "Dependency-free HarnessError base class whose stable code lets too
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-error
+# @deepersonal/error
 
 English | [中文](README.zh.md)
 
@@ -26,14 +26,14 @@ English | [中文](README.zh.md)
 Extend `HarnessError` with one class per owning package or domain and give each failure a stable `UPPER_SNAKE_CASE` code:
 
 ```ts
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { HarnessError } from '@deepersonal/error'
 
 export class ArchiveError extends HarnessError {}
 
 throw new ArchiveError('archive entry is missing', 'ARCHIVE_ENTRY_NOT_FOUND')
 ```
 
-Assign `this.name` a string literal in a subclass constructor when a bundler could rename the class, because `name` is persisted. Import the class from `@deepseek-ai/dsh-error` or from its `@deepseek-ai/dsh-llm` re-export; both name the same class, so `instanceof` checks agree. The [error class and code guide](../../../.agents/skills/dsh-error-handling/references/error-codes.md) defines class choice, naming, and code conventions.
+Assign `this.name` a string literal in a subclass constructor when a bundler could rename the class, because `name` is persisted. Import the class from `@deepersonal/error` or from its `@deepersonal/llm` re-export; both name the same class, so `instanceof` checks agree. The [error class and code guide](../../../.deepersonal-agents/skills/dsh-error-handling/references/error-codes.md) defines class choice, naming, and code conventions.
 
 -----
 
@@ -51,7 +51,7 @@ Assign `this.name` a string literal in a subclass constructor when a bundler cou
 
 ### Why it stays dependency-free
 
-`dsh-llm` depends on lower packages such as `dsh-attachment` and `dsh-typert-protocol`, so a base class defined there could not be extended below it without a dependency cycle. Keeping the class in a package without dependencies lets every package extend it; the [decision note](../../../.agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.md) records the relocation.
+`dsh-llm` depends on lower packages such as `dsh-attachment` and `dsh-typert-protocol`, so a base class defined there could not be extended below it without a dependency cycle. Keeping the class in a package without dependencies lets every package extend it; the [decision note](../../../.deepersonal-agents/notes/implemented/architecture/2026-11-05-harness-error-dependency-free-base.md) records the relocation.
 
 </details>
 
@@ -61,7 +61,7 @@ Assign `this.name` a string literal in a subclass constructor when a bundler cou
 ## Further Exploration
 
 - [Tools subsystem](../../../docs/subsystems/tools.md) — how the registry records `ToolErrorInfo` from a thrown `HarnessError`.
-- [Error-handling rules](../../../.agents/skills/dsh-error-handling/SKILL.md) — when code must throw a `HarnessError`.
+- [Error-handling rules](../../../.deepersonal-agents/skills/dsh-error-handling/SKILL.md) — when code must throw a `HarnessError`.
 
 -----
 

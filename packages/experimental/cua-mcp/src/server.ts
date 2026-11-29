@@ -1,17 +1,17 @@
 /** One MCP connection projected onto one DSH Agent that runs Computer Use programs. @module */
 import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-cua'
-import { CUA_PROMPT_SECTION_NAME } from '@deepseek-ai/dsh-cua/guidance'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/attachment'
+import { brandString } from '@deepersonal/brand'
+import type {} from '@deepersonal/cua'
+import { CUA_PROMPT_SECTION_NAME } from '@deepersonal/cua/guidance'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/system-prompt'
+import type { ToolDefinition } from '@deepersonal/tools'
 import { Server, specTypeSchemas, type CallToolResult, type Tool } from '@modelcontextprotocol/server'
 import { createConsentAnswerer, type ConsentMode, type ElicitationClient } from './consent.ts'
 import { projectToolResult } from './projection.ts'
@@ -153,7 +153,7 @@ function projectProgramTool(definition: ToolDefinition): Tool {
  */
 export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOptions): Promise<CuaMcpServer> {
   const manifest = createRequire(import.meta.url)('../package.json') as { version: string }
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>(`cua-mcp-${randomUUID()}`),
     meta: { cwd: options.cwd, agentPreset: ctx.agentPresets.defaultId },
     setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx) },
@@ -199,7 +199,7 @@ export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOpti
     const escalation = ESCALATION_FIELDS.filter(field => field in args)
     if (escalation.length > 0) {
       return failure(`Program sandbox escalation is not available through cua-mcp: remove ${escalation.join(' and ')}. `
-        + 'The launch-time DSH_PERMISSION_MODE selects the file sandbox of program processes.')
+        + 'The launch-time DEEPERSONAL_PERMISSION_MODE selects the file sandbox of program processes.')
     }
     // The program runtime rejects a run while the Agent's previous process is still exiting.
     while (resetting !== undefined) await resetting
@@ -216,7 +216,7 @@ export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOpti
       // calls, to settle before the Agent's scope and Session close.
       const response = await agent.runMaintenance(async (maintenance) => {
         const operation = AbortSignal.any([signal, maintenance])
-        const batch = await ctx.agents.withInitiator(agent, () => ctx.tools.execute({
+        const batch = await ctx.deepersonal-agents.withInitiator(agent, () => ctx.tools.execute({
           calls: [{
             type: 'tool-call', id: brandString<ToolCallId>(`cua-mcp-${String(++calls)}`), name: PROGRAM_TOOL, arguments: JSON.stringify(args),
           }],

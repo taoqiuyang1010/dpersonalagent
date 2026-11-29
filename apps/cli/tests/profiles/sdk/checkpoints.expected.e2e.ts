@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { DeepSeekHarness } from '@deepersonal/sdk-client'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 const dshBin = fileURLToPath(new URL('../../../lib/bin.js', import.meta.url))
@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(dshBin))('sdk-minimal durability checkpoints', () =>
     const harness = new DeepSeekHarness({
       dshBin, profile: 'sdk-minimal', dshHome: join(root, 'home'),
       cwd: root, processCwd: root, patches: [patch],
-      env: { ...process.env, DEEPSEEK_API_KEY: 'keyless-checkpoint-test', DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
+      env: { ...process.env, DEEPERSONAL_DEEPSEEK_API_KEY: 'keyless-checkpoint-test', DEEPERSONAL_DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
     })
     onTestFinished(async () => { await harness.close() })
     const result = await harness.run('Reply OK without calling tools.')

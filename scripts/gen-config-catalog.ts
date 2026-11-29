@@ -67,7 +67,7 @@ interface Paste {
 
 /** One package's catalog entry. */
 export interface CatalogEntry {
-  /** npm package name, e.g. `@deepseek-ai/dsh-agent-loop`. */
+  /** npm package name, e.g. `@deepersonal/agent-loop`. */
   pkg: string
   /** Repo-relative package dir, e.g. `packages/core/agent-loop`. */
   dir: string
@@ -971,7 +971,7 @@ const TEXT: Record<Locale, {
     ],
     seam: [
       '## Seam packages (not directly loadable)',
-      'Abstract service classes — a deployment loads a concrete implementation package instead ([capability seams](../.agents/notes/implemented/architecture/2026-06-13-capability-seams.md)).',
+      'Abstract service classes — a deployment loads a concrete implementation package instead ([capability seams](../.deepersonal-agents/notes/implemented/architecture/2026-06-13-capability-seams.md)).',
     ],
     library: [
       '## Library packages (no plugin entry)',
@@ -996,7 +996,7 @@ const TEXT: Record<Locale, {
     ],
     seam: [
       '## Seam 包（不可直接加载）',
-      '抽象服务类——部署时应改为加载具体的实现包（参见[能力 seam](../.agents/notes/implemented/architecture/2026-06-13-capability-seams.md)）。',
+      '抽象服务类——部署时应改为加载具体的实现包（参见[能力 seam](../.deepersonal-agents/notes/implemented/architecture/2026-06-13-capability-seams.md)）。',
     ],
     library: [
       '## 库包（无插件入口）',

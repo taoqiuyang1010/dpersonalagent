@@ -3,11 +3,11 @@ description: "面向用户与维护者的 agent（智能体）平面呈现选择
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-agent-tool-presentation
+# @deepersonal/agent-tool-presentation
 
 [English](README.md) | 中文
 
-> **已弃用：** 新配置请直接挂载 `@deepseek-ai/dsh-tool-executor-native` 或 `@deepseek-ai/dsh-tool-executor-ptc`。现有配置仍受支持。迁移时，将本选择器条目替换为对应的 executor 条目，并移除 `config.mode`；不要在同一作用域同时加载两者。
+> **已弃用：** 新配置请直接挂载 `@deepersonal/tool-executor-native` 或 `@deepersonal/tool-executor-ptc`。现有配置仍受支持。迁移时，将本选择器条目替换为对应的 executor 条目，并移除 `config.mode`；不要在同一作用域同时加载两者。
 
 ## 概述
 
@@ -32,7 +32,7 @@ kind: "package-reference"
 ### 把这一行加入 preset
 
 ```yaml
-- name: '@deepseek-ai/dsh-agent-tool-presentation'
+- name: '@deepersonal/agent-tool-presentation'
   config:
     mode: ptc
 ```
@@ -87,7 +87,7 @@ kind: "package-reference"
 - [tools 包](../tools/README.zh.md)——工具呈现模式与 `setExecutor` API。
 - [agent-presets 包](../../preset/agent-preset-registry/README.zh.md)——preset 如何组合 agent 及其常驻挂载。
 - [Node ptc-runtime 包](../../ptc-runtime/ptc-runtime-node/README.zh.md)——PTC 模式所需的 TypeScript 运行时。
-- [历史PTC mode 执行器塌缩 note](../../../.agents/notes/archived/bug-fix/2026-08-07-ptc-executor-collapse.md)——通告面与可调用面为何保持一致。
+- [历史PTC mode 执行器塌缩 note](../../../.deepersonal-agents/notes/archived/bug-fix/2026-08-07-ptc-executor-collapse.md)——通告面与可调用面为何保持一致。
 - [core 分组地图](../README.zh.md)——core 各包如何组合。
 
 -----

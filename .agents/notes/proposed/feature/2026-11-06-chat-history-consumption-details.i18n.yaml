@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-06-chat-history-consumption-details.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-chat-history-consumption-details.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/feature/2026-11-06-chat-history-consumption-details.md
 /agent-note-chat-history-consumption-classes-and-interactions:
   en: 69ce0866b2608208
   zh: 55fdeded5d7a4779

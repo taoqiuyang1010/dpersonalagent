@@ -5,30 +5,30 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AgentPreset from '@deepseek-ai/dsh-agent-preset'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import { CuaConfig, installCua } from '@deepseek-ai/dsh-cua'
-import type { NativeChannelFactory } from '@deepseek-ai/dsh-cua/native-client'
-import FileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@deepersonal/cordis'
+import Include from '@deepersonal/cordis-plugin-include'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import AgentPreset from '@deepersonal/agent-preset'
+import AgentPresets from '@deepersonal/agent-preset-registry'
+import LocalAttachmentStore from '@deepersonal/attachment-local'
+import ComputerUseRegistry from '@deepersonal/computer-use'
+import { CuaConfig, installCua } from '@deepersonal/cua'
+import type { NativeChannelFactory } from '@deepersonal/cua/native-client'
+import FileSystem from '@deepersonal/fs-local'
+import LlmRuntime from '@deepersonal/llm'
+import NodeRuntime from '@deepersonal/ptc-runtime-node'
+import Sandbox from '@deepersonal/sandbox-local'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import SessionStore from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import Subprocess from '@deepersonal/subprocess-local'
+import SystemPrompt from '@deepersonal/system-prompt'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import ToolRuntime from '@deepersonal/tools'
+import UserQuestions from '@deepersonal/user-questions'
+import WorkingDirectory from '@deepersonal/working-directory'
 import { Client, InMemoryTransport, type CallToolResult } from '@modelcontextprotocol/client'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createNativeFixture } from '../../../../snapshots/session/cua-run-code/native-channel.mjs'
@@ -364,7 +364,7 @@ describe('Computer Use MCP composition', () => {
     expect(lastJson(second)).toEqual({ visits: 2, sameWindow: true, pid: result.pid })
     expect(native.state.count).toBe(2)
     // One connection owns one Agent; root calls stay out of its Session log while nested calls are logged.
-    const agents = ctx.agents.list()
+    const agents = ctx.deepersonal-agents.list()
     expect(agents).toHaveLength(1)
     const events = agents[0]!.session.snapshotEvents()
     expect(events.filter(event => event.type === 'tool/call')).toHaveLength(0)
@@ -436,7 +436,7 @@ describe('Computer Use MCP composition', () => {
     const again = await run('var app = await cua.getApp("test.fixture"); var win = await app.getWindow("7"); await win.getAccessibilityTree(); await win.click("0"); inspect(JSON.stringify(win.windowId))')
     expect(lastJson(again)).toBe('7')
     expect(native.state).toMatchObject({ count: 1, openedChannels: 1, closedChannels: 0 })
-    expect(ctx.agents.list()).toEqual([agent])
+    expect(ctx.deepersonal-agents.list()).toEqual([agent])
     expect(texts(await client.callTool({ name: 'cua_get_api_reference', arguments: {} }))[0]).toContain('## cua API reference')
   })
 
@@ -549,7 +549,7 @@ describe('Computer Use MCP composition', () => {
     const result = await program
     expect(result.isError).toBe(true)
     expect(texts(result).join('\n')).toContain('tool call aborted')
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     const interrupted = session.snapshotEvents()
       .filter(event => (event.type === 'tool/ptc-dispatch-start' || event.type === 'tool/ptc-dispatch') && event.data.rootCallId === 'cua-mcp-2')
     expect(interrupted.map(event => event.type)).toEqual(['tool/ptc-dispatch-start', 'tool/ptc-dispatch'])
@@ -587,7 +587,7 @@ describe('Computer Use MCP composition', () => {
     const unsupported = await setup({ consent: 'elicit', granted: false })
     const refused = await unsupported.run('var app = await cua.getApp("test.fixture"); app.appHandle')
     expect(refused.isError).toBe(true)
-    expect(texts(refused).join('\n')).toContain('DSH_CUA_CONSENT=allow')
+    expect(texts(refused).join('\n')).toContain('DEEPERSONAL_CUA_CONSENT=allow')
   })
 
   it('lists no program tool on a Host without a CUA provider and releases the connection Agent on disposal', async () => {
@@ -603,9 +603,9 @@ describe('Computer Use MCP composition', () => {
     const reset = await client.callTool({ name: 'cua_reset', arguments: {} })
     expect(reset.isError).toBe(true)
     expect(texts(reset)[0]).toContain('no active CUA provider')
-    expect(ctx.agents.list()).toHaveLength(1)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(1)
     await client.close()
     await adapter.dispose()
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 })

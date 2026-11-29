@@ -16,10 +16,10 @@ import { fileURLToPath } from 'node:url'
 import {
   parseRemoteStreamServerMessage,
   type RemoteStreamServerMessage,
-} from '@deepseek-ai/dsh-api-gateway/src/stream-protocol.ts'
+} from '@deepersonal/api-gateway/src/stream-protocol.ts'
 import { execa } from 'execa'
 import { expect, onTestFinished } from 'vitest'
-import { resolveExampleLaunch } from '@deepseek-ai/dsh-loader-smoke'
+import { resolveExampleLaunch } from '@deepersonal/loader-smoke'
 import { WebSocket } from 'ws'
 
 const dshBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
@@ -380,7 +380,7 @@ export interface WebOwner {
  */
 export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOwner> {
   const cwd = options.existingCwd ?? await mkdtemp(join(tmpdir(), 'liveshare-web-'))
-  const home = join(cwd, '.dsh')
+  const home = join(cwd, '.deepersonal')
   const sessionsRoot = join(home, 'sessions')
   const profileDir = join(home, 'profiles', 'web')
   // A restart reuses the tree its predecessor wrote, including the profile it composed.
@@ -397,7 +397,7 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
     private: true,
     dependencies: Object.fromEntries(extraBundles.map(bundle => [bundle, 'workspace:^'])),
     dsh: {
-      profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', ...extraBundles] },
+      profile: { bundles: ['@deepersonal/base', '@deepersonal/web-app', ...extraBundles] },
     },
   }, undefined, 2) + '\n')
   if (options.existingCwd === undefined) await writeFile(join(profileDir, 'cordis.patch.yml'), [
@@ -423,10 +423,10 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
     tsconfigPath,
     sourceImport: 'tsx/esm',
     env: {
-      DSH_HOME: home,
-      DSH_AGENTS_HOME: join(cwd, '.agents'),
-      DSH_TELEMETRY_DISABLED: '1',
-      DEEPSEEK_API_KEY: '',
+      DEEPERSONAL_HOME: home,
+      DEEPERSONAL_AGENTS_HOME: join(cwd, '.deepersonal-agents'),
+      DEEPERSONAL_TELEMETRY_DISABLED: '1',
+      DEEPERSONAL_DEEPSEEK_API_KEY: '',
       // Diagnostic only: the fixture appends one line per adapter call to this temp file.
       BASE_LLM_LOG: join(cwd, 'base-llm.log'),
       // Diagnostic only: proves the loader activated the fixture plugin at all.
@@ -447,9 +447,9 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
   child.stderr?.on('data', (chunk: Buffer) => { stderrText = (stderrText + chunk.toString()).slice(-8000) })
   // Real artifact evidence: `lib` mode spawns the built bin under plain Node, never tsx source.
   const launchBin = String(launch.args[0])
-  facts.push(`launch: mode=${process.env.DSH_EXAMPLE_MODE ?? 'src'} bin=${launchBin}`
+  facts.push(`launch: mode=${process.env.DEEPERSONAL_EXAMPLE_MODE ?? 'src'} bin=${launchBin}`
     + ` args=${JSON.stringify(launch.args.slice(1))} envKeys=${JSON.stringify(Object.keys(launch.env).sort())}`)
-  if (process.env.DSH_EXAMPLE_MODE === 'lib') {
+  if (process.env.DEEPERSONAL_EXAMPLE_MODE === 'lib') {
     expect(launchBin, 'built-lib launch').toContain('/lib/')
     expect(launch.args.some(argument => argument.includes('tsx')), 'no tsx loader in lib mode').toBe(false)
   }

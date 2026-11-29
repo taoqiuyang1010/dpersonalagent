@@ -3,7 +3,7 @@ description: "企业客户端组合包：把 dsh 模型调用接到 Java 网关�
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-enterprise
+# @deepersonal/enterprise
 
 [English](README.md) | 中文
 
@@ -28,17 +28,17 @@ dsh plugin add D:\deepseek-harness\packages\bundle\enterprise
 
 启动前设置这些环境变量：
 
-- `DSH_ENTERPRISE_SERVER_URL`：Java 服务端根地址，不含 `/v1`
-- `DSH_ENTERPRISE_LOGIN`：客户端登录名
-- `DSH_ENTERPRISE_PASSWORD`：客户端密码，启动时读取一次
-- `DSH_ENTERPRISE_BASE_URL`：Java 网关根地址，包含 `/v1`
-- `DSH_ENTERPRISE_MODEL_ID`：默认模型目录 ID
-- `DSH_ENTERPRISE_MODELS`：全部可见模型的 JSON 数组
+- `DEEPERSONAL_ENTERPRISE_SERVER_URL`：Java 服务端根地址，不含 `/v1`
+- `DEEPERSONAL_ENTERPRISE_LOGIN`：客户端登录名
+- `DEEPERSONAL_ENTERPRISE_PASSWORD`：客户端密码，启动时读取一次
+- `DEEPERSONAL_ENTERPRISE_BASE_URL`：Java 网关根地址，包含 `/v1`
+- `DEEPERSONAL_ENTERPRISE_MODEL_ID`：默认模型目录 ID
+- `DEEPERSONAL_ENTERPRISE_MODELS`：全部可见模型的 JSON 数组
 
-`login.ps1` 从 `/api/v1/client/models` 生成 `DSH_ENTERPRISE_MODELS`，因此 pi-ai 路由
+`login.ps1` 从 `/api/v1/client/models` 生成 `DEEPERSONAL_ENTERPRISE_MODELS`，因此 pi-ai 路由
 会广告该用户可用的全部模型。
 
-`enterprise-auth` 会把 `DSH_ENTERPRISE_TOKEN` 写入凭据存储；pi-ai 路由在每次请求时
+`enterprise-auth` 会把 `DEEPERSONAL_ENTERPRISE_TOKEN` 写入凭据存储；pi-ai 路由在每次请求时
 读取该引用。
 
 ### 本地运行

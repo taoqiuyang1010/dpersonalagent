@@ -1,17 +1,17 @@
 /**
  * Same-session goal-round driver over public agent, session, and goal services.
- * @module @deepseek-ai/dsh-goal-round-driver
+ * @module @deepersonal/goal-round-driver
  */
 
 import { isDeepStrictEqual } from 'node:util'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { GoalMessageSource, GoalRef, GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { FiberState } from '@deepersonal/cordis'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent, PreStepDecision } from '@deepersonal/agent'
+import type { GoalMessageSource, GoalRef, GoalView } from '@deepersonal/goal'
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContentBlock, MessageId, MessageSource } from '@deepersonal/llm'
+import type { Session, SessionEvent, UserMessage } from '@deepersonal/session'
+import type {} from '@deepersonal/subagent'
 import { renderGoalRoundPrompt } from './prompt.ts'
 
 export { renderGoalRoundPrompt } from './prompt.ts'
@@ -98,7 +98,7 @@ export function apply(ctx: Context): void {
 
   /** Read only when the exact Agent remains live. */
   function currentGoal(state: DriverState): GoalView | undefined {
-    if (ctx.agents.get(state.agent.id) !== state.agent) return undefined
+    if (ctx.deepersonal-agents.get(state.agent.id) !== state.agent) return undefined
     return ctx.goals.get(state.agent)
   }
 
@@ -111,7 +111,7 @@ export function apply(ctx: Context): void {
   function readyToDrive(state: DriverState): boolean {
     return ctx.fiber.state === FiberState.ACTIVE
       && !state.stopping
-      && ctx.agents.get(state.agent.id) === state.agent
+      && ctx.deepersonal-agents.get(state.agent.id) === state.agent
       && state.agent.status === 'idle'
       && !state.competingQueued
   }
@@ -228,7 +228,7 @@ export function apply(ctx: Context): void {
     if (state.run !== undefined) return
     let run: Promise<void>
     try {
-      run = ctx.agents.withoutInitiator(async () => {
+      run = ctx.deepersonal-agents.withoutInitiator(async () => {
         while (state.requested && !state.stopping) {
           state.requested = false
           try {
@@ -306,7 +306,7 @@ export function apply(ctx: Context): void {
       // model cannot keep acting or resume in the same turn. A model-initiated
       // pause (update_goal inside its own turn) finishes normally.
       if (change.operation === 'pause' && agent.status === 'running'
-        && ctx.agents.currentInitiator() !== agent) {
+        && ctx.deepersonal-agents.currentInitiator() !== agent) {
         agent.cancel({ kind: 'user' }, { keepInbox: true })
       }
       requestDrive(state)
@@ -336,7 +336,7 @@ export function apply(ctx: Context): void {
     })
 
     ctx.on('session/event', (session: Session, event: SessionEvent) => {
-      const agent = ctx.agents.get(session.id)
+      const agent = ctx.deepersonal-agents.get(session.id)
       if (agent === undefined || agent.session !== session) return
       const state = stateFor(agent)
       switch (event.type) {
@@ -453,7 +453,7 @@ export function apply(ctx: Context): void {
 
     // Loading a lifecycle driver over existing agents never inherits hidden
     // automatic authority from an earlier producer instance.
-    for (const agent of ctx.agents.list()) {
+    for (const agent of ctx.deepersonal-agents.list()) {
       const state = stateFor(agent)
       disarm(state)
     }

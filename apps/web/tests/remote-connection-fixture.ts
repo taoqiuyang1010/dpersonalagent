@@ -77,13 +77,13 @@ export async function launchRemoteConnectionFixture(secure: boolean, ticketLifet
     const tls = secure ? await materializeTlsFixture(root) : undefined
     const env: NodeJS.ProcessEnv = {
       ...process.env,
-      DSH_HOME: join(root, 'home'),
-      DSH_AGENTS_HOME: join(root, 'agents'),
-      DSH_TELEMETRY_DISABLED: '1',
+      DEEPERSONAL_HOME: join(root, 'home'),
+      DEEPERSONAL_AGENTS_HOME: join(root, 'agents'),
+      DEEPERSONAL_TELEMETRY_DISABLED: '1',
     }
     delete env.NODE_OPTIONS
-    delete env.DEEPSEEK_API_KEY
-    delete env.DEEPSEEK_BASE_URL
+    delete env.DEEPERSONAL_DEEPSEEK_API_KEY
+    delete env.DEEPERSONAL_DEEPSEEK_BASE_URL
     const processHandle = spawn(process.execPath, [
       bin, 'web',
       '--patch', join(REPO_ROOT, 'apps/web/tests/pin-browse-picker.overlay.yml'),

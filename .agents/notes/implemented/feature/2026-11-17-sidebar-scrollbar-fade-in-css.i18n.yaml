@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-17-sidebar-scrollbar-fade-in-css.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-17-sidebar-scrollbar-fade-in-css.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-11-17-sidebar-scrollbar-fade-in-css.md
 /agent-note-the-sidebar-scrollbar-s-delay-and-fade-live-in-a-css-transition:
   en: 9b7623eb8949b421
   zh: d70020274d864676

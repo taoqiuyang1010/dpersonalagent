@@ -3,22 +3,22 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { ApprovalService } from '@deepseek-ai/dsh-user-approval'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import CommandRuntime from '@deepersonal/commands'
+import { LlmAdapter } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import PermissionPresetService from '@deepersonal/permission-presets'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import type { SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import ShellExecutor from '@deepersonal/shell'
+import { defineTool } from '@deepersonal/tools'
+import { ApprovalService } from '@deepersonal/user-approval'
 import { expect, it } from 'vitest'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** The model never executes tools; only the shell's declared confinement is needed. */
 class UnusedShell extends ShellExecutor {
@@ -102,7 +102,7 @@ async function switchAndContinue(path: 'sdk' | 'native', cwd: string) {
     await server.initialize(initialConfig)
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Keep the original task in context.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.agents.get(sessionId)
+    const agent = ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const dispatch = async (line: string) => {
       if (path === 'native') return ctx.commands.execute(agent, line, [], new AbortController().signal)
@@ -135,7 +135,7 @@ async function switchAndContinue(path: 'sdk' | 'native', cwd: string) {
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Continue the original task without tools.' }] })
     await server.wait({ sessionId })
     await server.getWorkingDirectory({ sessionId: 'permission-fresh' })
-    const fresh = ctx.agents.get(brandString<SessionId>('permission-fresh'))
+    const fresh = ctx.deepersonal-agents.get(brandString<SessionId>('permission-fresh'))
     if (fresh === undefined) throw new Error('The second Session was not created')
     expect(ctx.permissionPresets.current(fresh.session)).toBe('danger-full-access')
     const defaults = {

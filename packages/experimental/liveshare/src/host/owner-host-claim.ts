@@ -9,12 +9,12 @@
  * without publishing anything.
  *
  * The rules follow the session write lease
- * ([Agent Note](../../../../../.agents/notes/implemented/feature/2026-08-31-cross-process-session-write-lease.md)):
+ * ([Agent Note](../../../../../.deepersonal-agents/notes/implemented/feature/2026-08-31-cross-process-session-write-lease.md)):
  * ownership has no expiry, the arbiter outlives a holder's failure, and contention is a typed answer
  * rather than a crash. Two properties differ because this directory is not session data: the claim is
  * advisory and gates Relay registrations rather than file writes, and a record naming this process is
  * reclaimed, because every host in one process shares the same owner state. The
- * [owner state note](../../../../../.agents/notes/implemented/feature/2026-11-11-liveshare-owner-state-host-claim.md)
+ * [owner state note](../../../../../.deepersonal-agents/notes/implemented/feature/2026-11-11-liveshare-owner-state-host-claim.md)
  * records why a recorded claim beats kernel arbitration.
  *
  * The claim is created exclusively (`wx`), so at most one creator wins on a local filesystem. A
@@ -22,7 +22,7 @@
  * the next host, and so is one that names this process. The liveness check protects no share data and
  * no Session log, and pid reuse can at worst leave a live host without its shares until its next
  * start. There is deliberately no deadline that could expropriate a stalled holder.
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/owner-host-claim
+ * @module @deepersonal/experimental-liveshare/src/host/owner-host-claim
  */
 
 import { randomBytes } from 'node:crypto'

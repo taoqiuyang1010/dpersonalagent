@@ -1,23 +1,23 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { describe, expect, it } from 'vitest'
-import { createInboxStub, unsupportedModel, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { renderToolsSdk } from '@deepseek-ai/dsh-tool-executor-ptc'
-import type { ToolSdkSchema } from '@deepseek-ai/dsh-tool-executor-ptc/src/ts-types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import TerminalSessionService, { type TerminalSessionId } from '@deepseek-ai/dsh-terminal'
-import type { TerminalBackend, TerminalBackendSession, TerminalSendOperation, TerminalSendRead, TerminalSendRequest, TerminalSessionStatus, TerminalSignal } from '@deepseek-ai/dsh-terminal'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import * as ToolPty from '@deepseek-ai/dsh-tool-terminal'
+import { createInboxStub, unsupportedModel, provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
+import { Context } from '@deepersonal/cordis'
+import type { ToolCallId } from '@deepersonal/llm'
+import { Session, type SessionId } from '@deepersonal/session'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { renderToolsSdk } from '@deepersonal/tool-executor-ptc'
+import type { ToolSdkSchema } from '@deepersonal/tool-executor-ptc/src/ts-types.ts'
+import { brandString } from '@deepersonal/brand'
+import TerminalSessionService, { type TerminalSessionId } from '@deepersonal/terminal'
+import type { TerminalBackend, TerminalBackendSession, TerminalSendOperation, TerminalSendRead, TerminalSendRequest, TerminalSessionStatus, TerminalSignal } from '@deepersonal/terminal'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as ToolJobs from '@deepersonal/tool-jobs'
+import * as ToolPty from '@deepersonal/tool-terminal'
 import { sendSource } from '../src/background.ts'
 
 async function fakeAgent(ctx: Context, rawId: string): Promise<Agent> {
@@ -34,7 +34,7 @@ async function fakeAgent(ctx: Context, rawId: string): Promise<Agent> {
     runMaintenance: job => job(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   return agent
 }
 

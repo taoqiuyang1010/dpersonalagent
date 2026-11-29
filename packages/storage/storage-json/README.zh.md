@@ -3,7 +3,7 @@ description: "JSON 存储后端：面向在配置根目录下选择、配置或�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-storage-json
+# @deepersonal/storage-json
 
 [English](README.md) | 中文
 
@@ -36,11 +36,11 @@ kind: "package-reference"
 唯一的插件字段是 `root`，用于保存单元文件与目录。它是必填项，因为本后端不回退到 `process.cwd()`。后端按需以 `0o700` 模式创建根目录。领域规范选择其布局；本插件不提供布局覆盖项。
 
 ```yaml
-- name: '@deepseek-ai/dsh-storage'
-- name: '@deepseek-ai/dsh-storage-json'
+- name: '@deepersonal/storage'
+- name: '@deepersonal/storage-json'
   config:
     root: /var/lib/dsh/data
-- name: '@deepseek-ai/dsh-storage-domain'
+- name: '@deepersonal/storage-domain'
   config:
     backend: json
 ```
@@ -111,7 +111,7 @@ kind: "package-reference"
 - [存储子系统](../../../docs/subsystems/storage.zh.md)——后端约定、领域语义与生成的 API。
 - [存储包映射](../README.zh.md)——家族的各包及其在仓库中的位置。
 - [SQLite 存储后端](../storage-sqlite/README.zh.md)——面向高频数据的定点更新介质。
-- [领域 KV 存储 Agent Note](../../../.agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.zh.md)——后端家族背后的设计及其延期工作。
+- [领域 KV 存储 Agent Note](../../../.deepersonal-agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.zh.md)——后端家族背后的设计及其延期工作。
 
 -----
 

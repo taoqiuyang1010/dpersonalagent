@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-22-series-start-unchanged-prompt-prefix.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-22-series-start-unchanged-prompt-prefix.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/bug-fix/2026-10-22-series-start-unchanged-prompt-prefix.md
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node:
   en: f62e2980951e0cb3
   zh: 659a63b94229c97f

@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Locator, type Page } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import { launchWebScaffold, seedSession, watchConsole } from './scaffold.ts'
 import { connectFreshWorkspace, saveFailureShot } from './support.ts'
 
@@ -66,7 +66,7 @@ async function openWorkspace(
   await input.fill('Reply with the single word LIGHTHOUSE and stop.')
   await input.press('Enter')
   const session = await settled
-  const cwd = scaffold.ctx.agents.get(session)?.session.header.cwd
+  const cwd = scaffold.ctx.deepersonal-agents.get(session)?.session.header.cwd
   if (cwd === undefined) throw new Error('Session has no workspace')
   await mkdir(join(cwd, 'src'))
   const lines = (name: string): string => Array.from({ length: 300 }, (_, index) => `${name} line ${index}\n`).join('')

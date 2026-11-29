@@ -2,28 +2,28 @@
 
 import { Readable } from 'node:stream'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import AgentRegistry from '@deepersonal/agent'
 import type {
   Agent,
   AgentHandle,
   AssistantStreamFrame,
   CreateAgentOptions,
   ResumeAgentOptions,
-} from '@deepseek-ai/dsh-agent'
-import AgentDefaultModelConfig from '@deepseek-ai/dsh-agent-default-model'
-import { type LlmAttemptId, type ReasoningEffortId, type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage, type MessageId, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import SessionStore, { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ApprovalService, { setApprovalPolicy, type ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import type { Session, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { createInboxStub, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@deepersonal/agent'
+import AgentDefaultModelConfig from '@deepersonal/agent-default-model'
+import { type LlmAttemptId, type ReasoningEffortId, type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage, type MessageId, type StreamChunk } from '@deepersonal/llm'
+import SessionStore, { SessionLogOffset } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import ApprovalService, { setApprovalPolicy, type ApprovalPolicy } from '@deepersonal/user-approval'
+import type { Session, SessionId, UserMessage } from '@deepersonal/session'
+import { SessionQueryError } from '@deepersonal/session-query'
+import { AgentModel, modelSelectionProjectionDefinition } from '@deepersonal/agent'
+import { createInboxStub, provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import { apply, Config } from '../src/index.ts'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
+import SubagentRuntime from '@deepersonal/subagent'
 import { internals } from '../src/runner-internals.ts'
 
 const originalInternals = { ...internals }
@@ -193,7 +193,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
       },
     }
     await createOptions.setup?.(ownerCtx, agent)
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     return agent
   }
 
@@ -201,7 +201,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(AgentDefaultModelConfig, { provider: 'test-provider', model: 'test-model' })
-  ctx.agents.setFactory({
+  ctx.deepersonal-agents.setFactory({
     async createAgent(ownerCtx: Context, createOptions: CreateAgentOptions): Promise<AgentHandle> {
       const session = ctx.sessions.create(createOptions.sessionId, {
         ...createOptions.meta === undefined ? {} : { meta: createOptions.meta },
@@ -236,7 +236,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
         ctx.provide('appExit', (code: number) => { order.push('exit'); resolve(code) })
       })
       if (options.prelive === true || options.preliveMeta !== undefined) {
-        await ctx.agents.create({
+        await ctx.deepersonal-agents.create({
           sessionId: brandString<SessionId>(options.sessionId ?? 'session-exact'),
           meta: { cwd: process.cwd(), ...options.preliveMeta },
         })
@@ -430,7 +430,7 @@ describe('headless runner', () => {
     })
     test.ctx.provide('subagents', {
       async waitForTreeWork(parent: Agent) {
-        expect(test.ctx.agents.get(parent.id)).toBe(parent)
+        expect(test.ctx.deepersonal-agents.get(parent.id)).toBe(parent)
         const batch = checks++
         if (batch === 2) return false
         waiting[batch]!.resolve(undefined)

@@ -26,12 +26,12 @@ The [macOS provider](../../../packages/experimental/cua-macos/README.md#use-this
 Run from a repository checkout on macOS with the selected Apple command-line tools. An explicit request to set up developer signing or reduce repeated development grants authorizes setup and the corresponding local configuration edit. For advice-only requests, explain the choices without creating an identity.
 
 ```sh
-python3 .agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py setup
+python3 .deepersonal-agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py setup
 ```
 
 The script creates or reuses `~/.cua-macos-keys/dev/signing.keychain-db`, stores its password and certificate fingerprint in the adjacent `identity.json` with mode `0600`, and keeps the directory private. It adds only its dedicated keychain to the user search list and enables `codesign` access without prompting for the login password. A sibling `dev.lock` serializes setup and removal across worktrees; custom directory names keep their full name before `.lock`. Supply `--directory <absolute identity directory>` when the developer chose another location outside DSH home and the checkout.
 
-Setup claims only a new or empty directory and writes `.dsh-cua-macos-signing` as its ownership marker. Setup and removal refuse directories without that marker, unexpected entries, or symlinked identity files before changing keychains or identity files. Preserve unmarked identities from earlier tooling; do not add a marker automatically. They can still be selected as existing user keychains.
+Setup claims only a new or empty directory and writes `.deepersonal-cua-macos-signing` as its ownership marker. Setup and removal refuse directories without that marker, unexpected entries, or symlinked identity files before changing keychains or identity files. Preserve unmarked identities from earlier tooling; do not add a marker automatically. They can still be selected as existing user keychains.
 
 Setup prints only the certificate fingerprint and absolute keychain path as JSON. Keep the password record out of chat, logs, commits, and configuration. Other processes running as this user can read the stored password and use this development identity; this is the local developer setup's access model.
 
@@ -39,7 +39,7 @@ If an existing record is damaged or its keychain/certificate is missing, setup s
 
 ## Configure the source build
 
-Resolve the DSH home used by the developer (`DSH_HOME`, otherwise `~/.dsh`). Merge the two printed values into its `cordis.patch.yml`, targeting the entry that loads `@deepseek-ai/dsh-cua-macos`. The shipped entry ID is `cua-macos`:
+Resolve the DSH home used by the developer (`DEEPERSONAL_HOME`, otherwise `~/.deepersonal`). Merge the two printed values into its `cordis.patch.yml`, targeting the entry that loads `@deepersonal/cua-macos`. The shipped entry ID is `cua-macos`:
 
 ```yaml
 - id: cua-macos
@@ -62,7 +62,7 @@ Grant Accessibility and Screen Recording to `DSH Computer Use Dev.app` in System
 For a temporary, permission-free signing mechanism check, run:
 
 ```sh
-python3 .agents/skills/dsh-cua-macos-signing/scripts/signing_e2e.py
+python3 .deepersonal-agents/skills/dsh-cua-macos-signing/scripts/signing_e2e.py
 ```
 
 It creates an isolated identity, tests reuse and unlocking, signs changed binaries, then removes its keychain and checks search-list restoration. Run it without concurrent keychain-list mutations.
@@ -72,7 +72,7 @@ It creates an isolated identity, tests reuse and unlocking, signs changed binari
 First remove the selecting configuration or set `sourceSigning: ad-hoc` in each affected home. For an authorized removal, run:
 
 ```sh
-python3 .agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py remove
+python3 .deepersonal-agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py remove
 ```
 
 Use the same `--directory` for a custom location. Removal deletes only the marked identity’s files and its search-list entry, then removes the empty directory; the empty sibling lock remains so waiting processes still coordinate. Deleting DSH home alone leaves the developer identity intact. System Settings permission entries are separate; remove them only when requested.

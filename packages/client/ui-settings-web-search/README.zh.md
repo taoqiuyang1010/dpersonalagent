@@ -3,7 +3,7 @@ description: "dsh Web 客户端插件页上的网页搜索与获取设置页：S
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-settings-web-search
+# @deepersonal/client-ui-settings-web-search
 
 [English](README.md) | 中文
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 
 **网页搜索提供方**一节中，DeepSeek Search API 在说明之后显示 DeepSeek 网页搜索与获取指南链接，下拉框下方的灰色面板中是**每次搜索结果数**（1–50 的整数，默认 10；无效值阻止保存）。DeepSeek Fetch API 所在节显示提供方下拉框及说明。每个 API 的面板中有一个**计费方式**下拉框，写入 `web-deepseek-api.searchBilling` 或 `fetchBilling`，下方显示所选计费方式的说明：**自动**（`auto`，默认）在会话使用 DeepSeek 模型时沿用其账号或 API Key，否则依次使用 DeepSeek API Key、已登录的 DeepSeek 账号；**已登录的 DeepSeek 账号**（`account`）和 **DeepSeek API Key**（`api-key`）只使用该凭据。选择部署组合的计费方式（未组合时为 `auto`）会清除已存的计费方式。页面不显示所选凭据当前是否可用。两个 API 单独配置的端点字段只能在 YAML 中设置，并优先于计费方式（[web-deepseek-api 鉴权](../../web/web-deepseek-api/README.zh.md#authentication)）；某一能力的 `*BaseURL` 或 `*ApiKeyEnv` 非空时，其**计费方式**标题旁显示**已被…覆盖**标签并列出已设置的字段，下拉框不可用。页面只读取这些字段，从不写入或清除。在本页没有设置项的提供方（例如本机直接获取或插件提供方）不显示面板。所有控件直接位于所在节中，没有折叠区。
 
-**DeepSeek 服务端搜索**在同样的面板布局中显示 API Key、独立的 Messages Base URL 与**单次请求最多搜索次数**（`maxUses`，正整数，默认 5）。密钥写入 `web-search-deepseek.apiKeyEnv` 指向的引用（默认 `DEEPSEEK_API_KEY`）；端点和次数上限写入 `web-search-deepseek`，与 API 设置分开。切换其他提供方会丢弃未保存的密钥，但保留端点和次数设置。
+**DeepSeek 服务端搜索**在同样的面板布局中显示 API Key、独立的 Messages Base URL 与**单次请求最多搜索次数**（`maxUses`，正整数，默认 5）。密钥写入 `web-search-deepseek.apiKeyEnv` 指向的引用（默认 `DEEPERSONAL_DEEPSEEK_API_KEY`）；端点和次数上限写入 `web-search-deepseek`，与 API 设置分开。切换其他提供方会丢弃未保存的密钥，但保留端点和次数设置。
 
 数值字段显示生效值，一旦被覆盖就带**已覆盖**标签和**恢复默认**，清空后保存等于重置；填写部署默认值则作为覆盖值保存。暂存了无效编辑或保存失败时提供方下拉框不可用，以免切换后隐藏的字段不再可见。
 
@@ -74,7 +74,7 @@ kind: "package-reference"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **自动选择只看部署组合层**——组合层没有为该能力设置提供方时，下拉框才提供自动选择。自动选择生效时，Host 的 `DSH_WEB_SEARCH_PROVIDER` 或 `DSH_WEB_FETCH_PROVIDER` 环境变量会改为由它指定提供方，而页面不会显示这一选择。两者都没有时，如果注册了多个可用提供方，获取的自动选择会让每次操作以 `WEB_PROVIDER_AMBIGUOUS` 失败；Host 没有注册它为会话模型优先选用的 DeepSeek 提供方时，搜索的自动选择同样如此。搜索自动选择下方的说明是固定文案，描述的是两个 DeepSeek 搜索提供方都已注册的 Host。
+- **自动选择只看部署组合层**——组合层没有为该能力设置提供方时，下拉框才提供自动选择。自动选择生效时，Host 的 `DEEPERSONAL_WEB_SEARCH_PROVIDER` 或 `DEEPERSONAL_WEB_FETCH_PROVIDER` 环境变量会改为由它指定提供方，而页面不会显示这一选择。两者都没有时，如果注册了多个可用提供方，获取的自动选择会让每次操作以 `WEB_PROVIDER_AMBIGUOUS` 失败；Host 没有注册它为会话模型优先选用的 DeepSeek 提供方时，搜索的自动选择同样如此。搜索自动选择下方的说明是固定文案，描述的是两个 DeepSeek 搜索提供方都已注册的 Host。
 
 - **不显示计费方式是否可用**——所选计费方式没有已登录账号或没有配置密钥时，页面不会提示；读取登录状态需要账号 remote，而本页看不到 DeepSeek API Key 模型提供方实际使用的密钥引用。不可用的计费方式会让模型看不到对应的网页工具。
 

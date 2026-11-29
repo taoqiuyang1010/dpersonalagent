@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach } from 'vitest'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
+import { SlotRegistry } from '@deepersonal/client-ui-renderer/client'
+import { StaticRemoteAccess } from '@deepersonal/client-test-runtime'
+import type { DirectoryFlowOwnerProps } from '@deepersonal/client-ui-workspace/client'
 import { apply, inject } from '../src/client/index.ts'
 import { NativeDirectoryFlow } from '../src/client/flow.ts'
 import { apply as nodeApply } from '../src/index.ts'
@@ -227,7 +227,7 @@ describe('directory-picker-native client half', () => {
 
   it('uses the desktop bridge without calling the Host and preserves cancellation and errors', async () => {
     const pick = vi.fn<() => Promise<string | null>>().mockResolvedValue('/desktop/workspace')
-    vi.stubGlobal('__DSH_DIRECTORY_PICKER__', { pick })
+    vi.stubGlobal('__DEEPERSONAL_DIRECTORY_PICKER__', { pick })
     const b = await bench()
     b.declare()
     const fiber = b.ctx.plugin({ inject: [...inject], apply })

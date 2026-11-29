@@ -3,8 +3,8 @@
 import { existsSync, mkdtempSync, realpathSync } from 'node:fs'
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import type { ConfigSchemaDump } from '@deepseek-ai/dsh-app-boot'
+import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
+import type { ConfigSchemaDump } from '@deepersonal/app-boot'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -14,18 +14,18 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const builtBin = join(repoRoot, 'apps/cli/lib/bin.js')
 const builtArtifactsExist = existsSync(builtBin)
-if (process.env.DSH_EXAMPLE_MODE === 'lib' && !builtArtifactsExist) {
+if (process.env.DEEPERSONAL_EXAMPLE_MODE === 'lib' && !builtArtifactsExist) {
   throw new Error('dsh config-schema acceptance requires built CLI artifacts in lib mode; run pnpm run build first')
 }
 const packageName = 'dsh-schema-acceptance-fixture'
 const profileName = 'schema-acceptance'
 const processTimeoutMs = 90_000
-const schemaImport = "import Schema from '@deepseek-ai/schemastery'"
+const schemaImport = "import Schema from '@deepersonal/schemastery'"
 const forbiddenApply = `
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 export function apply() {
-  writeFileSync(join(process.env.DSH_HOME, 'apply-ran'), 'unexpected')
+  writeFileSync(join(process.env.DEEPERSONAL_HOME, 'apply-ran'), 'unexpected')
   throw new Error('PLUGIN_APPLY_EXECUTED')
 }
 `
@@ -48,7 +48,7 @@ async function createFixture(modules: Record<string, string>, patches: string): 
     version: '1.0.0',
     type: 'module',
     exports: Object.fromEntries(Object.keys(modules).map(name => [`./${name}`, `./${name}.mjs`])),
-    peerDependencies: { '@deepseek-ai/schemastery': '*' },
+    peerDependencies: { '@deepersonal/schemastery': '*' },
     dsh: { bundle: { patch: './cordis.patch.yml' } },
   }))
   for (const [name, source] of Object.entries(modules)) {
@@ -66,13 +66,13 @@ async function createFixture(modules: Record<string, string>, patches: string): 
 }
 
 async function installNativeInclude(fixture: Fixture): Promise<void> {
-  const name = '@deepseek-ai/cordis-plugin-include'
+  const name = '@deepersonal/cordis-plugin-include'
   const directory = join(fixture.profile, 'node_modules', name)
   await mkdir(directory, { recursive: true })
   await copyFile(join(repoRoot, 'vendor/include/lib/index.js'), join(directory, 'index.js'))
   await writeFile(join(directory, 'package.json'), JSON.stringify({
     name, version: '1.0.3', type: 'module', exports: './index.js',
-    peerDependencies: { '@deepseek-ai/cordis': '*', '@deepseek-ai/cordis-plugin-loader': '*' },
+    peerDependencies: { '@deepersonal/cordis': '*', '@deepersonal/cordis-plugin-loader': '*' },
     dependencies: { 'js-yaml': '*' },
   }))
   const path = join(fixture.profile, 'package.json')
@@ -89,13 +89,13 @@ async function dump(
   const env = Object.fromEntries(Object.entries(process.env).filter(
     (entry): entry is [string, string] => entry[1] !== undefined
       && !/KEY|SECRET|TOKEN|PASSWORD/i.test(entry[0])
-      && !/^(DSH_|NODE_OPTIONS$|NODE_PATH$)/i.test(entry[0]),
+      && !/^(DEEPERSONAL_|NODE_OPTIONS$|NODE_PATH$)/i.test(entry[0]),
   ))
   const result = await execa(process.execPath, [
     builtBin, '--profile', profileName, format, ...args,
   ], {
     cwd: fixture.root,
-    env: { ...env, DSH_HOME: fixture.home, DSH_TELEMETRY_DISABLED: '1' },
+    env: { ...env, DEEPERSONAL_HOME: fixture.home, DEEPERSONAL_TELEMETRY_DISABLED: '1' },
     extendEnv: false,
     input: '',
     timeout: processTimeoutMs,
@@ -171,10 +171,10 @@ describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output
 
   it.each([false, true])('expands canonical Include and re-export aliases with profile-local copy: %s', async (localCopy) => {
     const fixture = await createFixture({
-      alias: "export { default } from '@deepseek-ai/cordis-plugin-include'",
+      alias: "export { default } from '@deepersonal/cordis-plugin-include'",
     }, `- insert:
     - id: canonical
-      name: '@deepseek-ai/cordis-plugin-include'
+      name: '@deepersonal/cordis-plugin-include'
       config:
         path: ./nested/plugins.yml
         patches:

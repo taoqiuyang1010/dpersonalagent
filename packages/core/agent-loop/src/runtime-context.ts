@@ -1,15 +1,15 @@
 /**
  * Durable admission state for the dynamic runtime-context snapshot.
- * @module @deepseek-ai/dsh-agent-loop/runtime-context
+ * @module @deepersonal/agent-loop/runtime-context
  */
 
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, ContextSnapshotSection } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent, SessionSeq, UserMessage } from '@deepseek-ai/dsh-session'
-import { isReplacementSurfaceEvent } from '@deepseek-ai/dsh-session'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
-import type { Context } from '@deepseek-ai/cordis'
-declare module '@deepseek-ai/dsh-llm' {
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContextFormed, ContextSnapshotSection } from '@deepersonal/llm'
+import type { Session, SessionEvent, SessionSeq, UserMessage } from '@deepersonal/session'
+import { isReplacementSurfaceEvent } from '@deepersonal/session'
+import { deepEqualJson } from '@deepersonal/util-values'
+import type { Context } from '@deepersonal/cordis'
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'runtime-context': { kind: 'runtime-context' } & ContextFormed
   }

@@ -1,26 +1,26 @@
 import { access, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { ConfinedArgv, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore, { appendPluginRecord, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import * as SessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@deepseek-ai/dsh-session-query'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
-import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { unsupportedInbox, unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import LocalFileSystem from '@deepersonal/fs-local'
+import type { ConfinedArgv, SandboxMode } from '@deepersonal/sandbox'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import SessionStore, { appendPluginRecord, type SessionId, SessionLogOffset } from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import * as SessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SessionProjectionCache from '@deepersonal/session-projection-cache'
+import SessionQueryEngine from '@deepersonal/session-query'
+import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@deepersonal/session-query'
+import Storage from '@deepersonal/storage'
+import { DomainFacility } from '@deepersonal/storage-domain'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import SystemPrompt from '@deepersonal/system-prompt'
+import WorkingDirectoryService from '@deepersonal/working-directory'
+import WorkspaceRegistry from '@deepersonal/workspace'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import type {} from '../src/archive.ts'
 import WorktreeService, { CREATED_RECORD, worktreeProjection } from '../src/index.ts'
@@ -30,7 +30,7 @@ import * as removal from '../src/removal.ts'
 import { git, repository, UnusedSandbox } from './harness.ts'
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Archive tests only use the query service's listing and observation APIs. */
 class ArchiveQueries extends SessionQueryEngine {
@@ -91,7 +91,7 @@ async function fixture(options: {
   if (options.mode !== undefined) confine.mockImplementation(async argv => ({ argv: [...argv] }) as ConfinedArgv)
   await ctx.plugin(SandboxPolicyService, { mode: options.mode ?? 'danger-full-access', workspaceRoot: root })
   await ctx.plugin(WorkingDirectoryService, options.defaultInWorktree === true
-    ? { defaultDirectory: join(root, '.agents', 'worktrees', 'archive-me') }
+    ? { defaultDirectory: join(root, '.deepersonal-agents', 'worktrees', 'archive-me') }
     : {})
   await ctx.plugin(SessionPersistence, { root: join(temporary, 'sessions'), compression: 'none' })
   await ctx.plugin(ArchiveQueries)
@@ -107,7 +107,7 @@ async function fixture(options: {
   await worktrees
   const session = ctx.sessions.create(brandString<SessionId>('archive-owner'), { meta: { cwd: root } })
   const agent = agentFor(ctx, session)
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   const worktree = await ctx.worktrees.create(agent, { name: 'archive-me' })
   return { ctx, root, session, agent, worktree, temporary, worktrees, confine }
 }
@@ -148,7 +148,7 @@ function detachable(
 async function coldCreator(f: Fixture, id: string, options: { mode?: SandboxMode; cache?: boolean } = {}) {
   const owner = detachable(f, id, { cwd: f.root })
   const agent = agentFor(f.ctx, owner.session)
-  const registration = f.ctx.agents.register(agent)
+  const registration = f.ctx.deepersonal-agents.register(agent)
   await registration
   const worktree = await f.ctx.worktrees.create(agent, { name: id })
   if (options.mode !== undefined) owner.session.append('sandbox/mode', { mode: options.mode })
@@ -336,7 +336,7 @@ describe('archive-triggered worktree cleanup', () => {
     expect(observe.mock.calls.map(call => call[0])).toEqual([owner.session.id, ...reads])
     expect(attached).toEqual([])
     expect(f.ctx.sessions.get(owner.session.id)).toBeUndefined()
-    expect(f.ctx.agents.list().some(agent => agent.session.id === owner.session.id)).toBe(false)
+    expect(f.ctx.deepersonal-agents.list().some(agent => agent.session.id === owner.session.id)).toBe(false)
     await expect(access(owner.worktree.path)).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
@@ -371,7 +371,7 @@ describe('archive-triggered worktree cleanup', () => {
       seed, inheritedEventCount: SessionLogOffset(seed.length), meta: { isSeeded: true, cwd: f.root },
     })
     const agent = agentFor(f.ctx, fork)
-    await f.ctx.agents.register(agent)
+    await f.ctx.deepersonal-agents.register(agent)
     await f.ctx.workingDirectory.set(agent, f.root)
     expect(f.ctx.workingDirectory.get(fork)).toBe(f.root)
     await f.ctx.workspaceRegistry.archiveSession(f.session.id)
@@ -460,7 +460,7 @@ describe('archive-triggered worktree cleanup', () => {
     await entered.promise
     const other = f.ctx.sessions.create(brandString<SessionId>('elsewhere'), { meta: { cwd: f.root } })
     const otherAgent = agentFor(f.ctx, other)
-    await f.ctx.agents.register(otherAgent)
+    await f.ctx.deepersonal-agents.register(otherAgent)
     expect(await f.ctx.workingDirectory.ensure(otherAgent)).toBe(f.root)
     let settledEntry = false
     const entering = f.ctx.workingDirectory.set(otherAgent, f.worktree.path)

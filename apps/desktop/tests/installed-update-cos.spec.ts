@@ -14,13 +14,13 @@ const state = vi.hoisted(() => ({
 }))
 
 vi.mock('../scripts/desktop-package-environment.mjs', () => ({ loadDesktopPackageEnvironment: () => ({
-  DSH_DESKTOP_AUTO_UPDATE_ENV: state.settings, DOWNLOAD_TEST_ORIGIN: 'https://download-test.deepseek.com',
+  DEEPERSONAL_DESKTOP_AUTO_UPDATE_ENV: state.settings, DOWNLOAD_TEST_ORIGIN: 'https://download-test.deepseek.com',
   DOWNLOAD_TEST_COS_BUCKET: 'bj-toc-download-test-1320056602', DOWNLOAD_TEST_COS_SECRET_ID: 'fixture-id',
-  DOWNLOAD_TEST_COS_SECRET_KEY: 'fixture-key', DSH_DESKTOP_WINDOWS_TOKEN_PIN: 'fixture-pin-not-for-sdk',
+  DOWNLOAD_TEST_COS_SECRET_KEY: 'fixture-key', DEEPERSONAL_DESKTOP_WINDOWS_TOKEN_PIN: 'fixture-pin-not-for-sdk',
 }) }))
 
-vi.mock('@deepseek-ai/dsh-desktop-publisher/desktop-cos.ts', async (original) => {
-  const actual = await original<typeof import('@deepseek-ai/dsh-desktop-publisher/desktop-cos.ts')>()
+vi.mock('@deepersonal/desktop-publisher/desktop-cos.ts', async (original) => {
+  const actual = await original<typeof import('@deepersonal/desktop-publisher/desktop-cos.ts')>()
   return { ...actual, createDesktopCos: (credentials: Parameters<typeof actual.createDesktopCos>[0]) => {
     const cos = actual.createDesktopCos(credentials)
     state.redirect?.(cos)

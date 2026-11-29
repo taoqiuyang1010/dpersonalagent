@@ -1,26 +1,26 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import AgentRegistry, { emitAgentEvent } from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { bindScopeParent, createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import type { JobAppendOptions, JobHandle, JobHooks, JobOutcome, JobOutputSource, JobSpec, JobView } from '@deepseek-ai/dsh-jobs'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
+import { Context } from '@deepersonal/cordis'
+import type { ToolCallId } from '@deepersonal/llm'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import AgentRegistry, { emitAgentEvent } from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { Agent } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import type { UserMessage } from '@deepersonal/llm'
+import type { SessionEvent } from '@deepersonal/session'
+import type { SessionId } from '@deepersonal/session'
+import { bindScopeParent, createScope, scopeOf } from '@deepersonal/scope'
+import type { JobId } from '@deepersonal/jobs'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import type { JobAppendOptions, JobHandle, JobHooks, JobOutcome, JobOutputSource, JobSpec, JobView } from '@deepersonal/jobs'
+import * as ToolJobs from '@deepersonal/tool-jobs'
 import { publicJob, renderModelDelta, statusLine } from '../src/render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
-declare module '@deepseek-ai/dsh-jobs' {
+declare module '@deepersonal/jobs' {
   interface JobKindMap {
     'test-task': 'test-task'
   }
@@ -80,7 +80,7 @@ interface FakeDelivery {
 
 /**
  * A fake agent with the shared agent/session identity, registered in
- * `ctx.agents` with a dedicated lifecycle scope.
+ * `ctx.deepersonal-agents` with a dedicated lifecycle scope.
  */
 async function fakeAgent(ctx: Context, sessionId: string, delivery: FakeDelivery = {}): Promise<Agent> {
   const scopeFiber = ctx.plugin(() => {})
@@ -98,7 +98,7 @@ async function fakeAgent(ctx: Context, sessionId: string, delivery: FakeDelivery
   const nextStep: ReturnType<typeof createUserMessage>[] = []
   Object.assign(agent, { inbox: { nextStep, nextTurn: [], remove: delivery.remove ?? (() => true) } })
   fakeInboxes.set(agent, nextStep)
-  agentRegistryDisposers.set(agent, await ctx.agents.register(agent))
+  agentRegistryDisposers.set(agent, await ctx.deepersonal-agents.register(agent))
   agentScopeFibers.set(agent, scopeFiber)
   return agent
 }
@@ -781,7 +781,7 @@ describe('completion notices across scoped mounts', () => {
     const owner = await fakeAgent(ctx, 'sess-scoped', { inject })
     await detachAgent(owner)
     Object.assign(owner, { ctx: agentScope.ctx })
-    const dispose = await ctx.agents.register(owner)
+    const dispose = await ctx.deepersonal-agents.register(owner)
 
     try {
       const p = producer({ owner: owner.id, label: 'pnpm test' })

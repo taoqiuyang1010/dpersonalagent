@@ -8,7 +8,7 @@ description: "在 Web profile 中启用跨 Session 消息，并理解独立对�
 
 ## 概述
 
-当 Agent 需要向另一个普通 Session 发送指令或发现时，在 Web profile 中启用 `session_send_message`。接收方可以属于其他 Workspace 或目录。你需要一个包含 `@deepseek-ai/dsh-web-app` bundle 的 profile（例如 `web`），以及目标 Session 的 id。`headless`、`sdk`、`sdk-minimal` 和 `acp` profile 中没有该工具。
+当 Agent 需要向另一个普通 Session 发送指令或发现时，在 Web profile 中启用 `session_send_message`。接收方可以属于其他 Workspace 或目录。你需要一个包含 `@deepersonal/web-app` bundle 的 profile（例如 `web`），以及目标 Session 的 id。`headless`、`sdk`、`sdk-minimal` 和 `acp` profile 中没有该工具。
 
 ## 目录
 
@@ -25,7 +25,7 @@ description: "在 Web profile 中启用跨 Session 消息，并理解独立对�
 
 该工具默认关闭。启用后，任何能看到它的 Agent（包括 subagent）都可以向 Web Session 控制器能打开的任意普通 Session 发消息，包括当前 Workspace 或 cwd 之外的 Session。
 
-将以下 patch 追加到某个 Web profile 的 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`，保留已有条目。未设置 `DSH_HOME` 时使用 `~/.dsh`：
+将以下 patch 追加到某个 Web profile 的 `$DEEPERSONAL_HOME/profiles/<profile>/cordis.patch.yml`，保留已有条目。未设置 `DEEPERSONAL_HOME` 时使用 `~/.deepersonal`：
 
 ```yaml
 - id: tool-session-control

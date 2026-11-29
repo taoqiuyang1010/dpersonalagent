@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.api;
+package com.deepersonal.deepersonal.server.model.api;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

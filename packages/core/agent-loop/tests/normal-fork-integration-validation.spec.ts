@@ -1,14 +1,14 @@
 /** Fork creation stores the supplied seed without reading the parent through persistence. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { Session, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session/fork'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@deepersonal/agent-loop'
+import { Session, SessionId, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import { buildForkSeed } from '@deepersonal/session/fork'
+import * as persistence from '@deepersonal/session-persistence-jsonl'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
 
 async function fixture(cold: boolean) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-fork-load-cancel-'))
@@ -41,7 +41,7 @@ it('stores a cold fork from the supplied history and persists the child before p
   const { ctx, parent, caller, options, seed } = await fixture(true)
   const open = vi.spyOn(ctx.sessionPersistence, 'open')
   onTestFinished(() => { open.mockRestore() })
-  const child = await caller.agents.create(options)
+  const child = await caller.deepersonal-agents.create(options)
   try {
     expect(open).not.toHaveBeenCalledWith(parent.id, expect.anything(), expect.anything())
     expect(child.agent.session.snapshotEvents()).toEqual(seed)
@@ -54,7 +54,7 @@ it('stores a cold fork from the supplied history and persists the child before p
 
 it('creates from an empty cold prefix without fork metadata', async () => {
   const { ctx, parent, caller, options } = await fixture(true)
-  const child = await caller.agents.create({
+  const child = await caller.deepersonal-agents.create({
     sessionId: options.sessionId,
     seed: [], parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(0) },
   })
@@ -80,12 +80,12 @@ it('creates a fork from the supplied history when no persistence backend is moun
   const seed = buildForkSeed(parent.snapshotEvents(), SessionSeq(1))
   detach()
   const childId = SessionId('child')
-  const child = await ctx.agents.create({
+  const child = await ctx.deepersonal-agents.create({
     sessionId: childId, inheritedEventCount: SessionLogOffset(2), meta: { isSeeded: true },
     seed, parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(2) },
   })
   try {
     expect(child.agent.session.snapshotEvents()).toEqual(seed)
-    expect(ctx.agents.get(childId)?.id).toBe(childId)
+    expect(ctx.deepersonal-agents.get(childId)?.id).toBe(childId)
   } finally { await child.dispose() }
 })

@@ -3,7 +3,7 @@ description: "DeepSeek request authentication for plugins that call a DeepSeek A
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-auth
+# @deepersonal/deepseek-auth
 
 English | [中文](README.zh.md)
 
@@ -34,8 +34,8 @@ Use it for every request a Host plugin sends to a DeepSeek deployment. Mount it 
 ### Authorizing a request
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-deepseek-auth'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/deepseek-auth'
 
 declare const ctx: Context
 declare const route: string | undefined // provider route of the conversation's latest model request
@@ -74,15 +74,15 @@ An authorization carries the `kind`, the `endpoint`, and the request `headers`. 
 
 | Kind | With its model route mounted | Without it |
 |---|---|---|
-| API key | The key reference and base URL of the `deepseek-official` route's settings, which the Models page edits | `DEEPSEEK_API_KEY`, sent to `https://api.deepseek.com` |
-| Account sign-in | The account service's credential, sent to the origin of the `deepseek-account` route's base URL | The account service's credential, sent to the origin `DEEPSEEK_BASE_URL` names, the official API by default |
+| API key | The key reference and base URL of the `deepseek-official` route's settings, which the Models page edits | `DEEPERSONAL_DEEPSEEK_API_KEY`, sent to `https://api.deepseek.com` |
+| Account sign-in | The account service's credential, sent to the origin of the `deepseek-account` route's base URL | The account service's credential, sent to the origin `DEEPERSONAL_DEEPSEEK_BASE_URL` names, the official API by default |
 
 A model route plugin connects the provider route it registers and its settings from within `ctx.effect()`:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-deepseek-auth'
+import type { Context } from '@deepersonal/cordis'
+import { credentialRef } from '@deepersonal/credentials'
+import type {} from '@deepersonal/deepseek-auth'
 
 declare const ctx: Context
 declare const settings: () => { baseURL: string; apiKeyEnv: string }
@@ -101,7 +101,7 @@ A key is read through the credentials service when one is mounted and through th
 
 - `authorize()` returns `undefined` when no candidate has a credential. The consumer words the failure; `candidates()` supplies the kinds and the key reference to name.
 - An API key that is blank or holds characters no HTTP header can carry fails with `DeepSeekAuthError` code `INVALID_CREDENTIAL`. The message names the owner and the reference to fix and never the key.
-- A kind whose connection does not resolve, because the route's settings throw, a base URL does not parse, or `DEEPSEEK_BASE_URL` is no HTTP(S) URL, appears in `candidates()` as an unresolved entry. `authorize()` stops there with code `UNRESOLVED_CONNECTION` and does not try a later kind.
+- A kind whose connection does not resolve, because the route's settings throw, a base URL does not parse, or `DEEPERSONAL_DEEPSEEK_BASE_URL` is no HTTP(S) URL, appears in `candidates()` as an unresolved entry. `authorize()` stops there with code `UNRESOLVED_CONNECTION` and does not try a later kind.
 - A second `connect()` of one kind throws `DUPLICATE_CONNECTION`.
 - Credential store failures propagate.
 
@@ -143,7 +143,7 @@ The service holds only the connections model route plugins registered; each disp
 - [Account package map](../README.md) — the account service and this service.
 - [DeepSeek account subsystem](../../../docs/subsystems/account.md) — the account sign-in and the request credentials this service releases.
 - [Credential-reference seam](../../credentials/credentials/README.md) — how a key reference is read and checked.
-- [DeepSeek request authentication](../../../.agents/notes/implemented/architecture/2026-11-10-deepseek-request-authentication.md) — the decision and its rejected alternatives.
+- [DeepSeek request authentication](../../../.deepersonal-agents/notes/implemented/architecture/2026-11-10-deepseek-request-authentication.md) — the decision and its rejected alternatives.
 
 -----
 

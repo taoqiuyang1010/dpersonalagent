@@ -6,15 +6,15 @@
  * entry, installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@deepersonal/plugin-manager', '@deepersonal/cordis-plugin-loader',
+  '@deepersonal/cordis-plugin-include', '@deepersonal/api-gateway',
+  '@deepersonal/host-webserver', '@deepersonal/client-modules',
+  '@deepersonal/client-ui-plugin-manager',
+  '@deepersonal/host-plugin-inventory', '@deepersonal/typert-registry',
+  '@deepersonal/api-remotes', '@deepersonal/api-remote-access',
+  '@deepersonal/cordis-plugin-timer', '@deepersonal/client-connection',
+  '@deepersonal/host-frontend-static', '@deepersonal/tools',
+  '@deepersonal/hmr',
 ])
 
 /**
@@ -23,14 +23,14 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * Their Host availability and activation stay intact.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-headless',
-  '@deepseek-ai/dsh-sdk-app',
-  '@deepseek-ai/dsh-acp-app',
-  '@deepseek-ai/dsh-sdk-minimal',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-cua-mcp',
+  '@deepersonal/base',
+  '@deepersonal/web-app',
+  '@deepersonal/headless',
+  '@deepersonal/sdk-app',
+  '@deepersonal/acp-app',
+  '@deepersonal/sdk-minimal',
+  '@deepersonal/experimental-tool-worktree',
+  '@deepersonal/cua-mcp',
 ])
 
 /**
@@ -38,9 +38,9 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
+  '@deepersonal/experimental-voice-input-bundle',
+  '@deepersonal/experimental-plugin-market-bundle',
+  '@deepersonal/experimental-auto-review',
 ]
 
 /**
@@ -48,37 +48,37 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
+  '@deepersonal/experimental-inspector-profile',
+  '@deepersonal/cua-bundle',
+  '@deepersonal/timeline',
+  '@deepersonal/experimental-terminal-bundle',
+  '@deepersonal/experimental-cot-translation-bundle',
+  '@deepersonal/experimental-session-search',
+  '@deepersonal/experimental-session-titles-bundle',
+  '@deepersonal/experimental-badge-skill-bundle',
+  '@deepersonal/experimental-ralph-bundle',
+  '@deepersonal/deepseek-chat-import',
+  '@deepersonal/subagent-codex',
+  '@deepersonal/subagent-claude-code',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-deepseek-chat-import',
+  '@deepersonal/cua-bundle',
+  '@deepersonal/cua-mcp',
+  '@deepersonal/timeline',
+  '@deepersonal/experimental-terminal-bundle',
+  '@deepersonal/experimental-voice-input-bundle',
+  '@deepersonal/experimental-auto-review',
+  '@deepersonal/experimental-inspector-profile',
+  '@deepersonal/experimental-forge-bundle',
+  '@deepersonal/experimental-tool-worktree',
+  '@deepersonal/experimental-cot-translation-bundle',
+  '@deepersonal/experimental-session-search',
+  '@deepersonal/experimental-session-titles-bundle',
+  '@deepersonal/experimental-badge-skill-bundle',
+  '@deepersonal/experimental-ralph-bundle',
+  '@deepersonal/experimental-plugin-market-bundle',
+  '@deepersonal/experimental-liveshare',
+  '@deepersonal/deepseek-chat-import',
 ])

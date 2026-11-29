@@ -3,24 +3,24 @@
  * deterministic ordering and labels, quoted-path suppression, pick projections, codec
  * round-trip, and registration lifecycle.
  */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@deepersonal/cordis'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
-import { UiConversation } from '@deepseek-ai/dsh-client-ui-conversation/src/client/conversation/assembly.ts'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
+import { SlotRegistry } from '@deepersonal/client-ui-renderer/client'
+import type { PropsRenderSlots } from '@deepersonal/client-ui-slots'
+import { UiConversation } from '@deepersonal/client-ui-conversation/src/client/conversation/assembly.ts'
 import {
   FileReference, FolderReference, type FileReferenceInjected, type PathPresenceInjected,
 } from '../src/client/FileReference.tsx'
 import type { PathStat } from '../src/client/path-presence.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, TestSessions } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionFixture } from '@deepseek-ai/dsh-client-test-runtime'
+import type { SessionId } from '@deepersonal/session/types'
+import { RemoteError, TestSessions } from '@deepersonal/client-test-runtime'
+import type { SessionFixture } from '@deepersonal/client-test-runtime'
 import type {
   CandidateRequest, ClientSessionContext, InputTriggerCandidate, InputTriggerSource,
-} from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import type { FileReferenceCandidate } from '@deepseek-ai/dsh-file-reference/types'
-import type { SessionReferenceMentionCandidate } from '@deepseek-ai/dsh-session-reference/types'
+} from '@deepersonal/client-ui-input-trigger/client'
+import type { FileReferenceCandidate } from '@deepersonal/file-reference/types'
+import type { SessionReferenceMentionCandidate } from '@deepersonal/session-reference/types'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as nodeApply } from '../src/index.ts'
 
@@ -704,35 +704,35 @@ describe('pick and codec', () => {
     const stat = vi.fn<PathStat>(() => new Promise(() => {}))
     const { ctx, source, sessions } = await bench(undefined, undefined, {}, {}, stat)
     await sessions.updateSummary(session.sessionId, { cwd: '/workspace' })
-    await sessions.setProjection(session.sessionId, 'workingDirectory', '/workspace/.agents/worktrees/w')
+    await sessions.setProjection(session.sessionId, 'workingDirectory', '/workspace/.deepersonal-agents/worktrees/w')
     const [directory, file] = await source.candidates(session, request(''))
     expect(pick(source, directory!)).toEqual({
       insert: {
         source: 'reference',
-        ref: '@/workspace/.agents/worktrees/w/src/',
+        ref: '@/workspace/.deepersonal-agents/worktrees/w/src/',
         label: 'src/',
         appearance: 'folder',
-        clipboardText: '@/workspace/.agents/worktrees/w/src/',
+        clipboardText: '@/workspace/.deepersonal-agents/worktrees/w/src/',
       },
     })
     expect(pick(source, file!)).toEqual({
       insert: {
         source: 'reference',
-        ref: '@"/workspace/.agents/worktrees/w/docs/a b.md"',
+        ref: '@"/workspace/.deepersonal-agents/worktrees/w/docs/a b.md"',
         label: 'a b.md',
         appearance: 'file',
-        clipboardText: '@"/workspace/.agents/worktrees/w/docs/a b.md"',
+        clipboardText: '@"/workspace/.deepersonal-agents/worktrees/w/docs/a b.md"',
       },
     })
     expect(drill(source, directory!)).toEqual({ text: '@src/', continue: true })
     // A settled quoted folder closes the quote that its listed spelling leaves open for a descent.
     const [quotedDirectory] = await source.candidates(session, request('', { quoted: true }))
-    expect(pick(source, quotedDirectory!)).toMatchObject({ insert: { ref: '@"/workspace/.agents/worktrees/w/src/"' } })
+    expect(pick(source, quotedDirectory!)).toMatchObject({ insert: { ref: '@"/workspace/.deepersonal-agents/worktrees/w/src/"' } })
     // The sent echo carries the absolute path, so that path is the one confirmed.
     expect(injectedPresence(ctx, 'folder')(session.sessionId).keyedHooks
-      .pathPresence('/workspace/.agents/worktrees/w/src/').getSnapshot()).toBe('present')
+      .pathPresence('/workspace/.deepersonal-agents/worktrees/w/src/').getSnapshot()).toBe('present')
     expect(injectedPresence(ctx, 'file')(session.sessionId).keyedHooks
-      .pathPresence('/workspace/.agents/worktrees/w/docs/a b.md').getSnapshot()).toBe('present')
+      .pathPresence('/workspace/.deepersonal-agents/worktrees/w/docs/a b.md').getSnapshot()).toBe('present')
     expect(stat).not.toHaveBeenCalled()
   })
 

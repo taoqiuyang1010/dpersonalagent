@@ -1,12 +1,12 @@
 /**
  * Configuration normalization for workspace instruction discovery and rendering.
  *
- * @module @deepseek-ai/dsh-agent-instructions/config
+ * @module @deepersonal/agent-instructions/config
  */
 
 import { relative } from 'node:path'
-import z from '@deepseek-ai/schemastery'
-import { resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import z from '@deepersonal/schemastery'
+import { resolveAgentsHome, resolveDshHome } from '@deepersonal/home-paths'
 
 const DEFAULT_PROJECT_ROOT_MARKERS = ['.git'] as const
 const DEFAULT_INSTRUCTION_FILE_CANDIDATES = ['AGENTS.md', 'CLAUDE.md'] as const
@@ -119,8 +119,8 @@ export function resolveDiscoveryConfig(
     & { dshHome?: string; agentsHome?: string },
 ): ResolvedDiscoveryConfig {
   return {
-    dshHome: resolveDshHome(config.dshHome),
-    agentsHome: resolveAgentsHome(config.agentsHome),
+    dshHome: resolveDshHome(config.deepersonalHome),
+    agentsHome: resolveAgentsHome(config.deepersonal-agentsHome),
     projectRootMarkers: config.projectRootMarkers ?? [...DEFAULT_PROJECT_ROOT_MARKERS],
     instructionFileCandidates: resolveInstructionFileCandidates(
       config.instructionFileCandidates,

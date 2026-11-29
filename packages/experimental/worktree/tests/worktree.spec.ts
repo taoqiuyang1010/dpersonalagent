@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs'
 import { access, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session'
+import { pluginRecordOf } from '@deepersonal/session'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@deepersonal/cordis'
+import { FsError } from '@deepersonal/fs'
 import WorktreeService from '../src/index.ts'
 import type { RestoreWorktreeRequest } from '../src/index.ts'
 import { contents, git, harness, repository, testAgent } from './harness.ts'
@@ -38,7 +38,7 @@ describe('creating and entering retained worktrees', () => {
     const before = await git(root, 'status', '--porcelain')
 
     const result = await ctx.worktrees.create(agent, { name: 'topic' })
-    expect(result).toEqual({ path: join(root, '.agents/worktrees/topic'), branch: 'topic', baseCommit, repositoryRoot: root })
+    expect(result).toEqual({ path: join(root, '.deepersonal-agents/worktrees/topic'), branch: 'topic', baseCommit, repositoryRoot: root })
     expect(ctx.workingDirectory.get(agent.session)).toBe(result.path)
     const events = agent.session.snapshotEvents()
     const created = events.findIndex(event => pluginRecordOf(event)?.type === 'plugin:worktree/created')
@@ -49,8 +49,8 @@ describe('creating and entering retained worktrees', () => {
     expect(await git(root, 'show', ':tracked.txt')).toBe('staged')
     expect(await contents(join(root, 'tracked.txt'))).toBe('unstaged\n')
     expect(await git(root, 'status', '--porcelain')).toBe(before)
-    expect(await contents(join(root, '.agents/worktrees/.gitignore'))).toBe('*\n')
-    expect(await git(root, 'check-ignore', '.agents/worktrees/.gitignore')).toBe('.agents/worktrees/.gitignore')
+    expect(await contents(join(root, '.deepersonal-agents/worktrees/.gitignore'))).toBe('*\n')
+    expect(await git(root, 'check-ignore', '.deepersonal-agents/worktrees/.gitignore')).toBe('.deepersonal-agents/worktrees/.gitignore')
 
     await expect(ctx.worktrees.exit(agent)).resolves.toEqual(result)
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
@@ -93,7 +93,7 @@ describe('creating and entering retained worktrees', () => {
     const root = await repo()
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
-    const path = join(root, '.agents/worktrees/other')
+    const path = join(root, '.deepersonal-agents/worktrees/other')
     await git(root, 'worktree', 'add', '-b', 'other', path)
     await writeFile(join(path, 'local.txt'), 'kept\n')
     const before = await git(root, 'worktree', 'list', '--porcelain')
@@ -139,7 +139,7 @@ describe('creating and entering retained worktrees', () => {
     const root = await repo()
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
-    const detached = join(root, '.agents/worktrees/detached')
+    const detached = join(root, '.deepersonal-agents/worktrees/detached')
     await git(root, 'worktree', 'add', '--detach', detached)
     const entered = await ctx.worktrees.enter(agent, { name: 'detached' })
     expect(entered).toEqual({ path: detached, repositoryRoot: root })
@@ -151,7 +151,7 @@ describe('creating and entering retained worktrees', () => {
     await ctx.worktrees.exit(agent)
     await expect(ctx.worktrees.enter(agent, { name: 'outer' })).rejects.toMatchObject({
       name: 'WorktreeError', code: 'WORKTREE_NOT_FOUND',
-      message: `cannot enter worktree "outer": ${join(outer.path, '.agents/worktrees')} holds no registered worktree of that name`,
+      message: `cannot enter worktree "outer": ${join(outer.path, '.deepersonal-agents/worktrees')} holds no registered worktree of that name`,
     })
     await expect(ctx.worktrees.enter(agent, { name: 'inner' })).resolves.toEqual({ path: inner.path, branch: 'inner', repositoryRoot: outer.path })
     await expect(ctx.worktrees.exit(agent)).resolves.toEqual(inner)
@@ -162,7 +162,7 @@ describe('creating and entering retained worktrees', () => {
     const root = await repo()
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
-    const pool = join(root, '.agents/worktrees')
+    const pool = join(root, '.deepersonal-agents/worktrees')
     await mkdir(join(pool, 'plain'), { recursive: true })
     const outside = join(root, 'elsewhere')
     await git(root, 'worktree', 'add', '-b', 'elsewhere', outside)
@@ -187,7 +187,7 @@ describe('creating and entering retained worktrees', () => {
     const root = await repo()
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
-    await git(root, 'worktree', 'add', '-b', 'other', join(root, '.agents/worktrees/other'))
+    await git(root, 'worktree', 'add', '-b', 'other', join(root, '.deepersonal-agents/worktrees/other'))
     await expect(ctx.worktrees.enter(agent, { name: 'other' }, AbortSignal.abort(new Error('caller left')))).rejects.toThrow('caller left')
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
     const worktrees = ctx.worktrees
@@ -236,7 +236,7 @@ describe('creating and entering retained worktrees', () => {
     await ctx.workingDirectory.set(agent, join(root, 'nested'))
 
     const result = await ctx.worktrees.create(agent, { name: 'topic/nested', from: 'baseline' })
-    expect(result).toEqual({ path: join(root, '.agents/worktrees/topic/nested'), branch: 'topic/nested', baseCommit, repositoryRoot: root })
+    expect(result).toEqual({ path: join(root, '.deepersonal-agents/worktrees/topic/nested'), branch: 'topic/nested', baseCommit, repositoryRoot: root })
     expect(await contents(join(result.path, 'tracked.txt'))).toBe('initial\n')
     expect(await git(original, 'branch', '--list', 'topic/nested')).toBe('')
   })
@@ -259,7 +259,7 @@ describe('creating and entering retained worktrees', () => {
     const agent = testAgent(ctx, root, 'session-6B1F02C4-61de-44ee-813f-1191894bc2c5')
     const created = await ctx.worktrees.create(agent)
     expect(created.branch).toMatch(/^dsh-6b1f02c4-[0-9a-f]{4}$/)
-    expect(created.path).toBe(join(root, '.agents/worktrees', created.branch))
+    expect(created.path).toBe(join(root, '.deepersonal-agents/worktrees', created.branch))
   })
 
   it('creates from a linked checkout using its own commit and default pool', async () => {
@@ -275,7 +275,7 @@ describe('creating and entering retained worktrees', () => {
     const result = await ctx.worktrees.create(agent, { name: 'from-linked' })
 
     expect(result).toEqual({
-      path: join(linked, '.agents/worktrees/from-linked'),
+      path: join(linked, '.deepersonal-agents/worktrees/from-linked'),
       branch: 'from-linked', baseCommit, repositoryRoot: linked,
     })
     expect(await contents(join(result.path, 'tracked.txt'))).toBe('linked revision\n')
@@ -416,16 +416,16 @@ describe('creating and entering retained worktrees', () => {
     ])
     expect(results.map(result => result.status).sort()).toEqual(['fulfilled', 'rejected'])
     expect([ctx.workingDirectory.get(first.session), ctx.workingDirectory.get(second.session)].sort())
-      .toEqual([root, join(root, '.agents/worktrees/shared')].sort())
-    expect(await contents(join(root, '.agents/worktrees/shared/tracked.txt'))).toBe('initial\n')
+      .toEqual([root, join(root, '.deepersonal-agents/worktrees/shared')].sort())
+    expect(await contents(join(root, '.deepersonal-agents/worktrees/shared/tracked.txt'))).toBe('initial\n')
   })
 
   it('leaves an existing pool without a gitignore unchanged', async () => {
     const root = await repo()
-    await mkdir(join(root, '.agents/worktrees'), { recursive: true })
+    await mkdir(join(root, '.deepersonal-agents/worktrees'), { recursive: true })
     ctx = await harness(root)
     await ctx.worktrees.create(testAgent(ctx, root), { name: 'topic' })
-    expect(await readdir(join(root, '.agents/worktrees'))).toEqual(['topic'])
+    expect(await readdir(join(root, '.deepersonal-agents/worktrees'))).toEqual(['topic'])
   })
 
   it('refuses branch or destination reuse and invalid local revisions before changing cwd', async () => {
@@ -433,7 +433,7 @@ describe('creating and entering retained worktrees', () => {
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
     await git(root, 'branch', 'existing')
-    await mkdir(join(root, '.agents/worktrees/occupied'), { recursive: true })
+    await mkdir(join(root, '.deepersonal-agents/worktrees/occupied'), { recursive: true })
     await expect(ctx.worktrees.create(agent, { name: 'existing' })).rejects.toMatchObject({
       name: 'WorktreeError', code: 'WORKTREE_ALREADY_EXISTS', message: expect.stringContaining('branch already exists') as string,
     })
@@ -454,7 +454,7 @@ describe('creating and entering retained worktrees', () => {
     })
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
     expect(await git(root, 'worktree', 'list', '--porcelain')).not.toContain('/occupied')
-    expect(await readdir(join(root, '.agents/worktrees'))).toEqual(['occupied'])
+    expect(await readdir(join(root, '.deepersonal-agents/worktrees'))).toEqual(['occupied'])
   })
 
   it.each([
@@ -471,7 +471,7 @@ describe('creating and entering retained worktrees', () => {
     })
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
     expect(await git(root, 'branch', '--list', 'retained')).toContain('retained')
-    expect(await contents(join(root, '.agents/worktrees/retained/tracked.txt'))).toBe('initial\n')
+    expect(await contents(join(root, '.deepersonal-agents/worktrees/retained/tracked.txt'))).toBe('initial\n')
   })
 
   it('does not spawn Git when the sandbox refuses the standing workspace-write policy', async () => {
@@ -660,7 +660,7 @@ describe('fetching the remote base branch first', () => {
 
     expect(phases).toEqual(['fetch'])
     expect(await git(clone, 'branch', '--list', 'offline')).toBe('')
-    expect(existsSync(join(clone, '.agents'))).toBe(false)
+    expect(existsSync(join(clone, '.deepersonal-agents'))).toBe(false)
     expect(ctx.workingDirectory.get(agent.session)).toBe(clone)
   })
 })
@@ -718,7 +718,7 @@ describe('restoring removed worktrees', () => {
     const agent = testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await ctx.workingDirectory.set(agent, root)
-    for (let index = 0; index < 8; index++) await git(root, 'worktree', 'add', '--detach', join(root, '.agents/worktrees', `extra-${index}`))
+    for (let index = 0; index < 8; index++) await git(root, 'worktree', 'add', '--detach', join(root, '.deepersonal-agents/worktrees', `extra-${index}`))
     expect((await git(root, 'worktree', 'list', '--porcelain', '-z')).length).toBeGreaterThan(1_024)
     await rm(created.path, { recursive: true, force: true })
 
@@ -767,7 +767,7 @@ describe('restoring removed worktrees', () => {
     const root = await repo()
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
-    const path = join(root, '.agents/worktrees/vanished')
+    const path = join(root, '.deepersonal-agents/worktrees/vanished')
     const request: RestoreWorktreeRequest = { path, branch: 'vanished', baseCommit: 'f'.repeat(40), repositoryRoot: root }
     await expect(ctx.worktrees.restore(agent, request)).rejects.toMatchObject({
       code: 'WORKTREE_COMMAND_FAILED', message: expect.stringContaining('worktree command failed') as string,
@@ -805,7 +805,7 @@ describe('restoring removed worktrees', () => {
     ctx = await harness(root)
     const agent = testAgent(ctx, root)
     const request: RestoreWorktreeRequest = {
-      path: join(root, '.agents/worktrees/topic'), branch: 'topic', baseCommit: await git(root, 'rev-parse', 'HEAD'), repositoryRoot: root,
+      path: join(root, '.deepersonal-agents/worktrees/topic'), branch: 'topic', baseCommit: await git(root, 'rev-parse', 'HEAD'), repositoryRoot: root,
     }
     const service = ctx.worktrees
     const [fiber] = [...ctx.registry.get(WorktreeService)!.fibers]
@@ -833,14 +833,14 @@ describe('restoration validation', () => {
     const before = await git(root, 'worktree', 'list', '--porcelain')
     const request = { ...created }
     if (kind === 'outside') request.path = join(root, 'outside')
-    if (kind === 'traversal') request.path = `${root}/.agents/worktrees/../../outside`
+    if (kind === 'traversal') request.path = `${root}/.deepersonal-agents/worktrees/../../outside`
     if (kind === 'branch') request.branch = 'bad name'
     if (kind === 'unsafe-branch') request.branch = '../topic'
     if (kind === 'commit') request.baseCommit = 'HEAD'
-    if (kind === 'root') request.repositoryRoot = join(root, '.agents')
+    if (kind === 'root') request.repositoryRoot = join(root, '.deepersonal-agents')
     if (kind === 'nested-root') {
-      request.repositoryRoot = join(root, '.agents')
-      request.path = join(request.repositoryRoot, '.agents/worktrees/topic')
+      request.repositoryRoot = join(root, '.deepersonal-agents')
+      request.path = join(request.repositoryRoot, '.deepersonal-agents/worktrees/topic')
     }
     await expect(ctx.worktrees.restore(agent, request)).rejects.toMatchObject({ name: 'WorktreeError', code: 'WORKTREE_INVALID_ARGUMENT' })
     expect(await git(root, 'worktree', 'list', '--porcelain')).toBe(before)
@@ -871,7 +871,7 @@ it('rejects a restore path redirected outside the pool by a symlink', async () =
   const created = await ctx.worktrees.create(agent, { name: 'topic' })
   await rm(created.path, { recursive: true, force: true })
   const outside = join(root, 'outside')
-  const link = join(root, '.agents/worktrees/redirect')
+  const link = join(root, '.deepersonal-agents/worktrees/redirect')
   await mkdir(outside)
   await symlink(outside, link, 'junction')
   const before = await git(root, 'worktree', 'list', '--porcelain')

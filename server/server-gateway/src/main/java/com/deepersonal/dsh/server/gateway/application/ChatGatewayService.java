@@ -1,14 +1,14 @@
-package com.deepersonal.dsh.server.gateway.application;
+package com.deepersonal.deepersonal.server.gateway.application;
 
-import com.deepersonal.dsh.server.gateway.api.GatewayException;
-import com.deepersonal.dsh.server.model.application.ModelAccessService;
-import com.deepersonal.dsh.server.model.application.ModelUsageService;
-import com.deepersonal.dsh.server.model.application.SecretCipher;
-import com.deepersonal.dsh.server.model.domain.TokenUsage;
-import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelRow;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import com.deepersonal.deepersonal.server.gateway.api.GatewayException;
+import com.deepersonal.deepersonal.server.model.application.ModelAccessService;
+import com.deepersonal.deepersonal.server.model.application.ModelUsageService;
+import com.deepersonal.deepersonal.server.model.application.SecretCipher;
+import com.deepersonal.deepersonal.server.model.domain.TokenUsage;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.net.URI;

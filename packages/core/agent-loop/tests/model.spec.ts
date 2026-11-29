@@ -1,14 +1,14 @@
 /** Per-Agent model instances share the loop's projection registration and teardown. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import LlmRuntime from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function dependencies() {
   const ctx = new Context()
@@ -41,17 +41,17 @@ describe('Agent model ownership', () => {
     })
     const loading = ctx.plugin(AgentLoop, { agents: [] })
     await entered.promise
-    await expect(ctx.agents.create({ sessionId: brandString<SessionId>('too-early') })).rejects.toThrow('no agent factory registered')
+    await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('too-early') })).rejects.toThrow('no agent factory registered')
     ready.resolve(undefined)
     await loading
-    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('ready'), agentOptions: INITIAL })
+    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('ready'), agentOptions: INITIAL })
     expect(handle.agent.model.current()).toEqual(INITIAL)
   })
 
   it('binds each model instance to its Agent and makes it available during setup', async () => {
     const ctx = await dependencies()
     await ctx.plugin(AgentLoop, { agents: [] })
-    const first = await ctx.agents.create({
+    const first = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('first'),
       agentOptions: INITIAL,
       setup: (_ctx, agent) => {
@@ -59,7 +59,7 @@ describe('Agent model ownership', () => {
         agent.model.select(SELECTED)
       },
     })
-    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: INITIAL })
+    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: INITIAL })
     expect(first.agent.model).not.toBe(second.agent.model)
     expect(first.agent.model.current()).toEqual(SELECTED)
     expect(second.agent.model.current()).toEqual(INITIAL)
@@ -74,7 +74,7 @@ describe('Agent model ownership', () => {
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('cleanup'),
       agentOptions: INITIAL,
       setup: (agentCtx, agent) => {

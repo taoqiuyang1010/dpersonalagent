@@ -3,7 +3,7 @@ description: "面向用户与维护者的进程外 SDK subagent 后端，用于�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-subagent-dsh-sdk
+# @deepersonal/subagent-dsh-sdk
 
 [English](README.md) | 中文
 
@@ -56,7 +56,7 @@ kind: "package-reference"
 
 ```yaml
 - id: subagent-dsh-sdk
-  name: '@deepseek-ai/dsh-subagent-dsh-sdk'
+  name: '@deepersonal/subagent-dsh-sdk'
   config:
     providerName: dsh-sdk
     profile: sdk
@@ -64,9 +64,9 @@ kind: "package-reference"
     dshHome: !!js dshHomePath('children')
     maxTokens: 49152
     env:
-      DEEPSEEK_API_KEY: !!js process.env.DEEPSEEK_API_KEY
+      DEEPERSONAL_DEEPSEEK_API_KEY: !!js process.env.DEEPERSONAL_DEEPSEEK_API_KEY
 - id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
+  name: '@deepersonal/tool-subagent'
   config: { provider: dsh-sdk, toolName: subagent, maxDepth: 'provider-managed' }
 ```
 

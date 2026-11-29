@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-19-trim-session-query-convenience-api.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-trim-session-query-convenience-api.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/simplification/2026-09-19-trim-session-query-convenience-api.md
 /agent-note-trim-unused-sessionquery-convenience-methods:
   en: 0639096a41a3eeb4
   zh: f5ff6ed78687b440

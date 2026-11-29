@@ -1,5 +1,5 @@
 /** Keyless assembled-Web evidence for conversational Schedule delivery. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -9,22 +9,22 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import { stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import { bundlePatchPaths, composeEntries, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type MessageId, type ToolCallId, createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
+import type { Agent, AgentHandle } from '@deepersonal/agent'
+import { stringifyEntryYaml } from '@deepersonal/cordis-plugin-include'
+import { bundlePatchPaths, composeEntries, loadOverlayPatches } from '@deepersonal/app-boot'
+import { brandString } from '@deepersonal/brand'
+import { type MessageId, type ToolCallId, createUserMessage, LlmAdapter } from '@deepersonal/llm'
 import { appendDelivery } from '../../../packages/schedule/schedule/src/delivery-history.ts'
-import type { ScheduleTask } from '@deepseek-ai/dsh-schedule'
-import type { ContextFormed, GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
+import type { ScheduleTask } from '@deepersonal/schedule'
+import type { ContextFormed, GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
 import {
   createAfterScheduleRecord,
   createEveryScheduleRecord,
   type EveryScheduleRecord,
   type ScheduleRecord,
-} from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
+} from '@deepersonal/schedule'
+import type { ScheduleId } from '@deepersonal/schedule/client'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -42,7 +42,7 @@ import {
   saveFailureShot,
 } from './support.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'schedule-web-e2e': { kind: 'schedule-web-e2e' } & ContextFormed
   }
@@ -74,7 +74,7 @@ const CATALOG_FIXTURE = join(CATALOG_SNAPSHOT_DIR, 'session.v3.jsonl')
 const CATALOG_EXPECTED = join(CATALOG_SNAPSHOT_DIR, 'catalog.expected.md')
 const BASE_PATCH = fileURLToPath(new URL('../../../packages/bundle/base/cordis.patch.yml', import.meta.url))
 const WEB_BUNDLE = fileURLToPath(new URL('../../../packages/bundle/web-app/', import.meta.url))
-const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).dsh.bundle)
+const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).deepersonal.bundle)
 
 /**
  * Write the overlay that makes every step carry a fresh clock reading.
@@ -359,7 +359,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     const workspace = await scaffold.ctx.workspaceRegistry.resolveByPath(cwd)
     if (workspace === undefined) throw new Error('connected Web workspace was not registered')
 
-    afterHandle = await scaffold.ctx.agents.create({
+    afterHandle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('schedule-after-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: AFTER_PROVIDER, model: MODEL },
@@ -397,7 +397,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     await afterHandle.agent.whenIdle()
     await expect(scaffold.ctx.sessions.flush(afterHandle.agent.session)).resolves.toBe(true)
 
-    everyHandle = await scaffold.ctx.agents.create({
+    everyHandle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('schedule-every-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: EVERY_PROVIDER, model: MODEL },
@@ -447,7 +447,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     await everyHandle.agent.whenIdle()
     await expect(scaffold.ctx.sessions.flush(everyHandle.agent.session)).resolves.toBe(true)
 
-    atHandle = await scaffold.ctx.agents.create({
+    atHandle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('schedule-at-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: AT_PROVIDER, model: MODEL },
@@ -807,7 +807,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       await domain.table('tasks').put(record.id, hostTask(record, CATALOG_SESSION_ID))
     }
     expect((await scaffold.ctx.schedule.list({ active: true })).items).toMatchObject(seeded)
-    expect(scaffold.ctx.agents.get(CATALOG_SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(CATALOG_SESSION_ID)).toBeUndefined()
 
     const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd)
     await workspace.attachSession(CATALOG_SESSION_ID)
@@ -853,8 +853,8 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await expect.poll(() => tasks.getByRole('listitem').count()).toBe(4)
     const creatorMark = page.locator(`[data-row-key="session:${CATALOG_SESSION_ID}"] [data-session-schedule-mark]`)
     await expect.poll(() => creatorMark.textContent()).toBe('3 automation tasks')
-    expect(scaffold.ctx.agents.get(CATALOG_SESSION_ID)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(CATALOG_SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
 
     // The filter row carries the status group alone, whose first chip is the
     // unrestricted state; the repeating task is reached by name instead of a
@@ -869,11 +869,11 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await tasks.getByRole('button', { name: other.title, exact: true }).click()
     const details = manager.getByRole('complementary', { name: 'Task details' })
     expect(await details.textContent()).toContain(otherSessionId)
-    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
     await details.getByRole('tab', { name: 'Records', exact: true }).click()
     await details.getByText('No delivery record available', { exact: true }).waitFor()
     expect(await details.getByRole('region', { name: 'Saved delivery record' }).count()).toBe(0)
-    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
     await details.getByRole('tab', { name: 'Rules', exact: true }).click()
 
     await page.setViewportSize({ width: 600, height: 340 })
@@ -910,7 +910,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     // rule view nor the records view can read the task again.
     await expect.poll(() => details.count()).toBe(0)
     await page.getByText('Task deleted.', { exact: true }).waitFor({ timeout: 15_000 })
-    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
 
     await manager.getByRole('searchbox', { name: 'Search tasks' }).fill('Check exact cadence')
     await tasks.getByRole('button', { name: 'Check exact cadence', exact: true }).click()
@@ -969,8 +969,8 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     // The delivered composition carries the Schedule service and its task page;
     // the clock stays preset-level, so no Host row declares it.
     for (const row of [
-      { id: 'schedule', name: '@deepseek-ai/dsh-schedule' },
-      { id: 'ui-schedule', name: '@deepseek-ai/dsh-client-ui-schedule' },
+      { id: 'schedule', name: '@deepersonal/schedule' },
+      { id: 'ui-schedule', name: '@deepersonal/client-ui-schedule' },
     ]) {
       expect(shipped.filter(entry => entry.id === row.id && entry.name === row.name && entry.disabled !== true))
         .toHaveLength(1)
@@ -986,17 +986,17 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     for (const id of ['preset-standard', 'preset-ptc', 'preset-cordis']) {
       const plugins = presetPlugins(id)
       expect(plugins.filter(row => row.id === 'time-context'
-        && row.name === '@deepseek-ai/dsh-time-context')).toHaveLength(1)
+        && row.name === '@deepersonal/time-context')).toHaveLength(1)
       expect(plugins.filter(row => row.id === 'tool-schedule'
-        && row.name === '@deepseek-ai/dsh-tool-schedule')).toHaveLength(1)
-      for (const name of ['@deepseek-ai/dsh-time-context', '@deepseek-ai/dsh-tool-schedule']) {
+        && row.name === '@deepersonal/tool-schedule')).toHaveLength(1)
+      for (const name of ['@deepersonal/time-context', '@deepersonal/tool-schedule']) {
         const matches = plugins.filter(row => row.name === name)
         expect(matches).toHaveLength(1)
         expect(matches[0]?.disabled).not.toBe(true)
       }
     }
-    expect(presetPlugins('preset-minimal').some(row => row.name === '@deepseek-ai/dsh-time-context'
-      || row.name === '@deepseek-ai/dsh-tool-schedule')).toBe(false)
+    expect(presetPlugins('preset-minimal').some(row => row.name === '@deepersonal/time-context'
+      || row.name === '@deepersonal/tool-schedule')).toBe(false)
 
     await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')

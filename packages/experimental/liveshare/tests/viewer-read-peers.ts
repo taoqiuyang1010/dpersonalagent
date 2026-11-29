@@ -3,10 +3,10 @@
  * per share and reader, so a spec supplies a Connection whose `createPeer` builds real Peers and whose
  * shared handler records which Peer each call spoke for.
  */
-import { Context } from '@deepseek-ai/cordis'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import { Context } from '@deepersonal/cordis'
+import { Peer } from '@deepersonal/client-connection'
+import type { PeerScope } from '@deepersonal/typert-protocol'
+import type { ShareRpcActor } from '@deepersonal/experimental-liveshare-protocol'
 import type { ViewerReadConnection } from '../src/host/viewer-read.ts'
 import type { ShareViewerPrincipal } from '../src/host/viewer-principal.ts'
 

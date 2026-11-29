@@ -1,13 +1,13 @@
 /** Explicit-need official plugin recommendations: an `enable_official_plugin` card offers one plugin, and only a human click enables it. */
 import { z } from 'zod'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { isPluginStopping } from '@deepseek-ai/dsh-action-cards'
-import type { ActionCardDecision, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@deepseek-ai/dsh-action-cards'
-import type {} from '@deepseek-ai/dsh-plugin-manager'
-import type { ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
-import type {} from '@deepseek-ai/dsh-skill'
+import { Service, type Context } from '@deepersonal/cordis'
+import { Remote, TypertRemoteService } from '@deepersonal/typert-protocol'
+import type { Agent } from '@deepersonal/agent'
+import { isPluginStopping } from '@deepersonal/action-cards'
+import type { ActionCardDecision, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@deepersonal/action-cards'
+import type {} from '@deepersonal/plugin-manager'
+import type { ChangeResult } from '@deepersonal/plugin-manager/types'
+import type {} from '@deepersonal/skill'
 import { eligible, registerOfficialPluginsSkill } from './skill.ts'
 import type { PluginData, PluginDetails, PluginPhase, RecommendationDetails } from './types.ts'
 export type * from './types.ts'
@@ -17,7 +17,7 @@ export const name = 'plugin-recommendations'
 /** Services the plugin uses; `actionCards` owns card state and user actions. */
 export const inject = ['pluginManager', 'agents', 'skills', 'actionCards']
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context { pluginRecommendations: PluginRecommendations }
 }
 
@@ -84,7 +84,7 @@ export class PluginRecommendations extends TypertRemoteService {
   @Remote
   async describe(agent: Agent, cardId: ActionCardId): Promise<RecommendationDetails> {
     if (this.isStopping()) return { status: 'refused', reason: 'closing' }
-    if (this.ctx.agents.get(agent.id) !== agent || agent.session.header.origin === 'subagent') return { status: 'refused', reason: 'not-live-root' }
+    if (this.ctx.deepersonal-agents.get(agent.id) !== agent || agent.session.header.origin === 'subagent') return { status: 'refused', reason: 'not-live-root' }
     const proposal = ownEntry(this.ctx.actionCards.view(agent.session).proposals, cardId)
     const details = proposal?.action === ACTION ? detailsSchema.safeParse(proposal.details) : undefined
     if (details?.success !== true) return { status: 'refused', reason: 'unknown' }
@@ -130,7 +130,7 @@ export class PluginRecommendations extends TypertRemoteService {
     const bundle = (await this.ctx.pluginManager.listBundles()).find(item => item.name === proposal.details.name)
     if (bundle === undefined || !eligible(bundle)) return refused('unavailable')
     if (this.isStopping()) return refused('closing')
-    if (this.ctx.agents.get(agent.id) !== agent || agent.session.header.origin === 'subagent') return refused('not-live-root')
+    if (this.ctx.deepersonal-agents.get(agent.id) !== agent || agent.session.header.origin === 'subagent') return refused('not-live-root')
     // An unconfirmed card's plugin that reconciliation still found off and is on now was turned on by its own enable.
     if (bundle.enabled) return record(previous?.phase === 'unconfirmed' ? 'enabled' : 'already-enabled')
     let result: ChangeResult | undefined

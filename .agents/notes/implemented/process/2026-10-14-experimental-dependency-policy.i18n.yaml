@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-14-experimental-dependency-policy.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-10-14-experimental-dependency-policy.md
 /agent-note-experimental-packages-follow-the-same-dependency-declaration-rules:
   en: ec44b9c40ce4bb25
   zh: 2e5731c96fa82ba8

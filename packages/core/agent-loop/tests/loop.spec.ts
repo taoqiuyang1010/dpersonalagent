@@ -1,21 +1,21 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, type ReasoningEffortId, StreamChunk, expandAssistantStream } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent, type AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, type ReasoningEffortId, StreamChunk, expandAssistantStream } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import type { GenerateOptions } from '@deepersonal/llm'
+import SessionStore, { type SessionId, TurnEndReason } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import AgentRegistry, { type Agent, type AssistantStreamFrame } from '@deepersonal/agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, maxTokensResponse, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'loop-test': { kind: 'loop-test' } & ContextFormed
     'max-tokens-test': { kind: 'max-tokens-test' } & ContextFormed
@@ -284,7 +284,7 @@ describe('agent loop', () => {
         brandString<SessionId>('invalid-max-tokens'),
         { provider: 'mock', model: 'mock', maxTokens },
       )).rejects.toThrow('agent maxTokens must be a positive safe integer')
-      expect(ctx.agents.list()).toEqual([])
+      expect(ctx.deepersonal-agents.list()).toEqual([])
       expect(ctx.sessions.list()).toEqual([])
     },
   )
@@ -325,7 +325,7 @@ describe('agent loop', () => {
     const effort = brandString<ReasoningEffortId>('high')
     expect(AgentLoop.Config({
       agents: [{ id: 'configured-agent', reasoningEffort: effort }],
-    }).agents[0]?.reasoningEffort).toBe(effort)
+    }).deepersonal-agents[0]?.reasoningEffort).toBe(effort)
     expect(() => AgentLoop.Config({
       agents: [{ id: 'configured-agent', reasoningEffort: brandString<ReasoningEffortId>('') }],
     })).toThrow()
@@ -552,7 +552,7 @@ describe('agent loop', () => {
   it('keeps the Session directory out of system-prompt variables', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
     const ctx = await harness(adapter, 'A coding agent.')
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('s-cwd'),
       meta: { cwd: '/work/space' },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1881,7 +1881,7 @@ describe('agent loop', () => {
       agent = await inner.agentLoop.create(brandString<SessionId>('scoped'), { provider: 'mock', model: 'mock' })
     }, { inject: ['agentLoop'] }))
 
-    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBe(agent)
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBe(agent)
     send(agent, 'go')
     await new Promise(r => setTimeout(r, 30))
     expect(agent.status).toBe('running')
@@ -1889,7 +1889,7 @@ describe('agent loop', () => {
     await fiber.dispose()
     await driverDone(agent)
 
-    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
   })
 
   it('creates agents from config on startup', async () => {
@@ -1912,8 +1912,8 @@ describe('agent loop', () => {
     })
     ctx.llm.registerAdapter(['mock'], adapter)
 
-    await vi.waitFor(() => { expect(ctx.agents.list()).toHaveLength(1) })
-    const agent = ctx.agents.list()[0]!
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.list()).toHaveLength(1) })
+    const agent = ctx.deepersonal-agents.list()[0]!
     expect(agent).toBeDefined()
     expect(agent.id).toBe(agent.session.id)
     expect(agent.id).toMatch(/^config-agent-session-/)
@@ -1942,8 +1942,8 @@ describe('agent loop', () => {
       agents: [{ id: brandString<SessionId>('config-agent'), provider: 'mock', model: 'mock', cwd: '/work/project' }],
     })
 
-    await vi.waitFor(() => { expect(ctx.agents.list()).toHaveLength(1) })
-    const agent = ctx.agents.list()[0]!
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.list()).toHaveLength(1) })
+    const agent = ctx.deepersonal-agents.list()[0]!
     expect(agent.session.header.cwd).toBe('/work/project')
   })
 

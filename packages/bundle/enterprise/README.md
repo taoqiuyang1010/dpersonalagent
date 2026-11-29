@@ -3,7 +3,7 @@ description: "The enterprise client bundle that routes dsh model calls through t
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-enterprise
+# @deepersonal/enterprise
 
 English | [中文](README.zh.md)
 
@@ -30,17 +30,17 @@ dsh plugin add D:\deepseek-harness\packages\bundle\enterprise
 
 Then set these environment values before launching:
 
-- `DSH_ENTERPRISE_SERVER_URL` — Java server root without `/v1`
-- `DSH_ENTERPRISE_LOGIN` — client login
-- `DSH_ENTERPRISE_PASSWORD` — client password, read once at startup
-- `DSH_ENTERPRISE_BASE_URL` — Java gateway root including `/v1`
-- `DSH_ENTERPRISE_MODEL_ID` — the default catalog model id
-- `DSH_ENTERPRISE_MODELS` — JSON array of every visible catalog model
+- `DEEPERSONAL_ENTERPRISE_SERVER_URL` — Java server root without `/v1`
+- `DEEPERSONAL_ENTERPRISE_LOGIN` — client login
+- `DEEPERSONAL_ENTERPRISE_PASSWORD` — client password, read once at startup
+- `DEEPERSONAL_ENTERPRISE_BASE_URL` — Java gateway root including `/v1`
+- `DEEPERSONAL_ENTERPRISE_MODEL_ID` — the default catalog model id
+- `DEEPERSONAL_ENTERPRISE_MODELS` — JSON array of every visible catalog model
 
-`login.ps1` fills `DSH_ENTERPRISE_MODELS` from `/api/v1/client/models`, so the
+`login.ps1` fills `DEEPERSONAL_ENTERPRISE_MODELS` from `/api/v1/client/models`, so the
 pi-ai route advertises all models the user may use.
 
-`enterprise-auth` writes `DSH_ENTERPRISE_TOKEN` into the credential store; the
+`enterprise-auth` writes `DEEPERSONAL_ENTERPRISE_TOKEN` into the credential store; the
 pi-ai route reads that reference per request.
 
 ### Run locally

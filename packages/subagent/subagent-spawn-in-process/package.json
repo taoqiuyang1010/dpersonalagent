@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-subagent-spawn-in-process",
-  "description": "In-process spawn subagent backend: runs a fresh child agent on ctx.agents",
+  "name": "@deepersonal/subagent-spawn-in-process",
+  "description": "In-process spawn subagent backend: runs a fresh child agent on ctx.deepersonal-agents",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
@@ -32,30 +32,30 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-tool-bash": "workspace:*",
-    "@deepseek-ai/dsh-tool-subagent": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-loop": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
+    "@deepersonal/bash-local": "workspace:*",
+    "@deepersonal/subprocess-local": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/llm-deepseek": "workspace:*",
+    "@deepersonal/llm-deepseek-api-key": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/tool-bash": "workspace:*",
+    "@deepersonal/tool-subagent": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/session-persistence-jsonl": "workspace:*",
+    "@deepersonal/deepseek-auth": "workspace:*"
   }
 }

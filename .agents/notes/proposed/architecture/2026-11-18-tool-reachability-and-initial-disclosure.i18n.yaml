@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-18-tool-reachability-and-initial-disclosure.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-18-tool-reachability-and-initial-disclosure.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/architecture/2026-11-18-tool-reachability-and-initial-disclosure.md
 /agent-note-tool-reachability-and-initial-disclosure:
   en: 702b42d555430e20
   zh: d94f3adf52d9d7cb

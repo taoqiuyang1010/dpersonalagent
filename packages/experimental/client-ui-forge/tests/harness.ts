@@ -6,36 +6,36 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createInboxStub, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import ForgeService, { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { agentEvents } from '@deepersonal/agent'
+import type { Agent, PreStepDecision } from '@deepersonal/agent'
+import { createInboxStub, unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import ForgeService, { changeRequestKey } from '@deepersonal/experimental-forge'
 import type {
   ChangeRequestKey, ChangeRequestRef, ChangeRequestSnapshot, ForgeActionFailure, ForgeCommitList, ForgeFailure, ForgeProvider,
   ForgeReadiness, ForgeRepository, MergeRequest,
-} from '@deepseek-ai/dsh-experimental-forge'
-import { GH_COMMANDS } from '@deepseek-ai/dsh-experimental-forge-github/src/commands.ts'
-import ForgeSessionService from '@deepseek-ai/dsh-experimental-forge-session'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { createAssistantMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxProvider from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import type { ConfinedArgv, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore, { pluginRecordOf, Session as SessionRecord, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+} from '@deepersonal/experimental-forge'
+import { GH_COMMANDS } from '@deepersonal/experimental-forge-github/src/commands.ts'
+import ForgeSessionService from '@deepersonal/experimental-forge-session'
+import WorktreeService from '@deepersonal/experimental-worktree'
+import LocalFileSystem from '@deepersonal/fs-local'
+import { createAssistantMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import SandboxProvider from '@deepersonal/sandbox'
+import LocalSandbox from '@deepersonal/sandbox-local'
+import type { ConfinedArgv, SandboxPolicy } from '@deepersonal/sandbox'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import SessionStore, { pluginRecordOf, Session as SessionRecord, SESSION_FORMAT_VERSION, type SessionId } from '@deepersonal/session'
+import type { Session, SessionEvent, UserMessage } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import SystemPrompt from '@deepersonal/system-prompt'
+import WorkingDirectoryService from '@deepersonal/working-directory'
 import ForgePanelController from '../src/index.ts'
 import type { Config, ForgePanelState, ForgeWorktreeState } from '../src/index.ts'
-import { CREATED_RECORD } from '@deepseek-ai/dsh-experimental-worktree'
+import { CREATED_RECORD } from '@deepersonal/experimental-worktree'
 import { forgeWorktreeProjection, WORKTREE_RECORD } from '../src/worktree.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const execute = promisify(execFile)
 
@@ -584,7 +584,7 @@ export async function runtime(cwd: string, options: BenchOptions = {}): Promise<
       if (record?.type === CREATED_RECORD) created.push(record.data)
     })
     const agent = testAgent(ctx, session)
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     return { ctx, provider, sandbox, session, agent, records, created, worktrees }
   } catch (error) {
     await ctx.fiber.dispose()

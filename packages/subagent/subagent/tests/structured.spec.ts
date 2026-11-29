@@ -1,21 +1,21 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@deepersonal/tool-testkit'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, type ContentBlock, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId, type ContentBlock, type GenerateOptions } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type {} from '@deepersonal/system-prompt'
 import SubagentRuntime, {
   type SubagentStartRequest,
   type SubagentActivation,
   type SubagentResult,
-} from '@deepseek-ai/dsh-subagent'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import { RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+} from '@deepersonal/subagent'
+import type { ObjectJsonSchema } from '@deepersonal/tools'
+import { RUN_CODE_NAME } from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { TestSessionQuery } from './test-session-query.ts'
 import { mountLocalActivations, startTestActivation } from './local-activation.ts'
@@ -57,7 +57,7 @@ async function setup(script: Script, options: SetupOptions = {}) {
     ctx.provide('ptcRuntime', {
       language: 'typescript',
       isolation: 'test',
-      resolve: (request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest) => ({ ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: 120_000 }),
+      resolve: (request: import('@deepersonal/ptc-runtime').PtcRunRequest) => ({ ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: 120_000 }),
       run: options.codeRun ?? (() => Promise.resolve({ output: [] })),
     } as never)
   }
@@ -403,8 +403,8 @@ describe('in-process structured output', () => {
       const events = activation.localAgent.session.snapshotEvents()
       const capture = events.filter(event => event.type === 'tool/result').find(event => event.data.message.toolCallId === 'final-capture')
       expect(capture?.data.message.isError).not.toBe(true)
-      expect(ctx.agents.get(activation.childId)).toBeUndefined()
-      expect(ctx.agents.get(descendant!.childId)?.status).toBe('running')
+      expect(ctx.deepersonal-agents.get(activation.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(descendant!.childId)?.status).toBe('running')
     } finally {
       await descendant?.dispose()
       await activation.dispose()
@@ -492,7 +492,7 @@ describe('in-process structured output', () => {
     await expect(startTestActivation(ctx, 'spawn', structuredRequest(parent, {
       outputSchema: { type: 'object', oneOf: [] },
     }))).rejects.toThrow(/unsupported JSON schema/)
-    expect(ctx.agents.get(brandString<SessionId>('parent'))).toBeDefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('parent'))).toBeDefined()
   })
 
   it('a schema carrying non-JSON values fails as JsonSchemaError at the validation boundary', async () => {
@@ -809,7 +809,7 @@ describe('in-process structured output', () => {
       expect(ctx.tools.get(STRUCTURED_OUTPUT_TOOL, child)).toBeDefined()
       const result = await run.result
       expect(result.structured).toEqual({ answer: 4 })
-      expect(ctx.agents.get(run.id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(run.id)).toBeUndefined()
       await run.dispose()
       expect(ctx.tools.get(STRUCTURED_OUTPUT_TOOL, child)).toBeUndefined()
     })

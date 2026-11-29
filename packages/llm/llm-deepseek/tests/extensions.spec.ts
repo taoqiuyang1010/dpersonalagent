@@ -3,17 +3,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { DeepSeekLlmApiExtensionRequest } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context, LoggerLevel } from '@deepersonal/cordis'
+import LlmRuntime from '@deepersonal/llm'
+import DeepSeekLlmApiExtensionRegistry from '@deepersonal/deepseek-llm-api-extensions'
+import type { DeepSeekLlmApiExtensionRequest } from '@deepersonal/deepseek-llm-api-extensions'
+import type { SessionId } from '@deepersonal/session'
+import * as DeepSeek from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 import { adapter, assemble, options, sse, textEvents } from './helpers.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
-declare module '@deepseek-ai/dsh-deepseek-llm-api-extensions' {
+declare module '@deepersonal/deepseek-llm-api-extensions' {
   interface DeepSeekLlmApiExtensionMap {
     dsh_messages_test: { value: string }
   }
@@ -30,8 +30,8 @@ afterEach(async () => {
 async function boot() {
   const home = await mkdtemp(join(tmpdir(), 'dsh-messages-extensions-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  vi.stubEnv('DEEPERSONAL_HOME', home)
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   await ctx.plugin(LlmRuntime)

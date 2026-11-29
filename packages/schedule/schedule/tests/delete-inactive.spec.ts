@@ -1,13 +1,13 @@
 /** Host-wide removal of every ended task shares per-row deletion's durability rules. */
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import type { SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { MessageId } from '@deepersonal/llm/types'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createAfterScheduleRecord, createEveryScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
-import type { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import type { DomainFacility } from '@deepersonal/storage-domain'
 import { scheduleDomain, scheduleTaskSchema, type ScheduleTask } from '../src/storage.ts'
-import { StorageError } from '@deepseek-ai/dsh-storage'
+import { StorageError } from '@deepersonal/storage'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import { agentFor, gatedScheduleBackend, harness } from './harness.ts'
 
@@ -71,7 +71,7 @@ it('removes ended tasks across Sessions with their saved deliveries and keeps ac
   })])
   const { ctx, service, resolve } = test
   const agents = [agentFor(ctx, firstSession), agentFor(ctx, secondSession)]
-  for (const agent of agents) await ctx.agents.register(agent)
+  for (const agent of agents) await ctx.deepersonal-agents.register(agent)
   const changed = vi.fn()
   ctx.on('schedule/changed', changed)
 
@@ -86,7 +86,7 @@ it('removes ended tasks across Sessions with their saved deliveries and keeps ac
     .toEqual({ id: endedSecond.record.id, code: 'schedule_not_found' })
   expect(changed).toHaveBeenCalledTimes(1)
   expect(resolve).not.toHaveBeenCalled()
-  expect(ctx.agents.list()).toEqual(agents)
+  expect(ctx.deepersonal-agents.list()).toEqual(agents)
   await test.fiber.dispose()
   for (const agent of agents) expect(agent.inject).not.toHaveBeenCalled()
 })

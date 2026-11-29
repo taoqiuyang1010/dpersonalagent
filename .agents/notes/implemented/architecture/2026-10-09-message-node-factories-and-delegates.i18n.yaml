@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-09-message-node-factories-and-delegates.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-message-node-factories-and-delegates.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-09-message-node-factories-and-delegates.md
 /agent-note-domain-image-slots-and-a-shared-gallery-factory:
   en: bce6358fb4211261
   zh: bfebd3bbdb1affb1

@@ -1,28 +1,28 @@
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createUserMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
-import SessionStore, { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session, SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionPersistence, { SessionPersistenceRevision } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionHandle, SessionPersistenceListOptions, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionProjectionCache, { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
-import type { CheckpointRecord } from '@deepseek-ai/dsh-session-projection-cache'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@deepseek-ai/dsh-session-query'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@deepseek-ai/dsh-workspace'
-import type { WorkspaceRecord } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { createUserMessage, ToolCallId } from '@deepersonal/llm'
+import SessionStore, { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepersonal/session'
+import type { Session, SessionHeader } from '@deepersonal/session'
+import SessionPersistence, { SessionPersistenceRevision } from '@deepersonal/session-persistence'
+import type { SessionHandle, SessionPersistenceListOptions, SessionPersistenceSnapshot } from '@deepersonal/session-persistence'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SessionProjectionCache, { projectionCacheDomainSpec } from '@deepersonal/session-projection-cache'
+import type { CheckpointRecord } from '@deepersonal/session-projection-cache'
+import SessionQueryEngine from '@deepersonal/session-query'
+import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@deepersonal/session-query'
+import { titleProjectionDefinition } from '@deepersonal/session-title'
+import Storage from '@deepersonal/storage'
+import * as StorageDomain from '@deepersonal/storage-domain'
+import * as StorageJson from '@deepersonal/storage-json'
+import SystemPrompt from '@deepersonal/system-prompt'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import ToolRuntime from '@deepersonal/tools'
+import type { ToolExecutionResult } from '@deepersonal/tools'
+import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@deepersonal/workspace'
+import type { WorkspaceRecord } from '@deepersonal/workspace'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as ToolSessionList from '../src/index.ts'
 
@@ -204,7 +204,7 @@ describe('read-only Session list tools', () => {
     expect(value(await mounted.call('list_session'))).toEqual([
       item('live', 20, human.time, 'Live title'), item('cold', 10, 100, 'Cold title'), item('missing', 30),
     ])
-    expect(mounted.ctx.agents.list()).toEqual([])
+    expect(mounted.ctx.deepersonal-agents.list()).toEqual([])
     expect(mounted.ctx.sessions.list()).toEqual([session])
     expect(mounted.read).not.toHaveBeenCalled()
     expect(mounted.titles).not.toHaveBeenCalled()
@@ -315,7 +315,7 @@ describe('read-only Session list tools', () => {
     expect(result.error?.info).toMatchObject({ name: 'AbortError', code: 'ABORTED' })
     expect(list).toHaveBeenCalledOnce()
     expect(mounted.open).not.toHaveBeenCalled()
-    expect(mounted.ctx.agents.list()).toEqual([])
+    expect(mounted.ctx.deepersonal-agents.list()).toEqual([])
   })
 
   it('registers concurrency-safe generic presentation and releases both tools on disposal', async () => {

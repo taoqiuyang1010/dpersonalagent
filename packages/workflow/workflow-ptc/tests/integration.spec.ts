@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import { STRUCTURED_OUTPUT_TOOL } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@deepersonal/cordis'
+import type { SessionId } from '@deepersonal/session'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SubagentRuntime from '@deepersonal/subagent'
+import * as spawn from '@deepersonal/subagent-spawn-in-process'
+import { STRUCTURED_OUTPUT_TOOL } from '@deepersonal/subagent'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import PtcWorkflowEngine from '../src/index.ts'
 import { mountPtcRuntime } from './setup.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 type Script = ConstructorParameters<typeof MockAdapter>[0]
 
@@ -56,7 +56,7 @@ return { prose, verdict: judged.verdict, confidence: judged.confidence }`,
     const result = await run.result
     expect(result.stopReason, result.error?.split('\n')[0]).toBe('completed')
     expect(result.value).toEqual({ prose: 'the file list is a.ts', verdict: 'real', confidence: 0.9 })
-    expect(result.agentsStarted).toBe(2)
+    expect(result.deepersonal-agentsStarted).toBe(2)
     await run.dispose()
     expect(parentFollowup).not.toHaveBeenCalled()
     expect(parentSteer).not.toHaveBeenCalled()
@@ -67,7 +67,7 @@ return { prose, verdict: judged.verdict, confidence: judged.confidence }`,
     // Both children were disposed to quiescence — no live child agents remain.
     expect(childIds.length).toBe(2)
     for (const childId of childIds) {
-      expect(ctx.agents.get(brandString<SessionId>(childId))).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(brandString<SessionId>(childId))).toBeUndefined()
     }
   })
 
@@ -108,7 +108,7 @@ return { got: judged === null ? 'null' : 'value' }`,
       await expect(run.result).resolves.toMatchObject({ value: 'child complete', stopReason: 'completed', agentsStarted: 1 })
       expect(logs).toEqual(Array.from({ length: 200 }, (_, index) => String(index)))
       expect(starts).toHaveLength(1)
-      expect(ctx.agents.get(brandString<SessionId>(starts[0]!))).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(brandString<SessionId>(starts[0]!))).toBeUndefined()
     } finally {
       await run.dispose()
     }

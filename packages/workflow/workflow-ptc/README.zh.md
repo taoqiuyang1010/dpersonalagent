@@ -3,7 +3,7 @@ description: "通过共享的沙箱化 PTC Node 进程运行时执行工作流�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-workflow-ptc
+# @deepersonal/workflow-ptc
 
 [English](README.md) | 中文
 
@@ -32,8 +32,8 @@ kind: "package-reference"
 上述依赖可用后，挂载引擎及其面向模型的消费方：
 
 ```yaml
-- name: '@deepseek-ai/dsh-workflow-ptc'
-- name: '@deepseek-ai/dsh-tool-workflow'
+- name: '@deepersonal/workflow-ptc'
+- name: '@deepersonal/tool-workflow'
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -110,7 +110,7 @@ Host 分别跟踪待完成的启动与已接受的 Activation。取消会中止�
 - [Node PTC 运行时](../../ptc-runtime/ptc-runtime-node/README.zh.md)——文件策略、进程限制与部署选择。
 - [workflow 工具](../tool-workflow/README.zh.md)——面向模型的脚本编排。
 - [Ralph 工具](../../experimental/tool-ralph/README.zh.md)——需显式启用的固定全新 agent 迭代。
-- [工作流沙箱复用](../../../.agents/notes/implemented/architecture/2026-09-13-workflow-ptc-sandbox-reuse.zh.md)——执行归属与取舍。
+- [工作流沙箱复用](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-13-workflow-ptc-sandbox-reuse.zh.md)——执行归属与取舍。
 
 -----
 

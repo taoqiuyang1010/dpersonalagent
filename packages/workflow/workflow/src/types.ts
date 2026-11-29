@@ -3,11 +3,11 @@
  * consumes and produces, plus the fields in the `workflow/*` event payloads.
  * Types only (plus the id-brand factory), per the package convention.
  *
- * @module @deepseek-ai/dsh-workflow/types
+ * @module @deepersonal/workflow/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Branded } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session/types'
 import type { WorkflowErrorCode } from './index.ts'
 
 /** Identifies one workflow run. */
@@ -134,6 +134,6 @@ export interface WorkflowResultInfo {
   error?: string
   /** The fatal code that ended an `error` run (see {@link WorkflowResult.errorCode}). */
   errorCode?: WorkflowErrorCode
-  /** How many `agent()` calls the run accepted (see {@link WorkflowResult.agentsStarted}). */
+  /** How many `agent()` calls the run accepted (see {@link WorkflowResult.deepersonal-agentsStarted}). */
   agentsStarted: number
 }

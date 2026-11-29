@@ -29,7 +29,7 @@ function parseSkillFrontmatter(source: string): Record<string, unknown> {
 
 /** Find repository skill directories that carry Codex product metadata. */
 function skillDirectories(root: string): string[] {
-  const skillsRoot = resolve(root, '.agents/skills')
+  const skillsRoot = resolve(root, '.deepersonal-agents/skills')
   if (!existsSync(skillsRoot)) return []
   return readdirSync(skillsRoot, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && existsSync(resolve(skillsRoot, entry.name, 'agents/openai.yaml')))
@@ -39,14 +39,14 @@ function skillDirectories(root: string): string[] {
 
 /**
  * Report cross-product invocation-policy mismatches for repository skills.
- * @param root - Repository root containing `.agents/skills`.
+ * @param root - Repository root containing `.deepersonal-agents/skills`.
  * @returns diagnostics for malformed metadata or policies that expose a skill differently.
  */
 export function collectSkillInvocationMetadataViolations(root: string): string[] {
   const violations: string[] = []
 
   for (const skill of skillDirectories(root)) {
-    const relativeRoot = `.agents/skills/${skill}`
+    const relativeRoot = `.deepersonal-agents/skills/${skill}`
     const skillFile = resolve(root, relativeRoot, 'SKILL.md')
     const openaiFile = resolve(root, relativeRoot, 'agents/openai.yaml')
     if (!existsSync(skillFile)) {

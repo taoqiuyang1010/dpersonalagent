@@ -27,12 +27,12 @@ process.
 
 `login.ps1` sets:
 
-- `DSH_ENTERPRISE_SERVER_URL=http://localhost:8080`
-- `DSH_ENTERPRISE_LOGIN` and `DSH_ENTERPRISE_PASSWORD`
-- `DSH_ENTERPRISE_BASE_URL=http://localhost:8080/v1`
-- `DSH_ENTERPRISE_TOKEN=<15-minute access token>` (fallback; `enterprise-auth` replaces it)
-- `DSH_ENTERPRISE_MODEL_ID=<default catalog model id>`
-- `DSH_ENTERPRISE_MODELS=<JSON array of every visible model>`
+- `DEEPERSONAL_ENTERPRISE_SERVER_URL=http://localhost:8080`
+- `DEEPERSONAL_ENTERPRISE_LOGIN` and `DEEPERSONAL_ENTERPRISE_PASSWORD`
+- `DEEPERSONAL_ENTERPRISE_BASE_URL=http://localhost:8080/v1`
+- `DEEPERSONAL_ENTERPRISE_TOKEN=<15-minute access token>` (fallback; `enterprise-auth` replaces it)
+- `DEEPERSONAL_ENTERPRISE_MODEL_ID=<default catalog model id>`
+- `DEEPERSONAL_ENTERPRISE_MODELS=<JSON array of every visible model>`
 
 The bundle mounts `enterprise-auth`, which logs in with the exported credentials,
 writes the access token through the credential seam, and refreshes it before

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-ptc-runtime",
+  "name": "@deepersonal/ptc-runtime",
   "description": "Abstract PTC execution seam (ctx.ptcRuntime) for the DeepSeek Harness",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -30,15 +30,15 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/attachment": "workspace:*",
+    "@deepersonal/error": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/attachment": "workspace:*",
+    "@deepersonal/error": "workspace:*"
   }
 }

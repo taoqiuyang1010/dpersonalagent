@@ -237,7 +237,7 @@ export function compileBlocks(blocks: Block[], useBuiltTypes: boolean, repositor
 
 /** Check the repository's eligible Markdown fences and report their compilation status. */
 function main(): void {
-  const markdownGlobs = ['README.md', '.agents/notes/**/*.md', 'docs/**/*.md', 'packages/*/*.md', 'packages/*/*/*.md']
+  const markdownGlobs = ['README.md', '.deepersonal-agents/notes/**/*.md', 'docs/**/*.md', 'packages/*/*.md', 'packages/*/*/*.md']
 
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
   const files: string[] = []
@@ -266,7 +266,7 @@ function main(): void {
     process.exit(0)
   }
 
-  const useBuiltTypes = process.env.DSH_DOC_TYPECHECK_USE_BUILD_OUTPUT === '1'
+  const useBuiltTypes = process.env.DEEPERSONAL_DOC_TYPECHECK_USE_BUILD_OUTPUT === '1'
   const compilationError = compileBlocks(all, useBuiltTypes)
   if (compilationError !== undefined) {
     console.error('doc-typecheck: documentation code blocks failed to compile.\n')

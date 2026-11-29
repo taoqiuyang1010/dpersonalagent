@@ -4,19 +4,19 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import * as CommandCompact from '@deepseek-ai/dsh-command-compact'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import CommandRuntime from '@deepersonal/commands'
+import * as CommandCompact from '@deepersonal/command-compact'
+import BasicCompactionEngine from '@deepersonal/compaction-basic'
+import { LlmAdapter } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import TokenMeter from '@deepersonal/token-meter'
+import { defineTool } from '@deepersonal/tools'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const HISTORY = 'Preserve the migration requirement: keep the existing public file format and validate the result. '.repeat(80)
 const SUMMARY = 'Keep the existing public file format and validate the migration.'
@@ -83,7 +83,7 @@ async function compactAndContinue(path: 'sdk' | 'native', cwd: string) {
     const sessionId = brandString<SessionId>('main')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: HISTORY }] })
     await server.wait({ sessionId })
-    const agent = ctx.agents.get(sessionId)
+    const agent = ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('SDK prompt did not create its Agent')
 
     const routed = path === 'sdk'

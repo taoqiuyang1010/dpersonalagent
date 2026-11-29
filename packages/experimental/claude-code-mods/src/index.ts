@@ -7,28 +7,28 @@
  * `turn.complete` on `turn/end`, `session.end` on `agent/disposed`, and
  * `command.run` from the commands a mod registers. The `$` a hook receives is
  * served by {@link createHostOps} over the composed harness services.
- * @module @deepseek-ai/dsh-experimental-claude-code-mods
+ * @module @deepersonal/experimental-claude-code-mods
  */
 
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import z from '@deepseek-ai/schemastery'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { AssistantMessage, ContentBlock, TokenUsage } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import { validateJsonSchemaValue } from '@deepseek-ai/dsh-tools'
-import type { PostToolDecision, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import { FiberState, type Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/working-directory'
+import z from '@deepersonal/schemastery'
+import type { Agent, PreStepDecision } from '@deepersonal/agent'
+import { Remote, TypertRemoteService } from '@deepersonal/typert-protocol'
+import { extractTextContent } from '@deepersonal/llm/message'
+import type { AssistantMessage, ContentBlock, TokenUsage } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session/types'
+import type { UserMessage } from '@deepersonal/session'
+import { scopeOf } from '@deepersonal/scope'
+import { validateJsonSchemaValue } from '@deepersonal/tools'
+import type { PostToolDecision, ToolExecutionResult, ToolExecutionToken } from '@deepersonal/tools'
 import type { LoadedMod } from './chain.ts'
 import { RewriteRefusedError } from './chain.ts'
 import { ModsEngine } from './engine.ts'
 import { createHostOps, toolCallResultOf } from './host-ops.ts'
 import type { AgentBinding } from './host-ops.ts'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { JsonValue } from '@deepersonal/util-values'
 import { SurfaceTable } from './surfaces.ts'
 import { createToolNameAliases } from './tool-names.ts'
 import { messageOf, record, stringify } from './values.ts'
@@ -38,7 +38,7 @@ import type {
   SurfaceSnapshot, TurnStartResult, TurnUsage, UiRenderInput, UiRenderResult,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     claudeCodeMods: ClaudeCodeMods
   }
@@ -73,7 +73,7 @@ export const SERVED_EVENTS: ReadonlySet<string> = new Set([
 ])
 
 /** Where the deferred argument-rewrite mechanism is specified. */
-const REWRITE_NOTE = '.agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.md'
+const REWRITE_NOTE = '.deepersonal-agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.md'
 
 function assertPositive(field: string, value: number): void {
   if (!Number.isFinite(value) || value <= 0) throw new Error(`claude-code-mods: ${field} must be a positive number of milliseconds`)

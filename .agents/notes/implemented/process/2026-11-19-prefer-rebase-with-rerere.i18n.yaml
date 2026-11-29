@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-19-prefer-rebase-with-rerere.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-19-prefer-rebase-with-rerere.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-11-19-prefer-rebase-with-rerere.md
 /agent-note-prefer-rebase-with-rerere-for-pr-refreshes:
   en: bee37c92f02c4b62
   zh: da3f086fc09072b3

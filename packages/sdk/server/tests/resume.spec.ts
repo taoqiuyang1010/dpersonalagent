@@ -2,18 +2,18 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import { ApprovalService } from '@deepseek-ai/dsh-user-approval'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type { JsonRpcTransportPeer, SessionEventNotification } from '@deepseek-ai/dsh-sdk-protocol'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@deepersonal/llm'
+import PermissionPresetService from '@deepersonal/permission-presets'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import ShellExecutor from '@deepersonal/shell'
+import { ApprovalService } from '@deepersonal/user-approval'
+import { type SessionId, SessionSeq } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import type { JsonRpcTransportPeer, SessionEventNotification } from '@deepersonal/sdk-protocol'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/index.ts'
 
@@ -78,7 +78,7 @@ describe('SDK persisted session resume', () => {
     const first = await withPermissions(root)
     await first.server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'remember' }] })
     await first.server.wait({ sessionId })
-    first.ctx.permissionPresets.set(first.ctx.agents.get(sessionId)!.session, 'workspace-write')
+    first.ctx.permissionPresets.set(first.ctx.deepersonal-agents.get(sessionId)!.session, 'workspace-write')
     await first.server.shutdown()
     await first.ctx.fiber.dispose()
 
@@ -97,7 +97,7 @@ describe('SDK persisted session resume', () => {
     await second.server.handleRequest('session/resume', { sessionId, permissionMode })
     await second.server.wait({ sessionId })
     const expected = permissionMode ?? 'workspace-write'
-    const session = second.ctx.agents.get(sessionId)!.session
+    const session = second.ctx.deepersonal-agents.get(sessionId)!.session
     expect(modes).toEqual([expected])
     expect(second.ctx.permissionPresets.current(session)).toBe(expected)
     expect(second.ctx.approval.overrideOf(session)).toBe(permissionMode === undefined ? 'ask' : 'never')
@@ -107,7 +107,7 @@ describe('SDK persisted session resume', () => {
 
     const third = await withPermissions(root)
     await third.server.resume({ sessionId })
-    expect(third.ctx.permissionPresets.current(third.ctx.agents.get(sessionId)!.session)).toBe(expected)
+    expect(third.ctx.permissionPresets.current(third.ctx.deepersonal-agents.get(sessionId)!.session)).toBe(expected)
     expect(third.ctx.sandboxPolicy.defaultMode).toBe('danger-full-access')
     expect(third.adapter.requests).toHaveLength(0)
   })
@@ -124,7 +124,7 @@ describe('SDK persisted session resume', () => {
     await ctx.plugin(PermissionPresetService)
     await expect(server.resume({ sessionId: 'saved', permissionMode: 'unknown' })).rejects.toThrow('unknown preset')
     expect(open).not.toHaveBeenCalled()
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     await expect(server.resume({ sessionId: 'saved' })).rejects.toThrow()
     expect(open).toHaveBeenCalledTimes(1)
   })
@@ -148,19 +148,19 @@ describe('SDK persisted session resume', () => {
   it('rejects independent subagent restoration before opening or repairing its log', async () => {
     const root = await storageRoot()
     const { ctx, server } = await initialized(root)
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('saved-child'),
       meta: { origin: 'subagent', parentSession: brandString<SessionId>('creator'), cwd: root },
     })
     child.agent.session.append('turn/start', { turn: 1 })
     await ctx.sessions.flush(child.agent.session)
     await child.dispose()
-    const resume = vi.spyOn(ctx.agents, 'resume')
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
     for (let attempt = 0; attempt < 2; attempt++) {
       await expect(server.resume({ sessionId: 'saved-child' })).rejects.toThrow('resume its root session instead')
     }
     expect(resume).not.toHaveBeenCalled()
-    expect(ctx.agents.get(brandString<SessionId>('saved-child'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('saved-child'))).toBeUndefined()
     await expect(server.shutdown()).resolves.toEqual({})
   })
 
@@ -173,7 +173,7 @@ describe('SDK persisted session resume', () => {
     const first = await initialized(root)
     await first.server.prompt({ sessionId: 'saved-effort', contentBlocks: [{ type: 'text', text: 'remember' }] })
     await first.server.wait({ sessionId: 'saved-effort' })
-    first.ctx.agents.get(brandString<SessionId>('saved-effort'))!.model.select({
+    first.ctx.deepersonal-agents.get(brandString<SessionId>('saved-effort'))!.model.select({
       provider: 'mock', model: 'mock', reasoningEffort: brandString<ReasoningEffortId>('high'),
     })
     await first.server.shutdown()
@@ -187,7 +187,7 @@ describe('SDK persisted session resume', () => {
       ...effort === undefined ? {} : { reasoningEffort: brandString<ReasoningEffortId>(effort) },
     })
     await second.server.resume({ sessionId: 'saved-effort' })
-    expect(second.ctx.agents.get(brandString<SessionId>('saved-effort'))!.model.current()).toEqual({
+    expect(second.ctx.deepersonal-agents.get(brandString<SessionId>('saved-effort'))!.model.current()).toEqual({
       provider: 'mock', model,
       ...expected === undefined ? {} : { reasoningEffort: expected },
     })
@@ -204,7 +204,7 @@ describe('SDK persisted session resume', () => {
     const { ctx, server, adapter } = await runtime(root)
     const fallback = vi.fn(async () => { throw new Error('must not activate through the Web controller') })
     const restoring = ctx.waterfall('schedule/resolve-agent', brandString<SessionId>('saved'), fallback)
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     const actualOpen = ctx.sessionPersistence.open.bind(ctx.sessionPersistence)
     const opened = Promise.withResolvers<undefined>()
     const gate = Promise.withResolvers<undefined>()
@@ -232,7 +232,7 @@ describe('SDK persisted session resume', () => {
       expect(adapter.requests[0]).toMatchObject({ model: 'reminder-model', maxTokens: 1234 })
       await expect(server.resume({ sessionId: 'saved' })).rejects.toThrow('already open')
       await server.shutdown()
-      expect(ctx.agents.list()).toHaveLength(0)
+      expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     } finally {
       gate.resolve(undefined)
     }
@@ -245,7 +245,7 @@ describe('SDK persisted session resume', () => {
     await expect(restore()).rejects.toThrow()
     await server.prompt({ sessionId: 'saved', contentBlocks: [{ type: 'text', text: 'create after failed reminder' }] })
     await server.wait({ sessionId: 'saved' })
-    const agent = ctx.agents.get(brandString<SessionId>('saved'))
+    const agent = ctx.deepersonal-agents.get(brandString<SessionId>('saved'))
     await expect(restore()).resolves.toBe(agent)
     await expect(server.resume({ sessionId: 'saved' })).rejects.toThrow('already open')
     expect(fallback).not.toHaveBeenCalled()
@@ -259,7 +259,7 @@ describe('SDK persisted session resume', () => {
     const rejected = expect(restoring).rejects.toThrow('shutting down')
     await server.shutdown()
     await rejected
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 
   it('restores a non-main identity, preserves history and origin, and appends a new turn', async () => {
@@ -267,7 +267,7 @@ describe('SDK persisted session resume', () => {
     const first = await initialized(root)
     await first.server.prompt({ sessionId: 'saved-session', contentBlocks: [{ type: 'text', text: 'remember kiwi' }] })
     await first.server.wait({ sessionId: 'saved-session' })
-    const original = first.ctx.agents.get(brandString<SessionId>('saved-session'))!.session.snapshotEvents()
+    const original = first.ctx.deepersonal-agents.get(brandString<SessionId>('saved-session'))!.session.snapshotEvents()
     await first.server.shutdown()
     await first.ctx.fiber.dispose()
 
@@ -275,7 +275,7 @@ describe('SDK persisted session resume', () => {
     await second.server.initialize({ cwd: tmpdir(), provider: 'mock', model: 'resumed-model', maxTokens: 123 })
     await expect(second.server.handleRequest('session/resume', { sessionId: 'saved-session' }))
       .resolves.toEqual({})
-    const restored = second.ctx.agents.get(brandString<SessionId>('saved-session'))!.session
+    const restored = second.ctx.deepersonal-agents.get(brandString<SessionId>('saved-session'))!.session
     expect(restored.header.cwd).toBe(root)
     expect(restored.snapshotEvents().slice(0, original.length)).toEqual(original)
     expect(restored.snapshotEvents().slice(original.length)).toMatchObject([
@@ -321,7 +321,7 @@ describe('SDK persisted session resume', () => {
     await first.ctx.fiber.dispose()
     const second = await initialized(root)
     await second.server.resume({ sessionId: 'interrupted' })
-    const restored = second.ctx.agents.get(brandString<SessionId>('interrupted'))!.session
+    const restored = second.ctx.deepersonal-agents.get(brandString<SessionId>('interrupted'))!.session
     expect(restored.snapshotEvents().filter(event => event.type === 'turn/end').at(-1)).toMatchObject({
       type: 'turn/end', data: { turn: 2, reason: { kind: 'interrupted' } },
     })
@@ -336,7 +336,7 @@ describe('SDK persisted session resume', () => {
     const { ctx, server } = await initialized(await storageRoot())
     await expect(server.resume({ sessionId: 'missing' })).rejects.toThrow()
     await expect(server.resume({ sessionId: 'missing' })).rejects.toThrow()
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     expect(ctx.sessions.get(brandString<SessionId>('missing'))).toBeUndefined()
   })
 
@@ -366,9 +366,9 @@ describe('SDK persisted session resume', () => {
       await prompting
       await server.wait({ sessionId: 'saved' })
       expect(open).toHaveBeenCalledTimes(1)
-      expect(ctx.agents.list()).toHaveLength(1)
+      expect(ctx.deepersonal-agents.list()).toHaveLength(1)
       await server.shutdown()
-      expect(ctx.agents.list()).toHaveLength(0)
+      expect(ctx.deepersonal-agents.list()).toHaveLength(0)
       await expect(server.resume({ sessionId: 'saved' })).rejects.toThrow('shutting down')
     } finally {
       gate.resolve(undefined)
@@ -398,7 +398,7 @@ describe('SDK persisted session resume', () => {
       await expect(server.resume({ sessionId: 'another' })).rejects.toThrow('shutting down')
       gate.resolve(undefined)
       await Promise.all([restoring, shutdown])
-      expect(ctx.agents.list()).toHaveLength(0)
+      expect(ctx.deepersonal-agents.list()).toHaveLength(0)
     } finally {
       gate.resolve(undefined)
     }
@@ -409,7 +409,7 @@ describe('SDK persisted session resume', () => {
     const { ctx, server } = await runtime(root, false)
     await server.initialize({ cwd: root, provider: 'mock', model: 'mock' })
     await expect(server.resume({ sessionId: 'saved' })).rejects.toThrow('session persistence is not configured')
-    expect(ctx.agents.list()).toHaveLength(0)
+    expect(ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 
   it('validates the wire identity and requires initialization', async () => {

@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import type {
   ConversationNodeDefinition, RequestPromptInspector, SystemPromptState, SystemPromptInspector,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@deepersonal/client-ui-conversation/client'
 import { trajectoryNode } from './trajectory-definition-common.ts'
 import type { TrajectoryRequestHeaderState } from './trajectory-contract.ts'
 
@@ -15,7 +15,7 @@ export interface TrajectorySystemMessageState extends SystemPromptState {
 }
 
 /* jscpd:ignore-start -- Target-owned Definitions intentionally keep their event
- * state machines independent; see ../../../../../.agents/notes/implemented/
+ * state machines independent; see ../../../../../.deepersonal-agents/notes/implemented/
  * architecture/2026-08-09-client-conversation-node-assembly.md. */
 /**
  * Definition retaining each `system/message` surface node for the Trajectory

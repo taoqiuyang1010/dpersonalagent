@@ -3,19 +3,19 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent, AgentFactory } from '@deepseek-ai/dsh-agent'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import LocalFileSystem from '@deepersonal/fs-local'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { Agent, AgentFactory } from '@deepersonal/agent'
+import { agentPresetProjectionDefinition } from '@deepersonal/agent-preset-registry'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepersonal/session'
+import type { Session, SessionEvent, SessionHeader } from '@deepersonal/session'
+import { RemoteError } from '@deepersonal/typert-protocol'
+import type { WorkspaceId } from '@deepersonal/workspace'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSessionTestRemote, testSessionPersistence } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Booted contexts and their temp roots, torn down after each test. */
 const contexts: Context[] = []
@@ -136,7 +136,7 @@ async function harness(options: HarnessOptions = {}) {
       ctx.sessions.announce(session)
       const commit = await setup?.(ctx, agent)
       commit?.commit()
-      const unregister = await ctx.agents.register(agent)
+      const unregister = await ctx.deepersonal-agents.register(agent)
       return { agent, dispose: async () => { await unregister(); await detach() } }
     } catch (error) {
       await detach()
@@ -169,7 +169,7 @@ async function harness(options: HarnessOptions = {}) {
       return publish(session, resume.setup)
     },
   }
-  ctx.agents.setFactory(factory)
+  ctx.deepersonal-agents.setFactory(factory)
   const remote = await createSessionTestRemote(ctx, {
     defaultModelSelection: () => ({ provider: 'test', model: 'test-model' }),
     cwd,
@@ -216,13 +216,13 @@ describe('session.create Agent preset identity', () => {
     symlinkSync(real, link)
     await remote.create({ sessionId: brandString<SessionId>('canonical'), cwd: link })
     // The filesystem canonicalizes with native semantics, which also expands Windows short names.
-    expect(ctx.agents.get(brandString<SessionId>('canonical'))?.session.header.cwd).toBe(realpathSync.native(real))
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('canonical'))?.session.header.cwd).toBe(realpathSync.native(real))
     // The same request names that Session again; another directory does not, whether or not it exists.
     expect(await remote.create({ sessionId: brandString<SessionId>('canonical'), cwd: link }))
       .toMatchObject({ ok: true, value: { sessionId: 'canonical' } })
     expect(await remote.create({ sessionId: brandString<SessionId>('canonical'), cwd: join(cwd, 'missing') }))
       .toMatchObject({ ok: false, error: { code: 'session/conflict', details: { existingCwd: realpathSync.native(real) } } })
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual(['canonical'])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual(['canonical'])
   })
 
   it('records the requested preset on the Session header', async () => {
@@ -397,7 +397,7 @@ describe('session.create reuse of a live blank Session', () => {
       { ok: true, value: { sessionId: 'fresh' } },
       { ok: true, value: { sessionId: 'fresh' } },
     ])
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual(['fresh'])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual(['fresh'])
   })
 
   it('refuses a Session in another directory', async () => {
@@ -412,7 +412,7 @@ describe('session.create reuse of a live blank Session', () => {
       ok: false,
       error: { code: 'session/conflict', details: { sessionId: 'other', existingCwd: elsewhere } },
     })
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual(['other'])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual(['other'])
   })
 
   it('refuses a Session in another directory before resolving the requested preset', async () => {
@@ -553,7 +553,7 @@ describe('session.create reuse of a stored blank Session', () => {
       error: { code: 'agent-preset/not-found', details: { agentPreset: 'liangshen', available: ['standard'] } },
     })
     expect(resumed).toEqual([])
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
   })
 
   it('creates a new Session instead of resuming one that has started', async () => {
@@ -614,7 +614,7 @@ describe('session.create reuse of a stored blank Session', () => {
     const response = await remote.create({ sessionId: brandString<SessionId>('unreadable') })
 
     expect(response).toMatchObject({ ok: false, error: { code: 'gateway/internal' } })
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
   })
 
   it('reports a storage failure instead of creating another Session', async () => {
@@ -630,7 +630,7 @@ describe('session.create reuse of a stored blank Session', () => {
     const response = await remote.create({ sessionId: draft, cwd })
 
     expect(response).toMatchObject({ ok: false, error: { code: 'gateway/internal' } })
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
   })
 
   it('creates a new Session when the blank Session started after it was observed', async () => {

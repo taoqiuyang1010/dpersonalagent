@@ -1,12 +1,12 @@
 import { executeTool } from './execute-tool.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { textOutput } from './fixture.ts'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { bindScopeParent, createScope } from '@deepseek-ai/dsh-scope'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import { defineTool } from '@deepersonal/tools'
+import { bindScopeParent, createScope } from '@deepersonal/scope'
+import { SessionId } from '@deepersonal/session'
+import { ToolCallId } from '@deepersonal/llm'
 import { z } from 'zod'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
+import { updateVolatile } from '@deepersonal/cosmokit'
 import { Config } from '../src/config.ts'
 import { newId, reportId, reportSchema, taskId, taskReceiptSchema, treeId } from '../src/records.ts'
 import type { PluginConfig } from '../src/config.ts'
@@ -594,7 +594,7 @@ describe('agent tools in the production loop', () => {
       expect(f.ctx.tools.get('todo_write', parent)).toBeDefined()
       expect(f.ctx.tools.get('todo_write', f.agent)).toBeUndefined()
       expect(f.ctx.tools.schemas(f.agent).map(tool => tool.name)).not.toContain('todo_write')
-      const next = await f.ctx.agents.create({
+      const next = await f.ctx.deepersonal-agents.create({
         sessionId: SessionId('timeline-new-preset-agent'),
         agentOptions: { provider: 'fixture', model: 'timeline' },
         setup: (_scope, agent) => {

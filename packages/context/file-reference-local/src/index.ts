@@ -1,18 +1,18 @@
 /**
  * Local-filesystem implementation of `ctx.fileReferences`.
  *
- * @module @deepseek-ai/dsh-file-reference-local
+ * @module @deepersonal/file-reference-local
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepersonal/working-directory'
+import { Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import type { Agent } from '@deepersonal/agent'
 import FileReferenceService, {
   FILE_REFERENCE_PROMPT,
   type FileReferenceCandidate,
-} from '@deepseek-ai/dsh-file-reference'
-import type {} from '@deepseek-ai/dsh-tools'
+} from '@deepersonal/file-reference'
+import type {} from '@deepersonal/tools'
 import {
   DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES,
   DEFAULT_FILE_SEARCH_MAX_ENTRIES,
@@ -82,7 +82,7 @@ export class LocalFileReferenceService extends FileReferenceService {
         this.promptDisposals.delete(task)
       })
     }
-    for (const agent of ctx.agents.list()) installPrompt(agent)
+    for (const agent of ctx.deepersonal-agents.list()) installPrompt(agent)
     ctx.on('agent/created', async ({ agent }) => { await installPrompt(agent) })
     ctx.on('agent/disposed', ({ agent }) => {
       this.searches.get(agent)?.search.dispose()
@@ -91,7 +91,7 @@ export class LocalFileReferenceService extends FileReferenceService {
     })
     ctx.on('session/event', (session, event) => {
       if (event.type !== 'tool/result') return
-      const agent = ctx.agents.get(session.id)
+      const agent = ctx.deepersonal-agents.get(session.id)
       if (agent !== undefined) this.searches.get(agent)?.search.invalidate()
     })
     ctx.effect(() => async () => {

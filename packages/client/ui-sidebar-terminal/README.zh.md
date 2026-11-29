@@ -3,7 +3,7 @@ description: "在 Web 右侧栏打开、恢复和控制交互式 shell 标签页
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-sidebar-terminal
+# @deepersonal/client-ui-sidebar-terminal
 
 [English](README.md) | 中文
 
@@ -60,7 +60,7 @@ Agent 打开的终端会自动出现。Session 的标题栏显示期间，provid
 
 - [Subprocess](../../subprocess/subprocess/README.zh.md)
 - [Right Sidebar](../../client/ui-sidebar-right/README.zh.md)
-- [Web terminal decision](../../../.agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.zh.md)
+- [Web terminal decision](../../../.deepersonal-agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.zh.md)
 
 <a id="model-experience"></a>
 ## 模型体验

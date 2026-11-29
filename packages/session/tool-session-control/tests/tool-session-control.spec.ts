@@ -1,14 +1,14 @@
 /** Session messages activate targets through the Web Session controller and attribute the real sender. */
 
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import type {} from '@deepersonal/api-session-controller'
+import { LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as ToolSessionControl from '../src/index.ts'
 
@@ -40,7 +40,7 @@ async function setup() {
   const target = await loop.create(brandString<SessionId>('recipient'), options, { cwd: '/elsewhere/recipient' })
   const archivedSessionIds: SessionId[] = []
   const resolveAgent = vi.fn(async (id: SessionId): Promise<ApiSessionAgentResult> => {
-    const agent = ctx.agents.get(id)
+    const agent = ctx.deepersonal-agents.get(id)
     return agent === undefined
       ? { error: new RemoteError('session/not-found', `session "${id}" not found`, { sessionId: id }) }
       : { agent }

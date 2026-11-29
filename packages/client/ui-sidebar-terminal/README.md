@@ -3,7 +3,7 @@ description: "Open, recover and control interactive shell tabs in the Web right 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-sidebar-terminal
+# @deepersonal/client-ui-sidebar-terminal
 
 English | [中文](README.zh.md)
 
@@ -60,7 +60,7 @@ At plugin startup, terminal-kind entries in the sidebar's complete open-tab inve
 
 - [Subprocess](../../subprocess/subprocess/README.md)
 - [Right Sidebar](../../client/ui-sidebar-right/README.md)
-- [Web terminal decision](../../../.agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.md)
+- [Web terminal decision](../../../.deepersonal-agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.md)
 
 <a id="model-experience"></a>
 ## Model Experience

@@ -1,13 +1,13 @@
-import { unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, freezeMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import { Context } from '@deepersonal/cordis'
+import { agentEvents, type Agent } from '@deepersonal/agent'
+import { createUserMessage, freezeMessage } from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId } from '@deepersonal/session'
+import type { UserMessage } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { inboxProjectionDefinition, ReactLoopInbox } from '../src/inbox.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 function unsupportedInbox(): Agent['inbox'] {
   const rejectMutation = (): never => {

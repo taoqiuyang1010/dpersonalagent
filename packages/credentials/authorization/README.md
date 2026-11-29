@@ -3,7 +3,7 @@ description: "The authorization flow registry for users and maintainers who obta
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-authorization
+# @deepersonal/authorization
 
 English | [中文](README.zh.md)
 
@@ -36,9 +36,9 @@ Use it whenever a credential can only be obtained by talking to a human — an O
 Your plugin declares one flow per credential it holds, keyed by the `<scope>/<id>` credential record the flow writes — the scope names your plugin, the id names one credential it owns:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
+import type { Context } from '@deepersonal/cordis'
+import type { AuthorizationSession } from '@deepersonal/authorization'
+import { credentialKey } from '@deepersonal/credentials'
 
 declare const ctx: Context
 declare const exchangeCode: (code: string, signal: AbortSignal) => Promise<{ token: string }>
@@ -125,7 +125,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [Credentials package map](../README.md) — the credential-reference, local-store, and authorization packages.
 - [Credential-reference seam](../credentials/README.md) — the record store every flow commits through.
 - [Capability seams](../../../docs/capability-seams.md) — the Service Definition / Service Provider / Consumer split this seam follows.
-- [Credential records and authorization flows](../../../.agents/notes/implemented/architecture/2026-08-13-credential-records-and-authorization-flows.md) — the rationale and decisions behind the record half and this seam.
+- [Credential records and authorization flows](../../../.deepersonal-agents/notes/implemented/architecture/2026-08-13-credential-records-and-authorization-flows.md) — the rationale and decisions behind the record half and this seam.
 
 -----
 

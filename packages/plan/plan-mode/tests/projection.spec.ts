@@ -1,19 +1,19 @@
 /** Plan projection behavior. */
 
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import SessionStore from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import UserQuestionService from '@deepersonal/user-questions'
+import { brandString } from '@deepersonal/brand'
+import type { CommandId } from '@deepersonal/commands/types'
+import PlanModeController from '@deepersonal/plan-mode'
 
 interface Bench {
   ctx: Context
@@ -32,7 +32,7 @@ async function harness(withPlanMode: boolean): Promise<Bench> {
   await ctx.plugin(AgentRegistry)
   if (withPlanMode) await ctx.plugin(PlanModeController, { section: 'plan policy' })
   const session = ctx.sessions.create()
-  await ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+  await ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
   return {
     ctx,
     session,

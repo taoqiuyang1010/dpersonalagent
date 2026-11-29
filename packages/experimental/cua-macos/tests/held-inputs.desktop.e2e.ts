@@ -6,23 +6,23 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ComputerUse from '@deepseek-ai/dsh-computer-use'
-import { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@deepersonal/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
+import ComputerUse from '@deepersonal/computer-use'
+import { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepersonal/llm'
+import NodeRuntime from '@deepersonal/ptc-runtime-node'
+import Sandbox from '@deepersonal/sandbox-local'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import type { SessionId } from '@deepersonal/session'
+import Subprocess from '@deepersonal/subprocess-local'
+import UserQuestions from '@deepersonal/user-questions'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import * as Provider from '../src/index.ts'
 
 const run = promisify(execFile)
-const helperPath = process.env.DSH_CUA_TEST_HELPER
+const helperPath = process.env.DEEPERSONAL_CUA_TEST_HELPER
 const State = z.object({
   pid: z.number(), windowId: z.string().nullable(), active: z.boolean(), keyWindow: z.boolean(),
   pad: z.tuple([z.number(), z.number(), z.number(), z.number()]),
@@ -32,7 +32,7 @@ const State = z.object({
 // These cases share the real desktop and deliberately run in order. Run this opt-in file alone.
 it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['completed', 'error', 'thinking-stop', 'tool-stop'] as const)(
   'receives mixed releases after %s through cua_run_code', async (ending) => {
-    if (helperPath === undefined) throw new Error('Set DSH_CUA_TEST_HELPER to a signed helper application executable')
+    if (helperPath === undefined) throw new Error('Set DEEPERSONAL_CUA_TEST_HELPER to a signed helper application executable')
     const directory = await mkdtemp(join(tmpdir(), 'dsh-turn-input-desktop-'))
     const appDirectory = join(directory, 'Input Receiver.app')
     const executable = join(appDirectory, 'Contents/MacOS/InputReceiver')
@@ -46,7 +46,7 @@ it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['comp
       await writeFile(join(appDirectory, 'Contents/Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>test.dsh.turn-input</string>
+<key>CFBundleIdentifier</key><string>test.deepersonal.turn-input</string>
 <key>CFBundleName</key><string>Input Receiver</string>
 <key>CFBundleExecutable</key><string>InputReceiver</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -103,7 +103,7 @@ it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['comp
       const received = async () => (await observe()).events.filter(event => event.sourcePid === sourcePid)
       await mountAgentLoopTestHarness(ctx)
       ctx.llm.registerAdapter(['desktop-fixture'], new Model())
-      const handle = await ctx.agents.create({ sessionId: brandString<SessionId>(`desktop-${ending}`), meta: { cwd: directory },
+      const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`desktop-${ending}`), meta: { cwd: directory },
         agentOptions: { provider: 'desktop-fixture', model: 'fixture' } })
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Exercise owned input' }], source: { kind: 'user' } }))
       if (ending === 'thinking-stop') { await thinking.promise; handle.agent.cancel({ kind: 'user' }) }

@@ -13,7 +13,7 @@
  * expectations to make a change pass — agree the new text with the worker host first.
  */
 import { expect, test } from 'vitest'
-import { WorkerTunnel } from '@deepseek-ai/dsh-experimental-webworker-runtime/src/client/client.ts'
+import { WorkerTunnel } from '@deepersonal/experimental-webworker-runtime/src/client/client.ts'
 
 // Both sides are serialized here, at call time, rather than inside the case: the
 // blocks below reuse and clear the `warnings` array, so a captured reference
@@ -232,7 +232,7 @@ function stubWorker(): {
   })
   check('a logical Host failure retains its structural marker', {
     message: failure?.message,
-    dshRemoteStreamFailure: failure?.dshRemoteStreamFailure,
+    dshRemoteStreamFailure: failure?.deepersonalRemoteStreamFailure,
   }, {
     message: 'fixture Session is absent',
     dshRemoteStreamFailure: {
@@ -270,7 +270,7 @@ function stubWorker(): {
   })
   check('worker failure carries the carrier marker', {
     message: failure?.message,
-    dshRemoteStreamFailure: failure?.dshRemoteStreamFailure,
+    dshRemoteStreamFailure: failure?.deepersonalRemoteStreamFailure,
   }, {
     message: 'web-preview tunnel: worker failed: worker crashed',
     dshRemoteStreamFailure: { kind: 'carrier' },

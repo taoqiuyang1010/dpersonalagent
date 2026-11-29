@@ -2,19 +2,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import SubprocessLocal from '@deepseek-ai/dsh-subprocess-local'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import { LlmAdapter, type ToolCallId, type LlmResolvedModelInfo, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import ComputerUseRegistry from '@deepersonal/computer-use'
+import LocalAttachmentStore from '@deepersonal/attachment-local'
+import SubprocessLocal from '@deepersonal/subprocess-local'
+import UserQuestions from '@deepersonal/user-questions'
+import { LlmAdapter, type ToolCallId, type LlmResolvedModelInfo, type StreamChunk } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
 import { expect, it, onTestFinished } from 'vitest'
-import { createCuaApi } from '@deepseek-ai/dsh-cua/api'
+import { createCuaApi } from '@deepersonal/cua/api'
 import sharp from 'sharp'
 import * as Provider from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 class ImageAdapter extends LlmAdapter {
   override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -22,8 +22,8 @@ class ImageAdapter extends LlmAdapter {
   }
   stream(): AsyncIterable<StreamChunk> { throw new Error('Desktop tests do not request model generation') }
 }
-const helperPath = process.env.DSH_CUA_DESKTOP_TEST_HELPER
-const selector = process.env.DSH_CUA_DESKTOP_TEST_APP
+const helperPath = process.env.DEEPERSONAL_CUA_DESKTOP_TEST_HELPER
+const selector = process.env.DEEPERSONAL_CUA_DESKTOP_TEST_APP
 it.skipIf(!helperPath || !selector)('admits real application screenshots through the CUA tool', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-cua-desktop-tool-'))
   const ctx = new Context()
@@ -37,7 +37,7 @@ it.skipIf(!helperPath || !selector)('admits real application screenshots through
   ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] }))
   await ctx.plugin(Provider, { helperPath: helperPath!, agentPreset: false })
   ctx.llm.registerAdapter(['desktop-test'], new ImageAdapter())
-  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('desktop-screenshot'), agentOptions: { provider: 'desktop-test', model: 'vision' } })
+  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('desktop-screenshot'), agentOptions: { provider: 'desktop-test', model: 'vision' } })
   let sequence = 0
   const dispatch: Parameters<typeof createCuaApi>[0] = async (operation) => {
     const batch = await ctx.tools.execute({ agent: owner.agent, signal: new AbortController().signal,

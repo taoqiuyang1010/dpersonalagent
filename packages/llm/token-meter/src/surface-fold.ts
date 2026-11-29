@@ -11,12 +11,12 @@
  * Nodes also carry durable attachment occurrences and their structural prices,
  * so `measure()` can price the request representation sent to the model.
  *
- * @module @deepseek-ai/dsh-token-meter/surface-fold
+ * @module @deepersonal/token-meter/surface-fold
  */
 
-import { deriveEventMessage } from '@deepseek-ai/dsh-session'
-import type { SessionSeq, SurfaceEvent } from '@deepseek-ai/dsh-session'
-import type { ContentBlock, ImageBlock, Message } from '@deepseek-ai/dsh-llm'
+import { deriveEventMessage } from '@deepersonal/session'
+import type { SessionSeq, SurfaceEvent } from '@deepersonal/session'
+import type { ContentBlock, ImageBlock, Message } from '@deepersonal/llm'
 import { estimateMessage, estimateStructuralBlock } from './estimate.ts'
 
 type FileAttachmentRef = Extract<ContentBlock, { type: 'file' }>['attachment']

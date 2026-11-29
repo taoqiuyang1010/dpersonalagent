@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-22-platform-browser-storage.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-22-platform-browser-storage.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-09-22-platform-browser-storage.md
 /agent-note-account-scoped-platform-browser-storage:
   en: ade088e230a39dd2
   zh: 437a9be5fe2ef704

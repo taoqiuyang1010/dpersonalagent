@@ -1,6 +1,6 @@
-package com.deepersonal.dsh.server.app.security;
+package com.deepersonal.deepersonal.server.app.security;
 
-import com.deepersonal.dsh.server.identity.application.JwtTokenService;
+import com.deepersonal.deepersonal.server.identity.application.JwtTokenService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

@@ -13,11 +13,11 @@ const root = process.argv[2]
 assert.ok(root)
 const project = join(root, 'project')
 const require = createRequire(join(project, 'package.json'))
-const { LlmAdapter, createUserMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
+const { LlmAdapter, createUserMessage } = await import(pathToFileURL(require.resolve('@deepersonal/llm')).href)
 const observed = []
-const { runProfile } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh/profile-boot')).href)
-const { loadLayeredEnv, loadProfileDirectory } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')).href)
-const installAnchor = require.resolve('@deepseek-ai/dsh/package.json')
+const { runProfile } = await import(pathToFileURL(require.resolve('@deepersonal/app/profile-boot')).href)
+const { loadLayeredEnv, loadProfileDirectory } = await import(pathToFileURL(require.resolve('@deepersonal/app-boot')).href)
+const installAnchor = require.resolve('@deepersonal/app/package.json')
 const running = await runProfile({ environment: loadLayeredEnv('dsh'), profile: 'desktop',
   resolvedProfile: { profile: loadProfileDirectory('dsh', project, installAnchor), installAnchor },
   patchFiles: [], args: ['--no-open', '--port', '0'] })
@@ -59,12 +59,12 @@ try {
   const model = new HeldModel()
   ctx.effect(() => ctx.llm.registerAdapter(['update-qualification'], model))
   assert.equal(await host.updateTasks('inspect'), false)
-  const owned = await ctx.agents.create({ sessionId: 'desktop-update-qualification', meta: { cwd: root },
+  const owned = await ctx.deepersonal-agents.create({ sessionId: 'desktop-update-qualification', meta: { cwd: root },
     agentOptions: { provider: 'update-qualification', model: 'held' },
     setup: async agentCtx => { await ctx.agentPresets.mount(agentCtx, 'standard') } })
   try {
     const agent = owned.agent
-    assert.equal(ctx.agents.get(agent.id), agent)
+    assert.equal(ctx.deepersonal-agents.get(agent.id), agent)
     assert.equal(await host.updateTasks('inspect'), false)
     for (const createsTask of [false, true]) {
       const entered = Promise.withResolvers()

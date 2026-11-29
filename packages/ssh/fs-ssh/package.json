@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-fs-ssh",
+  "name": "@deepersonal/fs-ssh",
   "description": "Filesystem provider over the shared POSIX SSH helper",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,22 +32,22 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-ssh": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/ssh": "workspace:*",
+    "@deepersonal/fs": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepersonal/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-ssh": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*"
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/ssh": "workspace:*",
+    "@deepersonal/fs": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*"
   }
 }

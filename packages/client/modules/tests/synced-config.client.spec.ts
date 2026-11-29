@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Entry } from '@deepseek-ai/cordis-plugin-loader'
-import z from '@deepseek-ai/schemastery'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import type { Entry } from '@deepersonal/cordis-plugin-loader'
+import z from '@deepersonal/schemastery'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ClientModuleRegistry } from '../src/index.ts'
 import type { WebBootGraph } from '../src/client/manifest.ts'
@@ -154,7 +154,7 @@ it('publishes values for an entry created after startup that has not activated y
 const bootConfigOf = (ctx: Context, id: string) => (principal: { kind: string }): unknown => {
   const table: { kind: string; name?: string; value?: unknown }[] = []
   ctx.emit('webserver/index-inject', table as never, { principal } as never)
-  const graph = table.find(row => row.name === '__DSH_BOOT__')!.value as { entries: { id: string; config?: unknown }[] }
+  const graph = table.find(row => row.name === '__DEEPERSONAL_BOOT__')!.value as { entries: { id: string; config?: unknown }[] }
   return graph.entries.find(row => row.id === id)!.config
 }
 

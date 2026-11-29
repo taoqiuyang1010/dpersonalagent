@@ -1,25 +1,25 @@
 /** Model request contents before and after the model loads the Office skill. */
 import { sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import * as PtcToolExecutor from '@deepseek-ai/dsh-tool-executor-ptc'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import * as PtcToolExecutor from '@deepersonal/tool-executor-ptc'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
+import LlmRuntime, { createUserMessage } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunSpec } from '@deepersonal/ptc-runtime'
+import SkillRegistry from '@deepersonal/skill'
 import * as ToolSkill from '../../tool-skill/src/index.ts'
 import * as SkillOffice from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { expectNoRenderContext } from './fixtures/real-office.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const contexts: Context[] = []
 /** The `office` skill's advertised resource directory. */
@@ -60,7 +60,7 @@ async function setup(mode: 'native' | 'ptc', skills: string[]) {
     textResponse('Done.'), textResponse('Continued.'), textResponse('Fork continued.'),
   ])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('progressive-office'), agentOptions: { provider: 'mock', model: 'model' } })
+  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('progressive-office'), agentOptions: { provider: 'mock', model: 'model' } })
   return { ctx, agent, adapter }
 }
 
@@ -86,9 +86,9 @@ it.each(['native', 'ptc'] as const)('loads the office skill in %s; resume and fo
   }
   for (const request of requests) expect(request).not.toMatch(/dsoffice|fragment rectangles/u)
   const seed = agent.session.snapshotEvents()
-  const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('resumed-office'), agentOptions: { provider: 'mock', model: 'model' }, seed })
+  const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('resumed-office'), agentOptions: { provider: 'mock', model: 'model' }, seed })
   await send(resumed)
-  const { agent: forked } = await ctx.agents.create({ sessionId: brandString<SessionId>('forked-office'), agentOptions: { provider: 'mock', model: 'model' }, seed, meta: { parentSession: agent.id } })
+  const { agent: forked } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('forked-office'), agentOptions: { provider: 'mock', model: 'model' }, seed, meta: { parentSession: agent.id } })
   await send(forked)
   for (const request of adapter.requests.slice(2)) {
     const text = JSON.stringify(request)

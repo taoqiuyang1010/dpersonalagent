@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-03-hoc-slot-kind.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-03-hoc-slot-kind.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-11-03-hoc-slot-kind.md
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers:
   en: 8292b8f9884b8802
   zh: 3a4f34ca79313c9d

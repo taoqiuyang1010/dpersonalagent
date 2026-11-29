@@ -3,7 +3,7 @@ description: "面向在 UI 命令平面中选择、组合或排查 goal 控制�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-command-goal
+# @deepersonal/command-goal
 
 [English](README.md) | 中文
 
@@ -54,11 +54,11 @@ kind: "package-reference"
 
 ```yaml
 - id: commands
-  name: '@deepseek-ai/dsh-commands'
+  name: '@deepersonal/commands'
 - id: goal
-  name: '@deepseek-ai/dsh-goal'
+  name: '@deepersonal/goal'
 - id: command-goal
-  name: '@deepseek-ai/dsh-command-goal'
+  name: '@deepersonal/command-goal'
 ```
 
 随附的 `dsh` 基础配置启用持久 goal 栈与此命令。Web bundle 把 goal 服务与 driver 保留在 Host，禁用基础命令 producer，并在 `standard`、`code` 和 `cordis` agent preset 中挂载 producer；`minimal` 会省略它。ACP（Agent Client Protocol）自动化应用启用领域与模型工具，但不挂载命令适配器。独立的 `sdk-minimal` profile 省略完整 goal 栈，因此其结果 API 仍在一个关联的物理轮次后结束。
@@ -96,7 +96,7 @@ kind: "package-reference"
 
 - [goal 服务](../goal/README.zh.md)——命令变更的状态与生命周期。
 - [命令服务](../../interaction/commands/README.zh.md)——命令注册表约定与分发。
-- [历史Harness 层目标式执行 Agent Note](../../../.agents/notes/archived/feature/2026-07-16-harness-level-loop.md)——用户体验与组合决策。
+- [历史Harness 层目标式执行 Agent Note](../../../.deepersonal-agents/notes/archived/feature/2026-07-16-harness-level-loop.md)——用户体验与组合决策。
 
 -----
 

@@ -1,25 +1,25 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentResult } from '@deepseek-ai/dsh-subagent'
-import type { SubagentCatalogEntry } from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import type { ToolCallId } from '@deepersonal/llm'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentResult } from '@deepersonal/subagent'
+import type { SubagentCatalogEntry } from '@deepersonal/subagent'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import type { GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import { LlmAdapter } from '@deepersonal/llm'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as tool from '../src/index.ts'
 import { parkParent } from './park-parent.ts'
 import { TestSessionQuery } from './test-session-query.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** One scripted response that may wait on a caller-released gate before streaming. */
 interface GatedEntry {
@@ -105,7 +105,7 @@ function callTool(
 /** Wait until a continuable child released its current Activation. */
 async function waitNoActivation(ctx: Context, childId: SessionId): Promise<void> {
   await vi.waitFor(() => {
-    expect(ctx.agents.get(childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(childId)).toBeUndefined()
   }, { timeout: 5_000 })
 }
 
@@ -240,7 +240,7 @@ describe('list_agents', () => {
       ['running-child', { status: 'running' }],
       ['waiting-child', { status: 'idle' }],
     ])
-    vi.spyOn(ctx.agents, 'get').mockImplementation(id => id === parent.id ? parent : agents.get(id) as never)
+    vi.spyOn(ctx.deepersonal-agents, 'get').mockImplementation(id => id === parent.id ? parent : agents.get(id) as never)
     const result = await callTool(ctx, 'list_agents', {}, parent)
     expect(result.isError).toBe(false)
     expect(text(result)).toBe(
@@ -293,7 +293,7 @@ describe('list_agents', () => {
     expect(schema?.description).toContain('inactive means no turn is executing')
     // The enum is the closed vocabulary the model renders, so pin it rather than
     // scanning prose that legitimately reads "not to poll for completion".
-    expect(ctx.tools.get('list_agents')?.output.schema.properties?.agents?.items?.properties?.status?.enum)
+    expect(ctx.tools.get('list_agents')?.output.schema.properties?.deepersonal-agents?.items?.properties?.status?.enum)
       .toEqual(['running', 'inactive', 'corrupt', 'unsupported', 'unavailable'])
   })
 
@@ -340,7 +340,7 @@ describe('list_agents', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const grandchild = await ctx.subagents.startActivation({ delivery: 'parent',
       provider: 'spawn',
       label: 'nested leaf',
@@ -351,7 +351,7 @@ describe('list_agents', () => {
     // The creation tree remains discoverable after the intermediate instance finishes.
     releaseChild.resolve(undefined)
     await vi.waitFor(() => {
-      expect(ctx.agents.get(started.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
     }, { timeout: 5_000 })
 
     const result = await callTool(ctx, 'list_agents', {}, parent)
@@ -362,7 +362,7 @@ describe('list_agents', () => {
       + 'agent-1/agent-1 [running] — nested leaf',
     )
 
-    expect(text(await callTool(ctx, 'list_agents', {}, ctx.agents.get(grandchild.childId)))).toBe(text(result))
+    expect(text(await callTool(ctx, 'list_agents', {}, ctx.deepersonal-agents.get(grandchild.childId)))).toBe(text(result))
 
     releaseGrandchild.resolve(undefined)
     await waitNoActivation(ctx, grandchild.childId)
@@ -441,7 +441,7 @@ describe('list_agents', () => {
       'agent-3 [inactive] — gamma task',
       'agent-4 [running] — delta task',
     ].join('\n')
-    for (const caller of [parent, ctx.agents.get(alpha), ctx.agents.get(delta)]) {
+    for (const caller of [parent, ctx.deepersonal-agents.get(alpha), ctx.deepersonal-agents.get(delta)]) {
       const result = await callTool(ctx, 'list_agents', {}, caller)
       expect(result.isError).toBe(false)
       expect(text(result)).toBe(expected)

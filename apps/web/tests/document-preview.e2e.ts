@@ -1,13 +1,13 @@
 /** Keyless document-preview smoke through a real Session, Files tab, shipped renderers, and the default-application controls. */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { nativeFileManager } from '@deepseek-ai/dsh-native-command'
+import { nativeFileManager } from '@deepersonal/native-command'
 import { delimiter, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, vi } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import { realOfficeBytes } from './office-fixture.ts'
 import { excelFixture, excelFreezeFixture, excelHtmlFixture, excelHtmlText, meetingMinutesFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/excel-fixture.ts'
 import { excelDrawingFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/excel-drawing-fixture.ts'
@@ -186,7 +186,7 @@ it.skipIf(MODE === 'record').each(['en-US', 'zh-CN'])('fills the spreadsheet pan
     await input.fill(PROMPT)
     await input.press('Enter')
     const sessionId = await settled
-    const cwd = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
     if (cwd === undefined) throw new Error('settled Session has no workspace cwd')
     const longCellText = 'Monthly export/import matrix and category comparison. 各商品类别分月出口/进口矩阵与结构对比图（公式汇总） '.repeat(3)
     await Promise.all([
@@ -441,7 +441,7 @@ it.skipIf(MODE === 'record').each([1, 2])('keeps frozen headings without divider
     const settled = scaffold.whenTurnSettled()
     await page.locator('[data-composer-input]').first().fill(PROMPT)
     await page.locator('[data-composer-input]').first().press('Enter')
-    const cwd = scaffold.ctx.agents.get(await settled)?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.get(await settled)?.session.header.cwd
     if (cwd === undefined) throw new Error('settled Session has no workspace cwd')
     await writeFile(join(cwd, 'freeze.xlsx'), await excelFreezeFixture())
     await page.getByText('LIGHTHOUSE', { exact: true }).waitFor()
@@ -622,7 +622,7 @@ else process.exit(1);
     const sessionId = await settled
     await page.getByText('LIGHTHOUSE', { exact: true }).waitFor({ timeout: 15_000 })
     expect(await page.getByRole('tablist').count()).toBe(0)
-    const cwd = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
     if (cwd === undefined) throw new Error('settled Session has no workspace cwd')
     if (outsideRoot === undefined) throw new Error('outside fixture directory is unavailable')
     const outsideScript = join(outsideRoot, 'outside.js')
@@ -1574,7 +1574,7 @@ else process.exit(1);
       await settled
       await page.getByText('LIGHTHOUSE', { exact: true }).waitFor()
     }
-    const cwd = scaffold.ctx.agents.list()[0]?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.list()[0]?.session.header.cwd
     if (cwd === undefined) throw new Error('Session has no workspace cwd')
     const path = join(cwd, 'refresh-scroll.md')
     const markdown = '# Before refresh\n\n' + Array.from({ length: PAGE_LINES * 2 }, (_, index) => `Paragraph ${index + 1}\n`).join('\n')
@@ -1651,7 +1651,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
     await input.fill(PROMPT)
     await input.press('Enter')
     const sessionId = await settled
-    const cwd = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
     if (cwd === undefined) throw new Error('settled Session has no workspace cwd')
     await Promise.all([
       writeFile(join(cwd, 'renamed.docx'), 'This is plain text renamed to docx.'),

@@ -1,14 +1,14 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.deepersonal.dsh.server.identity.domain.RefreshToken;
-import com.deepersonal.dsh.server.identity.domain.RefreshTokenRepository;
-import com.deepersonal.dsh.server.identity.domain.UserAccount;
-import com.deepersonal.dsh.server.identity.domain.UserAccountRepository;
+import com.deepersonal.deepersonal.server.identity.domain.RefreshToken;
+import com.deepersonal.deepersonal.server.identity.domain.RefreshTokenRepository;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccount;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccountRepository;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;

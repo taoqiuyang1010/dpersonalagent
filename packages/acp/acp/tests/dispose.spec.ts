@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PROTOCOL_VERSION } from '@agentclientprotocol/sdk'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@deepersonal/agent'
+import type { StreamChunk } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
 import { makeBridgeHarness, type BridgeHarness } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 describe('ACP connection ownership', () => {
   let harness: BridgeHarness | undefined
@@ -22,14 +22,14 @@ describe('ACP connection ownership', () => {
     harness = await makeBridgeHarness({ script: ['hang'] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
     const prompt = harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] })
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
 
     await harness.acpFiber.dispose()
     await expect(prompt).resolves.toEqual({ stopReason: 'cancelled' })
     expect(agent.status).toBe('idle')
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('disposal drains asynchronous assistant image delivery before releasing sessions', async () => {
@@ -60,7 +60,7 @@ describe('ACP connection ownership', () => {
     releaseRead.resolve(undefined)
     await disposal
     await expect(prompt).resolves.toEqual({ stopReason: 'cancelled' })
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('drains continuable subagents before disposing its own sessions', async () => {
@@ -78,14 +78,14 @@ describe('ACP connection ownership', () => {
     } as never)
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
     harness.ctx.on('agent/disposed', () => { order.push('agent disposed') })
 
     await harness.acpFiber.dispose()
 
     expect(order).toEqual(['drained', 'agent disposed'])
     expect(drainedParents).toEqual([agent])
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('cancels its own prompt before awaiting the descendant drain', async () => {
@@ -101,7 +101,7 @@ describe('ACP connection ownership', () => {
     } as never)
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
     void harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
     const cancel = agent.cancel.bind(agent)
@@ -121,7 +121,7 @@ describe('ACP connection ownership', () => {
     expect(order).toEqual(['parent cancelled', 'drain started'])
     release.resolve(undefined)
     await disposal
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('reports a failed continuable drain and still disposes its sessions', async () => {
@@ -138,18 +138,18 @@ describe('ACP connection ownership', () => {
 
     // A stuck descendant must not strand the bridge's own teardown.
     expect(warnings.some(warning => warning.includes('subagent teardown failed'))).toBe(true)
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('awaits every owned session disposal and reports nested failure reasons', async () => {
     harness = await makeBridgeHarness()
-    const create = harness.ctx.agents.create.bind(harness.ctx.agents)
+    const create = harness.ctx.deepersonal-agents.create.bind(harness.ctx.deepersonal-agents)
     const releaseSecond = Promise.withResolvers<undefined>()
     const warnings: string[] = []
     let created = 0
     let secondStarted = false
     harness.ctx.logger.warn = (message: string) => { warnings.push(message) }
-    const createSpy = vi.spyOn(harness.ctx.agents, 'create').mockImplementation(async (options) => {
+    const createSpy = vi.spyOn(harness.ctx.deepersonal-agents, 'create').mockImplementation(async (options) => {
       const handle = await create(options)
       const originalDispose = handle.dispose.bind(handle)
       if (created++ === 0) {
@@ -184,8 +184,8 @@ describe('ACP connection ownership', () => {
           'ACP agent teardown failed for 1 session(s): '
           + 'first session cleanup failed [scope cleanup failed: sqlite busy; hook cleanup failed]',
         ))).toBe(true)
-      expect(harness!.ctx.agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
-      expect(harness!.ctx.agents.get(brandString<SessionId>(second.sessionId))).toBeUndefined()
+      expect(harness!.ctx.deepersonal-agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
+      expect(harness!.ctx.deepersonal-agents.get(brandString<SessionId>(second.sessionId))).toBeUndefined()
     })
 
     createSpy.mockRestore()
@@ -200,7 +200,7 @@ describe('ACP connection ownership', () => {
     await harness.acpFiber.dispose()
     await expect(harness.client.newSession({ cwd: process.cwd(), mcpServers: [] }))
       .rejects.toThrow(/disposed/)
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 
   it.each([
@@ -209,12 +209,12 @@ describe('ACP connection ownership', () => {
   ] as const)('%s disposes its session without plugin disposal', async (_name, disconnect) => {
     harness = await makeBridgeHarness({ script: ['hang'] })
     const bridge = harness
-    const create = bridge.ctx.agents.create.bind(bridge.ctx.agents)
+    const create = bridge.ctx.deepersonal-agents.create.bind(bridge.ctx.deepersonal-agents)
     const disposalStarted = Promise.withResolvers<undefined>()
     const releaseDisposal = Promise.withResolvers<undefined>()
     releaseBlockedDisposal = () => { releaseDisposal.resolve(undefined) }
     const disposalCompleted = Promise.withResolvers<undefined>()
-    const createSpy = vi.spyOn(bridge.ctx.agents, 'create').mockImplementation(async (options) => {
+    const createSpy = vi.spyOn(bridge.ctx.deepersonal-agents, 'create').mockImplementation(async (options) => {
       const handle = await create(options)
       const dispose = handle.dispose.bind(handle)
       handle.dispose = () => {
@@ -234,7 +234,7 @@ describe('ACP connection ownership', () => {
     try {
       await bridge.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
       const { sessionId } = await bridge.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-      const agent = bridge.ctx.agents.get(brandString<SessionId>(sessionId))!
+      const agent = bridge.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
       stopListening = bridge.ctx.on('agent/status', ({ agent: changed, status }) => {
         if (changed === agent && status === 'running') running.resolve(undefined)
       })
@@ -243,12 +243,12 @@ describe('ACP connection ownership', () => {
 
       await bridge[disconnect]()
       await disposalStarted.promise
-      expect(bridge.ctx.agents.get(brandString<SessionId>(sessionId))).toBe(agent)
+      expect(bridge.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBe(agent)
       expect(bridge.ctx.sessions.get(brandString<SessionId>(sessionId))).toBe(agent.session)
       releaseDisposal.resolve(undefined)
       await disposalCompleted.promise
       expect(agent.status).toBe('idle')
-      expect(bridge.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+      expect(bridge.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
       expect(bridge.ctx.sessions.get(brandString<SessionId>(sessionId))).toBeUndefined()
     } finally {
       releaseDisposal.resolve(undefined)
@@ -261,18 +261,18 @@ describe('ACP connection ownership', () => {
     harness = await makeBridgeHarness({ script: ['hang'] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
     void harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
 
     await Promise.all([harness.closeClientTransport(), harness.acpFiber.dispose()])
     expect(agent.status).toBe('idle')
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('disposing a session-less bridge is idempotent', async () => {
     harness = await makeBridgeHarness()
     await Promise.all([harness.acpFiber.dispose(), harness.acpFiber.dispose()])
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 })

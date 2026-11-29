@@ -1,13 +1,13 @@
 /** Client inspection replies preserve child Session ownership through the shipped Web RPC path. */
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Peer } from '@deepersonal/client-connection'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session'
 import { launchWebScaffold } from './scaffold.ts'
 import { newEnglishPage } from './support.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@deepersonal/typert-protocol' {
   interface PrincipalMap {
     /** Test page permitted to use global RPCs but no Session. */
     'inspect-test-page': { readonly kind: 'inspect-test-page' }
@@ -23,7 +23,7 @@ it('answers Client queries for subagents without adopting their Session as an or
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await expect.poll(() => scaffold.ctx.cordisInspect.list().some(provider => provider.platform === 'client')).toBe(true)
-      const child = await scaffold.ctx.agents.create({
+      const child = await scaffold.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('inspect-child'),
         meta: { origin: 'subagent', parentSession: brandString<SessionId>('inspect-parent') },
       })
@@ -47,7 +47,7 @@ it('answers Client queries for subagents without adopting their Session as an or
           await peer.dispose()
         }
         expect(child.agent.session.header.origin).toBe('subagent')
-        expect(scaffold.ctx.agents.get(child.agent.id)).toBe(child.agent)
+        expect(scaffold.ctx.deepersonal-agents.get(child.agent.id)).toBe(child.agent)
       } finally {
         await child.dispose()
       }

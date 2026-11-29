@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-08-31-alpha-historical-unknown-event-refusal.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-31-alpha-historical-unknown-event-refusal.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-08-31-alpha-historical-unknown-event-refusal.md
 /agent-note-alpha-session-migration-refuses-every-unknown-historical-event:
   en: 4c7472b402f5dd38
   zh: 1d7aa8233d13a083

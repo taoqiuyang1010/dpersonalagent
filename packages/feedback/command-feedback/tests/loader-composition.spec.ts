@@ -3,18 +3,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import * as CommandFeedback from '@deepseek-ai/dsh-command-feedback'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import { unsupportedModel, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent, AgentStatus } from '@deepersonal/agent'
+import CommandRuntime from '@deepersonal/commands'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import * as CommandFeedback from '@deepersonal/command-feedback'
+import { getOrCreateAnonymousUserId } from '@deepersonal/anonymous-user-id'
+import { unsupportedModel, unsupportedInbox } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
 
 let root: string | undefined
 let context: Context | undefined
@@ -49,22 +49,22 @@ async function agent(ctx: Context): Promise<Agent> {
     runMaintenance: task => task(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
-  await ctx.agents.register(value)
+  await ctx.deepersonal-agents.register(value)
   return value
 }
 
 describe('/feedback real Loader composition through cordis.yml', () => {
   it('boots cordis.yml and records feedback without model-visible output', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-command-feedback-loader-'))
-    vi.stubEnv('DSH_HOME', root)
+    vi.stubEnv('DEEPERSONAL_HOME', root)
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-agent'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-session'",
-      "- name: '@deepseek-ai/dsh-commands'",
-      "- name: '@deepseek-ai/dsh-command-feedback'",
+      "- name: '@deepersonal/session-projection'",
+      "- name: '@deepersonal/agent'",
+      "- name: '@deepersonal/session-projection'",
+      "- name: '@deepersonal/session'",
+      "- name: '@deepersonal/commands'",
+      "- name: '@deepersonal/command-feedback'",
       '',
     ].join('\n'))
 
@@ -73,12 +73,12 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     await context.plugin(Loader)
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-session', SessionStore],
-      ['@deepseek-ai/dsh-commands', CommandRuntime],
-      ['@deepseek-ai/dsh-command-feedback', CommandFeedback],
+      ['@deepersonal/session-projection', SessionProjectionRegistry],
+      ['@deepersonal/agent', AgentRegistry],
+      ['@deepersonal/session-projection', SessionProjectionRegistry],
+      ['@deepersonal/session', SessionStore],
+      ['@deepersonal/commands', CommandRuntime],
+      ['@deepersonal/command-feedback', CommandFeedback],
     ])
     context.loader.internal = {
       version: 'v2',
@@ -97,7 +97,7 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     expect(context.commands.list(owner).map(command => command.name)).toContain('feedback')
 
     const accepted = await context.commands.execute(owner, '/feedback the diff view is unreadable', [], signal)
-    const userId = getOrCreateAnonymousUserId({ env: { DSH_HOME: root } })
+    const userId = getOrCreateAnonymousUserId({ env: { DEEPERSONAL_HOME: root } })
     expect(accepted?.result).toEqual({
       kind: 'success',
       text: `Feedback recorded for session feedback-loader-agent\nAnonymous user: ${userId}.`,

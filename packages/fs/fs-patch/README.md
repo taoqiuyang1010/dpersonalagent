@@ -26,7 +26,7 @@ Parse a complete Codex-style patch into ordered file operations with `parsePatch
 Operations and hunks contain only JSON-serializable values, and parsing retains repeated paths in input order as unresolved strings.
 
 ```ts
-import { applyHunks, parsePatch } from '@deepseek-ai/dsh-fs-patch'
+import { applyHunks, parsePatch } from '@deepersonal/fs-patch'
 
 const operations = parsePatch('*** Begin Patch\n*** Update File: hello.txt\n-hello\n+hi\n*** End Patch')
 const operation = operations[0]
@@ -92,7 +92,7 @@ The [parser](src/parse.ts) builds syntax records without a Session or provider d
 ## Further Exploration
 
 - [Filesystem package group](../README.md) — providers, policies, and file tools.
-- [Apply patch file editing](../../../.agents/notes/implemented/feature/2026-09-28-apply-patch-file-editing.md) — decision record.
+- [Apply patch file editing](../../../.deepersonal-agents/notes/implemented/feature/2026-09-28-apply-patch-file-editing.md) — decision record.
 
 ## Known Limitations and Deferred Work
 

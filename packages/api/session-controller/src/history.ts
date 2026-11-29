@@ -3,17 +3,17 @@
 import {
   isAppendSurfaceEvent,
   SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
+} from '@deepersonal/session'
 import type {
   SessionEvent,
   SessionHeader,
   SessionId,
   SessionLogOffset as SessionLogOffsetType,
   SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-subagent'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+} from '@deepersonal/session'
+import type { SessionObservation } from '@deepersonal/session-query'
+import type {} from '@deepersonal/subagent'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import type {
   SessionAddress,
   SessionEventEntry,

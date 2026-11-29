@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.app.system;
+package com.deepersonal.deepersonal.server.app.system;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;

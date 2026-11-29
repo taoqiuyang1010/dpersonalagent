@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
-import { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards'
+import { agentEvents, type Agent, type PreStepDecision } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage } from '@deepersonal/llm'
+import type { ActionCardId } from '@deepersonal/action-cards'
 import { fixture, cardId, proposal, recordCard } from './fixture.ts'
 import * as CreationRecommendations from '../src/index.ts'
 
@@ -58,7 +58,7 @@ it('restores an open proposal and a later dismissal across a plugin reload and S
   await f.fiber.dispose()
   await f.ctx.plugin(CreationRecommendations)
   await f.agentHandle.dispose()
-  const reopened = await f.ctx.agents.create({ sessionId: f.agent.id, seed: [...f.events] })
+  const reopened = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id, seed: [...f.events] })
   const decision = await prepare(f, reopened.agent)
   if (decision.kind !== 'enter') throw new Error('request was rejected')
   expect(decision.messages).toHaveLength(1)

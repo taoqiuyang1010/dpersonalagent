@@ -3,7 +3,7 @@ description: "Interactive user terminals with execution-environment shell defaul
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-api-terminal-controller
+# @deepersonal/api-terminal-controller
 
 English | [中文](README.zh.md)
 
@@ -48,7 +48,7 @@ An open tab in any connected window retains its terminal, including hidden tabs 
 
 ### Agent terminals
 
-Host code opens a terminal for a Session's Agent with `openForAgent(agent, request, signal)`. The caller supplies the sandbox policy it resolved for the Session: `danger-full-access` launches the shell directly, confined modes wrap it through the execution environment's `ctx.sandbox` provider, and a missing provider fails before allocation. Confined POSIX shells never load or write the person's history file, which is outside the writable roots: a `workspace-write` shell keeps its history in `/tmp/dsh-agent-history-<id>`, which the controller deletes after the shell ends, and a `read-only` shell gets an empty `HISTFILE` and keeps none. `preferredShells` names executables tried among discovered shells before the default, and `env` adds variables to the shell environment; it cannot replace `DSH_SESSION_ID`, nor `HISTFILE` in confined POSIX shells, while unconfined shells keep the inherited `HISTFILE` unless `env` sets one. The terminal records `origin: 'agent'`, `control: 'agent'` and its `sandboxMode`; it counts toward `maxTerminals` and, while the Agent controls it and it runs, toward `maxAgentTerminals`. Its title must contain 1–120 characters after surrounding whitespace is removed.
+Host code opens a terminal for a Session's Agent with `openForAgent(agent, request, signal)`. The caller supplies the sandbox policy it resolved for the Session: `danger-full-access` launches the shell directly, confined modes wrap it through the execution environment's `ctx.sandbox` provider, and a missing provider fails before allocation. Confined POSIX shells never load or write the person's history file, which is outside the writable roots: a `workspace-write` shell keeps its history in `/tmp/dsh-agent-history-<id>`, which the controller deletes after the shell ends, and a `read-only` shell gets an empty `HISTFILE` and keeps none. `preferredShells` names executables tried among discovered shells before the default, and `env` adds variables to the shell environment; it cannot replace `DEEPERSONAL_SESSION_ID`, nor `HISTFILE` in confined POSIX shells, while unconfined shells keep the inherited `HISTFILE` unless `env` sets one. The terminal records `origin: 'agent'`, `control: 'agent'` and its `sandboxMode`; it counts toward `maxTerminals` and, while the Agent controls it and it runs, toward `maxAgentTerminals`. Its title must contain 1–120 characters after surrounding whitespace is removed.
 
 The returned `AgentTerminal` reports the top-level process id, writes input, renders the screen as text, marks a screen position to render later output, waits for output or state changes, inspects and signals the foreground process group, and closes the terminal. Its screen reads and marks are synchronous and see output applied so far; `drain` waits until output received before the call is applied. Agent input neither needs nor takes Web input control. The first browser write marked `typed` passes control to the person; afterwards writes, signals and closing fail with `AgentTerminalError` code `user-control`, while reads continue. The controller's `readScreen` drains before rendering, and it and `inspectActivity` read any terminal of the Agent's Session, including terminals the person opened. `readScreen` fails with `RemoteError` code `terminal/unavailable` when the terminal is missing or closes before its screen is read.
 
@@ -83,8 +83,8 @@ Closing saves an unfinished cleanup request before releasing the tab, then await
 
 - [Subprocess](../../subprocess/subprocess/README.md)
 - [Right Sidebar](../../client/ui-sidebar-right/README.md)
-- [User-terminal permissions](../../../.agents/notes/implemented/architecture/2026-09-16-user-terminal-permissions.md)
-- [Web terminal decision](../../../.agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.md)
+- [User-terminal permissions](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-16-user-terminal-permissions.md)
+- [Web terminal decision](../../../.deepersonal-agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.md)
 
 <a id="model-experience"></a>
 ## Model Experience

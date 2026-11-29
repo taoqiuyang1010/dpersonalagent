@@ -3,7 +3,7 @@ description: "Channel-neutral one-shot approval seam for users and maintainers c
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-user-approval
+# @deepersonal/user-approval
 
 English | [中文](README.zh.md)
 
@@ -36,8 +36,8 @@ Answerers are `approval/request` waterfall listeners: return an outcome to answe
 The effective policy is the one set for the session, falling back to the configured default. `ask` (the default) delegates to the composed answerers; `never` rejects every request deterministically before interactive dispatch — the strict headless stance for CI and unattended runs.
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-projection'
-- name: '@deepseek-ai/dsh-user-approval'
+- name: '@deepersonal/session-projection'
+- name: '@deepersonal/user-approval'
   config:
     policy: ask
 ```
@@ -99,7 +99,7 @@ The system-prompt contribution `approval:policy` states the complete current mea
 Read these pages when the package-level contract is not enough. They move from the approval vocabulary to the consumers and the design rationale.
 
 - [Approval subsystem reference](../../../docs/subsystems/approval.md) — the shared request/outcome vocabulary and the `ctx.approval` Cordis surface.
-- [Approval seam Agent Note](../../../.agents/notes/implemented/feature/2026-07-06-approval-seam.md) — design rationale for the seam.
+- [Approval seam Agent Note](../../../.deepersonal-agents/notes/implemented/feature/2026-07-06-approval-seam.md) — design rationale for the seam.
 - [Sandbox reference](../../shell/tool-bash/README.md) — how the sandboxed bash tool consumes approvals for escalated retries.
 - [Interaction group map](../README.md) — adjacent permission preset and question packages.
 

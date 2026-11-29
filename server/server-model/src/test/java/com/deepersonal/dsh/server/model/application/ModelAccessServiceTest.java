@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.deepersonal.dsh.server.model.infrastructure.AccessRuleRow;
-import com.deepersonal.dsh.server.model.infrastructure.ModelAccessRuleMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.AccessRuleRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelAccessRuleMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-24-bounded-session-log-upload.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-bounded-session-log-upload.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-09-24-bounded-session-log-upload.md
 /agent-note-bounded-deepseek-session-log-upload:
   en: d35839d24f5704a7
   zh: 8bc7e460fd3bd936

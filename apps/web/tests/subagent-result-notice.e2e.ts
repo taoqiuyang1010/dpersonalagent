@@ -4,16 +4,16 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type BrowserContext } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createSettlementMessage } from '@deepseek-ai/dsh-subagent/src/continuation-messages.ts'
-import type { SubagentStopReason } from '@deepseek-ai/dsh-subagent'
+import { createAssistantMessage, createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { createSettlementMessage } from '@deepersonal/subagent/src/continuation-messages.ts'
+import type { SubagentStopReason } from '@deepersonal/subagent'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode,
 } from './scaffold.ts'
 import { connectFreshWorkspace, connectFreshWorkspaceZh } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const DIR = fileURLToPath(new URL('./expected/subagent-result-notice/', import.meta.url))
 const MODE = webSnapshotMode()
@@ -42,7 +42,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagent result notices', () => {
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await (locale === 'en' ? connectFreshWorkspace : connectFreshWorkspaceZh)(page, scaffold.workspaceCwd)
-      const agent = scaffold.ctx.agents.list()[0]
+      const agent = scaffold.ctx.deepersonal-agents.list()[0]
       if (agent === undefined) throw new Error('Notice fixture has no connected Agent')
       const session = agent.session
       const appendTurn = (turn: number, message: ReturnType<typeof createUserMessage>): void => {

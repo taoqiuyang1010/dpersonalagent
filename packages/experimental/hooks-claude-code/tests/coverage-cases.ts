@@ -1,26 +1,26 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import { createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepersonal/agent-loop-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync, writeFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SubagentRuntime, { type SubagentRunId } from '@deepseek-ai/dsh-subagent'
-import * as HooksClaude from '@deepseek-ai/dsh-hooks-claude-code'
+import { Context } from '@deepersonal/cordis'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { LocalBashExecutor } from '@deepersonal/bash-local'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import { scopeTarget } from '@deepersonal/scope'
+import { brandString } from '@deepersonal/brand'
+import SubagentRuntime, { type SubagentRunId } from '@deepersonal/subagent'
+import * as HooksClaude from '@deepersonal/hooks-claude-code'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'policy': { kind: 'policy' } & ContextFormed
   }
@@ -267,7 +267,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       const child = childAgentFixture(ctx, brandString<SessionId>('child-x'), (input) => {
         injected.push(input.content.map(block => block.type === 'text' ? block.text : '').join(''))
       })
-      await ctx.agents.register(child)
+      await ctx.deepersonal-agents.register(child)
       ctx.emit(subagentCarrier(ctx), 'subagent/start', { parentSessionId: brandString<SessionId>('parent'), runId: brandString<SubagentRunId>('run-x'), provider: 'p', id: brandString<SessionId>('child-x'), local: true })
       await waitFor(() => injected.includes('child guidance'))
       expect(injected).toContain('child guidance')
@@ -283,7 +283,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       const ctx = await harness(path, new MockAdapter([]))
       const warn = vi.fn(); ctx.logger.warn = warn as never
       const child = childAgentFixture(ctx, brandString<SessionId>('child-y'), () => { throw new Error('inject boom') })
-      await ctx.agents.register(child)
+      await ctx.deepersonal-agents.register(child)
       ctx.emit(subagentCarrier(ctx), 'subagent/start', { parentSessionId: brandString<SessionId>('parent'), runId: brandString<SubagentRunId>('run-y'), provider: 'p', id: brandString<SessionId>('child-y'), local: true })
       await waitFor(() => warn.mock.calls.some(c => String(c[0]).includes('SubagentStart hook failed')))
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('SubagentStart hook failed'))
@@ -504,7 +504,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       const adapter = new MockAdapter([textResponse('ran')])
       const ctx = await harness(path, adapter) // NB: no projectDir
       // The factory create() path honors meta.cwd (the plain agentLoop.create() does not).
-      const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), meta: { cwd: workspace }, agentOptions: { provider: 'mock', model: 'mock' } })
+      const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('s1'), meta: { cwd: workspace }, agentOptions: { provider: 'mock', model: 'mock' } })
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
       await waitForIdle(ctx, handle.agent)
       expect(events(handle.agent).some(e => e.type === 'user/message'
@@ -667,7 +667,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       const ctx = await harness(path, adapter)
       const warn = vi.fn(); ctx.logger.warn = warn as never
       try {
-        const { agent } = await ctx.agents.create({
+        const { agent } = await ctx.deepersonal-agents.create({
           sessionId: brandString<SessionId>('a1'),
           agentOptions: { provider: 'mock', model: 'mock' },
           setup(_agentCtx, agent) {
@@ -705,7 +705,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       ctx.llm.registerAdapter(['mock'], adapter)
       ctx.tools.register(defineContentToolFixture({ name: 'echo', description: 'e', parameters: {}, async execute() { return [{ type: 'text', text: 'ok' }] } }))
 
-      const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), meta: { cwd: sessionDir }, agentOptions: { provider: 'mock', model: 'mock' } })
+      const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('s1'), meta: { cwd: sessionDir }, agentOptions: { provider: 'mock', model: 'mock' } })
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
       await waitForIdle(ctx, handle.agent)
 
@@ -735,7 +735,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       await ctx.plugin(HooksClaude, { configPath: join(serverDir, 'hooks.json') })
       ctx.llm.registerAdapter(['mock'], new MockAdapter([]))
 
-      const childHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('child-stop-session'), meta: { cwd: childDir }, agentOptions: { provider: 'mock', model: 'mock' } })
+      const childHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('child-stop-session'), meta: { cwd: childDir }, agentOptions: { provider: 'mock', model: 'mock' } })
       const runId = brandString<SubagentRunId>('run-stop')
       const identity = { runId, parentSessionId: brandString<SessionId>('parent'), provider: 'inproc', id: childHandle.agent.id, local: true }
       // Start is the registry-backed capture edge; end deliberately follows
@@ -743,7 +743,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
       ctx.emit(subagentCarrier(ctx), 'subagent/start', identity)
       await ctx.workingDirectory.set(childHandle.agent, currentDir)
       await childHandle.dispose()
-      expect(ctx.agents.get(childHandle.agent.id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(childHandle.agent.id)).toBeUndefined()
       ctx.emit(subagentCarrier(ctx), 'subagent/end', { ...identity, stopReason: 'completed' })
 
       await waitFor(() => existsSync(marker))
@@ -756,7 +756,7 @@ export function defineCoverageCases(group: CoverageGroup): void {
 
       const warn = vi.fn()
       ctx.logger.warn = warn as never
-      const failed = await ctx.agents.create({ sessionId: brandString<SessionId>('failed-stop-observation'), meta: { cwd: childDir } })
+      const failed = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('failed-stop-observation'), meta: { cwd: childDir } })
       const failedIdentity = { ...identity, id: failed.agent.id, runId: brandString<SubagentRunId>('failed-stop') }
       ctx.emit(subagentCarrier(ctx), 'subagent/start', failedIdentity)
       await failed.dispose()

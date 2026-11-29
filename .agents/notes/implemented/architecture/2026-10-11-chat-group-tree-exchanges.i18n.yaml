@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-11-chat-group-tree-exchanges.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-11-chat-group-tree-exchanges.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-11-chat-group-tree-exchanges.md
 /agent-note-chat-group-tree-positions-and-exchanges:
   en: b26212eda152d6c6
   zh: a801a75ee0c07911

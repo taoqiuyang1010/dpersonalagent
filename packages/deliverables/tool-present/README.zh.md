@@ -3,7 +3,7 @@ description: "通过 present 声明交付可访问的文件；配置、Session �
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-present
+# @deepersonal/tool-present
 
 [English](README.md) | 中文
 
@@ -34,7 +34,7 @@ kind: "package-reference"
 在 Agent 的 Cordis 组合中挂载，并提供 `tools`、`fs` 和 `turnBoundary` Session 投影：
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-present'
+- name: '@deepersonal/tool-present'
   config:
     maxFiles: 8
 ```
@@ -66,7 +66,7 @@ kind: "package-reference"
 
 - [文件系统子系统](../../../docs/subsystems/filesystem.zh.md)——提供方路径与错误。
 - [Web 交付](../../client/ui-deliverables/README.zh.md)——源文件打开与卡片。
-- [交付决策](../../../.agents/notes/implemented/feature/2026-09-08-present-workspace-source-files.zh.md)——Session 归属与读取端必须识别的事件。
+- [交付决策](../../../.deepersonal-agents/notes/implemented/feature/2026-09-08-present-workspace-source-files.zh.md)——Session 归属与读取端必须识别的事件。
 
 <a id="model-experience"></a>
 ## 模型体验

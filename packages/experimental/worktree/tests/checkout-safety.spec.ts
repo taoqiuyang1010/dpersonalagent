@@ -1,8 +1,8 @@
 import { access, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
+import type { Context } from '@deepersonal/cordis'
+import { SubprocessExecutableNotFoundError } from '@deepersonal/subprocess'
 import { contents, filterCommand, git, harness, repository, testAgent } from './harness.ts'
 
 let ctx: Context | undefined
@@ -126,8 +126,8 @@ describe('worktree checkout Git configuration', () => {
     })
 
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
-    await access(join(root, '.agents/worktrees/invalid/.git'))
-    await expect(access(join(root, '.agents/worktrees/invalid/tracked.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await access(join(root, '.deepersonal-agents/worktrees/invalid/.git'))
+    await expect(access(join(root, '.deepersonal-agents/worktrees/invalid/tracked.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
     expect(await git(root, 'branch', '--list', 'invalid')).toContain('invalid')
   })
 
@@ -142,8 +142,8 @@ describe('worktree checkout Git configuration', () => {
     })
 
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
-    await access(join(root, '.agents/worktrees/bounded/.git'))
-    await expect(access(join(root, '.agents/worktrees/bounded/tracked.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await access(join(root, '.deepersonal-agents/worktrees/bounded/.git'))
+    await expect(access(join(root, '.deepersonal-agents/worktrees/bounded/tracked.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
   it('discovers filters selected only by the newly created branch', async () => {
@@ -246,7 +246,7 @@ describe('worktree checkout Git configuration', () => {
     await expect(ctx.worktrees.create(agent, { name: 'unavailable' })).rejects.toBeInstanceOf(SubprocessExecutableNotFoundError)
 
     expect(ctx.workingDirectory.get(agent.session)).toBe(root)
-    await expect(access(join(root, '.agents/worktrees'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await expect(access(join(root, '.deepersonal-agents/worktrees'))).rejects.toMatchObject({ code: 'ENOENT' })
     expect(await git(root, 'branch', '--list', 'unavailable')).toBe('')
   })
 })

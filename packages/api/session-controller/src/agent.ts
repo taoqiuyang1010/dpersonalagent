@@ -1,18 +1,18 @@
 /** Agent activation, composition, and initial model route owned by API Session. */
 
-import type {} from '@deepseek-ai/dsh-fs'
+import type {} from '@deepersonal/fs'
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentOptions, AgentSetup } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-typert-registry'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent, AgentOptions, AgentSetup } from '@deepersonal/agent'
+import type {} from '@deepersonal/agent-default-model'
+import { installModelSelection } from '@deepersonal/agent'
+import type {} from '@deepersonal/agent-preset-registry'
+import { brandString } from '@deepersonal/brand'
+import type { Session, SessionId } from '@deepersonal/session'
+import { SessionQueryError, type SessionObservation } from '@deepersonal/session-query'
+import { RemoteError, remoteErrorOf } from '@deepersonal/typert-protocol'
+import type {} from '@deepersonal/typert-registry'
 
 /** Cold Session identity absent from persistence. */
 export class ApiSessionNotFound extends Error {}
@@ -275,7 +275,7 @@ export class ApiSessionAgentController {
   }
 
   private liveAgent(sessionId: SessionId): ApiSessionAgentResult | undefined {
-    const agent = this.ctx.agents.get(sessionId)
+    const agent = this.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) return undefined
     return hasApiSessionSubagentOwner(agent.session)
       ? { error: apiSessionSubagentOwnershipError(sessionId) }
@@ -311,7 +311,7 @@ export class ApiSessionAgentController {
     if (published !== undefined && hasApiSessionSubagentOwner(published)) {
       throw new ApiSessionSubagentOwnership(sessionId)
     }
-    return (await this.ctx.agents.resume({
+    return (await this.ctx.deepersonal-agents.resume({
       resumeSessionId: sessionId,
       agentOptions: this.agentOptions(),
       setup: composition.setup,
@@ -332,7 +332,7 @@ export class ApiSessionAgentController {
   /** @returns the reused Session, a new Session under `sessionId` when none is stored, or a new Session under a minted identity. */
   private async claim(sessionId: SessionId, request: ApiSessionCreateRequest): Promise<Agent> {
     const attached = this.ctx.sessions.get(sessionId)
-    const live = this.ctx.agents.get(sessionId)
+    const live = this.ctx.deepersonal-agents.get(sessionId)
     if (attached !== undefined && hasApiSessionSubagentOwner(attached)) {
       throw new ApiSessionSubagentOwnership(sessionId)
     }
@@ -365,7 +365,7 @@ export class ApiSessionAgentController {
     if (!reusable) return this.createMinted(request.cwd, composition)
     this.assertPresetApplicable(sessionId, request.agentPreset)
     try {
-      return (await this.ctx.agents.resume({
+      return (await this.ctx.deepersonal-agents.resume({
         resumeSessionId: sessionId,
         agentOptions: this.agentOptions(),
         setup: this.reuseSetup(composition),
@@ -374,7 +374,7 @@ export class ApiSessionAgentController {
       if (error instanceof ApiSessionStartedSinceObserved) return this.createMinted(request.cwd, composition)
       if (!(error instanceof Error) || error.name !== 'SessionAlreadyOwnedError') throw error
       // Another resume in this process may hold the writer for the Agent it published.
-      return this.ctx.agents.get(sessionId) === undefined
+      return this.ctx.deepersonal-agents.get(sessionId) === undefined
         ? this.createMinted(request.cwd, composition)
         : this.claim(sessionId, request)
     }
@@ -416,7 +416,7 @@ export class ApiSessionAgentController {
 
   /** Whether no turn has started, by the predicate the preset registry's `select` enforces. */
   private isBlank(session: Session): boolean {
-    const boundary = this.ctx.agents.turnBoundaryOf(session)
+    const boundary = this.ctx.deepersonal-agents.turnBoundaryOf(session)
     return boundary.openTurnStartSeq === null && boundary.lastTurn === 0
   }
 
@@ -440,7 +440,7 @@ export class ApiSessionAgentController {
     } catch (error: unknown) {
       throw new Error(`failed to ensure project directory "${cwd}": ${String(error)}`, { cause: error })
     }
-    return (await this.ctx.agents.create({
+    return (await this.ctx.deepersonal-agents.create({
       sessionId,
       agentOptions: this.agentOptions(),
       meta: {

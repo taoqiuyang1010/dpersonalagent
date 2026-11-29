@@ -1,15 +1,15 @@
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { JobId, JobOutcome } from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import SessionStore from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { remoteErrorOf, remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import type { InvocationDescriptor, InvocationParameterDescriptor } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { unsupportedInbox } from '@deepersonal/agent-loop-testkit'
+import type { Agent } from '@deepersonal/agent'
+import type { JobId, JobOutcome } from '@deepersonal/jobs'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import SessionStore from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import { remoteErrorOf, remoteMethods } from '@deepersonal/typert-protocol'
+import type { InvocationDescriptor, InvocationParameterDescriptor } from '@deepersonal/typert-protocol'
+import TypertRegistry from '@deepersonal/typert-registry'
 import { describe, expect, it } from 'vitest'
 import { callResources } from '../../gateway/src/access.ts'
 import { resolveSessionResource } from '../../session-controller/src/session-resource.ts'
@@ -40,7 +40,7 @@ async function registerAgent(ctx: Context, session: Session): Promise<Agent> {
     status: 'idle',
     ctx,
   } as Agent
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   return agent
 }
 

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-bash-sandbox",
+  "name": "@deepersonal/bash-sandbox",
   "description": "Sandbox-consuming implementation of the DeepSeek Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,21 +32,21 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/shell": "workspace:*",
+    "@deepersonal/bash-local": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*",
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/node-addon-system": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@deepersonal/shell": "workspace:*",
+    "@deepersonal/bash-local": "workspace:*",
+    "@deepersonal/subprocess-local": "workspace:*",
+    "@deepersonal/sandbox": "workspace:*",
+    "@deepersonal/sandbox-local": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/node-addon-system": "workspace:~",
+    "@deepersonal/session-projection": "workspace:*"
   }
 }

@@ -1,10 +1,10 @@
 import { createRequire } from 'node:module'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP_IDENTITY, attributionHeaders, userAgent } from '@deepseek-ai/dsh-llm'
-import type { AppIdentity } from '@deepseek-ai/dsh-llm'
+import { APP_IDENTITY, attributionHeaders, userAgent } from '@deepersonal/llm'
+import type { AppIdentity } from '@deepersonal/llm'
 
 // The default identity must not depend on the developer's exported suffix.
-beforeEach(() => { vi.stubEnv('DSH_USER_AGENT_SUFFIX', undefined) })
+beforeEach(() => { vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', undefined) })
 afterEach(() => { vi.unstubAllEnvs() })
 
 const manifest = createRequire(import.meta.url)('../package.json') as { version: string }
@@ -46,22 +46,22 @@ describe('userAgent', () => {
   })
 })
 
-describe('DSH_USER_AGENT_SUFFIX', () => {
+describe('DEEPERSONAL_USER_AGENT_SUFFIX', () => {
   it('appends the launch suffix to the default User-Agent when read', () => {
-    vi.stubEnv('DSH_USER_AGENT_SUFFIX', 'dsh-profile/my%20web')
+    vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', 'dsh-profile/my%20web')
     expect(APP_IDENTITY.suffix).toBe('dsh-profile/my%20web')
     expect(userAgent()).toBe(`deepseek-harness/${manifest.version} (+https://github.com/deepseek-ai/deepseek-harness) dsh-profile/my%20web`)
   })
 
   it.each(['', undefined])('omits the suffix when it is %j', (value) => {
-    vi.stubEnv('DSH_USER_AGENT_SUFFIX', value)
+    vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', value)
     expect(APP_IDENTITY.suffix).toBeUndefined()
     expect(userAgent()).toBe(`deepseek-harness/${manifest.version} (+https://github.com/deepseek-ai/deepseek-harness)`)
   })
 
   it.each(['dsh-profile/my web', 'dsh-profile/web\r\nx-injected: 1', 'dsh-profile/(web)', 'dsh-profile/a/b'])('rejects %j', (value) => {
-    vi.stubEnv('DSH_USER_AGENT_SUFFIX', value)
-    expect(() => userAgent()).toThrow('DSH_USER_AGENT_SUFFIX must be an RFC 9110 product token')
+    vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', value)
+    expect(() => userAgent()).toThrow('DEEPERSONAL_USER_AGENT_SUFFIX must be an RFC 9110 product token')
   })
 })
 

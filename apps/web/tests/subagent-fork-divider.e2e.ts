@@ -8,8 +8,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it, onTestFailed } from 'vitest'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { parseSessionLog } from '@deepersonal/llm-replay'
+import type {} from '@deepersonal/subagent'
 import { launchWebScaffold, selectedSessionFixture, watchConsole } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, saveFailureShot, showSessionPanel } from './support.ts'
 
@@ -33,7 +33,7 @@ it('places the inherited-history divider between the parent turn and the child p
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const parent = scaffold.ctx.agents.list().find(agent => agent.session.header.origin !== 'subagent')
+    const parent = scaffold.ctx.deepersonal-agents.list().find(agent => agent.session.header.origin !== 'subagent')
     if (parent === undefined) throw new Error('fresh workspace did not publish its parent Agent')
     const settled = scaffold.whenTurnSettled()
     const input = page.locator('[data-composer-input][contenteditable="true"]').first()

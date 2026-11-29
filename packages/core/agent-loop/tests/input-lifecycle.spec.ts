@@ -1,20 +1,20 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { afterEach, expect, it, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as CheckpointPolicy from '@deepseek-ai/dsh-session-checkpoint-policy'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import LlmRuntime, { createUserMessage } from '@deepersonal/llm'
+import SessionStore, { Session, type SessionId, type SessionEvent } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import * as CheckpointPolicy from '@deepersonal/session-checkpoint-policy'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const fixtures: { ctx: Context; agent?: Agent; root: string }[] = []
 afterEach(async () => {
@@ -48,7 +48,7 @@ async function harness() {
   await ctx.plugin(AgentLoop, { agents: [] })
   const adapter = new MockAdapter(Array.from({ length: 5 }, () => textResponse('ok')))
   ctx.llm.registerAdapter(['mock'], adapter)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('diagnostic'), agentOptions: { provider: 'mock', model: 'mock' } })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('diagnostic'), agentOptions: { provider: 'mock', model: 'mock' } })
   fixture.agent = handle.agent
   return { ctx, root, adapter, handle, agent: handle.agent }
 }
@@ -129,7 +129,7 @@ it('reports a quiescence failure while releasing the Agent and Session', async (
   const idle = vi.spyOn(agent, 'whenIdle').mockRejectedValueOnce(failure)
   try {
     await expect(handle.dispose()).rejects.toThrow('injected quiescence failure')
-    expect(ctx.agents.get(agent.id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
     expect(ctx.sessions.get(agent.id)).toBeUndefined()
   } finally {
     idle.mockRestore()
@@ -147,7 +147,7 @@ it('keeps creation resources alive until an interrupted creation listener finish
     entered.resolve(agent)
     await release.promise
   })
-  const creation = ctx.agents.create({ sessionId: id, agentOptions: { provider: 'mock', model: 'mock' }, signal: signal.signal })
+  const creation = ctx.deepersonal-agents.create({ sessionId: id, agentOptions: { provider: 'mock', model: 'mock' }, signal: signal.signal })
     .then(handle => handle.dispose(), (error: unknown) => error)
   try {
     const agent = await entered.promise

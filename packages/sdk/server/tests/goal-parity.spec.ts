@@ -2,20 +2,20 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as CommandGoal from '@deepseek-ai/dsh-command-goal'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import GoalService from '@deepseek-ai/dsh-goal'
-import * as GoalDriver from '@deepseek-ai/dsh-goal-round-driver'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as GoalTools from '@deepseek-ai/dsh-tool-goal'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import * as CommandGoal from '@deepersonal/command-goal'
+import CommandRuntime from '@deepersonal/commands'
+import GoalService from '@deepersonal/goal'
+import * as GoalDriver from '@deepersonal/goal-round-driver'
+import type { SessionId } from '@deepersonal/session'
+import * as GoalTools from '@deepersonal/tool-goal'
 import { expect, it } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
 import { modelInput } from './command-model-input.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function scenario(path: 'sdk' | 'native', cwd: string) {
   const ctx = new Context()
@@ -37,7 +37,7 @@ async function scenario(path: 'sdk' | 'native', cwd: string) {
     const sessionId = brandString<SessionId>('goal-parity')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Begin the same task.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.agents.get(sessionId)
+    const agent = ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const blocked = new Promise<void>((resolve) => {
       ctx.on('session/event', (session, event) => {

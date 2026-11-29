@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-08-published-source-and-docs.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-08-published-source-and-docs.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-10-08-published-source-and-docs.md
 /agent-note-published-source-maps-and-documentation:
   en: dbec3958b6bb3a8c
   zh: f17abeb0533b4191

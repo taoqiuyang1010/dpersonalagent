@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-06-20-discover-package-inventory.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-06-20-discover-package-inventory.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/process/2026-06-20-discover-package-inventory.md
 /agent-note-discover-package-inventories-instead-of-maintaining-static-lists:
   en: 3e6f3d4389b83ace
   zh: dc84644418444fe6

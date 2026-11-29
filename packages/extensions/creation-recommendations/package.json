@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-creation-recommendations",
+  "name": "@deepersonal/creation-recommendations",
   "description": "Create persistent removable interface plugins from explicit conversation needs",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -30,36 +30,36 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*"
+    "@deepersonal/plugin-manager": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/skill": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/plugin-manager": "workspace:*",
+    "@deepersonal/api-remote-access": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/skill": "workspace:*",
+    "@deepersonal/sandbox-policy": "workspace:*",
+    "@deepersonal/tool-testkit": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
+    "@deepersonal/brand": "workspace:*",
     "yaml": "^2.9.0",
     "resolve.exports": "^2.0.3",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-client-ui-creation-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-action-cards": "workspace:*"
+    "@deepersonal/client-ui-creation-recommendations": "workspace:*",
+    "@deepersonal/action-cards": "workspace:*",
+    "@deepersonal/client-ui-action-cards": "workspace:*"
   },
   "files": [
     "icon.svg",

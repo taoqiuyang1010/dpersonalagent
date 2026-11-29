@@ -1,18 +1,18 @@
 /** Reference observation through Cordis services without a platform shell or CLI process. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { pluginRecordOf, type SessionId } from '@deepseek-ai/dsh-session'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { type ToolCallId } from '@deepersonal/llm'
+import { pluginRecordOf, type SessionId } from '@deepersonal/session'
+import ShellExecutor from '@deepersonal/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepersonal/shell'
+import * as ShellEnv from '@deepersonal/shell-env'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepersonal/tools'
 import { bench, pullUrl, settled } from './fixtures.ts'
 
 const contexts: Context[] = []
@@ -66,7 +66,7 @@ async function fixture() {
   await ctx.plugin(AgentLoop, { agents: [] })
   await ctx.plugin(ShellEnv, { dshHome: process.cwd() })
   await ctx.plugin(LookupShell)
-  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('reference-observer') })
+  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('reference-observer') })
   const controller = new AbortController()
   const exec: ToolExecution = {
     name: 'bash', agent,
@@ -233,7 +233,7 @@ describe('PR reference lookup', () => {
 
       p.settle({ isError: true, error: { message: 'code run failed' }, content: [] })
       await vi.waitFor(() => { expect(f.execute).toHaveBeenCalledTimes(2) })
-      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.dshEnv])).toEqual([
+      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.deepersonalEnv])).toEqual([
         ['env gh pr view 9 --repo octo/demo --json url --jq .url', '/tmp/first', f.ctx.shellEnv.collect(first)],
         ['env gh pr view 7 --repo octo/other --json url --jq .url', '/tmp/second', f.ctx.shellEnv.collect(second)],
       ])

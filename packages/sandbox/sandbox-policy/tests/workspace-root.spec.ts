@@ -5,17 +5,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { unsupportedInbox, unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import LocalFileSystem from '@deepersonal/fs-local'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { Session } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import WorkingDirectoryService from '@deepersonal/working-directory'
 
 const execute = promisify(execFile)
 
@@ -78,15 +78,15 @@ describe('workspace root as the write boundary', () => {
   it('follows the Session into a linked worktree and back, granting only what is configured or registered', async () => {
     const { base, repo } = await scratch()
     const { ctx } = await mounted(base)
-    const worktree = join(repo, '.agents', 'worktrees', 'topic')
-    await mkdir(join(repo, '.agents', 'worktrees'), { recursive: true })
+    const worktree = join(repo, '.deepersonal-agents', 'worktrees', 'topic')
+    await mkdir(join(repo, '.deepersonal-agents', 'worktrees'), { recursive: true })
     await git(repo, 'worktree', 'add', '-q', '-b', 'topic', worktree)
     const session = ctx.sessions.create(brandString<SessionId>('boundary'), { meta: { cwd: repo } })
     const agent = agentFor(ctx, session)
     expect(ctx.sandboxPolicy.resolve({ session }).workspaceRoot).toBe(repo)
 
     // A working-directory/change, as earlier logs hold, moves neither the directory nor the boundary.
-    session.append('working-directory/change', { cwd: join(repo, '.agents') })
+    session.append('working-directory/change', { cwd: join(repo, '.deepersonal-agents') })
     expect(ctx.workingDirectory.get(session)).toBe(repo)
     expect(ctx.sandboxPolicy.resolve({ session }).workspaceRoot).toBe(repo)
 

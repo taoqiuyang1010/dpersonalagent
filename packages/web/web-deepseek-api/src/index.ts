@@ -7,23 +7,23 @@
  * operation, including one on either route id while its plugin is not mounted, sends the API key and, without a key,
  * the signed-in account's credential. `account` sends only the account credential and `api-key` only the API key.
  * `ctx.deepseekAuth` orders the two kinds and binds each to its deployment: the API key is that of the mounted
- * `deepseek-official` route, sent to its origin, or `DEEPSEEK_API_KEY` sent to the official base without that route;
+ * `deepseek-official` route, sent to its origin, or `DEEPERSONAL_DEEPSEEK_API_KEY` sent to the official base without that route;
  * the account credential is sent to the origin of the mounted `deepseek-account` route, or without that route to the
- * origin `DEEPSEEK_BASE_URL` names, by default the official one. An operation that needs a mounted route whose
+ * origin `DEEPERSONAL_DEEPSEEK_BASE_URL` names, by default the official one. An operation that needs a mounted route whose
  * settings do not resolve fails instead of changing its endpoint or credential. A capability with its own `*BaseURL`
  * or `*ApiKeyEnv` uses only that endpoint and key instead, whatever its billing
- * ([rationale](../../../../.agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md#credential-resolution)).
+ * ([rationale](../../../../.deepersonal-agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md#credential-resolution)).
  * Both providers report themselves not ready when their next operation would have no credential.
- * @module @deepseek-ai/dsh-web-deepseek-api
+ * @module @deepersonal/web-deepseek-api
  */
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-agent'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthUnresolved } from '@deepseek-ai/dsh-deepseek-auth'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context, Volatile } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import type {} from '@deepersonal/agent'
+import { credentialRef } from '@deepersonal/credentials'
+import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthUnresolved } from '@deepersonal/deepseek-auth'
+import { extractTextContent } from '@deepersonal/llm/message'
+import type { Session } from '@deepersonal/session'
+import type {} from '@deepersonal/web'
 import { DeepSeekFetchApiProvider } from './fetch.ts'
 import {
   DEEPSEEK_DEFAULT_COUNT, DEEPSEEK_SEARCH_REQUESTS_PER_SECOND, DEEPSEEK_WEB_API_BASE_URL, DeepSeekSearchApiProvider,
@@ -76,14 +76,14 @@ export interface Config {
    * official base applies.
    */
   searchBaseURL: Volatile<string | undefined>
-  /** Own Search API credential reference. With only {@link searchBaseURL} set, `DEEPSEEK_API_KEY` applies. */
+  /** Own Search API credential reference. With only {@link searchBaseURL} set, `DEEPERSONAL_DEEPSEEK_API_KEY` applies. */
   searchApiKeyEnv: Volatile<string | undefined>
   /**
    * Own Fetch API base including its path prefix; `/fetch` is appended. With only {@link fetchApiKeyEnv} set, the
    * official base applies.
    */
   fetchBaseURL: Volatile<string | undefined>
-  /** Own Fetch API credential reference. With only {@link fetchBaseURL} set, `DEEPSEEK_API_KEY` applies. */
+  /** Own Fetch API credential reference. With only {@link fetchBaseURL} set, `DEEPERSONAL_DEEPSEEK_API_KEY` applies. */
   fetchApiKeyEnv: Volatile<string | undefined>
 }
 
@@ -115,7 +115,7 @@ type Rule = 'account-conversation' | 'official-conversation' | 'other-conversati
 const TOOLS_PATH = '/v1/tools'
 
 /** Credential reference of the official DeepSeek API key. */
-const DEEPSEEK_API_KEY = credentialRef('DEEPSEEK_API_KEY')
+const DEEPERSONAL_DEEPSEEK_API_KEY = credentialRef('DEEPERSONAL_DEEPSEEK_API_KEY')
 
 /** Rule of an `auto` billing by the credential kind that bills the conversation's model route. */
 const CONVERSATION_RULE = {
@@ -128,7 +128,7 @@ const CONVERSATION_RULE = {
  * Launch-environment variable naming the DeepSeek deployment the model routes default to. Without the account route,
  * its origin receives the signed-in account's credential.
  */
-const DEEPSEEK_BASE_URL_ENV = 'DEEPSEEK_BASE_URL'
+const DEEPERSONAL_DEEPSEEK_BASE_URL_ENV = 'DEEPERSONAL_DEEPSEEK_BASE_URL'
 
 /** Display names, configuration prefix, and operation path of each capability. */
 const CAPABILITY = {
@@ -210,7 +210,7 @@ function resolveTarget(
     ({ subject, plugin: name, custom, baseURLField: `${prefix}BaseURL`, apiKeyEnvField: `${prefix}ApiKeyEnv` })
   const ownBaseURL = nonEmpty(own.baseURL), ownRef = nonEmpty(own.ref)
   if (ownBaseURL !== undefined || ownRef !== undefined) {
-    const reference = ownRef === undefined ? DEEPSEEK_API_KEY : credentialRef(ownRef)
+    const reference = ownRef === undefined ? DEEPERSONAL_DEEPSEEK_API_KEY : credentialRef(ownRef)
     const baseURL = ownBaseURL ?? DEEPSEEK_WEB_API_BASE_URL
     const json = JSON.stringify(reference)
     // A base URL that does not parse, or that embeds credentials, leaves no source, so the provider is unavailable.
@@ -230,7 +230,7 @@ function resolveTarget(
     destination: { path: `${TOOLS_PATH}${path}` },
   })
   const rule: Rule = own.billing !== 'auto' ? own.billing : CONVERSATION_RULE[ctx.deepseekAuth.routeKind(llmProvider) ?? 'other']
-  const ref: string = candidates.filter(isCandidate).find(candidate => candidate.reference !== undefined)?.reference ?? DEEPSEEK_API_KEY
+  const ref: string = candidates.filter(isCandidate).find(candidate => candidate.reference !== undefined)?.reference ?? DEEPERSONAL_DEEPSEEK_API_KEY
   return { guidance: guidance(false), auth: {
     sources: candidates.map(candidate => isCandidate(candidate) ? candidate : unresolved(capability, candidate)),
     missingCredentialMessage: missingMessage(capability, rule, ref),
@@ -243,7 +243,7 @@ function isCandidate(candidate: DeepSeekAuthCandidate | DeepSeekAuthUnresolved):
 }
 
 /**
- * The source of a credential kind whose model route settings, or whose deployment in `DEEPSEEK_BASE_URL`, do not
+ * The source of a credential kind whose model route settings, or whose deployment in `DEEPERSONAL_DEEPSEEK_BASE_URL`, do not
  * resolve.
  * @param capability - the capability that stops.
  * @param candidate - the kind and its failure.
@@ -270,14 +270,14 @@ function misconfigured(capability: Capability, kind: DeepSeekAuthKind, error: un
 }
 
 /**
- * The source of the signed-in account's credential when `DEEPSEEK_BASE_URL` is not an HTTP(S) URL.
+ * The source of the signed-in account's credential when `DEEPERSONAL_DEEPSEEK_BASE_URL` is not an HTTP(S) URL.
  * @param capability - the capability that stops.
  * @param error - the URL failure.
  * @returns the source whose diagnostic names the variable and both recoveries.
  */
 function misconfiguredDeployment(capability: Capability, error: unknown): DeepSeekWebAuthSource {
-  return unresolvedSource(capability, `the DeepSeek account sign-in to the origin of ${DEEPSEEK_BASE_URL_ENV}, and that value does not resolve`,
-    error, `correct ${DEEPSEEK_BASE_URL_ENV} in the launching environment`)
+  return unresolvedSource(capability, `the DeepSeek account sign-in to the origin of ${DEEPERSONAL_DEEPSEEK_BASE_URL_ENV}, and that value does not resolve`,
+    error, `correct ${DEEPERSONAL_DEEPSEEK_BASE_URL_ENV} in the launching environment`)
 }
 
 /** A misconfigured source whose diagnostic names what the operation sends where, the failure, and both recoveries. */
@@ -292,7 +292,7 @@ function unresolvedSource(capability: Capability, destination: string, error: un
  * Model-facing diagnostic for an operation billed by `rule` that has no credential to send.
  * @param capability - the capability that stops.
  * @param rule - the rule that ordered its credentials.
- * @param keyRef - the reference of the API key the rule tries, or `DEEPSEEK_API_KEY` when it tries none.
+ * @param keyRef - the reference of the API key the rule tries, or `DEEPERSONAL_DEEPSEEK_API_KEY` when it tries none.
  * @returns the diagnostic naming the missing credentials and their recoveries.
  */
 function missingMessage(capability: Capability, rule: Rule, keyRef: string): string {

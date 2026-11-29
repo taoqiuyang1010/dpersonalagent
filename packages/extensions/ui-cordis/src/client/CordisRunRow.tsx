@@ -3,9 +3,9 @@
 import { useEffect } from 'react'
 import {
   IconCodeOutlineRegular, IconInspectOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { InjectFace, PropsLocale, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
-import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
+} from '@deepersonal/client-ui-primitives'
+import type { InjectFace, PropsLocale, PropsRenderSlots } from '@deepersonal/client-ui-slots'
+import type { ToolCallViewProps } from '@deepersonal/client-ui-tool/client'
 import { cordisRunCard } from './card-model.ts'
 import { cordisToolViewKey } from './run-card-index.ts'
 import type { CordisRunCardFace } from './slots.ts'

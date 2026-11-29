@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.infrastructure;
+package com.deepersonal.deepersonal.server.model.infrastructure;
 
 import java.util.List;
 import org.apache.ibatis.annotations.Insert;

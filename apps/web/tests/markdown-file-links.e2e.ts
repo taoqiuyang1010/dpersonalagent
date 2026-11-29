@@ -4,11 +4,11 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepseek-ai/dsh-session'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
-import type {} from '@deepseek-ai/dsh-session-title'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepersonal/llm'
+import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepersonal/session'
+import { sessionFileAddress } from '@deepersonal/util-workspace-path'
+import type {} from '@deepersonal/session-title'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, readPersistedEvents, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -318,14 +318,14 @@ describe('web e2e: Markdown file links', () => {
   })
   it('resolves relative links and images from the Session\'s current working directory', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-changed-directory-file-links'))
-    const worktree = join(scaffold.workspaceCwd, '.agents/worktrees/w')
+    const worktree = join(scaffold.workspaceCwd, '.deepersonal-agents/worktrees/w')
     await mkdir(worktree, { recursive: true })
     await writeFile(join(scaffold.workspaceCwd, 'notes.txt'), 'original checkout\n')
     await writeFile(join(worktree, 'notes.txt'), 'worktree checkout\n')
     // Only the worktree holds the image, so it loads only when resolved from the Session's current directory.
     await writeFile(join(worktree, 'chart.png'), PNG)
     const id = await seedSession(scaffold, movedDirectoryFixture('Changed directory links', [
-      { cwd: '{{cwd}}/.agents/worktrees/w', reply: '[Worktree notes](notes.txt)\n\n![Worktree chart](chart.png)' },
+      { cwd: '{{cwd}}/.deepersonal-agents/worktrees/w', reply: '[Worktree notes](notes.txt)\n\n![Worktree chart](chart.png)' },
     ]), 'changed-directory-file-links')
     await page.reload({ waitUntil: 'load' })
     const workspace = page.getByRole('treeitem').first()
@@ -349,14 +349,14 @@ describe('web e2e: Markdown file links', () => {
 
   it('keeps absolute links and opened tabs on their files after the Session leaves their directory', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-moved-directory-file-links'))
-    const worktree = join(scaffold.workspaceCwd, '.agents/worktrees/pinned')
+    const worktree = join(scaffold.workspaceCwd, '.deepersonal-agents/worktrees/pinned')
     await mkdir(worktree, { recursive: true })
     await writeFile(join(scaffold.workspaceCwd, 'pinned.txt'), 'original checkout\n')
     await writeFile(join(worktree, 'pinned.txt'), 'worktree checkout\n')
     const id = await seedSession(scaffold, movedDirectoryFixture('Moved directory links', [
       {
-        cwd: '{{cwd}}/.agents/worktrees/pinned',
-        reply: '[Worktree file](<{{cwd}}/.agents/worktrees/pinned/pinned.txt>) · [Relative file](pinned.txt)',
+        cwd: '{{cwd}}/.deepersonal-agents/worktrees/pinned',
+        reply: '[Worktree file](<{{cwd}}/.deepersonal-agents/worktrees/pinned/pinned.txt>) · [Relative file](pinned.txt)',
       },
       { cwd: '{{cwd}}', reply: 'Back in the original checkout.' },
     ]), 'moved-directory-file-links')
@@ -380,7 +380,7 @@ describe('web e2e: Markdown file links', () => {
     const stored = () => page.evaluate(key => localStorage.getItem(key), `dsh.sidebar-right.v1.${id}`)
     await expect.poll(stored).toContain(sessionFileAddress(id, join(scaffold.workspaceCwd, 'pinned.txt')))
 
-    const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.id === id)
+    const agent = scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.id === id)
     if (agent === undefined) throw new Error('the opened Session has no live Agent')
     await scaffold.ctx.workingDirectory.set(agent, worktree)
     // The opened tab stores the absolute path, so a reload in the new directory restores the same file.

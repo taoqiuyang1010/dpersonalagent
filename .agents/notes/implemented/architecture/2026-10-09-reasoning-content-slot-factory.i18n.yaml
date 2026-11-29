@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-09-reasoning-content-slot-factory.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-reasoning-content-slot-factory.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-09-reasoning-content-slot-factory.md
 /agent-note-standard-reasoning-body-slot-and-reusable-content-factory:
   en: 55862b96f6731c81
   zh: 425ab1ff7043a606

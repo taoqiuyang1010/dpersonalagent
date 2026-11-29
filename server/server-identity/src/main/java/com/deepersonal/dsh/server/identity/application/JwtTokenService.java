@@ -1,6 +1,6 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
-import com.deepersonal.dsh.server.identity.domain.UserAccount;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccount;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;

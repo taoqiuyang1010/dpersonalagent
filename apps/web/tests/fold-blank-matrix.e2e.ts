@@ -13,16 +13,16 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ReplayEntry } from '@deepseek-ai/dsh-llm-replay'
+import type { StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepersonal/llm'
+import type { ReplayEntry } from '@deepersonal/llm-replay'
 import {
   SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq, type SessionEvent, type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { sessionFixtureName } from '@deepseek-ai/dsh-session-snapshot'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
+} from '@deepersonal/session'
+import type {} from '@deepersonal/system-prompt'
+import { sessionFixtureName } from '@deepersonal/session-snapshot'
+import { snapshotSubagentDescriptor } from '@deepersonal/subagent'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import { launchWebScaffold, parseSeedFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, openSettings, showSessionPanel } from './support.ts'
@@ -496,7 +496,7 @@ function holdFinishOf(scaffold: WebScaffold, session: SessionId, marker: string)
     }
   })
   const describe = (): string => {
-    const events = scaffold.ctx.agents.get(session)?.session.snapshotEvents() ?? []
+    const events = scaffold.ctx.deepersonal-agents.get(session)?.session.snapshotEvents() ?? []
     return `model calls: [${calls.join('; ')}]; ${session} event tail: ${events.slice(-12).map(event => event.type).join(', ')}`
   }
   return {
@@ -561,7 +561,7 @@ async function createChild(scaffold: WebScaffold, parentId: SessionId, scenario:
     if (Date.now() >= deadline) throw new Error('child projection cache row did not land')
     await new Promise<void>(resolve => setTimeout(resolve, 10))
   }
-  const parent = scaffold.ctx.agents.get(parentId)
+  const parent = scaffold.ctx.deepersonal-agents.get(parentId)
   if (parent === undefined) throw new Error('parent Agent is not live')
   parent.session.append('subagent/catalog', { version: 0, childId, childCreatedAt: createdAt, mode: 'continuable', label: CHILD_LABEL })
   return childId
@@ -717,7 +717,7 @@ async function run(world: World, scenario: Case): Promise<RunResult> {
           return await next()
         })
       } else {
-        const agent = scaffold.ctx.agents.get(target)
+        const agent = scaffold.ctx.deepersonal-agents.get(target)
         if (agent === undefined) throw new Error(`${scenario.id}: the target Agent is not live`)
         // Maintenance keeps the accepted message in the inbox without starting its Turn.
         held = agent.runMaintenance(() => turnGate.promise)
@@ -798,7 +798,7 @@ async function run(world: World, scenario: Case): Promise<RunResult> {
       await expandSeededSteps(page, root, scenario)
       await placeReader(page, root, scenario.reader)
       await begin()
-      const parent = scaffold.ctx.agents.get(world.parentId!)
+      const parent = scaffold.ctx.deepersonal-agents.get(world.parentId!)
       if (parent === undefined) throw new Error('parent Agent is not live')
       const ended = turnEnded(scaffold, target)
       await scaffold.ctx.subagents.sendMessage(parent, target, [{ type: 'text', text: 'FOLDMX_PARENT_NOTE' }], { signal: new AbortController().signal })
@@ -808,7 +808,7 @@ async function run(world: World, scenario: Case): Promise<RunResult> {
       break
     }
     case 'big-exchange': {
-      const parent = scaffold.ctx.agents.get(world.parentId!)
+      const parent = scaffold.ctx.deepersonal-agents.get(world.parentId!)
       if (parent === undefined) throw new Error('parent Agent is not live')
       for (const note of ['FOLDMX_WAKE_A_NOTE', 'FOLDMX_WAKE_B_NOTE']) {
         const woken = turnEnded(scaffold, target)

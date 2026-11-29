@@ -21,23 +21,23 @@ describe.skipIf(!built)('built workflow PTC runtime', () => {
     const driverRoot = await mkdtemp(join(packageRoot, '.built-runtime-'))
     let root: string | undefined
     try {
-      root = await mkdtemp(join(homedir(), '.dsh-built-workflow-'))
+      root = await mkdtemp(join(homedir(), '.deepersonal-built-workflow-'))
       const cwd = join(root, 'workspace')
       const outside = join(root, 'outside.txt')
       await mkdir(cwd)
       await writeFile(outside, 'unchanged')
       const driver = join(driverRoot, 'driver.mjs')
       await writeFile(driver, `
-import { Context } from '@deepseek-ai/cordis'
-import PtcWorkflowEngine from '@deepseek-ai/dsh-workflow-ptc'
+import { Context } from '@deepersonal/cordis'
+import PtcWorkflowEngine from '@deepersonal/workflow-ptc'
 const ctx = new Context()
 try {
   for (const name of ['session', 'session-projection', 'agent', 'system-prompt', 'fs-local', 'working-directory', 'subprocess-local', 'sandbox-local']) {
-    await ctx.plugin((await import('@deepseek-ai/dsh-' + name)).default, {})
+    await ctx.plugin((await import('@deepersonal/' + name)).default, {})
   }
-  await ctx.plugin((await import('@deepseek-ai/dsh-sandbox-policy')).default, { mode: 'read-only', workspaceRoot: process.argv[2] })
-  await ctx.plugin((await import('@deepseek-ai/dsh-ptc-runtime-node')).default, {})
-  await ctx.plugin((await import('@deepseek-ai/dsh-subagent')).default, {})
+  await ctx.plugin((await import('@deepersonal/sandbox-policy')).default, { mode: 'read-only', workspaceRoot: process.argv[2] })
+  await ctx.plugin((await import('@deepersonal/ptc-runtime-node')).default, {})
+  await ctx.plugin((await import('@deepersonal/subagent')).default, {})
   let selectedStarts = 0
   ctx.subagents.registerProvider({
     name: 'built-selected',
@@ -55,7 +55,7 @@ try {
   await ctx.plugin(PtcWorkflowEngine, { provider: 'must-not-be-used' })
   const session = ctx.sessions.create(undefined, { meta: { cwd: process.argv[2] } })
   const parent = { id: session.id, ctx, session, options: {}, status: 'idle' }
-  ctx.agents.register(parent)
+  ctx.deepersonal-agents.register(parent)
   const run = ctx.workflowEngine.start({
     script: "const proc = globalThis.constructor.constructor('return process')(); try { proc.getBuiltinModule('node:fs').writeFileSync(args.outside, 'changed') } catch {} const value = await agent('answer', { schema: { type: 'object', properties: { answer: { type: 'number' } }, required: ['answer'] } }); return value.answer",
     args: { outside: process.argv[3] },

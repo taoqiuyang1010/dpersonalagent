@@ -3,8 +3,8 @@
  * @module subagent-inheritance-agent
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@deepersonal/cordis'
+import type { SessionId } from '@deepersonal/session'
 
 /** Fixture plugin name. */
 export const name = 'subagent-inheritance-agent'
@@ -17,7 +17,7 @@ export const inject = ['agents', 'agentLoop', 'sessionPersistence']
  * @returns after the resumed agent is published.
  */
 export async function apply(ctx: Context): Promise<void> {
-  const handle = await ctx.agents.resume({
+  const handle = await ctx.deepersonal-agents.resume({
     resumeSessionId: 'subagent-inheritance-parent' as SessionId,
     agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
   })

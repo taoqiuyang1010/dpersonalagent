@@ -1,9 +1,9 @@
 /** Session-bound Markdown previews for manual and automatic compaction rows. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionAddress } from '@deepseek-ai/dsh-api-session-controller/types'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@deepersonal/cordis'
+import type { SessionAddress } from '@deepersonal/api-session-controller/types'
+import type {} from '@deepersonal/client-ui-sidebar-documentpreview/client'
+import { createSnapshotStore } from '@deepersonal/client-store'
+import type { SessionId } from '@deepersonal/session/types'
 import { NS } from '../locale.ts'
 import type { CompactionRowInjected } from './CompactionItem.tsx'
 

@@ -1,16 +1,16 @@
 /** Remote fork failures release any Agent created during setup. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { Session, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-sqlite'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import { AgentRegistry } from '@deepersonal/agent'
+import { Session, SessionId, SessionSeq } from '@deepersonal/session'
+import type { SessionId as SessionIdType } from '@deepersonal/session'
+import * as persistence from '@deepersonal/session-persistence-sqlite'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
 import { SqliteSessionHandle } from '../../../session/session-persistence-sqlite/src/sqlite.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { createSessionTestRemote } from './test-remote.ts'
@@ -39,7 +39,7 @@ it('releases child storage when the creation setup fails', async () => {
   let childId: SessionIdType | undefined
   // oxlint-disable-next-line typescript/unbound-method -- Called with the consumer-traced registry below.
   const create = AgentRegistry.prototype.create
-  const created = vi.spyOn(ctx.agents, 'create').mockImplementation(async function (this: AgentRegistry, options) {
+  const created = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(async function (this: AgentRegistry, options) {
     childId = options.sessionId
     expect(options.parentSource).toEqual({ sessionId: parent.id, endSeq: parent.session.seq })
     expect(options.seed).toEqual([...parent.session.snapshotEvents(), expect.objectContaining({ type: 'session/end-seed', seq: parent.session.seq })])
@@ -52,7 +52,7 @@ it('releases child storage when the creation setup fails', async () => {
   expect(result.error.code).toBe('gateway/internal')
   expect(result.error.message).toContain(failure.message)
   expect(created).toHaveBeenCalledOnce()
-  expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+  expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
   if (childId === undefined) throw new Error('Expected fork identity')
   const stored = await ctx.sessionPersistence.open(childId, 'write')
   await stored.close()
@@ -60,12 +60,12 @@ it('releases child storage when the creation setup fails', async () => {
 
 it('publishes the identity requested from the creation factory', async () => {
   const { ctx, parent, remote } = await fixture()
-  const created = vi.spyOn(ctx.agents, 'create')
+  const created = vi.spyOn(ctx.deepersonal-agents, 'create')
   onTestFinished(() => { created.mockRestore() })
   const result = await remote.fork({ sessionId: parent.id })
   if (!result.ok) throw result.error
   expect(result.value.sessionId).toBe(created.mock.calls[0]?.[0].sessionId)
-  expect(ctx.agents.get(result.value.sessionId)?.id).toBe(result.value.sessionId)
+  expect(ctx.deepersonal-agents.get(result.value.sessionId)?.id).toBe(result.value.sessionId)
   expect(created).toHaveBeenCalledOnce()
 })
 
@@ -88,7 +88,7 @@ it('waits for parent durability and retains the selected cut while the parent co
   try {
     await entered.promise
     // The sharing backend drains the parent writer before the child row commits or publishes.
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect(await ctx.sessionPersistence.list()).toHaveLength(1)
     parent.session.append('session/title', { title: 'later title', messageSeqs: [], source: { kind: 'user' } })
     release.resolve(undefined)
@@ -127,12 +127,12 @@ it('does not publish a child after a parent flush failure and allows a later for
     expect(result.error.code).toBe('gateway/internal')
     expect(result.error.message).toContain(failure.message)
     expect(creating).toHaveBeenCalledOnce()
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect((await ctx.sessionPersistence.list()).map(entry => entry.header.id)).toEqual([parent.id])
     flushing.mockRestore()
     const retried = await remote.fork({ sessionId: parent.id })
     if (!retried.ok) throw retried.error
-    expect(ctx.agents.get(retried.value.sessionId)).toBeDefined()
+    expect(ctx.deepersonal-agents.get(retried.value.sessionId)).toBeDefined()
     expect(creating).toHaveBeenCalledTimes(2)
   } finally {
     flushing.mockRestore()

@@ -1,7 +1,7 @@
 /** One standard ACP session's Agent, configuration, prompt, update, and teardown lifecycle. */
 
-import type {} from '@deepseek-ai/dsh-fs'
-import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepersonal/fs'
+import type { Context } from '@deepersonal/cordis'
 import {
   RequestError,
   type McpServer,
@@ -11,10 +11,10 @@ import {
   type SessionNotification,
   type StopReason,
 } from '@agentclientprotocol/sdk'
-import type { Agent, AgentHandle, AgentOptions, AgentStatus } from '@deepseek-ai/dsh-agent'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, errorChain, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { type Session, type SessionEvent, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
+import type { Agent, AgentHandle, AgentOptions, AgentStatus } from '@deepersonal/agent'
+import { installModelSelection } from '@deepersonal/agent'
+import { createUserMessage, errorChain, type UserMessage } from '@deepersonal/llm'
+import { type Session, type SessionEvent, type SessionId, type TurnEndReason } from '@deepersonal/session'
 import { AcpContentError, admitAcpPrompt } from './content.ts'
 import { turnEndToStopReason } from './codec.ts'
 import { mountAcpMcpServers } from './mcp.ts'
@@ -120,7 +120,7 @@ export class AcpSession {
     // The header records the canonical spelling of the workspace; see SessionHeader.cwd.
     const fs = ctx.get('fs')
     const cwd = fs === undefined ? options.cwd : fs.processPath(await fs.resolve(options.cwd, { signal: options.signal }))
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: options.sessionId,
       meta: { cwd },
       agentOptions: options.agentOptions,
@@ -139,7 +139,7 @@ export class AcpSession {
    * @returns the restored per-session module.
    */
   static async resume(ctx: Context, options: ResumeAcpSessionOptions): Promise<AcpSession> {
-    const handle = await ctx.agents.resume({
+    const handle = await ctx.deepersonal-agents.resume({
       resumeSessionId: options.sessionId,
       agentOptions: options.agentOptions,
       signal: options.signal,
@@ -255,7 +255,7 @@ export class AcpSession {
       let admissionFailure: unknown
       const promptSelection = this.agent.model.current()
       try {
-        if (this.ctx.agents.get(this.agent.id) !== this.agent) {
+        if (this.ctx.deepersonal-agents.get(this.agent.id) !== this.agent) {
           throw internalError('prompt was not queued: the agent was disposed outside the bridge')
         }
         const content = await admitAcpPrompt(
@@ -266,7 +266,7 @@ export class AcpSession {
           admissionController.signal,
         )
         admissionController.signal.throwIfAborted()
-        if (this.ctx.agents.get(this.agent.id) !== this.agent) {
+        if (this.ctx.deepersonal-agents.get(this.agent.id) !== this.agent) {
           throw internalError('prompt was not queued: the agent was disposed outside the bridge')
         }
         const message = createUserMessage({

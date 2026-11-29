@@ -5,12 +5,12 @@
  * {@link InputTriggerController}; the service only registers sources, resolves
  * controllers by session scope, and relays roster changes.
  */
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
-import { WeakMapWithValues } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+import { Service } from '@deepersonal/cordis'
+import type { Context } from '@deepersonal/cordis'
+import type { Context as ClientContext } from '@deepersonal/cordis'
+import type { ISessions, SessionBinding } from '@deepersonal/api-session-controller/client'
+import { WeakMapWithValues } from '@deepersonal/util-values'
+import type {} from '@deepersonal/client-locale/client'
 import type { InputTriggerSource } from '../types.ts'
 import { InputTriggerController } from './controller.ts'
 import type { InputTriggerServiceContract } from './contract.ts'

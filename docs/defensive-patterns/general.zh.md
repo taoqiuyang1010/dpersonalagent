@@ -143,7 +143,7 @@ globalThis.__dshCache = new Map()   // shared across instances, reclaimed never
 
 插件通过自己的上下文获取服务、监听事件和注册内容，绝不经由 `ctx[Context.root]` 返回的根上下文。经由根上下文读取会跳过 `inject` 检查，因为根 fiber 没有 runtime；在根上下文上注册的监听器会跳过 scope 过滤；根上下文在根 isolate realm 中解析服务，而不是插件所在的 realm；在根上下文上注册的监听器或 accessor 不会随插件释放而移除。
 
-判定条件：为每处用法说出它替代的显式声明机制。读取服务对应一条 `inject` 条目；必须观察所有 scope 的监听器传入 `{ global: true }`；应用级的键或根级启动操作由拥有它的服务提供。边界是第一方 JavaScript 和 TypeScript（包括测试和 fixture），覆盖 `Context.root`、`symbols.root` 和 `Symbol.for('cordis.root')`，三者指向同一个符号。[verify-cordis-root.ts](../../scripts/verify-cordis-root.ts) 通过 `pnpm run verify-cordis-root` 运行，并由 `scripts/run-gates.ts` 作为 `cordis-root` 门禁运行，拒绝新增读取。例外：其 `CORDIS_ROOT_EXEMPTIONS` 中列出的文件，它们测试根上下文约定本身。`scripts/cordis-root.baseline.json` 中记录的读取是各包所有者待清理的工作，不是新代码的先例；理由见[决策记录](../../.agents/notes/implemented/process/2026-11-13-no-new-cordis-root-reads.zh.md)。
+判定条件：为每处用法说出它替代的显式声明机制。读取服务对应一条 `inject` 条目；必须观察所有 scope 的监听器传入 `{ global: true }`；应用级的键或根级启动操作由拥有它的服务提供。边界是第一方 JavaScript 和 TypeScript（包括测试和 fixture），覆盖 `Context.root`、`symbols.root` 和 `Symbol.for('cordis.root')`，三者指向同一个符号。[verify-cordis-root.ts](../../scripts/verify-cordis-root.ts) 通过 `pnpm run verify-cordis-root` 运行，并由 `scripts/run-gates.ts` 作为 `cordis-root` 门禁运行，拒绝新增读取。例外：其 `CORDIS_ROOT_EXEMPTIONS` 中列出的文件，它们测试根上下文约定本身。`scripts/cordis-root.baseline.json` 中记录的读取是各包所有者待清理的工作，不是新代码的先例；理由见[决策记录](../../.deepersonal-agents/notes/implemented/process/2026-11-13-no-new-cordis-root-reads.zh.md)。
 
 ```ts
 // Services come from inject; a listener that observes every scope says so.
@@ -248,7 +248,7 @@ throw new EndpointError('not found')   // was: return { ok: false, code: 'not_fo
 
 ## dispose 必须达到完全停稳，而不仅仅是请求停止
 
-发出终止或中止信号后，应等待子进程退出。可选通知可以提前停止；完成清理或最终持久化所需的资源和监听器必须保留到消费方结束。参见 [Cordis 所有权检查](../../.agents/skills/cordis-styling-nitpicking/SKILL.md#p0-cleanup-dependency-released-before-consumer-completion)。
+发出终止或中止信号后，应等待子进程退出。可选通知可以提前停止；完成清理或最终持久化所需的资源和监听器必须保留到消费方结束。参见 [Cordis 所有权检查](../../.deepersonal-agents/skills/cordis-styling-nitpicking/SKILL.md#p0-cleanup-dependency-released-before-consumer-completion)。
 
 判定条件是清理是否等待到真正停稳，而不只是发出请求。边界是没有可等待归属的工作——无人观察的游离任务——清理逻辑没有义务追踪它；但组件自己启动、且仍能观察到的工作，必须在它报告完成之前等待完毕。
 
@@ -256,7 +256,7 @@ throw new EndpointError('not found')   // was: return { ok: false, code: 'not_fo
 
 ## 在分发器中隔离回调异常
 
-逐个捕获并报告监听器的异常，不让分发 promise 被 reject，也不让后续监听器失去执行机会。监听器的所有者必须按[错误处理规范](../../.agents/skills/dsh-error-handling/SKILL.md#catch-recover-or-stop)处置其修改的状态；仅捕获异常不会恢复状态。
+逐个捕获并报告监听器的异常，不让分发 promise 被 reject，也不让后续监听器失去执行机会。监听器的所有者必须按[错误处理规范](../../.deepersonal-agents/skills/dsh-error-handling/SKILL.md#catch-recover-or-stop)处置其修改的状态；仅捕获异常不会恢复状态。
 
 判定条件是：抛异常的监听器是否能让分发 promise 被 reject，或让其后的监听器不再运行。边界是调用方自己的 await——分发器有意抛给发起该操作的那条路径的错误，不属于隔离失败。
 

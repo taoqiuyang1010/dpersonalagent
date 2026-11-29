@@ -1,9 +1,9 @@
-package com.deepersonal.dsh.server.model.api;
+package com.deepersonal.deepersonal.server.model.api;
 
-import com.deepersonal.dsh.server.model.application.InvalidAccessRuleException;
-import com.deepersonal.dsh.server.model.application.InvalidProviderKindException;
-import com.deepersonal.dsh.server.model.application.ModelConflictException;
-import com.deepersonal.dsh.server.model.application.ModelNotFoundException;
+import com.deepersonal.deepersonal.server.model.application.InvalidAccessRuleException;
+import com.deepersonal.deepersonal.server.model.application.InvalidProviderKindException;
+import com.deepersonal.deepersonal.server.model.application.ModelConflictException;
+import com.deepersonal.deepersonal.server.model.application.ModelNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

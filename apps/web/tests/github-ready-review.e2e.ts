@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-webhook'
+import type { GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import { LlmAdapter } from '@deepersonal/llm'
+import type {} from '@deepersonal/webhook'
 import {
   captureExpandedTurnProcessAria,
   captureStableAria,
@@ -86,11 +86,11 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
   const adapter = new ReviewAdapter()
 
   beforeAll(async () => {
-    previousPort = process.env.DSH_GITHUB_WEBHOOK_PORT
-    previousSecret = process.env.DSH_GITHUB_WEBHOOK_SECRET
+    previousPort = process.env.DEEPERSONAL_GITHUB_WEBHOOK_PORT
+    previousSecret = process.env.DEEPERSONAL_GITHUB_WEBHOOK_SECRET
     const port = await freePort()
-    process.env.DSH_GITHUB_WEBHOOK_PORT = String(port)
-    process.env.DSH_GITHUB_WEBHOOK_SECRET = SECRET
+    process.env.DEEPERSONAL_GITHUB_WEBHOOK_PORT = String(port)
+    process.env.DEEPERSONAL_GITHUB_WEBHOOK_SECRET = SECRET
     webhookOrigin = `http://127.0.0.1:${String(port)}`
     scaffold = await launchWebScaffold({
       extraOverlayPath: OVERLAY,
@@ -117,22 +117,22 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
   afterAll(async () => {
     await browser?.close()
     await scaffold?.close()
-    if (previousPort === undefined) Reflect.deleteProperty(process.env, 'DSH_GITHUB_WEBHOOK_PORT')
-    else process.env.DSH_GITHUB_WEBHOOK_PORT = previousPort
-    if (previousSecret === undefined) Reflect.deleteProperty(process.env, 'DSH_GITHUB_WEBHOOK_SECRET')
-    else process.env.DSH_GITHUB_WEBHOOK_SECRET = previousSecret
+    if (previousPort === undefined) Reflect.deleteProperty(process.env, 'DEEPERSONAL_GITHUB_WEBHOOK_PORT')
+    else process.env.DEEPERSONAL_GITHUB_WEBHOOK_PORT = previousPort
+    if (previousSecret === undefined) Reflect.deleteProperty(process.env, 'DEEPERSONAL_GITHUB_WEBHOOK_SECRET')
+    else process.env.DEEPERSONAL_GITHUB_WEBHOOK_SECRET = previousSecret
   })
 
   it('isolates ingress and creates a browsable Workspace Session', async () => {
     onTestFailed(async () => { await saveFailureShot(page, 'github-ready-review') })
-    const before = scaffold.ctx.agents.list().length
+    const before = scaffold.ctx.deepersonal-agents.list().length
 
     expect((await fetch(`${webhookOrigin}/api`)).status).toBe(404)
     expect((await send(scaffold.baseUrl, 'wrong-port', { zen: 'ping' }, 'ping')).status).not.toBe(202)
-    expect(scaffold.ctx.agents.list()).toHaveLength(before)
+    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before)
 
     expect((await send(webhookOrigin, 'ping', { zen: 'keep it logically awesome' }, 'ping')).status).toBe(202)
-    await vi.waitFor(() => { expect(scaffold.ctx.agents.list()).toHaveLength(before) })
+    await vi.waitFor(() => { expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before) })
 
     const payload = {
       action: 'ready_for_review',
@@ -171,7 +171,7 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
     try {
       expect((await send(webhookOrigin, 'ready', payload)).status).toBe(202)
       await entered.promise
-      expect(scaffold.ctx.agents.list()).toHaveLength(before)
+      expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before)
       expect(adapter.requests).toHaveLength(0)
       release.resolve(undefined)
       await completed.promise
@@ -180,10 +180,10 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
       create.mockRestore()
       off()
     }
-    expect(scaffold.ctx.agents.list()).toHaveLength(before + 1)
+    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before + 1)
     expect(adapter.requests).toHaveLength(1)
 
-    const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.header.cwd === scaffold.workspaceCwd)
+    const agent = scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.header.cwd === scaffold.workspaceCwd)
     expect(agent).toBeDefined()
     const workspace = await scaffold.ctx.workspaceRegistry.resolveByPath(scaffold.workspaceCwd)
     expect(workspace?.sessionIds).toContain(agent?.id)

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;

@@ -1,15 +1,15 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { agentCarrier, emitAgentEvent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { agentCarrier, emitAgentEvent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import { createUserMessage, HarnessError } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import SubagentRuntime from '@deepersonal/subagent'
+import { renderContextSnapshot } from '@deepersonal/system-prompt'
 import * as control from '../src/index.ts'
 
 const contexts: Context[] = []
@@ -26,7 +26,7 @@ async function setup() {
   const harness = await mountAgentLoopTestHarness(ctx)
   await ctx.plugin(SubagentRuntime)
   const fiber = await ctx.plugin(control)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('waiting') })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('waiting') })
   const other = await harness.create(brandString<SessionId>('other'))
   return { ctx, harness, fiber, handle, agent: handle.agent, other }
 }
@@ -270,7 +270,7 @@ describe('wait_agent', () => {
 
   it('reports agent disposal without claiming an inbox update', async () => {
     const { ctx, agent, handle } = await setup()
-    const unrelated = await ctx.agents.create({ sessionId: brandString<SessionId>('unrelated') })
+    const unrelated = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unrelated') })
     vi.useFakeTimers()
     const { result } = await startWait(ctx, agent)
     await unrelated.dispose()

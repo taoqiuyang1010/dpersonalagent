@@ -6,12 +6,12 @@ import { homedir } from 'node:os'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
-import type {} from '@deepseek-ai/dsh-agent-team'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
+import type {} from '@deepersonal/agent-team'
+import type { SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { CommandId } from '@deepersonal/commands/types'
+import { createMessage, createUserMessage } from '@deepersonal/llm'
+import { abbreviateHomePath } from '@deepersonal/util-workspace-path'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
@@ -81,7 +81,7 @@ async function closeModelMenu(page: Page): Promise<void> {
 }
 
 async function seedTeamConversation(page: Page, scaffold: WebScaffold): Promise<void> {
-  const agent = scaffold.ctx.agents.list()[0]
+  const agent = scaffold.ctx.deepersonal-agents.list()[0]
   if (agent === undefined) throw new Error('connected Team workspace did not create an Agent')
   agent.session.append('turn/start', { turn: 1 })
   agent.session.append('user/message', createUserMessage({
@@ -205,7 +205,7 @@ describe('web e2e: agent teamwork panel', () => {
       await page.keyboard.press('Escape')
       await summary.waitFor()
       expect(await summary.evaluate(element => element === document.activeElement)).toBe(true)
-      expect(scaffold.ctx.agentTeams.isEnabled(scaffold.ctx.agents.list()[0]!)).toBe(false)
+      expect(scaffold.ctx.agentTeams.isEnabled(scaffold.ctx.deepersonal-agents.list()[0]!)).toBe(false)
       await page.keyboard.press('Escape')
       await menu.waitFor({ state: 'hidden' })
       expect(tripwire.pageErrors).toEqual([])
@@ -298,10 +298,10 @@ describe('web e2e: agent teamwork panel', () => {
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe('true')
     await closeModelMenu(page)
     await assertNoSubagentsSection()
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     expect(scaffold.ctx.commands.list(agent).some(command => command.name === 'team')).toBe(false)
     expect(agent.session.ownEvents().filter(event => event.type === 'command/run' || event.type === 'command/done')).toEqual([])
-    const other = await scaffold.ctx.agents.create({ sessionId: brandString<SessionId>('other-team-mode'), agentOptions: agent.options })
+    const other = await scaffold.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('other-team-mode'), agentOptions: agent.options })
     expect(scaffold.ctx.agentTeams.isEnabled(other.agent)).toBe(false)
     await other.dispose()
     const beforeReload = tripwire.warnings.length
@@ -316,7 +316,7 @@ describe('web e2e: agent teamwork panel', () => {
   it('toggles from the model menu and keeps text editing usable after refocusing', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-team-command-input'))
     const input = page.locator('[data-composer-input]').first()
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     for (const enabled of [false, true]) {
       await openTeamSettings(page)
       const toggle = page.getByRole('switch', { name: 'Enable agent teamwork', exact: true })
@@ -343,7 +343,7 @@ describe('web e2e: agent teamwork panel', () => {
 
   it('shows tasks in their own section without subagents and hides it after the last task is deleted', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-team-task-only'))
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const section = await showSharedTasksSection(page)
     expect(await section.locator('[data-team-panel]').count()).toBe(0)
     expect(await section.isVisible()).toBe(false)
@@ -370,7 +370,7 @@ describe('web e2e: agent teamwork panel', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-agent-team-panel'))
     const projectionReads = vi.spyOn(scaffold.ctx.sessionController, 'projections')
     onTestFinished(() => { projectionReads.mockRestore() })
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const memberId = brandString<SessionId>('team-panel-researcher')
     agent.session.append('subagent/catalog', {
       version: 2, childId: memberId, childCreatedAt: Date.now(), mode: 'external',
@@ -651,7 +651,7 @@ describe('web e2e: agent teamwork panel', () => {
 
   it('keeps compact tasks ordered, opens one full detail at a time, and scrolls only the Session panel', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-team-compact-details'))
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const completed = await scaffold.ctx.agentTeams.createTask(agent, {
       subject: 'Completed preparation', description: 'Preparation is complete.', writeScopes: [],
     })
@@ -794,7 +794,7 @@ describe('web e2e: agent teamwork panel', () => {
 
   it('holds back the tasks past five behind the fold control and keeps the choice while the panel is hidden', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-team-task-fold'))
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const before = scaffold.ctx.agentTeams.listTasks(agent).filter(task => task.status !== 'deleted')
     // The tasks so far: one in progress, pending ones, and a completed one. Pending tasks bring the list to eight.
     for (let index = before.length; index < 8; index++) {
@@ -827,7 +827,7 @@ describe('web e2e: agent teamwork panel', () => {
 
   it('confirms disabling after a recorded model request and keeps cancellation side-effect free', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-team-disable-confirmation'))
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const selection = agent.model.current()
     if (selection === undefined) throw new Error('Team fixture has no selected model')
     agent.session.append('request/header', { header: { config: selection }, reason: 'initial' })
@@ -870,7 +870,7 @@ describe('web e2e: agent teamwork panel', () => {
   })
 
   it('hides the Shared tasks section when the last shared task is deleted', async () => {
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const tasks = await showSharedTasksSection(page)
     await tasks.locator('[data-team-panel]').waitFor()
     for (const task of scaffold.ctx.agentTeams.listTasks(agent).toReversed()) {
@@ -897,7 +897,7 @@ describe('web e2e: agent teamwork panel', () => {
 
 it.each(RECEIPT_LOCALES)('toggles teamwork in $language without command records or Chat changes after reload', async (locale) => {
   await withTeamReceiptPage(locale, async (page, scaffold, tripwire) => {
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined) throw new Error('Team receipt fixture has no Agent')
     const chat = page.locator('[data-chat-flow]').first()
     const recordedReady = await captureStableAria(page, '[data-chat-flow]', scaffold.workspaceCwd)
@@ -983,7 +983,7 @@ it.each(RECEIPT_LOCALES)('toggles teamwork in $language without command records 
 
 it.each(RECEIPT_LOCALES)('renders historical Team failures in $language without a success receipt after reload', async (locale) => {
   await withTeamReceiptPage(locale, async (page, scaffold, tripwire) => {
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined) throw new Error('Team failure fixture has no Agent')
     const commandId = brandString<CommandId>('historical-team-error')
     agent.session.append('command/run', { commandId, name: 'team', args: ' invalid', source: { kind: 'user' } })
@@ -1018,7 +1018,7 @@ it.each(RECEIPT_LOCALES)('renders historical Team failures in $language without 
 
 it('shows the Chinese Shared tasks section without subagents', async () => {
   await withTeamReceiptPage(RECEIPT_LOCALES[1], async (page, scaffold) => {
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     await scaffold.ctx.agentTeams.createTask(agent, {
       subject: '准备协作', description: '先准备共享任务，再创建子智能体。',
@@ -1041,7 +1041,7 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined) throw new Error('Chinese Team fixture has no Agent')
     const trigger = page.getByRole('button', { name: /^选择模型/u })
     await trigger.click()

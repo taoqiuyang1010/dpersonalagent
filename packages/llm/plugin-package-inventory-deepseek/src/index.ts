@@ -2,22 +2,22 @@
  * Active Loader-backed plugin package inventory for official DeepSeek requests.
  * Host entries and the requesting agent's standing preset are resolved at request time;
  * installed dependencies and plugin fibers without Loader-backed package identity are excluded.
- * @module @deepseek-ai/dsh-plugin-package-inventory-deepseek
+ * @module @deepersonal/plugin-package-inventory-deepseek
  */
 
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, parse } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { EntryTree } from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-app-boot'
+import { FiberState, type Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import { brandString } from '@deepersonal/brand'
+import type { EntryTree } from '@deepersonal/cordis-plugin-loader'
+import type {} from '@deepersonal/agent'
+import type {} from '@deepersonal/deepseek-llm-api-extensions'
+import type { SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/app-boot'
 import type { DeepSeekPluginPackageIdentity, DeepSeekPluginPackageInventoryExtension } from './types.ts'
 import type {} from './types.ts'
 
@@ -161,7 +161,7 @@ function collectActivePluginPackages(
   const entries = activeEntries(ctx.loader)
   const presets = ctx.get('agentPresets')
   if (sessionId !== undefined && presets !== undefined) {
-    const agent = ctx.agents.get(brandString<SessionId>(sessionId))
+    const agent = ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))
     if (agent !== undefined) {
       for (const composition of presets.inspectCompositions(agent.ctx)) {
         entries.push(...composition.modules.map(({ useHostBase, ...entry }) => ({

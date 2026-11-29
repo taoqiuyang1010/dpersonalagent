@@ -1,26 +1,26 @@
 import { listChildren } from '../src/list-children.ts'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as SubagentFork from '@deepseek-ai/dsh-subagent-fork-in-process'
-import * as SubagentControl from '@deepseek-ai/dsh-tool-subagent-control'
-import type { ContentBlock, GenerateOptions, MessageId, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Agent } from '@deepersonal/agent'
+import { agentEvents } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type { SessionId } from '@deepersonal/session'
+import type { SessionEvent, SessionEventMap } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import * as SubagentFork from '@deepersonal/subagent-fork-in-process'
+import * as SubagentControl from '@deepersonal/tool-subagent-control'
+import type { ContentBlock, GenerateOptions, MessageId, StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepersonal/llm'
+import { defineTool } from '@deepersonal/tools'
 import { MockAdapter, maxTokensResponse, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SubagentRuntime, {
   SubagentError,
@@ -189,7 +189,7 @@ function drainManager(ctx: Context): Promise<void> {
 /** Wait until a child's Activation is gone, i.e. its handle finished disposal. */
 async function waitNoActivation(ctx: Context, childId: SessionId): Promise<void> {
   await vi.waitFor(() => {
-    expect(ctx.agents.get(childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(childId)).toBeUndefined()
   }, { timeout: 5_000 })
 }
 
@@ -311,8 +311,8 @@ describe('continuable activation capacity', () => {
       expect(ctx.subagents.capacityOf(parent)).toEqual({ running: 2, limit: 2 })
       await subagentConfigs.get(ctx)!.update({ maxActiveSubagents: 1 })
       expect(ctx.subagents.capacityOf(parent)).toEqual({ running: 2, limit: 1 })
-      expect(ctx.agents.get(first.childId)).toBeDefined()
-      expect(ctx.agents.get(second.childId)).toBeDefined()
+      expect(ctx.deepersonal-agents.get(first.childId)).toBeDefined()
+      expect(ctx.deepersonal-agents.get(second.childId)).toBeDefined()
       await expect(ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })).rejects.toMatchObject({ code: 'ACTIVATION_LIMIT_REACHED' })
       await subagentConfigs.get(ctx)!.update({ maxActiveSubagents: 3 })
       const third = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
@@ -360,15 +360,15 @@ describe('continuable activation capacity', () => {
     parkParent(ctx, other)
     try {
       const first = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-      const child = ctx.agents.get(first.childId)!
+      const child = ctx.deepersonal-agents.get(first.childId)!
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
       const nested = await ctx.subagents.startActivation({ ...startSpec(child, 'fork'), delivery: 'parent' })
       const sibling = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-      for (const caller of [parent, child, ctx.agents.get(nested.childId)!]) {
+      for (const caller of [parent, child, ctx.deepersonal-agents.get(nested.childId)!]) {
         expect(ctx.subagents.capacityOf(caller)).toEqual({ running: 3, limit: 3 })
       }
       expect(ctx.subagents.capacityOf(other)).toEqual({ running: 0, limit: 3 })
-      await expect(ctx.subagents.startActivation({ ...startSpec(ctx.agents.get(nested.childId)!), delivery: 'parent' }))
+      await expect(ctx.subagents.startActivation({ ...startSpec(ctx.deepersonal-agents.get(nested.childId)!), delivery: 'parent' }))
         .rejects.toMatchObject({ code: 'ACTIVATION_LIMIT_REACHED' })
       await expect(ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' }))
         .rejects.toMatchObject({ code: 'ACTIVATION_LIMIT_REACHED' })
@@ -393,7 +393,7 @@ describe('continuable activation capacity', () => {
   it('reserves the last slot before asynchronous creation and returns it after failure', async () => {
     const { ctx, parent } = await setupWith(new MockAdapter([textResponse('replacement')]), { maxActiveSubagents: 1 })
     parkParent(ctx, parent)
-    const agents = managerState(ctx).ownerCtx.agents
+    const agents = managerState(ctx).ownerCtx.deepersonal-agents
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     const createSpy = vi.spyOn(agents, 'create').mockImplementationOnce(async () => {
@@ -576,7 +576,7 @@ describe('SubagentRuntime.startActivation', () => {
       ...startSpec(parent),
       childId: reservedId,
     })).rejects.toMatchObject({ code: 'DUPLICATE_CHILD' })
-    expect(ctx.agents.get(reservedId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(reservedId)).toBeUndefined()
   })
 
   it('rejects reserved child ids for an external backend before dispatch', async () => {
@@ -593,7 +593,7 @@ describe('SubagentRuntime.startActivation', () => {
       .rejects.toThrow(/reserved child ids require a local backend/)
     expect(start).not.toHaveBeenCalled()
     // No child Agent and no session were created.
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
   })
 
   it('rejects synchronously when persistence is not configured', async () => {
@@ -673,7 +673,7 @@ describe('SubagentRuntime.startActivation', () => {
       .rejects.toThrow()
     // No Activation, no live child Agent, and no parent ownership remains.
     await vi.waitFor(() => {
-      expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+      expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
     })
   })
 
@@ -689,7 +689,7 @@ describe('SubagentRuntime.startActivation', () => {
 
     // No resident child and no queued turn survive the abort.
     await vi.waitFor(() => {
-      expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+      expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
     })
   })
 
@@ -723,7 +723,7 @@ describe('SubagentRuntime.startActivation', () => {
       childId,
     })).rejects.toBe(catalogFailure)
 
-    await vi.waitFor(() => { expect(ctx.agents.get(childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(childId)).toBeUndefined() })
     expect(parent.session.snapshotEvents().filter(event => event.type === 'subagent/catalog')).toEqual([])
   })
 
@@ -752,7 +752,7 @@ describe('SubagentRuntime.startActivation', () => {
       ...startSpec(parent, 'spawn', controller.signal),
       childId,
     })).rejects.toBe(admissionFailure)
-    await vi.waitFor(() => { expect(ctx.agents.get(childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(childId)).toBeUndefined() })
     expect(warnings.some(warning => warning.startsWith(
       'subagent continuation: disposal after admission or catalog append failure also failed:',
     ))).toBe(true)
@@ -770,7 +770,7 @@ describe('SubagentRuntime.startActivation', () => {
       .rejects.toThrow(/start publication failed/)
 
     await vi.waitFor(() => {
-      expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+      expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
     })
     expect(ends).toEqual([])
     await expect(drainManager(ctx)).resolves.toBeUndefined()
@@ -783,7 +783,7 @@ describe('SubagentRuntime.startActivation', () => {
       ...startSpec(parent),
       prompt: message('deep'), parent, maxDepth: 0,
     })).rejects.toMatchObject({ name: 'SubagentDepthError', code: 'DEPTH_EXCEEDED', message: expect.stringMatching(/exceeds maxDepth 0/) as string })
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
   })
 
   it('rejects an invalid continuable depth cap before provider preparation', async () => {
@@ -793,7 +793,7 @@ describe('SubagentRuntime.startActivation', () => {
       ...startSpec(parent),
       prompt: message('deep'), parent, maxDepth: Number.NaN,
     })).rejects.toThrow(/non-negative safe integer/)
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([brandString<SessionId>('parent')])
   })
 
   it('omits undeclared composition fields from the descriptor', async () => {
@@ -801,7 +801,7 @@ describe('SubagentRuntime.startActivation', () => {
     const routeless = await ctx.agentLoop.create(brandString<SessionId>('routeless'), {})
     const started = await ctx.subagents.startActivation({ ...startSpec(routeless), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -838,11 +838,11 @@ describe('SubagentRuntime.startActivation', () => {
     await fresh.plugin(SubagentSpawn, { providerName: 'spawn' })
     // The disposed lifecycle drained the parent's log durably, so the fresh
     // context resumes that identity instead of re-creating it.
-    await fresh.agents.resume({ resumeSessionId: brandString<SessionId>('routeless-resume'), agentOptions: {} })
+    await fresh.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('routeless-resume'), agentOptions: {} })
     await queuePrompt(fresh, started.childId, message('resume routeless'))
 
     const resumed = await vi.waitFor(() => {
-      const found = fresh.agents.get(started.childId)
+      const found = fresh.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -888,7 +888,7 @@ describe('continuable image Queue prompts', () => {
   it('checks the subagent tree root model before accepting an image from a member', async () => {
     const { ctx, parent } = await setup(['hang'])
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-    const sender = ctx.agents.get(started.childId)!
+    const sender = ctx.deepersonal-agents.get(started.childId)!
     const resolve = vi.spyOn(ctx.llm, 'resolveModelInfo').mockResolvedValue({ inputModalities: ['text'] } as never)
     try {
       await expect(ctx.subagents.sendMessage(sender, parent.id, [imageBlock], { signal: testSignal }))
@@ -1044,7 +1044,7 @@ describe('target-only Queue residency routing', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)
+    const child = ctx.deepersonal-agents.get(started.childId)
     expect(child?.status).toBe('running')
 
     // Both messages queue behind the open turn, in call order.
@@ -1052,7 +1052,7 @@ describe('target-only Queue residency routing', () => {
     const secondMessage = await queuePrompt(ctx, started.childId, message('second follow-up'))
     expect(firstMessage).not.toBe(secondMessage)
     // Still the same Activation: no second child Agent was created.
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
 
     releaseFirst.resolve(undefined)
     await waitNoActivation(ctx, started.childId)
@@ -1116,19 +1116,19 @@ describe('target-only Queue residency routing', () => {
     const { ctx, parent } = await setupWith(adapter)
     parkParent(ctx, parent)
     const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const first = ctx.agents.get(creator.childId)!
+    const first = ctx.deepersonal-agents.get(creator.childId)!
     const leaf = await ctx.subagents.startActivation({ ...startSpec(first), delivery: 'parent' })
-    const leafAgent = ctx.agents.get(leaf.childId)!
+    const leafAgent = ctx.deepersonal-agents.get(leaf.childId)!
     try {
       releaseCreator.resolve(undefined)
       await waitNoActivation(ctx, creator.childId)
       await queuePrompt(ctx, creator.childId, message('again'))
-      expect(ctx.agents.get(creator.childId)).not.toBe(first)
-      expect(ctx.agents.get(leaf.childId)).toBe(leafAgent)
+      expect(ctx.deepersonal-agents.get(creator.childId)).not.toBe(first)
+      expect(ctx.deepersonal-agents.get(leaf.childId)).toBe(leafAgent)
       await waitNoActivation(ctx, creator.childId)
       releaseLeaf.resolve(undefined)
       await waitNoActivation(ctx, leaf.childId)
-      expect(ctx.agents.get(creator.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(creator.childId)).toBeUndefined()
       const loaded = await loadStoredSession(ctx.sessionPersistence, creator.childId)
       expect(userTexts(loaded.events)).toEqual(['child task', 'again'])
     } finally {
@@ -1142,7 +1142,7 @@ describe('target-only Queue residency routing', () => {
     const { ctx, parent } = await setup(['hang', 'hang', 'hang'])
     const first = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
     const second = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-    const creator = ctx.agents.get(second.childId)!
+    const creator = ctx.deepersonal-agents.get(second.childId)!
     const leaf = await ctx.subagents.startActivation({ ...startSpec(creator), delivery: 'caller' })
     try {
       await expect(queuePrompt(ctx, leaf.childId, message('direct follow-up')))
@@ -1157,7 +1157,7 @@ describe('target-only Queue residency routing', () => {
   it('rejects a cold target whose persisted identity cannot establish tree membership', async () => {
     const { ctx, parent } = await setup([])
     const childId = brandString<SessionId>('child-without-descriptor')
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: childId,
       meta: { origin: 'subagent', parentSession: parent.id },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1179,7 +1179,7 @@ describe('target-only Queue residency routing', () => {
   it('rejects a cold target whose persisted descriptor is corrupt as not resumable', async () => {
     const { ctx, parent } = await setup([])
     const childId = brandString<SessionId>('child-with-corrupt-descriptor')
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: childId,
       meta: { origin: 'subagent', parentSession: parent.id },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1243,7 +1243,7 @@ describe('target-only Queue residency routing', () => {
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await waitNoActivation(ctx, started.childId)
     const failure = new SubagentError('materialization denied', 'UNAUTHORIZED')
-    ctx.agents.resume = () => Promise.reject(failure)
+    ctx.deepersonal-agents.resume = () => Promise.reject(failure)
 
     await expect(queuePrompt(ctx, started.childId, message('continue')))
       .rejects.toBe(failure)
@@ -1253,7 +1253,7 @@ describe('target-only Queue residency routing', () => {
     const { ctx, parent } = await setup([textResponse('first'), textResponse('after the race')])
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -1328,7 +1328,7 @@ describe('continuable human steering delivery', () => {
     parkParent(ctx, parent)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
 
     const receipt = await humanPrompt(ctx, started.childId, 'resident steer', 'steer')
     expect(child.inbox.nextStep).toContainEqual(expect.objectContaining({
@@ -1374,7 +1374,7 @@ describe('continuable child ownership', () => {
     ctx.on('subagent/end', info => void ends.push(info))
     parkParent(ctx, parent)
     const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const creatorAgent = ctx.agents.get(creator.childId)!
+    const creatorAgent = ctx.deepersonal-agents.get(creator.childId)!
     const leaf = await ctx.subagents.startActivation({ ...startSpec(creatorAgent), delivery: 'parent' })
     try {
       releaseCreator.resolve(undefined)
@@ -1384,19 +1384,19 @@ describe('continuable child ownership', () => {
       await waitNoActivation(ctx, leaf.childId)
       await humanPrompt(ctx, leaf.childId, 'cold follow-up', delivery)
       await waitNoActivation(ctx, leaf.childId)
-      expect(ctx.agents.get(creator.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(creator.childId)).toBeUndefined()
       const loaded = await loadStoredSession(ctx.sessionPersistence, leaf.childId)
       expect(loaded.meta.parentSession).toBe(creator.childId)
       expect(starts.filter(info => info.id === leaf.childId).map(info => info.parentSessionId)).toEqual([creator.childId, creator.childId])
       expect(ends.filter(info => info.id === leaf.childId).map(info => info.parentSessionId)).toEqual([creator.childId, creator.childId])
       expect(hasUserText(loaded.events, 'resident follow-up')).toBe(true)
       expect(hasUserText(loaded.events, 'cold follow-up')).toBe(true)
-      const get = ctx.agents.get.bind(ctx.agents)
-      const roots = vi.spyOn(ctx.agents, 'get').mockImplementation(id => id === parent.id ? undefined : get(id))
+      const get = ctx.deepersonal-agents.get.bind(ctx.deepersonal-agents)
+      const roots = vi.spyOn(ctx.deepersonal-agents, 'get').mockImplementation(id => id === parent.id ? undefined : get(id))
       try {
         await expect(humanPrompt(ctx, leaf.childId, 'root offline', delivery))
           .rejects.toMatchObject({ code: 'subagent/delivery-unavailable' })
-        expect(ctx.agents.get(leaf.childId)).toBeUndefined()
+        expect(ctx.deepersonal-agents.get(leaf.childId)).toBeUndefined()
       } finally {
         roots.mockRestore()
       }
@@ -1417,12 +1417,12 @@ describe('continuable child ownership', () => {
     const { ctx, parent } = await setupWith(adapter)
     parkParent(ctx, parent)
     const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(creator.childId)!
+    const child = ctx.deepersonal-agents.get(creator.childId)!
     const leaf = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
     try {
       releaseCreator.resolve(undefined)
       await waitNoActivation(ctx, creator.childId)
-      const leafAgent = ctx.agents.get(leaf.childId)!
+      const leafAgent = ctx.deepersonal-agents.get(leaf.childId)!
       expect(leafAgent.session.header.parentSession).toBe(creator.childId)
       expect(ctx.subagents.rootOf(leafAgent)).toBe(parent)
       await expect(ctx.subagents.waitForTreeWork(leafAgent)).resolves.toBe(false)
@@ -1430,7 +1430,7 @@ describe('continuable child ownership', () => {
         .resolves.toBeTypeOf('string')
       releaseLeaf.resolve(undefined)
       await waitNoActivation(ctx, leaf.childId)
-      expect(ctx.agents.get(creator.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(creator.childId)).toBeUndefined()
     } finally {
       releaseCreator.resolve(undefined)
       releaseLeaf.resolve(undefined)
@@ -1452,7 +1452,7 @@ describe('continuable child ownership', () => {
     ctx.provide('workspaceRegistry', { get archivedSessionIds() { return archived } } as never)
     const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const leaf = await ctx.subagents.startActivation({ ...startSpec(ctx.agents.get(creator.childId)!), delivery: 'caller' })
+    const leaf = await ctx.subagents.startActivation({ ...startSpec(ctx.deepersonal-agents.get(creator.childId)!), delivery: 'caller' })
     try {
       releaseCreator.resolve(undefined)
       await waitNoActivation(ctx, creator.childId)
@@ -1462,7 +1462,7 @@ describe('continuable child ownership', () => {
         await queuePrompt(ctx, leaf.childId, message('continue'))
       }
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(coldResume ? 3 : 2) })
-      const agent = ctx.agents.get(leaf.childId)!
+      const agent = ctx.deepersonal-agents.get(leaf.childId)!
       const activity = await ctx.waterfall('workspace/session-activity', { sessionId: parent.id }, () => Promise.resolve([]))
       expect(activity.find(item => item.kind === 'subagent')).toEqual({
         kind: 'subagent', items: [expect.objectContaining({ id: leaf.childId })],
@@ -1491,7 +1491,7 @@ describe('continuable child ownership', () => {
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await waitNoActivation(ctx, started.childId)
     // The top-level parent remains independently registered after its child settles.
-    expect(ctx.agents.get(parent.id)).toBe(parent)
+    expect(ctx.deepersonal-agents.get(parent.id)).toBe(parent)
   })
 })
 
@@ -1516,7 +1516,7 @@ describe('continuable durability and teardown', () => {
     })
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const cancelSpy = vi.spyOn(child, 'cancel')
     releaseFirstTurn.resolve(undefined)
     await flushing.promise
@@ -1555,7 +1555,7 @@ describe('continuable durability and teardown', () => {
     })
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     releaseFirstTurn.resolve(undefined)
     await flushing.promise
     child.session.append('user/message', createUserMessage({
@@ -1590,7 +1590,7 @@ describe('continuable durability and teardown', () => {
     })
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     releaseFirstTurn.resolve(undefined)
     await flushing.promise
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
@@ -1598,7 +1598,7 @@ describe('continuable durability and teardown', () => {
 
     releaseFlush.resolve(undefined)
     await passSettlementCheck(ctx, started.childId)
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
 
     releaseGrandchild.resolve(undefined)
     await waitNoActivation(ctx, grandchild.childId)
@@ -1630,7 +1630,7 @@ describe('continuable durability and teardown', () => {
 
     releaseFlush.resolve(undefined)
     await passSettlementCheck(ctx, started.childId)
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
   })
 
   it('rechecks maintenance that claims the Agent during the final flush', async () => {
@@ -1649,7 +1649,7 @@ describe('continuable durability and teardown', () => {
     })
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const cancelSpy = vi.spyOn(child, 'cancel')
     releaseFirstTurn.resolve(undefined)
     await flushing.promise
@@ -1670,7 +1670,7 @@ describe('continuable durability and teardown', () => {
     releaseFlush.resolve(undefined)
     await settlementClaimAttempted.promise
     expect(maintenanceSignal?.aborted).toBe(false)
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
 
     releaseMaintenance.resolve(undefined)
     await maintenance
@@ -1754,12 +1754,12 @@ describe('continuable durability and teardown', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(grandchild.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(grandchild.childId)).toBeDefined() })
 
     const disposals: SessionId[] = []
     ctx.on('agent/disposed', ({ agent }) => { disposals.push(agent.id) })
@@ -1792,13 +1792,13 @@ describe('continuable durability and teardown', () => {
     const target = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const sibling = await ctx.subagents.startActivation({ ...startSpec(siblingParent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const targetChild = ctx.agents.get(target.childId)!
-    const siblingChild = ctx.agents.get(sibling.childId)!
+    const targetChild = ctx.deepersonal-agents.get(target.childId)!
+    const siblingChild = ctx.deepersonal-agents.get(sibling.childId)!
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(targetChild), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(3) })
     const cancellations: SessionId[] = []
     observeCancel(targetChild, () => { cancellations.push(targetChild.id) })
-    const grandchildAgent = ctx.agents.get(grandchild.childId)!
+    const grandchildAgent = ctx.deepersonal-agents.get(grandchild.childId)!
     observeCancel(grandchildAgent, () => { cancellations.push(grandchildAgent.id) })
 
     const drained = ctx.subagents.drainDescendants([parent])
@@ -1807,9 +1807,9 @@ describe('continuable durability and teardown', () => {
     // The scoped cutoff stops only the selected forest. The sibling child stays
     // resident and can accept later work while target cleanup is still blocked.
     expect(cancellations).toEqual([target.childId, grandchild.childId])
-    expect(ctx.agents.get(target.childId)).toBe(targetChild)
-    expect(ctx.agents.get(grandchild.childId)).toBeDefined()
-    expect(ctx.agents.get(sibling.childId)).toBe(siblingChild)
+    expect(ctx.deepersonal-agents.get(target.childId)).toBe(targetChild)
+    expect(ctx.deepersonal-agents.get(grandchild.childId)).toBeDefined()
+    expect(ctx.deepersonal-agents.get(sibling.childId)).toBe(siblingChild)
     await expect(queuePrompt(ctx, sibling.childId, message('still live')))
       .resolves.toBeTypeOf('string')
     await expect(ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' }))
@@ -1820,9 +1820,9 @@ describe('continuable durability and teardown', () => {
     releaseTarget.resolve(undefined)
     releaseGrandchild.resolve(undefined)
     await Promise.all([drained, convergedDrain])
-    expect(ctx.agents.get(target.childId)).toBeUndefined()
-    expect(ctx.agents.get(grandchild.childId)).toBeUndefined()
-    expect(ctx.agents.get(sibling.childId)).toBe(siblingChild)
+    expect(ctx.deepersonal-agents.get(target.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(grandchild.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(sibling.childId)).toBe(siblingChild)
     // The exact root remains closed until its host disposes it, even after all
     // current descendants are gone.
     await expect(ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' }))
@@ -1835,16 +1835,16 @@ describe('continuable durability and teardown', () => {
   it('does not drain a subagent tree when only an ordinary member closes', async () => {
     const { ctx, parent } = await setup(['hang', 'hang'])
     const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-    const child = ctx.agents.get(creator.childId)!
+    const child = ctx.deepersonal-agents.get(creator.childId)!
     const leaf = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'caller' })
-    const leafAgent = ctx.agents.get(leaf.childId)!
+    const leafAgent = ctx.deepersonal-agents.get(leaf.childId)!
     await ctx.subagents.drainDescendants([child])
-    expect(ctx.agents.get(leaf.childId)).toBe(leafAgent)
+    expect(ctx.deepersonal-agents.get(leaf.childId)).toBe(leafAgent)
     await creator.dispose()
-    expect(ctx.agents.get(creator.childId)).toBeUndefined()
-    expect(ctx.agents.get(leaf.childId)).toBe(leafAgent)
+    expect(ctx.deepersonal-agents.get(creator.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(leaf.childId)).toBe(leafAgent)
     await ctx.subagents.drainDescendants([parent])
-    expect(ctx.agents.get(leaf.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(leaf.childId)).toBeUndefined()
   })
 
   it('disposes one activation without releasing siblings or descendants', async () => {
@@ -1860,8 +1860,8 @@ describe('continuable durability and teardown', () => {
     const target = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const sibling = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const targetAgent = ctx.agents.get(target.childId)!
-    const siblingAgent = ctx.agents.get(sibling.childId)!
+    const targetAgent = ctx.deepersonal-agents.get(target.childId)!
+    const siblingAgent = ctx.deepersonal-agents.get(sibling.childId)!
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(targetAgent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(3) })
     const cancel = vi.spyOn(targetAgent, 'cancel')
@@ -1869,14 +1869,14 @@ describe('continuable durability and teardown', () => {
     const drained = Promise.all([target.dispose(), target.dispose()])
 
     expect(cancel).toHaveBeenCalledExactlyOnceWith({ kind: 'parent' })
-    expect(ctx.agents.get(sibling.childId)).toBe(siblingAgent)
+    expect(ctx.deepersonal-agents.get(sibling.childId)).toBe(siblingAgent)
     releaseTarget.resolve(undefined)
     await drained
-    expect(ctx.agents.get(target.childId)).toBeUndefined()
-    expect(ctx.agents.get(grandchild.childId)).toBeDefined()
+    expect(ctx.deepersonal-agents.get(target.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(grandchild.childId)).toBeDefined()
     releaseGrandchild.resolve(undefined)
     await waitNoActivation(ctx, grandchild.childId)
-    expect(ctx.agents.get(sibling.childId)).toBe(siblingAgent)
+    expect(ctx.deepersonal-agents.get(sibling.childId)).toBe(siblingAgent)
     releaseSibling.resolve(undefined)
     await waitNoActivation(ctx, sibling.childId)
   })
@@ -1899,7 +1899,7 @@ describe('continuable durability and teardown', () => {
     hold.resolve(undefined)
 
     await expect(drained).rejects.toMatchObject({ code: 'ACTIVATION_TEARDOWN_FAILED' })
-    expect(ctx.agents.get(target.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(target.childId)).toBeUndefined()
   })
 
   it('drains the subagent tree after an intermediate creator leaves the registry', async () => {
@@ -1912,7 +1912,7 @@ describe('continuable durability and teardown', () => {
     const { ctx, parent } = await setupWith(adapter)
     try {
       const handle = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-      const intermediate = ctx.agents.get(handle.childId)!
+      const intermediate = ctx.deepersonal-agents.get(handle.childId)!
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
       const descendant = await ctx.subagents.startActivation({ ...startSpec(intermediate), delivery: 'parent' })
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
@@ -1921,10 +1921,10 @@ describe('continuable durability and teardown', () => {
       const disposingIntermediate = handle.dispose()
       releaseIntermediate.resolve(undefined)
       await disposingIntermediate
-      expect(ctx.agents.get(intermediateId)).toBeUndefined()
-      expect(ctx.agents.get(descendant.childId)).toBeDefined()
+      expect(ctx.deepersonal-agents.get(intermediateId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(descendant.childId)).toBeDefined()
       const cancellations: SessionId[] = []
-      const descendantAgent = ctx.agents.get(descendant.childId)!
+      const descendantAgent = ctx.deepersonal-agents.get(descendant.childId)!
       observeCancel(descendantAgent, () => { cancellations.push(descendantAgent.id) })
 
       const drained = ctx.subagents.drainDescendants([parent])
@@ -1932,7 +1932,7 @@ describe('continuable durability and teardown', () => {
       expect(cancellations).toEqual([descendant.childId])
       releaseDescendant.resolve(undefined)
       await drained
-      expect(ctx.agents.get(descendant.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(descendant.childId)).toBeUndefined()
     } finally {
       releaseIntermediate.resolve(undefined)
       releaseDescendant.resolve(undefined)
@@ -1942,7 +1942,7 @@ describe('continuable durability and teardown', () => {
 
   it('awaits and rolls back an admitted materialization below a scoped root', async () => {
     const { ctx, parent } = await setup([])
-    const agents = managerState(ctx).ownerCtx.agents
+    const agents = managerState(ctx).ownerCtx.deepersonal-agents
     const create = agents.create.bind(agents)
     const published = Promise.withResolvers<SessionId>()
     const releaseMaterialization = Promise.withResolvers<undefined>()
@@ -1966,7 +1966,7 @@ describe('continuable durability and teardown', () => {
       releaseMaterialization.resolve(undefined)
       await expect(starting).rejects.toMatchObject({ code: 'DRAINING' })
       await drained
-      expect(ctx.agents.get(childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(childId)).toBeUndefined()
     } finally {
       createSpy.mockRestore()
     }
@@ -2002,7 +2002,7 @@ describe('continuable durability and teardown', () => {
     hold.resolve(undefined)
 
     await expect(drained).rejects.toMatchObject({ code: 'ACTIVATION_TEARDOWN_FAILED' })
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
   })
 
   it('rejects new materialization and delivery once draining begins', async () => {
@@ -2030,7 +2030,7 @@ describe('continuable durability and teardown', () => {
     await Promise.all(drains)
 
     expect(accepted).toEqual([])
-    expect(ctx.agents.list()).toEqual([parent])
+    expect(ctx.deepersonal-agents.list()).toEqual([parent])
   })
 
   it('waits for a published materialization to finish rollback before drain resolves', async () => {
@@ -2053,7 +2053,7 @@ describe('continuable durability and teardown', () => {
     await Promise.all(drains)
 
     expect(order).toEqual(['disposed', 'drain'])
-    expect(ctx.agents.list()).toEqual([parent])
+    expect(ctx.deepersonal-agents.list()).toEqual([parent])
   })
 
   it('admits a live follow-up before a later drain can begin disposal', async () => {
@@ -2062,7 +2062,7 @@ describe('continuable durability and teardown', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const order: string[] = []
     child.ctx.on('agent/inbox/inserted', ({ message }) => {
       if (message.content.some(block => block.type === 'text' && block.text === 'before drain')) {
@@ -2107,14 +2107,14 @@ describe('continuable review regressions', () => {
   it('rechecks exact root liveness after cold-resume materialization', async () => {
     const { ctx } = await setup([textResponse('first')])
     const parentId = brandString<SessionId>('replaceable-parent')
-    const originalParent = await ctx.agents.create({
+    const originalParent = await ctx.deepersonal-agents.create({
       sessionId: parentId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
     const started = await ctx.subagents.startActivation({ ...startSpec(originalParent.agent), delivery: 'parent' })
     await waitNoActivation(ctx, started.childId)
 
-    const ownerAgents = managerState(ctx).ownerCtx.agents
+    const ownerAgents = managerState(ctx).ownerCtx.deepersonal-agents
     const originalResume = ownerAgents.resume.bind(ownerAgents)
     const resumed = Promise.withResolvers<undefined>()
     const releaseResume = Promise.withResolvers<undefined>()
@@ -2156,7 +2156,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const realFollowup = child.followup.bind(child)
     child.followup = () => {
       throw new Error('synthetic inbox failure')
@@ -2197,7 +2197,7 @@ describe('continuable review regressions', () => {
     const ends: SubagentRunEndInfo[] = []
     ctx.on('subagent/end', (info) => { ends.push(info) })
     ctx.on('subagent/start', ({ id }) => {
-      const child = ctx.agents.get(id)!
+      const child = ctx.deepersonal-agents.get(id)!
       const append = child.session.append.bind(child.session)
       const spy = vi.spyOn(child.session, 'append')
       spy.mockImplementation(((type: string, ...rest: never[]) => {
@@ -2217,7 +2217,7 @@ describe('continuable review regressions', () => {
       expect(ends).toHaveLength(1)
       expect(ends[0]!.stopReason).toBe('error')
       expect(adapter.requests).toHaveLength(failedEvent === 'turn/start' ? 0 : 1)
-      expect(ctx.agents.get(started.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
     } finally {
       await started.dispose()
       await ctx.fiber.dispose()
@@ -2230,7 +2230,7 @@ describe('continuable review regressions', () => {
       : [textResponse('first answer'), textResponse('recovered')])
     let failed = false
     ctx.on('subagent/start', ({ id }) => {
-      const child = ctx.agents.get(id)!
+      const child = ctx.deepersonal-agents.get(id)!
       const append = child.session.append.bind(child.session)
       const spy = vi.spyOn(child.session, 'append')
       spy.mockImplementation(((type: string, ...rest: never[]) => {
@@ -2263,7 +2263,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setup([textResponse('child answer')])
     ctx.on('session/event', (session, event) => {
       if (session === parent.session || event.type !== 'turn/end') return
-      const child = ctx.agents.get(session.id)!
+      const child = ctx.deepersonal-agents.get(session.id)!
       agentEvents(ctx, child).emit('agent/error', {
         turn: event.data.turn, step: 0, error: new Error('terminal observer failure'),
       })
@@ -2280,7 +2280,7 @@ describe('continuable review regressions', () => {
   it('ignores another Agent failure delivered to a local activation observer', async () => {
     const { ctx, parent } = await setup([textResponse('child answer')])
     ctx.on('subagent/start', ({ id }) => {
-      const child = ctx.agents.get(id)!
+      const child = ctx.deepersonal-agents.get(id)!
       child.ctx.emit('agent/error', { agent: parent, turn: 0, step: 0, error: new Error('unrelated failure') })
     })
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
@@ -2298,7 +2298,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const before = child.session.snapshotEvents().length
 
     const controller = new AbortController()
@@ -2502,7 +2502,7 @@ describe('continuable review regressions', () => {
     ctx.on('subagent/end', info => void ends.push(info))
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const flushing = Promise.withResolvers<undefined>()
     const releaseFlush = Promise.withResolvers<undefined>()
     const flush = ctx.sessions.flush.bind(ctx.sessions)
@@ -2565,7 +2565,7 @@ describe('continuable review regressions', () => {
       expect(failure).toMatchObject({ code: 'ACTIVATION_TEARDOWN_FAILED' })
       expect(String(failure)).toContain('capture failed')
       expect(String(failure)).toContain('scoped cleanup failed')
-      expect(ctx.agents.get(started.childId)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
     } finally {
       capture.mockRestore()
       hold.resolve(undefined)
@@ -2583,7 +2583,7 @@ describe('continuable review regressions', () => {
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -2623,7 +2623,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const messageId = await queuePrompt(ctx, started.childId, message('queued'))
     ctx.subagents.interrupt(started.childId, { kind: 'user' })
     release.resolve(undefined)
@@ -2639,7 +2639,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
     const activation = managerState(ctx).resident.get(started.childId)!
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const handle = requireLocalActivation(activation).handle
     const disposed = vi.spyOn(handle, 'dispose')
     const ended = vi.fn()
@@ -2666,7 +2666,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     // Held while the child still runs, so the watcher observes idle and then
     // waits here with its settlement decision already outstanding.
     const lock = await holdChildLock(ctx, started.childId)
@@ -2682,7 +2682,7 @@ describe('continuable review regressions', () => {
     await lock.held
     await passSettlementCheck(ctx, started.childId)
     expect(maintenanceSignal?.aborted).toBe(false)
-    expect(ctx.agents.get(started.childId) !== undefined).toBe(true)
+    expect(ctx.deepersonal-agents.get(started.childId) !== undefined).toBe(true)
     finishMaintenance.resolve(undefined)
     await maintenance
     await waitNoActivation(ctx, started.childId)
@@ -2694,7 +2694,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const lock = await holdChildLock(ctx, started.childId)
     release.resolve(undefined)
     await child.whenIdle()
@@ -2720,7 +2720,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const lock = await holdChildLock(ctx, started.childId)
     release.resolve(undefined)
     await child.whenIdle()
@@ -2730,7 +2730,7 @@ describe('continuable review regressions', () => {
     lock.release()
     await lock.held
     await passSettlementCheck(ctx, started.childId)
-    expect(ctx.agents.get(started.childId) !== undefined).toBe(true)
+    expect(ctx.deepersonal-agents.get(started.childId) !== undefined).toBe(true)
     expect(child.inbox.remove(context.id)).toBe(true)
     await waitNoActivation(ctx, started.childId)
   })
@@ -2741,7 +2741,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     // A cordis-host-runner failure report: `steer()` from a plugin still wakes
     // a handle, so residency must survive until that turn claims the message.
     const steered = createUserMessage({
@@ -2753,7 +2753,7 @@ describe('continuable review regressions', () => {
     release.resolve(undefined)
     await child.whenIdle()
     await passSettlementCheck(ctx, started.childId)
-    expect(ctx.agents.get(started.childId) !== undefined).toBe(true)
+    expect(ctx.deepersonal-agents.get(started.childId) !== undefined).toBe(true)
     expect(child.inbox.remove(steered.id)).toBe(true)
     await waitNoActivation(ctx, started.childId)
   })
@@ -2764,14 +2764,14 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     await humanPrompt(ctx, started.childId, 'steered', 'steer')
     ctx.subagents.interrupt(started.childId, { kind: 'user' })
     release.resolve(undefined)
     await child.whenIdle()
     const parked = child.inbox.nextStep[0]!
     await passSettlementCheck(ctx, started.childId)
-    expect(ctx.agents.get(started.childId) !== undefined).toBe(true)
+    expect(ctx.deepersonal-agents.get(started.childId) !== undefined).toBe(true)
     expect(child.inbox.remove(parked.id)).toBe(true)
     await waitNoActivation(ctx, started.childId)
   })
@@ -2782,7 +2782,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
 
     // Cancel from the synchronous enqueue observer, before `queuePrompt()`
     // returns from Agent.followup().
@@ -2807,7 +2807,7 @@ describe('continuable review regressions', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
 
     await queuePrompt(ctx, started.childId, message('queued'))
     const off = child.ctx.on('agent/inbox/inserted', ({ message }) => {
@@ -2858,18 +2858,18 @@ describe('continuable review regressions', () => {
     // exact window where `Agent.status` is still idle.
     ctx.on('agent/inbox/inserted', ({ agent }) => {
       if (agent.session.header.parentSession !== undefined) {
-        registeredAtEnqueue.push(ctx.agents.get(agent.id) === agent)
+        registeredAtEnqueue.push(ctx.deepersonal-agents.get(agent.id) === agent)
       }
     })
 
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)
+    const child = ctx.deepersonal-agents.get(started.childId)
     await queuePrompt(ctx, started.childId, message('queued'))
 
     expect(registeredAtEnqueue.length).toBeGreaterThan(0)
     expect(registeredAtEnqueue).not.toContain(false)
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
     releaseFirst.resolve(undefined)
     await waitNoActivation(ctx, started.childId)
     // Two child turns; the third request is the parent's own turn on the
@@ -2907,7 +2907,7 @@ describe('continuable adjacent-Agent delivery', () => {
   it('explains that a host-owned child Session is not a resident continuable child', async () => {
     const { ctx, parent } = await setup([])
     const childId = brandString<SessionId>('host-owned-child')
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: childId,
       meta: { parentSession: parent.id, origin: 'subagent' },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -2935,7 +2935,7 @@ describe('continuable adjacent-Agent delivery', () => {
     await vi.waitFor(() => {
       expect(adapter.requests.filter(request => request.sessionId === started.childId)).toHaveLength(1)
     })
-    const child = ctx.agents.get(started.childId)
+    const child = ctx.deepersonal-agents.get(started.childId)
     expect(child).toBeDefined()
 
     const messageId = await ctx.subagents.sendMessage(child!, parent.id, message('an explicit message'), {
@@ -2973,12 +2973,12 @@ describe('continuable adjacent-Agent delivery', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
-    const get = ctx.agents.get.bind(ctx.agents)
-    const getSpy = vi.spyOn(ctx.agents, 'get').mockImplementation(id => (
+    const get = ctx.deepersonal-agents.get.bind(ctx.deepersonal-agents)
+    const getSpy = vi.spyOn(ctx.deepersonal-agents, 'get').mockImplementation(id => (
       id === parent.id ? state === 'absent' ? undefined : { ...parent } : get(id)
     ))
 
@@ -2999,7 +2999,7 @@ describe('continuable adjacent-Agent delivery', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -3029,10 +3029,10 @@ describe('continuable settlement delivery', () => {
     try {
       const creator = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-      const creatorAgent = ctx.agents.get(creator.childId)!
+      const creatorAgent = ctx.deepersonal-agents.get(creator.childId)!
       const leaf = await ctx.subagents.startActivation({ ...startSpec(creatorAgent), delivery: 'parent' })
       await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-      const leafAgent = ctx.agents.get(leaf.childId)!
+      const leafAgent = ctx.deepersonal-agents.get(leaf.childId)!
       const targetId = target === 'parent' ? creator.childId : target === 'root' ? parent.id
         : (await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })).childId
       await ctx.subagents.sendMessage(leafAgent, targetId, message('a finding'), { signal: testSignal })
@@ -3074,7 +3074,7 @@ describe('continuable settlement delivery', () => {
     const { ctx, parent } = await setup([textResponse('the answer'), textResponse('parent ack')])
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const live = ctx.agents.get(started.childId)
+      const live = ctx.deepersonal-agents.get(started.childId)
       expect(live).toBeDefined()
       return live!
     })
@@ -3104,7 +3104,7 @@ describe('continuable settlement delivery', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const live = ctx.agents.get(started.childId)
+      const live = ctx.deepersonal-agents.get(started.childId)
       expect(live).toBeDefined()
       expect(adapter.requests).toHaveLength(1)
       return live!
@@ -3145,7 +3145,7 @@ describe('continuable settlement delivery', () => {
     ctx.on('tools/pre-execute', (exec, next) => exec.name === 'noop' ? Promise.resolve({ kind: 'allow' as const }) : next(), { prepend: true })
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const live = ctx.agents.get(started.childId)
+      const live = ctx.deepersonal-agents.get(started.childId)
       expect(live).toBeDefined()
       expect(adapter.requests).toHaveLength(1)
       return live!
@@ -3361,7 +3361,7 @@ describe('continuable settlement delivery', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const live = ctx.agents.get(started.childId)
+      const live = ctx.deepersonal-agents.get(started.childId)
       expect(live).toBeDefined()
       return live!
     })
@@ -3472,7 +3472,7 @@ describe('continuable settlement delivery', () => {
     const adapter = new GatedAdapter([{ chunks: textResponse('interrupted'), gate: hold.promise }])
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeDefined() })
 
     const drained = drainManager(ctx)
     hold.resolve(undefined)
@@ -3495,7 +3495,7 @@ describe('continuable settlement delivery', () => {
     const adapter = new GatedAdapter([{ chunks: textResponse('interrupted'), gate: hold.promise }])
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeDefined() })
 
     const drained = ctx.subagents.drainDescendants([parent])
     hold.resolve(undefined)
@@ -3510,12 +3510,12 @@ describe('continuable settlement delivery', () => {
     const adapter = new GatedAdapter([{ chunks: textResponse('interrupted'), gate: hold.promise }])
     const { ctx } = await setupWith(adapter)
     const parentId = brandString<SessionId>('closing-parent')
-    const host = await ctx.agents.create({
+    const host = await ctx.deepersonal-agents.create({
       sessionId: parentId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
     const started = await ctx.subagents.startActivation({ ...startSpec(host.agent), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeDefined() })
 
     const drained = ctx.subagents.drainDescendants([host.agent])
     hold.resolve(undefined)
@@ -3527,7 +3527,7 @@ describe('continuable settlement delivery', () => {
     // still resident — a resumed one reads the log, not a pending message — and
     // no wording anywhere may promise otherwise.
     await host.dispose()
-    const resumed = await ctx.agents.resume({
+    const resumed = await ctx.deepersonal-agents.resume({
       resumeSessionId: parentId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -3562,7 +3562,7 @@ describe('continuable settlement delivery', () => {
       unload = loop.dispose()
       await unwinding.promise
       await started.result
-      expect(ctx.agents.get(parent.id)).toBe(parent)
+      expect(ctx.deepersonal-agents.get(parent.id)).toBe(parent)
       expect(parent.session.snapshotEvents().some(event => event.type === 'turn/start')).toBe(false)
       expect(settlementNotices(parent)).toEqual([])
     } finally {
@@ -3579,7 +3579,7 @@ describe('continuable settlement delivery', () => {
     const { ctx } = await setupWith(adapter)
     const warnings: string[] = []
     ctx.logger.warn = (text: string) => { warnings.push(text) }
-    const host = await ctx.agents.create({
+    const host = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('disposable-parent'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -3754,7 +3754,7 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -3764,13 +3764,13 @@ describe('continuable errors', () => {
 
     await expect(queuePrompt(ctx, started.childId, message('hello')))
       .rejects.toThrow(SubagentError)
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
     hold.resolve(undefined)
   })
 
   it('rejects delegation from an unregistered instance and input to a closing startup', async () => {
     const { ctx, parent } = await setup(['hang'])
-    const unmanaged = await ctx.agents.create({
+    const unmanaged = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('unmanaged'),
       meta: { parentSession: parent.id, origin: 'subagent' },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -3784,7 +3784,7 @@ describe('continuable errors', () => {
     const residentAtStart: boolean[] = []
     const detach = ctx.on('subagent/start', (info) => {
       starts.push(info)
-      residentAtStart.push(ctx.agents.get(info.id)?.id === info.id)
+      residentAtStart.push(ctx.deepersonal-agents.get(info.id)?.id === info.id)
       // The start event precedes the public activation receipt.
       drains.push(subagentManager(ctx)['dispose'](managerState(ctx).resident.get(info.id)!))
     })
@@ -3807,7 +3807,7 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -3823,7 +3823,7 @@ describe('continuable errors', () => {
   it.each([1, 2])('closes the subagent tree only after pending startup at depth %s rolls back', async (depth) => {
     const { ctx, parent } = await setup(Array.from({ length: depth }, () => 'hang' as const))
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const entered = Promise.withResolvers<AbortSignal>()
     const releaseStartup = Promise.withResolvers<undefined>()
     const cleaning = Promise.withResolvers<undefined>()
@@ -3834,7 +3834,7 @@ describe('continuable errors', () => {
       let owner = child
       for (let level = 1; level < depth; level++) {
         const nested = await ctx.subagents.startActivation({ ...startSpec(owner), delivery: 'caller' })
-        owner = ctx.agents.get(nested.childId)!
+        owner = ctx.deepersonal-agents.get(nested.childId)!
       }
       ctx.subagents.registerProvider({
         name: 'external', inheritsParentContext: false,
@@ -3866,9 +3866,9 @@ describe('continuable errors', () => {
       releaseCleanup.resolve(undefined)
       await disposal
       await expect(starting).resolves.toMatchObject({ code: 'DRAINING' })
-      expect(ctx.agents.get(child.id)).toBeUndefined()
-      expect(ctx.agents.get(owner.id)).toBeUndefined()
-      expect(ctx.agents.get(parent.id)).toBe(parent)
+      expect(ctx.deepersonal-agents.get(child.id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(owner.id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(parent.id)).toBe(parent)
       await expect(ctx.subagents.waitForTreeWork(parent)).resolves.toBe(false)
     } finally {
       releaseStartup.resolve(undefined)
@@ -3887,12 +3887,12 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(grandchild.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(grandchild.childId)).toBeDefined() })
     // Make the grandchild's own handle disposal reject: scope teardown failure
     // propagates, unlike a contained `agent/disposed` listener throw.
     const branch = managerState(ctx).resident.get(grandchild.childId)!
@@ -3907,7 +3907,7 @@ describe('continuable errors', () => {
     hold.resolve(undefined)
     await expect(drained).rejects.toMatchObject({ code: 'ACTIVATION_TEARDOWN_FAILED' })
     // The other branch still released, and durable sessions survive.
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
     const loaded = await loadStoredSession(ctx.sessionPersistence, started.childId)
     expect(loaded.meta.id).toBe(started.childId)
   })
@@ -3921,19 +3921,19 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const outer = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(outer.childId)
+      const found = ctx.deepersonal-agents.get(outer.childId)
       expect(found).toBeDefined()
       return found!
     })
     // Closing the creator rejects new delegation before allocating a child.
-    const before = new Set(ctx.agents.list().map(agent => agent.id))
+    const before = new Set(ctx.deepersonal-agents.list().map(agent => agent.id))
     const disposal = outer.dispose()
 
     try {
       await expect(ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' }))
         .rejects.toMatchObject({ code: 'ACTIVATION_CLOSING' })
       await vi.waitFor(() => {
-        expect(ctx.agents.list().map(agent => agent.id).filter(id => !before.has(id))).toEqual([])
+        expect(ctx.deepersonal-agents.list().map(agent => agent.id).filter(id => !before.has(id))).toEqual([])
       })
     } finally {
       hold.resolve(undefined)
@@ -3950,11 +3950,11 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const outer = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(outer.childId)
+      const found = ctx.deepersonal-agents.get(outer.childId)
       expect(found).toBeDefined()
       return found!
     })
-    const before = new Set(ctx.agents.list().map(agent => agent.id))
+    const before = new Set(ctx.deepersonal-agents.list().map(agent => agent.id))
     let disposal: Promise<void> | undefined
     const detach = ctx.on(event, () => { disposal = outer.dispose() })
 
@@ -3962,7 +3962,7 @@ describe('continuable errors', () => {
       await expect(ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' }))
         .rejects.toMatchObject({ code: 'ACTIVATION_CLOSING' })
       await vi.waitFor(() => {
-        expect(ctx.agents.list().map(agent => agent.id).filter(id => !before.has(id))).toEqual([])
+        expect(ctx.deepersonal-agents.list().map(agent => agent.id).filter(id => !before.has(id))).toEqual([])
       })
     } finally {
       detach()
@@ -3979,7 +3979,7 @@ describe('continuable errors', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     const child = await vi.waitFor(() => {
-      const found = ctx.agents.get(started.childId)
+      const found = ctx.deepersonal-agents.get(started.childId)
       expect(found).toBeDefined()
       return found!
     })
@@ -4019,7 +4019,7 @@ describe('continuable errors', () => {
     // The resumed Activation runs on the declared route, not the parent's.
     await queuePrompt(ctx, started.childId, message('again'))
     await vi.waitFor(() => {
-      expect(ctx.agents.get(started.childId)?.options).toMatchObject({
+      expect(ctx.deepersonal-agents.get(started.childId)?.options).toMatchObject({
         model: 'child-model',
         reasoningEffort: 'high',
       })
@@ -4050,13 +4050,13 @@ describe('continuable errors', () => {
     ctx.llm.registerAdapter(['mock'], adapter)
     const parent = await ctx.agentLoop.create(brandString<SessionId>('parent'), { provider: 'mock', model: 'mock' })
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeDefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeDefined() })
 
     // Manager unload uses the same drain, so no child outlives its runtime.
     const disposal = serviceFiber.dispose()
     hold.resolve(undefined)
     await disposal
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
   })
 })
 
@@ -4072,7 +4072,7 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     await queuePrompt(ctx, started.childId, message('parked B'))
     await queuePrompt(ctx, started.childId, message('parked C'))
     const cancelSpy = vi.spyOn(child, 'cancel')
@@ -4090,7 +4090,7 @@ describe('SubagentRuntime.interrupt', () => {
     expect(adapter.requests).toHaveLength(1)
     expect(child.inbox.nextTurn).toHaveLength(2)
     expect(child.status).toBe('idle')
-    expect(ctx.agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
 
     // A host can wake a resident child through Agent directly; the parked items
     // still run before the new message in the existing FIFO order.
@@ -4114,10 +4114,10 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const grandchildAgent = ctx.agents.get(grandchild.childId)!
+    const grandchildAgent = ctx.deepersonal-agents.get(grandchild.childId)!
     const childCancel = vi.spyOn(child, 'cancel')
     const grandchildCancel = vi.spyOn(grandchildAgent, 'cancel')
 
@@ -4129,8 +4129,8 @@ describe('SubagentRuntime.interrupt', () => {
     // The target parks as a waiting owner; the published descendant was never
     // signalled and keeps its own turn open.
     expect(grandchildCancel).not.toHaveBeenCalled()
-    expect(ctx.agents.get(started.childId)).toBe(child)
-    expect(ctx.agents.get(grandchild.childId)).toBe(grandchildAgent)
+    expect(ctx.deepersonal-agents.get(started.childId)).toBe(child)
+    expect(ctx.deepersonal-agents.get(grandchild.childId)).toBe(grandchildAgent)
 
     releaseGrandchild.resolve(undefined)
     await waitNoActivation(ctx, grandchild.childId)
@@ -4148,7 +4148,7 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const cancelSpy = vi.spyOn(child, 'cancel')
 
     ctx.subagents.interrupt(started.childId, { kind: 'user' })
@@ -4167,10 +4167,10 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const grandchild = await ctx.subagents.startActivation({ ...startSpec(child), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const grandchildAgent = ctx.agents.get(grandchild.childId)!
+    const grandchildAgent = ctx.deepersonal-agents.get(grandchild.childId)!
     const childCancel = vi.spyOn(child, 'cancel')
     const grandchildCancel = vi.spyOn(grandchildAgent, 'cancel')
 
@@ -4197,10 +4197,10 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const targetStart = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const target = ctx.agents.get(targetStart.childId)!
+    const target = ctx.deepersonal-agents.get(targetStart.childId)!
     const siblingStart = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const sibling = ctx.agents.get(siblingStart.childId)!
+    const sibling = ctx.deepersonal-agents.get(siblingStart.childId)!
     const stranger = await ctx.agentLoop.create(brandString<SessionId>('stranger'), { provider: 'mock', model: 'mock' })
     const stale = { ...parent, id: parent.id } as Agent
     const cancelSpy = vi.spyOn(target, 'cancel')
@@ -4234,7 +4234,7 @@ describe('SubagentRuntime.interrupt', () => {
 
     try {
       const run = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'caller' })
-      const child = ctx.agents.get(run.childId)!
+      const child = ctx.deepersonal-agents.get(run.childId)!
       const cancelSpy = vi.spyOn(child, 'cancel')
       ctx.subagents.interrupt(run.childId, { kind: 'user' })
       ctx.subagents.interrupt(run.childId, { kind: 'ancestor', agent: parent })
@@ -4263,7 +4263,7 @@ describe('SubagentRuntime.interrupt', () => {
     const { ctx, parent } = await setupWith(adapter)
     const started = await ctx.subagents.startActivation({ ...startSpec(parent), delivery: 'parent' })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const cancelSpy = vi.spyOn(child, 'cancel')
 
     // Scoped teardown opens the disposal transaction synchronously and issues

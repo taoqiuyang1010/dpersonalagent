@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-21-subagent-end-turn-guidance.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-21-subagent-end-turn-guidance.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/bug-fix/2026-10-21-subagent-end-turn-guidance.md
 /agent-note-subagent-end-turn-guidance-stays-in-the-delegation-paragraph:
   en: bfafb6d348cf2d21
   zh: 191bedbfa12b6329

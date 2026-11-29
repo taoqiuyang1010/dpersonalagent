@@ -1,9 +1,9 @@
 import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
+import { Context } from '@deepersonal/cordis'
+import { SandboxUnavailableError } from '@deepersonal/sandbox'
+import LocalSandbox from '@deepersonal/sandbox-local'
 import { runCommand } from '../src/process.ts'
 import { filterCommand, git, harness, repository, testAgent } from './harness.ts'
 
@@ -37,7 +37,7 @@ afterEach(async () => {
 describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
   it('refuses creation under read-only policy without changing the Session directory', async () => {
     root = await repository(process.cwd())
-    const pool = join(root, '.agents', 'worktrees')
+    const pool = join(root, '.deepersonal-agents', 'worktrees')
     await mkdir(pool, { recursive: true })
     ctx = await harness(root, {}, 'read-only')
     const agent = testAgent(ctx, root)
@@ -62,7 +62,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     const agent = testAgent(ctx, root)
     const confine = vi.spyOn(ctx.sandbox, 'confine')
     const created = await ctx.worktrees.create(agent, { name: 'allowed' })
-    const checkout = join(root, '.agents', 'worktrees', 'allowed')
+    const checkout = join(root, '.deepersonal-agents', 'worktrees', 'allowed')
 
     expect(created.path).toBe(checkout)
     await expect(access(marker)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -77,7 +77,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
 
   it('enters an existing worktree under read-only policy with confined read commands, and the boundary follows', async () => {
     root = await repository(process.cwd())
-    const checkout = join(root, '.agents', 'worktrees', 'existing')
+    const checkout = join(root, '.deepersonal-agents', 'worktrees', 'existing')
     await git(root, 'worktree', 'add', '-b', 'existing', checkout)
     const before = await git(root, 'worktree', 'list', '--porcelain')
     ctx = await harness(root, {}, 'read-only')
@@ -115,7 +115,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     const agent = testAgent(ctx, linked)
     ctx.sandboxPolicy.registerWritableRoot(agent.session, administration)
     const created = await ctx.worktrees.create(agent, { name: 'shared-admin' })
-    const checkout = join(linked, '.agents', 'worktrees', 'shared-admin')
+    const checkout = join(linked, '.deepersonal-agents', 'worktrees', 'shared-admin')
 
     expect(created.path).toBe(checkout)
     expect(await git(checkout, 'branch', '--show-current')).toBe('shared-admin')

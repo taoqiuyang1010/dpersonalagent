@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.domain;
+package com.deepersonal.deepersonal.server.model.domain;
 
 import java.util.List;
 

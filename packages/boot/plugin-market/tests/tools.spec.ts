@@ -1,12 +1,12 @@
 /** The read-only market listing tool over the same service the Discover page uses. */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { Context, Service } from '@deepseek-ai/cordis'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { ToolArgsError } from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { Context, Service } from '@deepersonal/cordis'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { ToolArgsError } from '@deepersonal/tools'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import PluginMarket from '../src/index.ts'
 import * as tool from '../src/tools.ts'
@@ -126,7 +126,7 @@ it('pages one plugin\'s versions with their compatibility and install targets', 
   const first = await call({ action: 'list_versions', target: URL_A, name: 'dsh-a', limit: 1 })
   expect(first.json).toMatchObject({
     name: 'dsh-a', defaultVersion: '1.0.0', total: 2, nextOffset: 1,
-    versions: [{ version: '2.0.0', compatibility: { compatible: false, requirements: { 'engines.dsh': '0.0.1' } }, install: { target: 'dsh-a@2.0.0' } }],
+    versions: [{ version: '2.0.0', compatibility: { compatible: false, requirements: { 'engines.deepersonal': '0.0.1' } }, install: { target: 'dsh-a@2.0.0' } }],
   })
   const git = await call({ action: 'list_versions', target: URL_A, name: 'dsh-b' })
   expect(git.json).toMatchObject({ defaultVersion: null, nextOffset: null, versions: [{ install: { target: `git+https://github.com/o/r.git#${'a'.repeat(40)}` } }] })

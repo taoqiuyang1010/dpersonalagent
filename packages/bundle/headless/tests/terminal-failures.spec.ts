@@ -1,17 +1,17 @@
 /** Headless exit status after parent summaries fail outside a durable terminal. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentDefaultModelConfig from '@deepseek-ai/dsh-agent-default-model'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import AgentDefaultModelConfig from '@deepersonal/agent-default-model'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { apply } from '../src/index.ts'
 import { internals } from '../src/runner-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const originalInternals = { ...internals }
 let ctx: Context | undefined
@@ -134,7 +134,7 @@ describe('headless terminal failures', () => {
 
   it('ignores a different Agent failure during root completion', async () => {
     const test = await harness()
-    const { agent: other } = await test.ctx.agents.create({
+    const { agent: other } = await test.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('other'), agentOptions: { provider: 'mock', model: 'mock' },
     })
     test.ctx.on('agent/pre-step', ({ agent }, next) => {

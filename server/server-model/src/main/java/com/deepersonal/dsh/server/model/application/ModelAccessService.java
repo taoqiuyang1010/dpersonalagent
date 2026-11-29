@@ -1,12 +1,12 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
-import com.deepersonal.dsh.server.model.domain.AccessRuleSummary;
-import com.deepersonal.dsh.server.model.infrastructure.AccessRuleRow;
-import com.deepersonal.dsh.server.model.infrastructure.ModelAccessRuleMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelRow;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import com.deepersonal.deepersonal.server.model.domain.AccessRuleSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.AccessRuleRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelAccessRuleMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;

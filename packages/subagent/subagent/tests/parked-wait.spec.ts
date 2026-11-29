@@ -2,16 +2,16 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 /** Host completion races around idle local children with preserved input. */
 import { setImmediate } from 'node:timers/promises'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
 import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentActivation } from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { managerState } from './manager-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 function message(text: string) {
   return createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
@@ -33,7 +33,7 @@ async function setup() {
     inheritsParentContext: false,
     prepareContinuable: () => Promise.resolve({}),
   })
-  const { agent: parent } = await ctx.agents.create({
+  const { agent: parent } = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('parked-wait-root'),
     agentOptions: { provider: 'mock', model: 'mock' },
   })
@@ -185,7 +185,7 @@ describe('completion around parked child inboxes', () => {
       }
       await expect(waiting).resolves.toBe(true)
       expect(owner.inbox.nextStep).toHaveLength(1)
-      expect(ctx.agents.get(owner.id)).toBe(owner)
+      expect(ctx.deepersonal-agents.get(owner.id)).toBe(owner)
     } finally {
       await harness.dispose()
     }
@@ -204,7 +204,7 @@ describe('completion around parked child inboxes', () => {
       })
       const started = await harness.start()
       await flushing.promise
-      const child = ctx.agents.get(started.childId)!
+      const child = ctx.deepersonal-agents.get(started.childId)!
       const activation = managerState(ctx).resident.get(started.childId)!
       const joinedResult = gate()
       const originalCatch = activation.result.promise.catch.bind(activation.result.promise)
@@ -220,7 +220,7 @@ describe('completion around parked child inboxes', () => {
       await expect(waiting).resolves.toBe(true)
       expect(resultSettled).toBe(false)
       expect(child.inbox.nextStep).toHaveLength(1)
-      expect(ctx.agents.get(child.id)).toBe(child)
+      expect(ctx.deepersonal-agents.get(child.id)).toBe(child)
       catchSpy.mockRestore()
       releaseFlush.resolve(undefined)
     } finally {
@@ -241,7 +241,7 @@ describe('completion around parked child inboxes', () => {
 
       const creating = gate()
       const releaseCreate = gate()
-      const agents = managerState(ctx).ownerCtx.agents
+      const agents = managerState(ctx).ownerCtx.deepersonal-agents
       const create = agents.create.bind(agents)
       const createSpy = vi.spyOn(agents, 'create').mockImplementation(async (options) => {
         creating.resolve(undefined)

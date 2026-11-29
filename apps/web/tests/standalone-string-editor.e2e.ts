@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type {} from '@deepseek-ai/dsh-tools'
+import type {} from '@deepersonal/tools'
 import {
   assertFinalWorkspaceSnapshot, assertFixtureInventory, captureExpandedTurnProcessAria, compareOrRefreshGolden,
   fixtureUserPrompts, launchWebScaffold, recordFixture, selectedSessionFixture, watchConsole, webSnapshotMode, type WebScaffold,
@@ -59,7 +59,7 @@ describe('web snapshot: standalone string editor through PTC', () => {
     await input.fill(prompts[0]!)
     await input.press('Enter')
     const sessionId = await settled
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('Standalone editor Session has no live Agent')
     expect(scaffold.ctx.agentPresets.composedPreset(agent.ctx)).toBe('ptc')
     expect(agent.session.requestHeader()?.tools?.map(tool => tool.name)).toEqual(['run_code'])

@@ -3,7 +3,7 @@ description: "Immutable append-only lists for projection state, with bounded app
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-chunked-list
+# @deepersonal/chunked-list
 
 English | [中文](README.zh.md)
 
@@ -28,7 +28,7 @@ English | [中文](README.zh.md)
 Use this list when an append-only collection needs immutable versions and JSON-compatible storage. An empty list is `undefined`; appending returns a new head without modifying existing nodes. The list shares stored values by reference, so callers must treat them as immutable.
 
 ```ts
-import { appendChunkedList, iterateChunkedList } from '@deepseek-ai/dsh-chunked-list'
+import { appendChunkedList, iterateChunkedList } from '@deepersonal/chunked-list'
 
 const first = appendChunkedList(undefined, 'first')
 const second = appendChunkedList(first, 'second')
@@ -60,7 +60,7 @@ The newest chunk stores up to 64 values. Appends copy at most that chunk and sha
 ## Further Exploration
 
 - [Utility package map](../README.md) — shared primitives.
-- [Subagent catalog decision](../../../.agents/notes/implemented/architecture/2026-09-01-parent-owned-subagent-catalog.md) — why projection state uses chunks.
+- [Subagent catalog decision](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-01-parent-owned-subagent-catalog.md) — why projection state uses chunks.
 
 -----
 

@@ -13,28 +13,28 @@
  *
  * @module dsh-permission-presets
  */
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/dsh-agent'
+import type {} from '@deepersonal/settings'
+import type {} from '@deepersonal/agent'
 
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@deepersonal/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { CommandDefinitionId } from '@deepersonal/commands/types'
+import z from '@deepersonal/schemastery'
 import { z as zod } from 'zod'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { SANDBOX_MODES, setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { Remote, RemoteError, TypertRemoteService } from '@deepersonal/typert-protocol'
+import type { Session, SessionEvent } from '@deepersonal/session'
+import type { SandboxMode } from '@deepersonal/sandbox'
+import { SANDBOX_MODES, setSandboxMode } from '@deepersonal/sandbox-policy'
 // Side-effect type import: declaration-merges `ctx.shell` (the capability fact
 // `sandboxMode` this service reads), without a value dependency on the seam.
-import type {} from '@deepseek-ai/dsh-shell'
-import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import { APPROVAL_POLICIES, setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+import type {} from '@deepersonal/shell'
+import type { ApprovalPolicy } from '@deepersonal/user-approval'
+import { APPROVAL_POLICIES, setApprovalPolicy } from '@deepersonal/user-approval'
 // Type-only: resolves the required projection service and optional settings/command children.
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-commands'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import type {} from '@deepersonal/commands'
 import type {
   PermissionCatalog,
   PermissionPresetSetRequest,
@@ -44,13 +44,13 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     permissionPresets: PermissionPresetService
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@deepersonal/session/types' {
   interface SessionEventMap {
     /**
      * Records the selected preset as durable, log-only user intent. The knob
@@ -252,7 +252,7 @@ export class PermissionPresetService extends TypertRemoteService {
       apply: applyPermissionEvent,
       wire: { viewSchema: selectionSchema, view: state => ({ currentValue: this.derive(state) }) },
     })
-    for (const agent of ctx.agents.list()) {
+    for (const agent of ctx.deepersonal-agents.list()) {
       this.pinInitialPermission(agent.session)
     }
 
@@ -261,7 +261,7 @@ export class PermissionPresetService extends TypertRemoteService {
     // activates only when a command registry is composed.
     ctx.inject(['commands'], (commandCtx) => {
       commandCtx.commands.register({
-        definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'),
+        definitionId: brandString<CommandDefinitionId>('@deepersonal/permission-presets'),
         name: 'permission',
         description: 'Switch the permission preset (sandbox mode + approval policy)',
         input: { hint: '<preset>' },

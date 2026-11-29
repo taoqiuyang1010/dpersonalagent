@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-15-client-config-sync-migration.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-15-client-config-sync-migration.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/architecture/2026-11-15-client-config-sync-migration.md
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync:
   en: 5f71cf603f0c5013
   zh: 3976607b283e68dc

@@ -1,26 +1,26 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime, { SubagentError } from '@deepseek-ai/dsh-subagent'
-import TeamService from '@deepseek-ai/dsh-agent-team'
-import * as SubagentFork from '@deepseek-ai/dsh-subagent-fork-in-process'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import { defineTool } from '@deepersonal/tools'
+import { renderContextSnapshot } from '@deepersonal/system-prompt'
+import type { Agent } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import { createUserMessage } from '@deepersonal/llm'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SubagentRuntime, { SubagentError } from '@deepersonal/subagent'
+import TeamService from '@deepersonal/agent-team'
+import * as SubagentFork from '@deepersonal/subagent-fork-in-process'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import type { GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import { LlmAdapter } from '@deepersonal/llm'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as tool from '../src/index.ts'
 import { parkParent } from './park-parent.ts'
@@ -111,7 +111,7 @@ function callTool(
 /** Wait until a child's Activation released its handle. */
 async function waitNoActivation(ctx: Context, childId: SessionId): Promise<void> {
   await vi.waitFor(() => {
-    expect(ctx.agents.get(childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(childId)).toBeUndefined()
   }, { timeout: 5_000 })
 }
 
@@ -151,7 +151,7 @@ describe('dsh-tool-subagent-control', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const child = ctx.agents.get(started.childId)
+    const child = ctx.deepersonal-agents.get(started.childId)
     if (child === undefined) throw new Error('expected a live fork child')
 
     const parentSchemas = ctx.tools.schemas(parent)
@@ -209,7 +209,7 @@ describe('dsh-tool-subagent-control', () => {
     { name: 'list_agents', instruction: 'Use list_agents', other: 'To message other agents' },
   ])('gates $name guidance "$instruction" independently in an agent scope', async ({ name, instruction, other }) => {
     const { ctx, parent } = await setup([])
-    const { agent: child } = await ctx.agents.create({
+    const { agent: child } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('communication-child'),
       meta: { origin: 'subagent', parentSession: parent.id },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, parent) },
@@ -238,7 +238,7 @@ describe('dsh-tool-subagent-control', () => {
   it('asks a delegated agent to report with send_message only while Team mode is off', async () => {
     const { ctx, parent } = await setup([])
     await ctx.plugin(TeamService)
-    const { agent: child } = await ctx.agents.create({
+    const { agent: child } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('team-child'),
       meta: { origin: 'subagent', parentSession: parent.id },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, parent) },
@@ -266,7 +266,7 @@ describe('dsh-tool-subagent-control', () => {
 
   it('identifies independent roots and forks before their collaboration instructions', async () => {
     const { ctx, parent } = await setup([])
-    const { agent: fork } = await ctx.agents.create({
+    const { agent: fork } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('ordinary-fork'), meta: { parentSession: parent.id },
     })
     for (const agent of [parent, fork]) {
@@ -357,7 +357,7 @@ describe('dsh-tool-subagent-control', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)
+    const child = ctx.deepersonal-agents.get(started.childId)
     if (child === undefined) throw new Error('expected a live child')
     const delivered: Array<{ agent: Agent; message: ReturnType<typeof createUserMessage> }> = []
     ctx.on('agent/inbox/inserted', ({ agent, message }) => {
@@ -500,7 +500,7 @@ describe('dsh-tool-subagent-control', () => {
     await ctx.plugin(SubagentRuntime)
     const fiber = await ctx.plugin(tool, config)
     const parent = await ctx.agentLoop.create(brandString<SessionId>('hmr-parent'), { provider: 'mock', model: 'mock' })
-    const { agent: child } = await ctx.agents.create({
+    const { agent: child } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('hmr-child'),
       meta: { origin: 'subagent', parentSession: parent.id },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, parent) },
@@ -568,7 +568,7 @@ describe('dsh-tool-subagent-control interrupt_agent', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const queued = await callTool(ctx, 'send_message', {
       agent: started.childId,
       message: 'parked follow-up',
@@ -626,7 +626,7 @@ describe('dsh-tool-subagent-control interrupt_agent', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-    const child = ctx.agents.get(started.childId)!
+    const child = ctx.deepersonal-agents.get(started.childId)!
     const grandchild = await ctx.subagents.startActivation({
       delivery: 'parent',
       provider: 'spawn',
@@ -635,7 +635,7 @@ describe('dsh-tool-subagent-control interrupt_agent', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const grandchildAgent = ctx.agents.get(grandchild.childId)!
+    const grandchildAgent = ctx.deepersonal-agents.get(grandchild.childId)!
     const cancelSpy = vi.spyOn(grandchildAgent, 'cancel')
 
     const result = await callTool(ctx, 'interrupt_agent', { agent: grandchild.childId }, parent)
@@ -672,8 +672,8 @@ describe('dsh-tool-subagent-control interrupt_agent', () => {
       signal: testToolSignal,
     })
     await vi.waitFor(() => { expect(adapter.requests).toHaveLength(2) })
-    const targetAgent = ctx.agents.get(target.childId)!
-    const siblingAgent = ctx.agents.get(sibling.childId)!
+    const targetAgent = ctx.deepersonal-agents.get(target.childId)!
+    const siblingAgent = ctx.deepersonal-agents.get(sibling.childId)!
     const stranger = await ctx.agentLoop.create(brandString<SessionId>('stranger'), { provider: 'mock', model: 'mock' })
     const cancelSpy = vi.spyOn(targetAgent, 'cancel')
 
@@ -711,7 +711,7 @@ describe('dsh-tool-subagent-control interrupt_agent', () => {
     const unknown = await callTool(ctx, 'interrupt_agent', { agent: 'no-such-agent' }, parent)
     expect(unknown.isError).toBe(false)
     // No cold resume: the settled target never rematerialized.
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
   })
 
   it('fails loud when invoked without a calling agent', async () => {

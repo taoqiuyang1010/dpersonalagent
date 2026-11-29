@@ -1,14 +1,14 @@
 /**
  * Shared structural source of truth for the Agent Note tree. Lifecycle and class
- * sets are closed under `.agents/notes/README.md`; importing this module is pure.
+ * sets are closed under `.deepersonal-agents/notes/README.md`; importing this module is pure.
  */
 
 import { globSync, readdirSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 
-export const agentNoteRoot = resolve(import.meta.dirname, '../.agents/notes')
+export const agentNoteRoot = resolve(import.meta.dirname, '../.deepersonal-agents/notes')
 
-/** The closed set of active Agent Note lifecycles (top-level folders under .agents/notes/). */
+/** The closed set of active Agent Note lifecycles (top-level folders under .deepersonal-agents/notes/). */
 const AGENT_NOTE_LIFECYCLES = ['proposed', 'implemented', 'rejected'] as const
 
 /**
@@ -27,7 +27,7 @@ const ROOT_ALLOWLIST = new Set(['AGENTS.md', 'CLAUDE.md'])
 /** One Agent Note file, as discovered by the walker. */
 export interface AgentNote {
   lifecycle: string
-  /** Path relative to .agents/notes. */
+  /** Path relative to .deepersonal-agents/notes. */
   rel: string
   /** `yyyy-mm-dd` from the filename. */
   date: string
@@ -41,7 +41,7 @@ export interface AgentNote {
 export function walkAgentNoteTree(): { notes: AgentNote[]; errors: string[] } {
   const notes: AgentNote[] = []
   const errors: string[] = []
-  // The lifecycle set is closed too: any directory under .agents/notes/ that is not
+  // The lifecycle set is closed too: any directory under .deepersonal-agents/notes/ that is not
   // a known lifecycle would otherwise hold Agent Notes invisible to the walk below.
   for (const entry of readdirSync(agentNoteRoot, { withFileTypes: true })) {
     if (entry.name === 'INDEX.md') {

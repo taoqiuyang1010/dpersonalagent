@@ -4,26 +4,26 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import type { SessionHeader } from '@deepersonal/session'
+import type { SessionPersistenceSnapshot } from '@deepersonal/session-persistence'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import SessionProjectionCache, {
   checkpointRecord,
   projectionCacheDomainSpec,
   type CheckpointRecord,
-} from '@deepseek-ai/dsh-session-projection-cache'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import { subagentCatalogProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/catalog.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+} from '@deepersonal/session-projection-cache'
+import { titleProjectionDefinition } from '@deepersonal/session-title'
+import Storage from '@deepersonal/storage'
+import * as StorageDomain from '@deepersonal/storage-domain'
+import * as StorageJson from '@deepersonal/storage-json'
+import { subagentCatalogProjectionDefinition } from '@deepersonal/subagent/src/catalog.ts'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import { createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -243,7 +243,7 @@ describe('Session projection discovery', () => {
     expect(observe).toHaveBeenCalledWith(parent.header.id, { signal, projectionMode: 'all' })
     expect(open).toHaveBeenCalledWith(parent.header.id, 'read', { signal })
     expect(fixture.ctx.sessions.get(parent.header.id)).toBeUndefined()
-    expect(fixture.ctx.agents.get(parent.header.id)).toBeUndefined()
+    expect(fixture.ctx.deepersonal-agents.get(parent.header.id)).toBeUndefined()
   })
 
   it('reports read-prepared historical files as migration-required until a successor is published', async () => {

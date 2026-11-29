@@ -23,8 +23,8 @@ Register named instructions with `ctx.systemPrompt.section()` so accepted agent 
 Declare the service dependency and register through your plugin's `ctx`. Cordis owns the returned disposer and cleans up the registration when the plugin unloads.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@deepersonal/cordis'
+import '@deepersonal/system-prompt'
 
 export const name = 'example-response-style'
 export const inject = ['systemPrompt']
@@ -49,8 +49,8 @@ Use a stable, namespaced `name`: it identifies the same instructions across upda
 For changing instructions, keep one registration and let its synchronous `text` callback read current state. Call this helper from your plugin's `apply(ctx)`, then call the returned `update()` from the state-change handler you own.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@deepersonal/cordis'
+import '@deepersonal/system-prompt'
 
 export function registerInstructions(ctx: Context, initialText: string) {
   let currentText = initialText
@@ -122,8 +122,8 @@ Read all surviving system messages when inspecting a transcript; later messages 
 ## Further Exploration
 
 - [System-prompt API reference](../subsystems/system-prompt.md) — types and service methods.
-- [Section admission rationale](../../.agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.md) — registration, scoped overrides, and retirement.
-- [Deferred compaction rebuilding](../../.agents/notes/implemented/architecture/2026-11-09-deferred-system-compaction.md) — captured sections and the rebuilt instructions after compaction.
+- [Section admission rationale](../../.deepersonal-agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.md) — registration, scoped overrides, and retirement.
+- [Deferred compaction rebuilding](../../.deepersonal-agents/notes/implemented/architecture/2026-11-09-deferred-system-compaction.md) — captured sections and the rebuilt instructions after compaction.
 
 <a id="dev-note"></a>
 

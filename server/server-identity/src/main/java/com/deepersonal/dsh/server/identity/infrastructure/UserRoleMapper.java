@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.infrastructure;
+package com.deepersonal.deepersonal.server.identity.infrastructure;
 
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;

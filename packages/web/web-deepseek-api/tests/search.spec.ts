@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import type { Session } from '@deepersonal/session'
+import WebRuntime from '@deepersonal/web'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import {
   DeepSeekSearchApiProvider,
   DEEPSEEK_WEB_API_BASE_URL,
   mapSearchResponse,
   type DeepSeekSearchApiOptions,
-} from '@deepseek-ai/dsh-web-deepseek-api'
-import * as webApiPlugin from '@deepseek-ai/dsh-web-deepseek-api'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+} from '@deepersonal/web-deepseek-api'
+import * as webApiPlugin from '@deepersonal/web-deepseek-api'
+import { DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import { customGuidance } from './guidance.ts'
 import { keyCandidate } from './sources.ts'
 
@@ -217,7 +217,7 @@ describe('Search API triggering question', () => {
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime, { searchProvider: 'deepseek-search-api' })
-      ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'ds-key' } }]))
+      ctx.provide(DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPERSONAL_DEEPSEEK_API_KEY: 'ds-key' } }]))
       await ctx.plugin(DeepSeekAuth)
       await ctx.plugin(webApiPlugin, config)
       const messages = [
@@ -229,7 +229,7 @@ describe('Search API triggering question', () => {
       ]
       const session: Pick<Session, 'deriveMessages' | 'requestContext'> = { deriveMessages: () => messages, requestContext: () => undefined }
       const agent = { session } as Agent
-      await ctx.agents.withInitiator(agent, () => ctx.web.search({ query: 'DeepSeek V4' }))
+      await ctx.deepersonal-agents.withInitiator(agent, () => ctx.web.search({ query: 'DeepSeek V4' }))
       const body = fetchMock.mock.calls[0]?.[1]?.body
       if (typeof body !== 'string') throw new Error('expected JSON request body')
       return JSON.parse(body) as Record<string, unknown>
@@ -252,7 +252,7 @@ describe('Search API configuration and failures', () => {
     const ctx = new Context()
     try {
       await ctx.plugin(WebRuntime, { searchProvider: 'deepseek-search-api' })
-      ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'ds-key' } }]))
+      ctx.provide(DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPERSONAL_DEEPSEEK_API_KEY: 'ds-key' } }]))
       await ctx.plugin(DeepSeekAuth)
       await ctx.plugin(webApiPlugin, {})
       await ctx.web.search({ query: 'q' })
@@ -267,7 +267,7 @@ describe('Search API configuration and failures', () => {
     const ctx = new Context()
     try {
       await ctx.plugin(WebRuntime, { searchProvider: 'deepseek-search-api' })
-      ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'ds-key' } }]))
+      ctx.provide(DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPERSONAL_DEEPSEEK_API_KEY: 'ds-key' } }]))
       await ctx.plugin(DeepSeekAuth)
       await ctx.plugin(webApiPlugin, { searchBaseURL: 'not a url' })
       await expect(ctx.web.search({ query: 'q' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_CONFIGURED_UNAVAILABLE' })

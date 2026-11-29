@@ -1,19 +1,19 @@
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 /** SDK task completion retains live failures that have no durable terminal outcome. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepersonal/subagent'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function setup(beforeServer?: (ctx: Context) => void) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-wait-'))
@@ -49,7 +49,7 @@ describe('SDK session/wait with parked child input', () => {
     let completion: Promise<void> | undefined
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       ctx.subagents.registerProvider({
         name: 'local-test', capabilities: NO_START_CAPABILITIES, inheritsParentContext: false,
@@ -70,7 +70,7 @@ describe('SDK session/wait with parked child input', () => {
           parent: owner, prompt: [{ type: 'text', text: 'work' }],
         })
         closeChildren ??= () => started.dispose()
-        child = ctx.agents.get(started.childId)!
+        child = ctx.deepersonal-agents.get(started.childId)!
         if (level + 1 < depth) owner = child
       }
       await entered.promise
@@ -85,7 +85,7 @@ describe('SDK session/wait with parked child input', () => {
       await vi.waitFor(() => { expect(finished).toHaveBeenCalledOnce() })
       await waiting
       expect(child.inbox.nextStep.length + child.inbox.nextTurn.length).toBeGreaterThan(0)
-      expect(ctx.agents.get(child.id)).toBe(child)
+      expect(ctx.deepersonal-agents.get(child.id)).toBe(child)
       await expect(ctx.subagents.waitForTreeWork(parent)).resolves.toBe(false)
     } finally {
       release.resolve(undefined)
@@ -101,7 +101,7 @@ describe('SDK session/wait failures', () => {
     const { ctx, server, dispose } = await setup()
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       const failure = new Error('delegated work failed')
       const observed: unknown[] = []
@@ -140,7 +140,7 @@ describe('SDK session/wait failures', () => {
     const children = Promise.withResolvers<boolean>()
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       const failure = new Error(`summary ${failedEvent} unavailable`)
       let completion: ReturnType<typeof server.wait> | undefined
@@ -186,7 +186,7 @@ describe('SDK session/wait failures', () => {
       ctx.on('agent/pre-step', () => { throw new Error('represented failure') })
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'fail normally' }] })
       await expect(server.wait({ sessionId: 'main' })).resolves.toEqual({})
-      const parent = ctx.agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
       expect(parent.session.snapshotEvents().findLast(event => event.type === 'turn/end')?.data.reason)
         .toMatchObject({ kind: 'error', error: { message: 'represented failure' } })
     } finally {
@@ -199,14 +199,14 @@ describe('SDK session/wait failures', () => {
     const { ctx, server, dispose } = await setup((ctx) => {
       ctx.on('session/event', (session, event) => {
         if (!enabled || event.type !== 'turn/end') return
-        const agent = ctx.agents.get(session.id)
+        const agent = ctx.deepersonal-agents.get(session.id)
         if (agent === undefined) throw new Error('missing fixture Agent')
         ctx.emit('agent/error', { agent, turn: event.data.turn, step: 0, error: failure })
       })
     })
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      await ctx.agents.get(brandString<SessionId>('main'))!.whenIdle()
+      await ctx.deepersonal-agents.get(brandString<SessionId>('main'))!.whenIdle()
       await expect(server.wait({ sessionId: 'main' })).rejects.toBe(failure)
       enabled = false
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'recover' }] })

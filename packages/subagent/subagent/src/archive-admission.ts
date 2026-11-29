@@ -4,13 +4,13 @@
  * stop when the Session is archived with its work. Archived ancestors also
  * block later model steps, including when their Sessions have been released.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @deepersonal/subagent
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionActivity, SessionActivityItem } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type { Session, SessionId } from '@deepersonal/session'
+import type { SessionActivity, SessionActivityItem } from '@deepersonal/workspace'
 import type { SubagentIdentityProjection } from './projection-types.ts'
 
 /**
@@ -28,7 +28,7 @@ export function installSubagentArchiveAdmission(
   identityOf: (session: Session) => SubagentIdentityProjection | undefined,
 ): void {
   const ancestorsOf = (agent: Agent): readonly SessionId[] => residentAncestors(agent) ?? headerAncestors(ctx, agent)
-  const runningDescendants = (sessionId: SessionId): Agent[] => ctx.agents.list()
+  const runningDescendants = (sessionId: SessionId): Agent[] => ctx.deepersonal-agents.list()
     .filter(agent => agent.status === 'running' && ancestorsOf(agent).includes(sessionId))
   ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
     const running = runningDescendants(sessionId)
@@ -67,7 +67,7 @@ function headerAncestors(ctx: Context, agent: Agent): readonly SessionId[] {
     const parentId = header.parentSession
     ancestors.push(parentId)
     visited.add(parentId)
-    const parent = ctx.agents.get(parentId)?.session
+    const parent = ctx.deepersonal-agents.get(parentId)?.session
     if (parent === undefined) break
     header = parent.header
   }

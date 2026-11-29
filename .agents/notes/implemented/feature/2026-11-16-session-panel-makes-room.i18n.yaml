@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-16-session-panel-makes-room.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-16-session-panel-makes-room.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-11-16-session-panel-makes-room.md
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel:
   en: e70c9ec483c744d7
   zh: 022406f7ffae63a1

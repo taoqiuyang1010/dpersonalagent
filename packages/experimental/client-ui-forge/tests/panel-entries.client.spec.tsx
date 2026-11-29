@@ -6,14 +6,14 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { MergeRequest } from '@deepseek-ai/dsh-experimental-forge/types'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, contextMenuHook, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type { PanelFoldProps } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { RemoteHostFacts } from '@deepersonal/api-remotes/client'
+import type { MergeRequest } from '@deepersonal/experimental-forge/types'
+import { createSnapshotStore } from '@deepersonal/client-store'
+import { bindSnapshotSelector, contextMenuHook, makeTranslate } from '@deepersonal/client-test-runtime'
+import type { ContextMenuTarget } from '@deepersonal/client-ui-context-menu/client'
+import type { PanelFoldProps } from '@deepersonal/client-ui-session-panel/client'
+import type { SessionId } from '@deepersonal/session/types'
+import { brandString } from '@deepersonal/brand'
 import {
   ChangeRequestsActions, ChangeRequestsSection, type ChangeRequestsActionsProps, type ChangeRequestsSectionProps,
 } from '../src/client/ChangeRequestsSection.tsx'
@@ -481,9 +481,9 @@ describe('CheckoutRow', () => {
     Object.defineProperty(name, 'scrollWidth', { value: 240, configurable: true })
     Object.defineProperty(name, 'clientWidth', { value: 120, configurable: true })
     fireEvent.pointerEnter(element)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([true, '120px'])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--deepersonal-marquee-range')]).toEqual([true, '120px'])
     fireEvent.pointerLeave(element)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([false, ''])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--deepersonal-marquee-range')]).toEqual([false, ''])
   })
 
   it('names a detached HEAD with its commit and a linked worktree', () => {

@@ -24,9 +24,9 @@ function fixture(): Map<string, Buffer> {
 
 describe('archived Agent Notes', () => {
   it('recognizes archived paths with POSIX and Windows separators', () => {
-    expect(isArchivedAgentNotePath('.agents/notes/archived/process/example.md')).toBe(true)
-    expect(isArchivedAgentNotePath('.agents\\notes\\archived\\process\\example.md')).toBe(true)
-    expect(isArchivedAgentNotePath('.agents/notes/implemented/process/example.md')).toBe(false)
+    expect(isArchivedAgentNotePath('.deepersonal-agents/notes/archived/process/example.md')).toBe(true)
+    expect(isArchivedAgentNotePath('.deepersonal-agents\\notes\\archived\\process\\example.md')).toBe(true)
+    expect(isArchivedAgentNotePath('.deepersonal-agents/notes/implemented/process/example.md')).toBe(false)
   })
 
   it('accepts one complete implemented triplet with matching archive metadata', () => {

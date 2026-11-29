@@ -1,18 +1,18 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, Inbox, InboxState } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import type { Agent, Inbox, InboxState } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SessionControlController } from '../src/control.ts'
 import type { SessionControlFrame } from '../src/types.ts'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'fixture': { kind: 'fixture' } & ContextFormed
   }
@@ -171,7 +171,7 @@ describe('Session control Inbox projection', () => {
     session.append('agent/inbox/spliced', {
       target: 'next-turn', start: 0, inserted: [pending],
     })
-    expect(ctx.agents.get(session.id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(session.id)).toBeUndefined()
     const frame = await nextInboxFrame(iterator)
     expect(frame.sessionId).toBe(session.id)
     expect(inboxValue(frame)).toMatchObject({ 'next-turn': [pending], 'next-step': [] })

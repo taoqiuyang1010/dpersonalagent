@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
-import com.deepersonal.dsh.server.model.domain.ConnectionTestResult;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;

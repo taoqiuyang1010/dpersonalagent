@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 /** Generated Remote methods and settings registrations leave with the plugin fiber. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { createElement, Fragment, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSlotRenderer, StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { resolveSlotLabel, type PropsRenderSlots, type StandardSourceBinding } from '@deepseek-ai/dsh-client-ui-slots'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import { apply as gatewayApply, inject as gatewayInject } from '@deepseek-ai/dsh-api-gateway/client'
-import { apply as resourcesApply, inject as resourcesInject } from '@deepseek-ai/dsh-client-resources/client'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
+import { createSlotRenderer, StaticRemoteAccess } from '@deepersonal/client-test-runtime'
+import { createSnapshotStore } from '@deepersonal/client-store'
+import { SlotRegistry } from '@deepersonal/client-ui-renderer/client'
+import { resolveSlotLabel, type PropsRenderSlots, type StandardSourceBinding } from '@deepersonal/client-ui-slots'
+import TypertRegistry from '@deepersonal/typert-registry'
+import { apply as gatewayApply, inject as gatewayInject } from '@deepersonal/api-gateway/client'
+import { apply as resourcesApply, inject as resourcesInject } from '@deepersonal/client-resources/client'
 import type { PairingRequestId } from '../src/types.ts'
 import type { PairingInjected } from '../src/client/PairingRequests.tsx'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { RemoteConnectionContentProps, RemoteConnectionExtensionProps } from '@deepseek-ai/dsh-client-remote-connection/client'
+import type { ConnectionHandle } from '@deepersonal/client-connection/client'
+import type { RemoteConnectionContentProps, RemoteConnectionExtensionProps } from '@deepersonal/client-remote-connection/client'
 import { en, zh } from '../src/client/locales.ts'
 import { apply, inject } from '../src/client/index.ts'
 
-vi.mock('@deepseek-ai/dsh-client-remote-connection/remote', async () => import('./remote-fixture.ts'))
+vi.mock('@deepersonal/client-remote-connection/remote', async () => import('./remote-fixture.ts'))
 
 afterEach(cleanup)
 

@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { PROFILE_TEMPLATES } from '@deepseek-ai/dsh-official-bundles'
+import { PROFILE_TEMPLATES } from '@deepersonal/official-bundles'
 import {
   computeTranslationPairingRecord,
   renderTranslationPairingRecord,
@@ -68,7 +68,7 @@ export function topLevelHelpArgs(profiles: readonly string[]): string[][] {
 
 /**
  * Resolve the child-process allowance before any help invocation starts.
- * @param raw - optional DSH_CLI_HELP_CONCURRENCY override.
+ * @param raw - optional DEEPERSONAL_CLI_HELP_CONCURRENCY override.
  * @param fallback - worker budget for an invocation without an explicit allowance.
  * @returns the maximum number of help children in flight.
  * @throws when a supplied override is not a positive decimal integer.
@@ -77,7 +77,7 @@ export function cliHelpConcurrency(raw: string | undefined, fallback: number): n
   if (raw === undefined || raw === '') return fallback
   const parsed = Number.parseInt(raw, 10)
   if (!Number.isSafeInteger(parsed) || parsed < 1 || String(parsed) !== raw) {
-    throw new Error(`gen-cli-help: DSH_CLI_HELP_CONCURRENCY must be a positive integer, got ${JSON.stringify(raw)}.`)
+    throw new Error(`gen-cli-help: DEEPERSONAL_CLI_HELP_CONCURRENCY must be a positive integer, got ${JSON.stringify(raw)}.`)
   }
   return parsed
 }
@@ -193,7 +193,7 @@ export async function collectCliHelp(
 }
 
 async function collectHelp(): Promise<HelpPage[]> {
-  const concurrency = cliHelpConcurrency(process.env.DSH_CLI_HELP_CONCURRENCY, defaultParallelism())
+  const concurrency = cliHelpConcurrency(process.env.DEEPERSONAL_CLI_HELP_CONCURRENCY, defaultParallelism())
   const directory = mkdtempSync(join(tmpdir(), 'dsh-cli-help-'))
   const profiles = Object.keys(PROFILE_TEMPLATES)
   // Aggregate callers allocate this leaf's children separately from the other running gates.
@@ -202,9 +202,9 @@ async function collectHelp(): Promise<HelpPage[]> {
     const home = mkdtempSync(join(directory, 'invocation-'))
     const environment = {
       ...process.env,
-      DSH_HOME: join(home, 'harness'),
-      DSH_AGENTS_HOME: join(home, 'agents'),
-      DSH_TELEMETRY_DISABLED: '1',
+      DEEPERSONAL_HOME: join(home, 'harness'),
+      DEEPERSONAL_AGENTS_HOME: join(home, 'agents'),
+      DEEPERSONAL_TELEMETRY_DISABLED: '1',
       NO_COLOR: '1',
     }
     for (const name of ['NODE_OPTIONS', 'FORCE_COLOR']) Reflect.deleteProperty(environment, name)

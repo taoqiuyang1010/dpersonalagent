@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
-import * as nativeCommand from '@deepseek-ai/dsh-native-command'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
+import * as nativeCommand from '@deepersonal/native-command'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SessionStore from '@deepersonal/session'
+import FsLocal from '@deepersonal/fs-local'
 import { onTestFinished } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -69,7 +69,7 @@ describe('session/openWorkspacePath', () => {
     await expect(remote.openWorkspacePath({ path: '/workspace/project/src/a.ts' }, signal))
       .resolves.toEqual({ ok: true, value: { opened: true } })
     expect(openPath).toHaveBeenCalledWith(resolve('/workspace/project/src/a.ts'), signal)
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
   })
 
   it('normalizes relative and absolute Host-resolvable paths', async () => {

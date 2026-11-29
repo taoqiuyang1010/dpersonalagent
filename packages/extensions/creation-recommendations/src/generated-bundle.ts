@@ -20,7 +20,7 @@ export async function validateGeneratedBundle(directory: string, name: string): 
     main: z.string().optional(), exports: z.unknown().optional(),
     dsh: z.object({ bundle: z.object({ patch: z.literal('./cordis.patch.yml') }), client: z.looseObject({}).optional() }),
   }).parse(JSON.parse(await readFile(manifestPath, 'utf8')))
-  const patchPath = await containedFile(directory, manifest.dsh.bundle.patch)
+  const patchPath = await containedFile(directory, manifest.deepersonal.bundle.patch)
   const document = parseDocument(await readFile(patchPath, 'utf8'), { schema: 'core', customTags: [] })
   if (document.errors.length || document.warnings.length) throw new Error('Generated patches must use plain YAML without custom tags or includes.')
   const patch = z.array(z.object({
@@ -43,7 +43,7 @@ export async function validateGeneratedBundle(directory: string, name: string): 
     if (!(await lstat(entry)).isFile()) throw new Error(`The runtime entry for ${row.name} must be a built file.`)
   }
   // The client module system loads `exports["./client"]` for every package declaring `dsh.client`.
-  if (manifest.dsh.client !== undefined && !(await isBuiltFile(directory, exportedEntry(manifest, name + '/client')))) {
+  if (manifest.deepersonal.client !== undefined && !(await isBuiltFile(directory, exportedEntry(manifest, name + '/client')))) {
     throw new Error('Build and export the "./client" entry before installation.')
   }
   await validateLinks(await realpath(directory), directory)

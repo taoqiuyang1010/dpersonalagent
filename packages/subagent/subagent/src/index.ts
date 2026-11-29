@@ -8,8 +8,8 @@
  * select one by name.
  *
  * This package owns the Service Definition role of the capability seam. Service Providers
- * (`@deepseek-ai/dsh-subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
- * consumer (`@deepseek-ai/dsh-tool-subagent`) are separate packages.
+ * (`@deepersonal/subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
+ * consumer (`@deepersonal/tool-subagent`) are separate packages.
  *
  * `startActivation` establishes every child under the activation manager, which
  * owns execution, result delivery, and resource release. Local providers seed
@@ -25,23 +25,23 @@
  * serialization and hostile-input validation belong at real process, worker,
  * persistence, and model boundaries.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @deepersonal/subagent
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@deepersonal/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ContentBlock, MessageId } from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import type {} from '@deepersonal/working-directory'
+import type {} from '@deepersonal/attachment'
+import { brandString } from '@deepersonal/brand'
+import { scopeTarget } from '@deepersonal/scope'
+import type { Scoped } from '@deepersonal/scope'
+import { assertObjectJsonSchema } from '@deepersonal/tools'
+import type { ContentBlock, MessageId } from '@deepersonal/llm'
+import type { Agent } from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import { canonicalClientTimeZone } from '@deepersonal/util-time'
+import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@deepersonal/typert-protocol'
 import {
   rejectPrompt, validateControlRequest,
 } from './control.ts'
@@ -130,7 +130,7 @@ export type { SubagentDescendantListEntry } from './list-children.ts'
 export type { SubagentRunEndInfo, SubagentRunInfo } from './types.ts'
 export type { SubagentCatalogEntry, SubagentIdentityProjection, SubagentTimingProjection } from './projection-types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     subagents: SubagentRuntime
   }
@@ -150,7 +150,7 @@ declare module '@deepseek-ai/cordis' {
     'subagent/provider-removed'(name: string): void
     /**
      * A provider established a published child. For in-process providers,
-     * `ctx.agents.get(info.id)` resolves during this notification.
+     * `ctx.deepersonal-agents.get(info.id)` resolves during this notification.
      * Scope-filtered dispatch keys the carrier by the subagent tree root, so a
      * root-scoped listener observes all subagent tree activations. Paired with
      * `subagent/end`.

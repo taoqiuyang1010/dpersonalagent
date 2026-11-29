@@ -1,2 +1,2 @@
 /** Execution-event ingestion, aggregation, and retention. */
-package com.deepersonal.dsh.server.telemetry;
+package com.deepersonal.deepersonal.server.telemetry;

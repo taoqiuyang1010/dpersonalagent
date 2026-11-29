@@ -1,11 +1,11 @@
 /** Account-route quota classification stays separate from API-key and third-party quota. */
-import { Context } from '@deepseek-ai/cordis'
-import { BlockAssembler, LlmRuntime } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import { BlockAssembler, LlmRuntime } from '@deepersonal/llm'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import * as ApiKey from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import * as ApiKey from '@deepersonal/llm-deepseek-api-key'
 import { afterEach, expect, it, vi } from 'vitest'
 import * as Account from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 
 const contexts: Context[] = []
 afterEach(async () => {
@@ -45,7 +45,7 @@ it.each([
   { provider: 'deepseek-account', apiKey: 'fixture-api-key', code: 'ACCOUNT_QUOTA' },
   { provider: 'deepseek-official', apiKey: 'fixture-api-key', code: 'QUOTA' },
 ] as const)('reports a 402 balance rejection on $provider with apiKey "$apiKey" as $code', async ({ provider, apiKey, code }) => {
-  vi.stubEnv('DEEPSEEK_API_KEY', apiKey)
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', apiKey)
   const ctx = await routeFor('account-token', provider)
   vi.spyOn(globalThis, 'fetch').mockImplementation(messagesOnly(() => new Response(JSON.stringify({
     error: { code: 'insufficient_balance', message: 'Insufficient balance' },
@@ -54,7 +54,7 @@ it.each([
 })
 
 it('reports an in-band account balance stream error as ACCOUNT_QUOTA', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-api-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'fixture-api-key')
   const ctx = await routeFor('account-token', 'deepseek-account')
   vi.spyOn(globalThis, 'fetch').mockImplementation(messagesOnly(() => new Response(
     'event: error\ndata: {"type":"error","error":{"type":"invalid_request_error","code":"insufficient_balance","message":"Insufficient balance"}}\n\n',

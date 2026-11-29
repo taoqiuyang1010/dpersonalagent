@@ -53,7 +53,7 @@ describe.skipIf(!requiredArtifacts)('Goal Remote built LIB chain', () => {
     }).map(([key, path]) => [key, artifactUrl(path)]))
     const script = `
       import { createServer } from 'node:http'
-      import * as cordis from '@deepseek-ai/cordis'
+      import * as cordis from '@deepersonal/cordis'
       import * as zod from 'zod'
 
       const urls = ${JSON.stringify(urls)}
@@ -119,8 +119,8 @@ describe.skipIf(!requiredArtifacts)('Goal Remote built LIB chain', () => {
       }
       const rootAgent = makeAgent('built-root-agent')
       const scopedAgent = makeAgent('built-scoped-agent')
-      host.agents.register(rootAgent)
-      host.agents.register(scopedAgent)
+      host.deepersonal-agents.register(rootAgent)
+      host.deepersonal-agents.register(scopedAgent)
 
       const apiRoutes = routes.filter(route => route.path === '/api')
       if (apiRoutes.length !== 1) {
@@ -182,21 +182,21 @@ describe.skipIf(!requiredArtifacts)('Goal Remote built LIB chain', () => {
           const handoff = handoffs.get(id)
           if (handoff === undefined) throw new Error('missing Client bundle handoff ' + id)
           return handoff.factory(specifier => {
-            if (specifier === '@deepseek-ai/cordis') return cordis
+            if (specifier === '@deepersonal/cordis') return cordis
             if (specifier === 'zod') return zod
             throw new Error('unexpected Client external ' + specifier)
           })
         }
         const client = new Context()
         for (const id of [
-          '@deepseek-ai/dsh-typert-registry',
-          '@deepseek-ai/dsh-client-connection',
-          '@deepseek-ai/dsh-api-gateway',
-          '@deepseek-ai/dsh-api-remotes',
+          '@deepersonal/typert-registry',
+          '@deepersonal/client-connection',
+          '@deepersonal/api-gateway',
+          '@deepersonal/api-remotes',
         ]) {
           const plugin = instantiate(id)
           // The connection Client face reads its recovery timing from its synced Config; an absent value uses the defaults.
-          const config = id === '@deepseek-ai/dsh-client-connection' ? { recovery: { get: () => undefined } } : undefined
+          const config = id === '@deepersonal/client-connection' ? { recovery: { get: () => undefined } } : undefined
           await client.plugin({ inject: plugin.inject, apply: plugin.apply }, config)
         }
         client.typert.contexts.registerClient('agent', {

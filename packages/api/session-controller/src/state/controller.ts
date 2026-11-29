@@ -1,13 +1,13 @@
 /** Passive Session state, coalesced observations and quiescence waits. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-api-gateway'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { deadline, MAX_TIMER_DELAY_MS, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/api-gateway'
+import type { UserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { deadline, MAX_TIMER_DELAY_MS, timeoutOf } from '@deepersonal/timeout'
+import { RemoteError } from '@deepersonal/typert-protocol'
+import type { JsonValue } from '@deepersonal/util-values'
 import type { HistoryController } from '../history/controller.ts'
 import { DEFAULT_MAX_MESSAGES, rejectNotFound } from '../history.ts'
 import type { SessionPendingInput, SessionQueuedItem, SessionState, SessionStateRequest, SessionWaitRequest, SessionWaitValue } from '../types.ts'
@@ -94,10 +94,10 @@ export class StateController {
           break
         }
 
-        const agent = this.ctx.agents.get(sessionId)
+        const agent = this.ctx.deepersonal-agents.get(sessionId)
         if (agent === undefined || this.ctx.sessions.get(sessionId) !== agent.session) continue
         if (await waitForIdleOrStateChange(agent, nextStatePromise) === 'state-changed') continue
-        if (!listener.isCurrent(observedState.value.revision) || this.ctx.agents.get(sessionId) !== agent
+        if (!listener.isCurrent(observedState.value.revision) || this.ctx.deepersonal-agents.get(sessionId) !== agent
           || this.ctx.sessions.get(sessionId) !== agent.session) continue
         reason = 'idle'
         break
@@ -133,7 +133,7 @@ export class StateController {
    */
   private async readState(sessionId: SessionId, signal: AbortSignal, retried = false): Promise<SessionState> {
     signal.throwIfAborted()
-    const agent = this.ctx.agents.get(sessionId)
+    const agent = this.ctx.deepersonal-agents.get(sessionId)
     if (agent !== undefined) {
       if (agent.session.header.cwd === undefined) rejectNotFound({ kind: 'session', sessionId })
       return {

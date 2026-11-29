@@ -1,23 +1,23 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createToolResultMessage, type ToolCallId, type ToolSchema } from '@deepseek-ai/dsh-llm'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { Session, type SessionId, SessionSeq, SESSION_FORMAT_VERSION, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import { createToolResultMessage, type ToolCallId, type ToolSchema } from '@deepersonal/llm'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import { Session, type SessionId, SessionSeq, SESSION_FORMAT_VERSION, type SessionEvent } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
 import UserQuestionService, {
   isTimedAskUserQuestionSchema,
   type AskUserQuestionAnswer,
   type AskUserQuestionRequest,
-} from '@deepseek-ai/dsh-user-questions'
+} from '@deepersonal/user-questions'
 // The fold is the projection's own reader of a recorded result, not a service method.
-import { foldUserQuestions } from '@deepseek-ai/dsh-user-questions/src/projection.ts'
-import * as toolAskUser from '@deepseek-ai/dsh-tool-ask-user'
+import { foldUserQuestions } from '@deepersonal/user-questions/src/projection.ts'
+import * as toolAskUser from '@deepersonal/tool-ask-user'
 
 const testToolSignal = new AbortController().signal
 
@@ -154,7 +154,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = { ...stubAgent('timed-in-time'), steer: vi.fn() } as Agent
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -267,7 +267,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = stubAgent('legacy-agent')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const detailed = await executeToolFixture(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>('ask-legacy-detailed'),
@@ -447,7 +447,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = stubAgent('resumed-root', 1)
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -477,7 +477,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = { ...stubAgent('timed-root'), steer: vi.fn() } as Agent
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const settled = await executeToolFixture(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>('ask-timeout'),
@@ -526,7 +526,7 @@ describe('ask_user_question tool', () => {
     try {
       const ctx = await setup({ mode: 'timed', timeout: 1 })
       const agent = { ...stubAgent('timed-unclaimed'), steer: vi.fn() } as Agent
-      ctx.agents.enter(agent)
+      ctx.deepersonal-agents.enter(agent)
       const result = executeToolFixture(ctx, {
         signal: testToolSignal,
         callId: brandString<ToolCallId>('ask-unclaimed'),
@@ -646,8 +646,8 @@ describe('ask_user_question tool', () => {
     })
     const root = stubAgent('root', 0)
     const child = stubAgent('child', 0, 'subagent')
-    ctx.agents.enter(root)
-    ctx.agents.enter(child)
+    ctx.deepersonal-agents.enter(root)
+    ctx.deepersonal-agents.enter(child)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,

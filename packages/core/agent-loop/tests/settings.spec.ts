@@ -1,16 +1,16 @@
 /** The `agent-loop` settings section layered over the composition entry. */
 
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import LlmRuntime from '@deepersonal/llm'
+import SessionStore from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import AgentRegistry from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+import AgentLoop from '@deepersonal/agent-loop'
 
 async function boot(maxParallelToolCalls?: number) {
   const ctx = new Context()
@@ -33,7 +33,7 @@ it('updates future scheduler budgets while preserving composed agents and the ru
   await live.update({ maxParallelToolCalls: 1 })
   expect(live.entry.fiber === before).toBe(true)
   expect(ctx.agentLoop.config.maxParallelToolCalls.get()).toBe(1)
-  expect(ctx.agentLoop.config.agents).toEqual([])
+  expect(ctx.agentLoop.config.deepersonal-agents).toEqual([])
   await expect(live.update({ maxParallelToolCalls: 0 })).rejects.toThrow()
   expect(ctx.agentLoop.config.maxParallelToolCalls.get()).toBe(1)
 })

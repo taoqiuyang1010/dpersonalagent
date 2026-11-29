@@ -1,9 +1,9 @@
 // Scheduler and auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
 import assert from 'node:assert/strict'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/cordis-plugin-loader'
+import type { Agent } from '@deepersonal/agent'
+import type { GenerateOptions } from '@deepersonal/llm'
 import { newId, reportId } from './records.ts'
 import type { IntervalReport, StoredRequest } from './records.ts'
 import type { Config } from './config.ts'
@@ -543,5 +543,5 @@ export function installReports(ctx: Context, config: Config, storage: TimelineSt
     },
     'timeline: timers and requests',
   )
-  for (const agent of ctx.agents.list()) attach(agent)
+  for (const agent of ctx.deepersonal-agents.list()) attach(agent)
 }

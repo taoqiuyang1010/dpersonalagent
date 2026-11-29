@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PROTOCOL_VERSION } from '@agentclientprotocol/sdk'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, type StreamChunk  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId, type StreamChunk  } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
 import { makeBridgeHarness, textResponse, type BridgeHarness } from './harness.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -91,7 +91,7 @@ describe('ACP automation output boundary', () => {
     harness = await makeBridgeHarness({ script: [textResponse('foreign')] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const { agent } = await harness.ctx.agents.create({
+    const { agent } = await harness.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('foreign'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -104,7 +104,7 @@ describe('ACP automation output boundary', () => {
     harness = await makeBridgeHarness({ script: [textResponse('external')] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'test' } }))
     await agent.whenIdle()
@@ -139,7 +139,7 @@ describe('ACP automation output boundary', () => {
     const warn = vi.spyOn(harness.ctx.logger, 'warn')
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'test' } }))
     await agent.whenIdle()

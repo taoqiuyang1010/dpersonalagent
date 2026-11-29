@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { canonicalPath } from '@deepseek-ai/dsh-sandbox'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { WebTerminalId } from '@deepseek-ai/dsh-api-terminal-controller/types'
-import type {} from '@deepseek-ai/dsh-api-terminal-controller'
+import { canonicalPath } from '@deepersonal/sandbox'
+import type { SessionEvent } from '@deepersonal/session'
+import type { WebTerminalId } from '@deepersonal/api-terminal-controller/types'
+import type {} from '@deepersonal/api-terminal-controller'
 import {
   assertFinalWorkspaceSnapshot, assertFixtureInventory, fixtureUserPrompts, launchWebScaffold, recordFixture,
   watchConsole, webSnapshotMode, type WebScaffold,
@@ -110,7 +110,7 @@ describe('web e2e: current sandbox policy reaches the model before tools', () =>
       await page.locator('[data-sidebar-right-guide-entry="terminal"]').getByRole('button', { name: /^New terminal/u }).click()
       await expect.poll(() => page.locator('.xterm-rows:visible').innerText()).toContain('bash-')
     }
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined || sessionWorkspace === undefined || outsideWorkspace === undefined) throw new Error('Terminal test has no Session workspace')
     const terminals = scaffold.ctx.terminalController.list(agent.id)
     expect(terminals).toHaveLength(1)

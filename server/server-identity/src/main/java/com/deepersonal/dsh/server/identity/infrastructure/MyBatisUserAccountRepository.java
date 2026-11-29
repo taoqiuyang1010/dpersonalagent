@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.identity.infrastructure;
+package com.deepersonal.deepersonal.server.identity.infrastructure;
 
-import com.deepersonal.dsh.server.identity.domain.UserAccount;
-import com.deepersonal.dsh.server.identity.domain.UserAccountRepository;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccount;
+import com.deepersonal.deepersonal.server.identity.domain.UserAccountRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;

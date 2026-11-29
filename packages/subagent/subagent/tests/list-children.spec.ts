@@ -5,24 +5,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import type { Agent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId } from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
 import { generationLogPath } from '../../../session/session-persistence-jsonl/src/format.ts'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentCatalogEntry } from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as SubagentFork from '@deepseek-ai/dsh-subagent-fork-in-process'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SubagentRuntime from '@deepersonal/subagent'
+import type { SubagentCatalogEntry } from '@deepersonal/subagent'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
+import * as SubagentFork from '@deepersonal/subagent-fork-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { startTestActivation } from './local-activation.ts'
 import { seedStoredSession } from './persistence-helpers.ts'
 import { TestSessionQuery } from './test-session-query.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 type Script = ConstructorParameters<typeof MockAdapter>[0]
 
@@ -82,7 +82,7 @@ async function startChild(
     signal: testSignal,
   })
   await vi.waitFor(() => {
-    expect(ctx.agents.get(started.childId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
   }, { timeout: 5_000 })
   return started.childId
 }
@@ -334,7 +334,7 @@ describe('SubagentRuntime.listDescendants', () => {
     expect(await ctx.subagents.listDescendants(parent.id)).toEqual([
       { kind: 'child', id, mode: 'one-shot', activity: 'inactive', hasChildren: false, parentId: parent.id, depth: 1 },
     ])
-    expect(ctx.agents.get(id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
   })
 

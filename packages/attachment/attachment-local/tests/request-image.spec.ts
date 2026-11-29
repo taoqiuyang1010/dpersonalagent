@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as encoding from '../src/encoding.ts'
@@ -52,7 +52,7 @@ afterEach(async () => {
 describe('local request-image cache', () => {
   it('rebuilds a cleared cache without moving or losing durable attachments', async () => {
     const fallbackHome = await home()
-    vi.stubEnv('DSH_HOME', fallbackHome)
+    vi.stubEnv('DEEPERSONAL_HOME', fallbackHome)
     try {
       const dshHome = await home()
       const attachments = new LocalAttachmentStore(new Context(), { dshHome })

@@ -2,7 +2,7 @@
  * In-memory filesystem behind the worker's `node:fs` proxy. Contents come from
  * the build-time image (see {@link loadVfsImage}); this remains the synchronous
  * authority when an asynchronous durable sink mirrors selected subtrees.
- * @module @deepseek-ai/dsh-experimental-webworker-runtime/src/storage/memory
+ * @module @deepersonal/experimental-webworker-runtime/src/storage/memory
  */
 import { dirname, join, normalize, resolve, SEP } from '../module-system/posix-path.ts'
 import { IMAGE_OVERLAY_DIRECTORIES } from '../image-layout.ts'
@@ -384,10 +384,10 @@ export class MemoryVfs implements Vfs {
     const file = this.deferred.get(target)
     if (file === undefined) return
     const error = new Error(
-      `ERR_DSH_VFS_DEFERRED: ${syscall} cannot wait for '${target}', which lazy archive ${file.archive.name} `
+      `ERR_DEEPERSONAL_VFS_DEFERRED: ${syscall} cannot wait for '${target}', which lazy archive ${file.archive.name} `
       + 'supplies on its first asynchronous read',
     ) as VfsError
-    error.code = 'ERR_DSH_VFS_DEFERRED'
+    error.code = 'ERR_DEEPERSONAL_VFS_DEFERRED'
     error.path = target
     error.syscall = syscall
     throw error

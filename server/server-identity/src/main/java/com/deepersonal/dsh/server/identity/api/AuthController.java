@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.identity.api;
+package com.deepersonal.deepersonal.server.identity.api;
 
-import com.deepersonal.dsh.server.identity.application.AuthService;
-import com.deepersonal.dsh.server.identity.application.TokenPair;
+import com.deepersonal.deepersonal.server.identity.application.AuthService;
+import com.deepersonal.deepersonal.server.identity.application.TokenPair;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;

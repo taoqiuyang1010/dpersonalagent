@@ -3,12 +3,12 @@
 param(
   [string]$Server = 'http://localhost:8080',
   [string]$Login = 'admin',
-  [string]$Password = $env:DSH_ENTERPRISE_PASSWORD
+  [string]$Password = $env:DEEPERSONAL_ENTERPRISE_PASSWORD
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $Password) {
-  throw 'Set DSH_ENTERPRISE_PASSWORD or pass -Password.'
+  throw 'Set DEEPERSONAL_ENTERPRISE_PASSWORD or pass -Password.'
 }
 
 $tokenResponse = Invoke-RestMethod -Method Post `
@@ -29,12 +29,12 @@ if ($models.Count -eq 0) {
   throw 'No model is visible to this user. Check model state and access rules.'
 }
 
-$env:DSH_ENTERPRISE_SERVER_URL = $Server
-$env:DSH_ENTERPRISE_LOGIN = $Login
-$env:DSH_ENTERPRISE_PASSWORD = $Password
-$env:DSH_ENTERPRISE_BASE_URL = "$Server/v1"
-$env:DSH_ENTERPRISE_TOKEN = $tokenResponse.accessToken
-$env:DSH_ENTERPRISE_MODEL_ID = $models[0].id
+$env:DEEPERSONAL_ENTERPRISE_SERVER_URL = $Server
+$env:DEEPERSONAL_ENTERPRISE_LOGIN = $Login
+$env:DEEPERSONAL_ENTERPRISE_PASSWORD = $Password
+$env:DEEPERSONAL_ENTERPRISE_BASE_URL = "$Server/v1"
+$env:DEEPERSONAL_ENTERPRISE_TOKEN = $tokenResponse.accessToken
+$env:DEEPERSONAL_ENTERPRISE_MODEL_ID = $models[0].id
 
 $modelConfigs = @()
 foreach ($model in $models) {
@@ -48,7 +48,7 @@ foreach ($model in $models) {
 }
 $modelJson = ConvertTo-Json -InputObject $modelConfigs -Depth 6 -Compress
 if (-not $modelJson.TrimStart().StartsWith('[')) { $modelJson = "[$modelJson]" }
-$env:DSH_ENTERPRISE_MODELS = $modelJson
+$env:DEEPERSONAL_ENTERPRISE_MODELS = $modelJson
 
 Write-Host "Enterprise client configured:"
 Write-Host "  server: $Server"

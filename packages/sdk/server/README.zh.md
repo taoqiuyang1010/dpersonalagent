@@ -3,7 +3,7 @@ description: "面向让进程外 SDK 客户端在 DeepSeek Harness 运行时中�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-sdk-jsonrpc-server
+# @deepersonal/sdk-jsonrpc-server
 
 [English](README.md) | 中文
 
@@ -147,7 +147,7 @@ Stdout 只承载 JSON-RPC 帧，客户端可以逐字节解析；诊断信息应
 - [TypeScript SDK 客户端](../client/README.zh.md) — 驱动本插件的客户端。
 - [SDK 应用组合包](../../bundle/sdk-app/README.zh.md) — 启动本插件的 `dsh --profile sdk` 应用。
 - [Python SDK](../../../python/README.zh.md) — 驱动同一服务器的 Python 客户端。
-- [SDK 运行时分发决策](../../../.agents/notes/implemented/architecture/2026-07-10-single-file-executable-sdk-runtime-distribution.zh.md) — 打包运行时为何服务封闭插件树。
+- [SDK 运行时分发决策](../../../.deepersonal-agents/notes/implemented/architecture/2026-07-10-single-file-executable-sdk-runtime-distribution.zh.md) — 打包运行时为何服务封闭插件树。
 
 -----
 

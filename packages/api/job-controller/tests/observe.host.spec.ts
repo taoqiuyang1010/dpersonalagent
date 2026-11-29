@@ -1,14 +1,14 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { unsupportedModel, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { unsupportedModel, unsupportedInbox } from '@deepersonal/agent-loop-testkit'
+import type { Agent } from '@deepersonal/agent'
+import type { JobId } from '@deepersonal/jobs'
+import { brandString } from '@deepersonal/brand'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import TypertRegistry from '@deepersonal/typert-registry'
 import { JobController } from '../src/index.ts'
 import { observeJobOutput } from '../src/observe.ts'
 import type { ObserveJobOptions } from '../src/observe.ts'
@@ -244,7 +244,7 @@ describe('JobController', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    await ctx.agents.register(owner)
+    await ctx.deepersonal-agents.register(owner)
     return owner
   }
 

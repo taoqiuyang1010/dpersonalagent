@@ -2,21 +2,21 @@
 
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { errorChain, type ReasoningEffortId, type MessageSource } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
-import { canOpenNativePath, nativeFileManager, nativeFileApplications, openNativeFileApplication, openNativeAssociatedPath, revealNativePath } from '@deepseek-ai/dsh-native-command'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-projection-cache'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepseek-ai/dsh-typert-protocol'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/fs'
+import { Context, Service } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import { brandString } from '@deepersonal/brand'
+import { errorChain, type ReasoningEffortId, type MessageSource } from '@deepersonal/llm'
+import type {} from '@deepersonal/client-file-upload'
+import { canOpenNativePath, nativeFileManager, nativeFileApplications, openNativeFileApplication, openNativeAssociatedPath, revealNativePath } from '@deepersonal/native-command'
+import type { SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/session-projection-cache'
+import type { SessionObservation } from '@deepersonal/session-query'
+import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepersonal/typert-protocol'
+import { canonicalClientTimeZone } from '@deepersonal/util-time'
+import { assertNever } from '@deepersonal/util-values'
+import type {} from '@deepersonal/api-remote-access'
 import {
   ApiSessionAgentController,
   type ApiSessionAgentResult,
@@ -72,7 +72,7 @@ export { ApiSessionNotFound } from './agent.ts'
 export { SessionFileReferences } from './file-references.ts'
 export { SessionSkillCatalog } from './skill-catalog.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     /** Host Session business API and Remote namespace owner. */
     sessionController: SessionController
@@ -162,11 +162,11 @@ export class SessionController extends TypertRemoteService {
   protected async [Service.init](): Promise<void> {
     const ctx = this.ctx
     ctx.typert.resources.register('session', { resolve: resolveSessionResource })
-    this.agents = new ApiSessionAgentController(ctx)
-    this.agents.initialize()
-    this.commands = new SessionCommandController(ctx, this.agents, process.cwd())
+    this.deepersonal-agents = new ApiSessionAgentController(ctx)
+    this.deepersonal-agents.initialize()
+    this.commands = new SessionCommandController(ctx, this.deepersonal-agents, process.cwd())
     ctx.effect(() => ctx.fileUploads.registerAgentResolver(async (sessionId) => {
-      const result = await this.agents.resolveAgent(sessionId)
+      const result = await this.deepersonal-agents.resolveAgent(sessionId)
       if ('error' in result) throw result.error
       return result.agent
     }), 'session-controller: file-upload Agent resolver')
@@ -227,7 +227,7 @@ export class SessionController extends TypertRemoteService {
     const sessionId = observation.header.id
     const task = (async () => {
       using ownedObservation = observation
-      const result = await this.agents.resolveObservedAgent(ownedObservation)
+      const result = await this.deepersonal-agents.resolveObservedAgent(ownedObservation)
       if ('error' in result) this.ctx.emit('api-session/error', sessionId, result.error.message)
     })().catch((error: unknown) => {
       this.ctx.logger.error(`session-controller: background activation for "${sessionId}" failed: ${errorChain(error)}`)
@@ -242,7 +242,7 @@ export class SessionController extends TypertRemoteService {
    * @returns the live Agent or the stable Session-domain failure.
    */
   resolveAgent(sessionId: SessionId): Promise<ApiSessionAgentResult> {
-    return this.agents.resolveAgent(sessionId)
+    return this.deepersonal-agents.resolveAgent(sessionId)
   }
 
   /**

@@ -1,2 +1,2 @@
 /** Organizations, users, roles, and quotas. */
-package com.deepersonal.dsh.server.directory;
+package com.deepersonal.deepersonal.server.directory;

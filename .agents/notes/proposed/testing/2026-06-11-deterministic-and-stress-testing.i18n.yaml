@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-06-11-deterministic-and-stress-testing.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.md
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress:
   en: 542fbe788af50a46
   zh: ac3cd25980079e57

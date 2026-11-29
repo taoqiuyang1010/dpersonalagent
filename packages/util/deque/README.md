@@ -3,7 +3,7 @@ description: "Circular deque for Host and browser packages that need amortized c
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-deque
+# @deepersonal/deque
 
 English | [中文](README.zh.md)
 
@@ -34,7 +34,7 @@ Use `Deque<T>` when entries can accumulate across asynchronous work and the cons
 Import the deque, append entries at the tail, and check `size` before removing an entry whose type may include `undefined`:
 
 ```ts
-import { Deque } from '@deepseek-ai/dsh-deque'
+import { Deque } from '@deepersonal/deque'
 
 const frames = new Deque<string>()
 frames.pushBack('first')
@@ -73,7 +73,7 @@ The deque stores entries in a circular array. Removing an entry clears that slot
 ## Further Exploration
 
 - [Utility package map](../README.md) — the other zero-dependency primitives shared across package groups.
-- [Linear stream queue decision](../../../.agents/notes/archived/bug-fix/2026-08-28-linear-stream-queue-drain.md) — why production streams use this deque instead of array head removal.
+- [Linear stream queue decision](../../../.deepersonal-agents/notes/archived/bug-fix/2026-08-28-linear-stream-queue-drain.md) — why production streams use this deque instead of array head removal.
 
 -----
 

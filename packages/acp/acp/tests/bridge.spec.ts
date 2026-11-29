@@ -4,14 +4,14 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { ToolCallId, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { AttachmentError } from '@deepersonal/attachment'
+import LocalFileSystem from '@deepersonal/fs-local'
+import type { ToolCallId, StreamChunk } from '@deepersonal/llm'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import type { SessionHeader } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepersonal/session-persistence'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
 import { makeBridgeHarness, textResponse, type BridgeHarness } from './harness.ts'
 import { startHttpMcpFixture } from '../../../mcp/mcp-client/tests/http-fixture.ts'
 
@@ -95,7 +95,7 @@ describe('automation-only ACP bridge', () => {
     })
     expect('messageId' in harness.updates[0]!).toBe(true)
     if ('messageId' in harness.updates[0]!) expect(typeof harness.updates[0].messageId).toBe('string')
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))?.session.header.cwd).toBe(process.cwd())
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))?.session.header.cwd).toBe(process.cwd())
     expect(harness.adapter.requests[0]?.messages.at(-1)?.content).toEqual([{ type: 'text', text: 'say hello' }])
   })
 
@@ -110,7 +110,7 @@ describe('automation-only ACP bridge', () => {
       await harness.ctx.plugin(LocalFileSystem, { cwd: real })
       await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
       const { sessionId } = await harness.client.newSession({ cwd: link, mcpServers: [] })
-      expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))?.session.header.cwd).toBe(real)
+      expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))?.session.header.cwd).toBe(real)
     } finally {
       await rm(scratch, { recursive: true, force: true })
     }
@@ -124,8 +124,8 @@ describe('automation-only ACP bridge', () => {
 
     await harness.client.closeSession({ sessionId: first.sessionId })
 
-    expect(harness.ctx.agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
-    expect(harness.ctx.agents.get(brandString<SessionId>(second.sessionId))).toBeDefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(second.sessionId))).toBeDefined()
     await expect(harness.client.prompt({
       sessionId: first.sessionId,
       prompt: [{ type: 'text', text: 'closed' }],
@@ -138,7 +138,7 @@ describe('automation-only ACP bridge', () => {
     const created = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
     const prompt = harness.client.prompt({ sessionId: created.sessionId, prompt: [{ type: 'text', text: 'hang' }] })
     await vi.waitFor(() => {
-      expect(harness!.ctx.agents.get(brandString<SessionId>(created.sessionId))?.status).toBe('running')
+      expect(harness!.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))?.status).toBe('running')
     })
 
     await harness.client.closeSession({ sessionId: created.sessionId })
@@ -174,12 +174,12 @@ describe('automation-only ACP bridge', () => {
     harness = await makeBridgeHarness()
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const created = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(created.sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))!
     vi.spyOn(agent, 'whenIdle').mockRejectedValueOnce(new Error('idle probe failed'))
 
     await expect(harness.client.closeSession({ sessionId: created.sessionId })).rejects.toThrow(/session close failed/)
 
-    expect(harness.ctx.agents.get(brandString<SessionId>(created.sessionId))).toBeUndefined()
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))).toBeUndefined()
   })
 
   it('resumes a closed persisted session without replaying its history', async () => {
@@ -234,7 +234,7 @@ describe('automation-only ACP bridge', () => {
     })).rejects.toThrow(/already active/)
     await harness.client.prompt({ sessionId: created.sessionId, prompt: [{ type: 'text', text: 'persist' }] })
     await harness.client.closeSession({ sessionId: created.sessionId })
-    const resume = vi.spyOn(harness.ctx.agents, 'resume')
+    const resume = vi.spyOn(harness.ctx.deepersonal-agents, 'resume')
 
     await expect(harness.client.resumeSession({
       sessionId: created.sessionId,
@@ -256,10 +256,10 @@ describe('automation-only ACP bridge', () => {
     const created = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
     await harness.client.prompt({ sessionId: created.sessionId, prompt: [{ type: 'text', text: 'persist' }] })
     await harness.client.closeSession({ sessionId: created.sessionId })
-    const resume = harness.ctx.agents.resume.bind(harness.ctx.agents)
+    const resume = harness.ctx.deepersonal-agents.resume.bind(harness.ctx.deepersonal-agents)
     const entered: PromiseWithResolvers<void> = Promise.withResolvers()
     const release: PromiseWithResolvers<void> = Promise.withResolvers()
-    vi.spyOn(harness.ctx.agents, 'resume').mockImplementationOnce(async (options) => {
+    vi.spyOn(harness.ctx.deepersonal-agents, 'resume').mockImplementationOnce(async (options) => {
       entered.resolve()
       await release.promise
       return resume(options)
@@ -287,7 +287,7 @@ describe('automation-only ACP bridge', () => {
       isSeeded: false,
       cwd: process.cwd(),
     })])
-    const resume = vi.spyOn(harness.ctx.agents, 'resume')
+    const resume = vi.spyOn(harness.ctx.deepersonal-agents, 'resume')
 
     await expect(harness.client.listSessions({})).resolves.toEqual({ sessions: [] })
     await expect(harness.client.resumeSession({
@@ -315,14 +315,14 @@ describe('automation-only ACP bridge', () => {
       cwd: process.cwd(),
       mcpServers: [duplicate, duplicate],
     })).rejects.toThrow(/duplicate normalized name/)
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 
   it('restores the deployment selection when persisted events have no request header', async () => {
     harness = await makeBridgeHarness()
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const created = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(created.sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))!
     agent.session.append('session/title', { title: 'materialized', messageSeqs: [], source: { kind: 'user' } })
     await harness.client.closeSession({ sessionId: created.sessionId })
 
@@ -340,7 +340,7 @@ describe('automation-only ACP bridge', () => {
     await harness.client.setSessionConfigOption({
       sessionId: created.sessionId, configId: 'model', value: '["mock","plain"]',
     })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(created.sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))!
     expect(agent.session.requestHeader()).toBeUndefined()
     expect(agent.session.snapshotEvents().some(event => event.type === 'model/selection')).toBe(true)
     await harness.client.closeSession({ sessionId: created.sessionId })
@@ -420,7 +420,7 @@ describe('automation-only ACP bridge', () => {
     } finally { await writer.close() }
     await expect(harness.client.listSessions({})).resolves.toMatchObject({ sessions: [{ sessionId: id }] })
     await harness.client.resumeSession({ sessionId: id, cwd: process.cwd() })
-    expect(harness.ctx.agents.get(id)?.session.header.parentSession).toBe(legacy ? 'source' : undefined)
+    expect(harness.ctx.deepersonal-agents.get(id)?.session.header.parentSession).toBe(legacy ? 'source' : undefined)
   })
 
   it('filters non-resumable headers and canonical missing workspaces', async () => {
@@ -492,7 +492,7 @@ describe('automation-only ACP bridge', () => {
     resolve.mockRejectedValueOnce(new Error('catalog resolution failed'))
     await expect(harness.client.newSession({ cwd: process.cwd(), mcpServers: [] }))
       .rejects.toThrow(/Internal error/)
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
     // The loop seeds the log through its write handle before activation fails,
     // so the rolled-back session's durable log remains; only the live agent and
     // the bridge record are rolled back.
@@ -504,13 +504,13 @@ describe('automation-only ACP bridge', () => {
     resolve.mockRejectedValueOnce(new Error('resume catalog failed'))
     await expect(harness.client.resumeSession({ sessionId: created.sessionId, cwd: process.cwd() }))
       .rejects.toThrow(/Internal error/)
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
   })
 
   it('propagates non-MCP Agent factory failures and non-config selection failures', async () => {
     harness = await makeBridgeHarness({ script: [textResponse('persisted')] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const create = vi.spyOn(harness.ctx.agents, 'create')
+    const create = vi.spyOn(harness.ctx.deepersonal-agents, 'create')
     create.mockRejectedValueOnce(new Error('factory create failed'))
     await expect(harness.client.newSession({ cwd: process.cwd(), mcpServers: [] }))
       .rejects.toThrow(/Internal error/)
@@ -531,7 +531,7 @@ describe('automation-only ACP bridge', () => {
 
     await harness.client.prompt({ sessionId: created.sessionId, prompt: [{ type: 'text', text: 'persist' }] })
     await harness.client.closeSession({ sessionId: created.sessionId })
-    vi.spyOn(harness.ctx.agents, 'resume').mockRejectedValueOnce(new Error('factory resume failed'))
+    vi.spyOn(harness.ctx.deepersonal-agents, 'resume').mockRejectedValueOnce(new Error('factory resume failed'))
     await expect(harness.client.resumeSession({ sessionId: created.sessionId, cwd: process.cwd() }))
       .rejects.toThrow(/Internal error/)
   })
@@ -861,7 +861,7 @@ describe('automation-only ACP bridge', () => {
         cwd: process.cwd(),
         mcpServers,
       })).rejects.toThrow(/mcpServers/)
-      expect(harness.ctx.agents.list()).toHaveLength(0)
+      expect(harness.ctx.deepersonal-agents.list()).toHaveLength(0)
     }
   })
 
@@ -885,7 +885,7 @@ describe('automation-only ACP bridge', () => {
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
 
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))?.options).toEqual({})
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))?.options).toEqual({})
   })
 
   it('uses a recorded selection when ACP has no initial route', async () => {
@@ -897,7 +897,7 @@ describe('automation-only ACP bridge', () => {
     const created = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
 
     expect(created.configOptions).toEqual([])
-    const agent = harness.ctx.agents.get(brandString<SessionId>(created.sessionId))!
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(created.sessionId))!
     agent.model.select({ provider: 'mock', model: 'mock' })
     await expect(harness.client.prompt({
       sessionId: created.sessionId,
@@ -952,7 +952,7 @@ describe('automation-only ACP bridge', () => {
     expect(firstImage.attachment.bytes).toBe(1)
     expect(secondImage.attachment.mediaType).toBe('image/jpeg')
     expect(secondImage.attachment.bytes).toBe(1)
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))
+    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))
     expect(JSON.stringify(agent?.session.snapshotEvents())).not.toContain('AQ==')
   })
 
@@ -1026,7 +1026,7 @@ describe('automation-only ACP bridge', () => {
       sessionId,
       prompt: [{ type: 'image', data: '', mimeType: 'image/png' }],
     })).rejects.toThrow(/inline image prompts were not advertised/)
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))?.session.snapshotEvents().some(event => event.type === 'turn/start')).toBe(false)
+    expect(harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))?.session.snapshotEvents().some(event => event.type === 'turn/start')).toBe(false)
   })
 
   it('renders baseline resource links as textual references in the user message', async () => {

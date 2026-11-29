@@ -1,21 +1,21 @@
 /** Session Controller fork boundaries, lineage, and inherited model routing. */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentHandle, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent, AgentHandle, CreateAgentOptions } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import { BasicCompactionEngine } from '@deepersonal/compaction-basic'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { type ToolCallId, createMessage, createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import SessionStore, { TOOL_OUTCOME_UNKNOWN, SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+import { type ToolCallId, createMessage, createUserMessage, type ReasoningEffortId } from '@deepersonal/llm'
+import SessionStore, { TOOL_OUTCOME_UNKNOWN, SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq } from '@deepersonal/session'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepersonal/session-persistence'
+import SystemPrompt from '@deepersonal/system-prompt'
+import TokenMeter from '@deepersonal/token-meter'
+import type { Workspace } from '@deepersonal/workspace'
 import {
   createSessionTestRemote, installSessionReadTestServices, testSessionPersistence,
 } from './test-remote.ts'
@@ -37,7 +37,7 @@ async function composed(workspaces: readonly Workspace[] = []): Promise<Context>
   await ctx.plugin(AgentRegistry)
   await installSessionReadTestServices(ctx)
   ctx.provide('workspaceRegistry', { list: () => workspaces, archivedSessionIds: [] } as never)
-  ctx.agents.setFactory({
+  ctx.deepersonal-agents.setFactory({
     createAgent: async (ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> => {
       const session = ctx.sessions.create(options.sessionId, {
         ...options.seed === undefined ? {} : { seed: [...options.seed] },
@@ -50,7 +50,7 @@ async function composed(workspaces: readonly Workspace[] = []): Promise<Context>
       const agentCtx = ownerCtx
       Object.assign(agent, { id: session.id, session, status: 'idle', ctx: agentCtx })
       await options.setup?.(agentCtx, agent)
-      await ctx.agents.register(agent)
+      await ctx.deepersonal-agents.register(agent)
       return { agent, dispose: () => Promise.resolve() }
     },
     resume: () => Promise.reject(new Error('fork test sources are live')),
@@ -88,7 +88,7 @@ async function liveAgent(
       reason: { kind: 'aborted', reason: { kind: 'user' } },
     })
   }
-  await ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+  await ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
   return session
 }
 
@@ -153,7 +153,7 @@ describe('sessions.fork', () => {
       ctx.provide('sessionPersistence', testSessionPersistence(ctx, { stat }) as never)
       const open = vi.spyOn(ctx.sessionPersistence, 'open')
       const observe = vi.spyOn(ctx.sessionQuery, 'observeSession')
-      const create = vi.spyOn(ctx.agents, 'create')
+      const create = vi.spyOn(ctx.deepersonal-agents, 'create')
 
       await expect((await remote(ctx)).fork({ sessionId: sourceId, allowMigration: false })).resolves.toMatchObject({
         ok: false, error: { code: 'session/migration-required', details: { sessionId: sourceId } },
@@ -179,7 +179,7 @@ describe('sessions.fork', () => {
         expect(observation.persistedEventCount).toBeUndefined()
         return observation
       })
-      const create = vi.spyOn(ctx.agents, 'create')
+      const create = vi.spyOn(ctx.deepersonal-agents, 'create')
 
       const result = await (await remote(ctx)).fork({ sessionId: source.id, allowMigration: false })
 
@@ -204,7 +204,7 @@ describe('sessions.fork', () => {
 
       if (!result.ok) throw result.error
       expect(stat).not.toHaveBeenCalled()
-      expect(ctx.agents.get(source.id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(source.id)).toBeUndefined()
       expect(ctx.sessions.get(result.value.sessionId)?.inheritedEventCount).toBe(2)
     } finally {
       await ctx.fiber.dispose()
@@ -256,7 +256,7 @@ describe('sessions.fork', () => {
       const stat = vi.fn(() => Promise.reject(new Error('source metadata unavailable')))
       ctx.provide('sessionPersistence', testSessionPersistence(ctx, { stat }) as never)
       const observe = vi.spyOn(ctx.sessionQuery, 'observeSession')
-      const create = vi.spyOn(ctx.agents, 'create')
+      const create = vi.spyOn(ctx.deepersonal-agents, 'create')
 
       await expect((await remote(ctx)).fork({ sessionId: sourceId, allowMigration: false })).resolves.toMatchObject({
         ok: false, error: { code: 'gateway/internal', message: 'source metadata unavailable' },
@@ -297,7 +297,7 @@ describe('sessions.fork', () => {
       })).fork({ sessionId: source.id })
 
       if (!response.ok) throw response.error
-      const child = ctx.agents.get(response.value.sessionId)!
+      const child = ctx.deepersonal-agents.get(response.value.sessionId)!
       expect(child.session.inheritedEventCount).toBe(compacted.length)
       expect(child.session.snapshotEvents().slice(0, child.session.inheritedEventCount)).toEqual(compacted)
       expect(child.session.deriveMessages()).toEqual(source.session.deriveMessages())
@@ -338,7 +338,7 @@ describe('sessions.fork', () => {
           defaultModelSelection: () => ({ provider: 'mock', model: 'mock' }), cwd: '/tmp',
         })).fork({ sessionId: source.id, ...(atSeq === undefined ? {} : { atSeq }) })
         if (!response.ok) throw response.error
-        const child = ctx.agents.get(response.value.sessionId)!
+        const child = ctx.deepersonal-agents.get(response.value.sessionId)!
         const requestCount = adapter.requests.length
         child.followup(message('C'))
         await child.whenIdle()
@@ -452,14 +452,14 @@ describe('sessions.fork', () => {
         events,
       }),
     }) as never)
-    const resume = vi.spyOn(ctx.agents, 'resume')
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
 
     const response = await (await remote(ctx)).fork(request({ sessionId: sourceId }))
 
     expect(response.ok ? undefined : response.error).toBeUndefined()
     if (!response.ok) return
     expect(resume).not.toHaveBeenCalled()
-    expect(ctx.agents.get(sourceId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(sourceId)).toBeUndefined()
     expect(ctx.sessions.get(response.value.sessionId)?.header).toMatchObject({
       cwd: '/proj',
     })
@@ -632,7 +632,7 @@ describe('sessions.fork', () => {
       list: () => Promise.resolve([header]),
       inspect: () => Promise.resolve({ meta: header, events }),
     }) as never)
-    const resume = vi.spyOn(ctx.agents, 'resume')
+    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
 
     const response = await (await remote(ctx)).fork(request({ sessionId: sourceId, atSeq: 4 }))
 
@@ -693,7 +693,7 @@ describe('sessions.fork', () => {
     const response = await (await remote(ctx)).fork(request({ sessionId: source.id, atSeq: boundary.seq }))
     expect(response.ok ? undefined : response.error).toBeUndefined()
     if (!response.ok) return
-    const child = ctx.agents.get(response.value.sessionId)
+    const child = ctx.deepersonal-agents.get(response.value.sessionId)
     if (child === undefined) throw new Error('fork did not publish the child agent')
     expect(child.session.snapshotEvents().slice(0, child.session.inheritedEventCount)).toEqual(inherited)
     expect(child.model.current()).toEqual({

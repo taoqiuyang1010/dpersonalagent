@@ -1,26 +1,26 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ReasoningEffortId } from '@deepersonal/llm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import LlmRuntime from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import type { SessionHandle } from '@deepersonal/session-persistence'
 
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop, { CONFIGURED_AGENT_IDENTITIES_KEY } from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import AgentLoop, { CONFIGURED_AGENT_IDENTITIES_KEY } from '@deepersonal/agent-loop'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -73,12 +73,12 @@ describe('config-driven session id', () => {
         { id: 'unchanged', sessionId: brandString<SessionId>('config-unchanged'), model: 'mock' },
       ],
     })
-    await expect.poll(() => ctx.agents.get(brandString<SessionId>('launcher-fresh'))).toBeDefined()
-    expect(ctx.agents.get(brandString<SessionId>('launcher-fresh'))?.session.id).toBe('launcher-fresh')
-    expect(ctx.agents.get(brandString<SessionId>('launcher-resumed'))).toBeUndefined()
-    expect(ctx.agents.get(brandString<SessionId>('config-resumed'))).toBeUndefined()
-    await expect.poll(() => ctx.agents.get(brandString<SessionId>('config-unchanged'))).toBeDefined()
-    expect(ctx.agents.get(brandString<SessionId>('config-unchanged'))?.session.id).toBe('config-unchanged')
+    await expect.poll(() => ctx.deepersonal-agents.get(brandString<SessionId>('launcher-fresh'))).toBeDefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('launcher-fresh'))?.session.id).toBe('launcher-fresh')
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('launcher-resumed'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('config-resumed'))).toBeUndefined()
+    await expect.poll(() => ctx.deepersonal-agents.get(brandString<SessionId>('config-unchanged'))).toBeDefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('config-unchanged'))?.session.id).toBe('config-unchanged')
     await ctx.fiber.dispose()
   })
 
@@ -87,7 +87,7 @@ describe('config-driven session id', () => {
     await expect(ctx.plugin(AgentLoop, {
       agents: [{ id: 'main', sessionId: brandString<SessionId>(''), model: 'mock' }],
     })).rejects.toThrow('expected string length >= 1')
-    expect(ctx.agents.get(brandString<SessionId>(''))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>(''))).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -96,8 +96,8 @@ describe('config-driven session id', () => {
     await exact.plugin(AgentLoop, {
       agents: [{ id: 'main', sessionId: brandString<SessionId>('config-exact'), model: 'mock' }],
     })
-    await expect.poll(() => exact.agents.get(brandString<SessionId>('config-exact'))).toBeDefined()
-    expect(exact.agents.get(brandString<SessionId>('config-exact'))?.session.id).toBe('config-exact')
+    await expect.poll(() => exact.deepersonal-agents.get(brandString<SessionId>('config-exact'))).toBeDefined()
+    expect(exact.deepersonal-agents.get(brandString<SessionId>('config-exact'))?.session.id).toBe('config-exact')
     await exact.fiber.dispose()
 
     const conflicting = await makeCoreContext()
@@ -124,7 +124,7 @@ describe('config-driven session id', () => {
         { id: 'second', sessionId: brandString<SessionId>('shared'), model: 'mock' },
       ],
     }).then(() => undefined, (error: unknown) => error)
-    const published = ctx.agents.get(brandString<SessionId>('shared'))
+    const published = ctx.deepersonal-agents.get(brandString<SessionId>('shared'))
     await ctx.fiber.dispose()
 
     expect(outcome).toEqual(new Error('agents "first" and "second" use duplicate exact session identity "shared"'))
@@ -140,15 +140,15 @@ describe('config-driven session id', () => {
     const config = { agents: [{ id: 'main', sessionId: brandString<SessionId>('config-exact-reload'), provider: 'mock', model: 'mock' }] }
 
     const firstLoop = await ctx.plugin(AgentLoop, config)
-    await expect.poll(() => ctx.agents.get(brandString<SessionId>('config-exact-reload')), { timeout: 5_000 }).toBeDefined()
-    const first = ctx.agents.get(brandString<SessionId>('config-exact-reload'))!
+    await expect.poll(() => ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-reload')), { timeout: 5_000 }).toBeDefined()
+    const first = ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-reload'))!
     first.followup(createUserMessage({ content: [{ type: 'text', text: 'remember me' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, first)
     await firstLoop.dispose()
 
     const secondLoop = await ctx.plugin(AgentLoop, config)
-    await expect.poll(() => ctx.agents.get(brandString<SessionId>('config-exact-reload')), { timeout: 5_000 }).toBeDefined()
-    const second = ctx.agents.get(brandString<SessionId>('config-exact-reload'))!
+    await expect.poll(() => ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-reload')), { timeout: 5_000 }).toBeDefined()
+    const second = ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-reload'))!
     expect(JSON.stringify(second.session.deriveMessages())).toContain('remember me')
     second.followup(createUserMessage({ content: [{ type: 'text', text: 'continue' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, second)
@@ -169,8 +169,8 @@ describe('config-driven session id', () => {
     const sessionId = brandString<SessionId>('config-exact-overlap')
     const config = { agents: [{ id: 'main', sessionId, provider: 'mock', model: 'mock' }] }
     const firstLoop = await ctx.plugin(AgentLoop, config)
-    await expect.poll(() => ctx.agents.get(sessionId)).toBeDefined()
-    const first = ctx.agents.get(sessionId) as Agent
+    await expect.poll(() => ctx.deepersonal-agents.get(sessionId)).toBeDefined()
+    const first = ctx.deepersonal-agents.get(sessionId) as Agent
 
     const cleanupGate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
@@ -192,13 +192,13 @@ describe('config-driven session id', () => {
     ctx.on('agent-loop/config-start-failed', ({ error }) => { failures.push(error) })
     const secondLoop = await ctx.plugin(AgentLoop, config)
     await new Promise(resolve => setTimeout(resolve, 0))
-    expect(ctx.agents.get(sessionId)).toBe(first)
+    expect(ctx.deepersonal-agents.get(sessionId)).toBe(first)
     expect(failures).toEqual([])
 
     cleanupGate.resolve(undefined)
     await firstDisposal
-    await expect.poll(() => ctx.agents.get(sessionId)).toBeDefined()
-    const second = ctx.agents.get(sessionId) as Agent
+    await expect.poll(() => ctx.deepersonal-agents.get(sessionId)).toBeDefined()
+    const second = ctx.deepersonal-agents.get(sessionId) as Agent
     expect(second).not.toBe(first)
     expect(JSON.stringify(second.session.deriveMessages())).toContain('persist before replacement')
     expect(failures).toEqual([])
@@ -215,8 +215,8 @@ describe('config-driven session id', () => {
     const sessionId = brandString<SessionId>('config-exact-cancel')
     const config = { agents: [{ id: 'main', sessionId, model: 'mock' }] }
     const firstLoop = await ctx.plugin(AgentLoop, config)
-    await expect.poll(() => ctx.agents.get(sessionId)).toBeDefined()
-    const first = ctx.agents.get(sessionId) as Agent
+    await expect.poll(() => ctx.deepersonal-agents.get(sessionId)).toBeDefined()
+    const first = ctx.deepersonal-agents.get(sessionId) as Agent
 
     const cleanupGate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
@@ -234,11 +234,11 @@ describe('config-driven session id', () => {
     expect(first.status).toBe('idle')
     const secondLoop = await ctx.plugin(AgentLoop, config)
     await secondLoop.dispose()
-    expect(ctx.agents.get(sessionId)).toBe(first)
+    expect(ctx.deepersonal-agents.get(sessionId)).toBe(first)
 
     cleanupGate.resolve(undefined)
     await firstDisposal
-    expect(ctx.agents.get(sessionId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -258,7 +258,7 @@ describe('config-driven session id', () => {
     expect(failures[0]).toBeInstanceOf(Error)
     expect((failures[0] as Error).message).toMatch(/absolute path/)
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('config-driven restore'))
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
     warn.mockRestore()
     await ctx.fiber.dispose()
   })
@@ -294,7 +294,7 @@ describe('config-driven session id', () => {
     await expect.poll(() => warn).toHaveBeenCalledWith(
       'agent "main": config-start-failed listener rejected: async failure observer failed',
     )
-    expect(ctx.agents.get(brandString<SessionId>('config-exact-failure'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-failure'))).toBeUndefined()
     warn.mockRestore()
     await ctx.fiber.dispose()
   })
@@ -361,7 +361,7 @@ describe('config-driven session id', () => {
       await Promise.resolve()
       // The abandoned handle is closed; the rejected open is silently released.
       if (outcome === 'resolve') await expect.poll(() => closed).toHaveBeenCalledOnce()
-      expect(ctx.agents.get(brandString<SessionId>('config-exact-dispose'))).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(brandString<SessionId>('config-exact-dispose'))).toBeUndefined()
       expect(failures).toEqual([])
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()
@@ -405,11 +405,11 @@ describe('config-driven session id', () => {
     await ctx1.plugin(JsonlSessionPersistence, { root })
     await ctx1.plugin(AgentLoop, { agents: [{ id: brandString<SessionId>('cfg'), provider: 'mock', model: 'mock' }] })
     ctx1.llm.registerAdapter(['mock'], new MockAdapter([textResponse('cfg')]))
-    await expect.poll(() => ctx1.agents.list().length).toBe(1)
-    const a1 = ctx1.agents.list()[0] as Agent
+    await expect.poll(() => ctx1.deepersonal-agents.list().length).toBe(1)
+    const a1 = ctx1.deepersonal-agents.list()[0] as Agent
     expect(a1.id).toBe(a1.session.id)
     expect(a1.session.id).toMatch(idPattern)
-    expect(ctx1.agents.get(brandString<SessionId>('cfg'))).toBeUndefined()
+    expect(ctx1.deepersonal-agents.get(brandString<SessionId>('cfg'))).toBeUndefined()
     a1.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, a1)
     await ctx1.sessions.flush(a1.session)
@@ -429,8 +429,8 @@ describe('config-driven session id', () => {
     await ctx2.plugin(JsonlSessionPersistence, { root })
     await ctx2.plugin(AgentLoop, { agents: [{ id: brandString<SessionId>('cfg'), provider: 'mock', model: 'mock' }] })
     ctx2.llm.registerAdapter(['mock'], new MockAdapter([textResponse('cfg2')]))
-    await expect.poll(() => ctx2.agents.list().length).toBe(1)
-    const a2 = ctx2.agents.list()[0] as Agent
+    await expect.poll(() => ctx2.deepersonal-agents.list().length).toBe(1)
+    const a2 = ctx2.deepersonal-agents.list()[0] as Agent
     expect(a2.id).toBe(a2.session.id)
     expect(a2.session.id).toMatch(idPattern)
     expect(a2.session.id).not.toBe(a1.session.id)
@@ -456,7 +456,7 @@ describe('config-driven session id', () => {
     await ctx1.plugin(JsonlSessionPersistence, { root })
     await ctx1.plugin(AgentLoop, { agents: [] })
     ctx1.llm.registerAdapter(['mock'], new MockAdapter([textResponse('first')]))
-    const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('sticky-1'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const h1 = await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('sticky-1'), agentOptions: { provider: 'mock', model: 'mock' } })
     h1.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'remember me' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, h1.agent)
     await h1.dispose()
@@ -477,8 +477,8 @@ describe('config-driven session id', () => {
     ctx2.llm.registerAdapter(['mock'], new MockAdapter([textResponse('second')]))
 
     // The deferred resume runs after the backend is available.
-    await expect.poll(() => ctx2.agents.get(brandString<SessionId>('sticky-1')), { timeout: 5_000 }).toBeDefined()
-    const resumed = ctx2.agents.get(brandString<SessionId>('sticky-1'))!
+    await expect.poll(() => ctx2.deepersonal-agents.get(brandString<SessionId>('sticky-1')), { timeout: 5_000 }).toBeDefined()
+    const resumed = ctx2.deepersonal-agents.get(brandString<SessionId>('sticky-1'))!
     // The live session id IS the resumed id (NOT a fresh ${id}-session-<uuid>),
     // and the prior turn's user message is in the derived history.
     expect(resumed.id).toBe(brandString<SessionId>('sticky-1'))
@@ -499,7 +499,7 @@ describe('config-driven session id', () => {
     await ctx1.plugin(JsonlSessionPersistence, { root })
     await ctx1.plugin(AgentLoop, { agents: [] })
     ctx1.llm.registerAdapter(['mock'], new MockAdapter([textResponse('first')]))
-    const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('sticky-route'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const h1 = await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('sticky-route'), agentOptions: { provider: 'mock', model: 'mock' } })
     h1.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'remember me' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, h1.agent)
     h1.agent.model.select({ provider: 'mock', model: 'mock', reasoningEffort: brandString<ReasoningEffortId>('high') })
@@ -509,8 +509,8 @@ describe('config-driven session id', () => {
     const ctx2 = await makeCoreContext()
     await ctx2.plugin(JsonlSessionPersistence, { root })
     await ctx2.plugin(AgentLoop, { agents: [{ id: brandString<SessionId>('main'), ...route, resumeSessionId: brandString<SessionId>('sticky-route') }] })
-    await expect.poll(() => ctx2.agents.get(brandString<SessionId>('sticky-route')), { timeout: 5_000 }).toBeDefined()
-    const resumed = ctx2.agents.get(brandString<SessionId>('sticky-route'))!
+    await expect.poll(() => ctx2.deepersonal-agents.get(brandString<SessionId>('sticky-route')), { timeout: 5_000 }).toBeDefined()
+    const resumed = ctx2.deepersonal-agents.get(brandString<SessionId>('sticky-route'))!
     expect(resumed.model.current()).toEqual(expected)
     expect(resumed.session.snapshotEvents().filter(event => event.type === 'model/selection')).toHaveLength(1 + appended)
     await ctx2.fiber.dispose()
@@ -538,7 +538,7 @@ describe('config-driven session id', () => {
     await expect.poll(() => warn.mock.calls.some(call =>
       typeof call[0] === 'string' && call[0].includes('config-driven resume of "does-not-exist" failed'),
     )).toBe(true)
-    expect(ctx.agents.list()).toEqual([])
+    expect(ctx.deepersonal-agents.list()).toEqual([])
     warn.mockRestore()
     await ctx.fiber.dispose()
   })

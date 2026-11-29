@@ -22,12 +22,12 @@ import {
 import type { DesktopPaths } from './paths.ts'
 import type { DesktopRelease } from './release.ts'
 import { readDesktopRuntime } from './runtime-tree.ts'
-import { initProfile, removeLinkProjections, sanitizeProfile } from '@deepseek-ai/dsh-app-boot'
-import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
+import { initProfile, removeLinkProjections, sanitizeProfile } from '@deepersonal/app-boot'
+import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepersonal/official-bundles'
 
-const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
-const DSH_PACKAGE = '@deepseek-ai/dsh'
-const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
+const PROJECT_NAME = '@deepersonal/desktop-runtime'
+const DEEPERSONAL_PACKAGE = '@deepersonal/app'
+const CORE_BUILD_PACKAGE = '@deepersonal/subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
 function writeJson(path: string, value: unknown): void {
@@ -82,7 +82,7 @@ export class DesktopProjectManager {
   async applyRelease(): Promise<void> {
     await this.withLock(() => {
       // Validation only: an unreadable or mismatched runtime descriptor stops preparation before the Host starts.
-      readDesktopRuntime(this.runtime.dsh)
+      readDesktopRuntime(this.runtime.deepersonal)
       migrateProfileSettings(this.paths.profile)
       createPluginProfile(this.paths.profile)
       removeLinkProjections(this.paths.profile)
@@ -160,7 +160,7 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
     private: true,
     version: '0.0.0',
     dependencies: {
-      [DSH_PACKAGE]: release.version,
+      [DEEPERSONAL_PACKAGE]: release.version,
       [DESKTOP_HOST_PACKAGE]: release.version,
     },
     dsh: { profile: { bundles: [...WEB_PROFILE.bundles] } },

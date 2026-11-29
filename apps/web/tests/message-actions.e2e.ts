@@ -10,13 +10,13 @@ import { zstdCompressSync } from 'node:zlib'
 import type { Browser, Page, Request as BrowserRequest } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@deepersonal/session'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, parseSeedFixture, realizeSeedFixture, renderSeedFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { openSettings, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot, WEB_FIXTURE_TIME } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/message-actions', import.meta.url))
 // Borrowed read-only: this scenario needs any settled user+assistant pair, not
@@ -372,13 +372,13 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
   it.skipIf(MODE === 'record')('forks through the settled-message and session-row actions', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-message-fork'))
     // The second answer is followed by another completed user turn in the source.
-    const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
+    const existing = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
     await page.getByRole('button', { name: 'Branch into a new conversation' }).nth(1).click()
     await expect.poll(
-      () => scaffold.ctx.agents.list().find(agent => !existing.has(agent.id)),
+      () => scaffold.ctx.deepersonal-agents.list().find(agent => !existing.has(agent.id)),
       { timeout: 15_000 },
     ).toBeDefined()
-    const child = scaffold.ctx.agents.list().find(agent =>
+    const child = scaffold.ctx.deepersonal-agents.list().find(agent =>
       !existing.has(agent.id))!
     expect(child.session.header.parentSession).toBeUndefined()
     expect(child.inbox.nextTurn).toEqual([])
@@ -408,13 +408,13 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     const buttonBox = await actionButton.boundingBox()
     if (buttonBox === null) throw new Error('fork source row action has no layout box')
     await page.mouse.click(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2)
-    const beforeNested = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
+    const beforeNested = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
     await page.getByRole('menuitem', { name: 'Fork session' }).click()
     await expect.poll(
-      () => scaffold.ctx.agents.list().filter(agent => !beforeNested.has(agent.id)).length,
+      () => scaffold.ctx.deepersonal-agents.list().filter(agent => !beforeNested.has(agent.id)).length,
       { timeout: 15_000 },
     ).toBe(1)
-    expect(scaffold.ctx.agents.list().find(agent => !beforeNested.has(agent.id))!.session.header.parentSession).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.list().find(agent => !beforeNested.has(agent.id))!.session.header.parentSession).toBeUndefined()
     await expect.poll(
       () => page.locator('[role="treeitem"]').count(),
       { timeout: 10_000 },
@@ -447,14 +447,14 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     const row = page.locator(`[data-row-key="session:${id}"]`)
     await row.waitFor()
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    expect(scaffold.ctx.agents.get(id)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(id)).toBeUndefined()
     await row.hover()
     await row.locator('button[aria-label^="Session actions for "]').click()
-    const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
+    const existing = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
     await page.getByRole('menuitem', { name: 'Fork session', exact: true }).click()
-    await expect.poll(() => scaffold.ctx.agents.list().some(agent => !existing.has(agent.id))).toBe(true)
-    expect(scaffold.ctx.agents.list().find(agent => !existing.has(agent.id))!.session.header.parentSession).toBeUndefined()
-    expect(scaffold.ctx.agents.get(id)).toBeUndefined()
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.list().some(agent => !existing.has(agent.id))).toBe(true)
+    expect(scaffold.ctx.deepersonal-agents.list().find(agent => !existing.has(agent.id))!.session.header.parentSession).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(id)).toBeUndefined()
     expect(await row.getAttribute('aria-selected')).not.toBe('true')
   })
 
@@ -488,7 +488,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
       if (path === '/api/session/fork') forkRequests.push(path)
     }
     page.on('request', trackFork)
-    const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
+    const existing = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
     try {
       await row.hover()
       await row.locator('button[aria-label^="Session actions for "]').click()
@@ -497,19 +497,19 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
       await notice.waitFor()
       expect(await page.getByRole('menuitem', { name: 'Fork session', exact: true }).count()).toBe(0)
       expect(forkRequests).toEqual(['/api/session/fork'])
-      expect(scaffold.ctx.agents.get(id)).toBeUndefined()
+      expect(scaffold.ctx.deepersonal-agents.get(id)).toBeUndefined()
       expect(await readdir(directory)).toEqual(['session.v3.jsonl.zstd'])
       expect(await readFile(predecessor)).toEqual(source)
       await compareOrRefreshGolden(UNOPENED_FORK_EXPECTED,
         await captureStableAria(page, '[role="alert"]', scaffold.workspaceCwd), MODE)
       await notice.getByRole('button', { name: 'Open original session', exact: true }).click()
       await expect.poll(() => row.getAttribute('aria-selected')).toBe('true')
-      await expect.poll(() => scaffold.ctx.agents.get(id)).toBeDefined()
+      await expect.poll(() => scaffold.ctx.deepersonal-agents.get(id)).toBeDefined()
       await expect(scaffold.ctx.sessionPersistence.stat(id)).resolves.toMatchObject({ formatStatus: 'current' })
       expect(await readdir(directory)).toContain(`session.v${SESSION_FORMAT_VERSION}.jsonl.zstd`)
       expect(await readFile(predecessor)).toEqual(source)
       expect(forkRequests).toEqual(['/api/session/fork'])
-      expect(scaffold.ctx.agents.list().filter(agent => !existing.has(agent.id) && agent.id !== id)).toEqual([])
+      expect(scaffold.ctx.deepersonal-agents.list().filter(agent => !existing.has(agent.id) && agent.id !== id)).toEqual([])
     } finally {
       page.off('request', trackFork)
     }

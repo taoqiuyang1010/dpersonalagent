@@ -3,7 +3,7 @@ description: "基于宿主阅读记录的 Client 会话状态表与 useSessionSt
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-session-status
+# @deepersonal/client-ui-session-status
 
 [English](README.md) | 中文
 
@@ -71,7 +71,7 @@ Web bundle 中唯一的 `ui-session-status` 行同时加载两个面：宿主阅
 <a id="further-exploration"></a>
 ## 进一步阅读
 
-- [会话阅读记忆决策](../../../.agents/notes/implemented/feature/2026-10-23-session-reading-memory.zh.md)——包结构、宿主内存归属、并发和暂缓的持久化。
+- [会话阅读记忆决策](../../../.deepersonal-agents/notes/implemented/feature/2026-10-23-session-reading-memory.zh.md)——包结构、宿主内存归属、并发和暂缓的持久化。
 - [会话 UI 适配层](../ui-session/README.zh.md)——上级服务 `ctx.uiSession` 与待交互登记。
 - [工作区浏览器](../ui-workspace/README.zh.md)——会话菜单与提醒。
 

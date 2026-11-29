@@ -1,18 +1,18 @@
 /** Optional action cards below an answer: the switch, card state, user actions and status notices for registered kinds. */
-import { FiberState, Service, type Context, type Volatile } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
+import { FiberState, Service, type Context, type Volatile } from '@deepersonal/cordis'
+import Schema from '@deepersonal/schemastery'
 import type { ZodType } from 'zod'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type { SkillCandidate, SkillProvider, SkillProviderControl } from '@deepseek-ai/dsh-skill'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import { Remote, TypertRemoteService } from '@deepersonal/typert-protocol'
+import { createUserMessage } from '@deepersonal/llm'
+import { SessionSeq, type Session } from '@deepersonal/session'
+import type { Agent } from '@deepersonal/agent'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import type { SkillCandidate, SkillProvider, SkillProviderControl } from '@deepersonal/skill'
+import type { JsonValue } from '@deepersonal/util-values'
+import type {} from '@deepersonal/api-remote-access'
+import type {} from '@deepersonal/sandbox-policy'
 // Type-only: the Loader's `loader/volatile-update` event.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@deepersonal/cordis-plugin-loader'
 import { actionCardProjection, type ActionCardState } from './projection.ts'
 import type { ActionCardDecision, ActionCardFields, ActionCardId, ActionCardProposal, ActionCardResult, ActionCardView } from './types.ts'
 export type * from './types.ts'
@@ -27,7 +27,7 @@ export interface Config {
   enabled: Volatile<boolean>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context { actionCards: ActionCards }
 }
 
@@ -165,7 +165,7 @@ export class ActionCards extends TypertRemoteService {
   }
 
   private isLiveRoot(agent: Agent): boolean {
-    return this.ctx.agents.get(agent.id) === agent && agent.session.header.origin !== 'subagent'
+    return this.ctx.deepersonal-agents.get(agent.id) === agent && agent.session.header.origin !== 'subagent'
   }
 
   protected async [Service.init](): Promise<void> {
@@ -301,7 +301,7 @@ export class ActionCards extends TypertRemoteService {
     const key = JSON.stringify([agent.id, cardId])
     const existing = this.actions.get(key)
     if (existing !== undefined) return existing
-    const operation = this.ctx.agents.withInitiator(agent, run).finally(() => { this.actions.delete(key) })
+    const operation = this.ctx.deepersonal-agents.withInitiator(agent, run).finally(() => { this.actions.delete(key) })
     this.actions.set(key, operation)
     return operation
   }

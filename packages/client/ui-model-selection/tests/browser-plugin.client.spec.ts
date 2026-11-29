@@ -8,18 +8,18 @@
  * (and the reverse), the one-shared-state contract of the dual entry.
  * Scope disposal drops the directory (HMR safety).
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { createScope } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ModelSelection } from '@deepseek-ai/dsh-agent/types'
-import type { ModelSelectionProjection } from '@deepseek-ai/dsh-agent/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import type { CommandContribution, PopupSelectSpec, SelectOption } from '@deepseek-ai/dsh-client-ui-commands/client'
+import { createScope } from '@deepersonal/api-session-controller/client'
+import type { SessionId } from '@deepersonal/session/types'
+import { LocaleRuntime } from '@deepersonal/client-locale/client'
+import { createSnapshotStore, type SnapshotStore } from '@deepersonal/client-store'
+import { RemoteError, TestRemote } from '@deepersonal/client-test-runtime'
+import type { ModelSelection } from '@deepersonal/agent/types'
+import type { ModelSelectionProjection } from '@deepersonal/agent/types'
+import { brandString } from '@deepersonal/brand'
+import type { ReasoningEffortId } from '@deepersonal/llm/types'
+import type { CommandContribution, PopupSelectSpec, SelectOption } from '@deepersonal/client-ui-commands/client'
 import type { ModelSelectInjected } from '../src/client/slots.ts'
 import { apply, inject } from '../src/client/index.ts'
 import { zh } from '../src/client/locales.ts'
@@ -447,7 +447,7 @@ describe('ui-model-selection dual entry', () => {
       const face = b.seat().inject!(sid('s1'))
       await b.ctx.modelDirectories.directoryFor(sid('s1')).load()
       b.setCatalogFailure(true)
-      b.remote.emit('credentials/record-updated', ['DEEPSEEK_API_KEY'])
+      b.remote.emit('credentials/record-updated', ['DEEPERSONAL_DEEPSEEK_API_KEY'])
       await vi.waitFor(() => {
         expect(face.directory.getSnapshot()).toMatchObject({
           current: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },

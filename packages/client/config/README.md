@@ -3,7 +3,7 @@ description: "Types of browser-synced plugin configuration"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-config
+# @deepersonal/client-config
 
 English | [中文](README.zh.md)
 
@@ -25,7 +25,7 @@ The types a browser plugin uses to read its live Host configuration. A plugin de
 <a id="use-this-package"></a>
 ## Use this package
 
-A plugin package lists this package in `devDependencies` and imports from `@deepseek-ai/dsh-client-config/types` with `import type` only:
+A plugin package lists this package in `devDependencies` and imports from `@deepersonal/client-config/types` with `import type` only:
 
 | Type | Use |
 |---|---|
@@ -51,7 +51,7 @@ The package exports types through `./types` and both faces, and its Host and Cli
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [Agent Note: browser plugin configuration sync](../../../.agents/notes/implemented/architecture/2026-11-15-client-config-sync.md)
+- [Agent Note: browser plugin configuration sync](../../../.deepersonal-agents/notes/implemented/architecture/2026-11-15-client-config-sync.md)
 - [Client Modules synced plugin configuration](../modules/README.md#synced-plugin-configuration)
 
 -----

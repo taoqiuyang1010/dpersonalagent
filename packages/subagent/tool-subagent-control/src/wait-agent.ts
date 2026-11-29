@@ -1,10 +1,10 @@
 /** Input waiting owned by the subagent control plugin. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type { MessageId, ToolCallId } from '@deepersonal/llm'
+import { HarnessError } from '@deepersonal/llm'
+import { defineTool } from '@deepersonal/tools'
 
 /** Wait failures retain a stable machine-readable reason through tool execution. */
 class AgentWaitError extends HarnessError {
@@ -33,7 +33,7 @@ function waitForInput(
   rootCallId: ToolCallId,
 ): Promise<{ timedOut: boolean }> {
   lifetime.throwIfAborted()
-  if (ctx.agents.get(agent.id) !== agent) {
+  if (ctx.deepersonal-agents.get(agent.id) !== agent) {
     throw new AgentWaitError('wait_agent requires the exact live calling agent', 'WAIT_UNAVAILABLE')
   }
   const previous = reported.get(agent)

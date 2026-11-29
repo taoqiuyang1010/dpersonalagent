@@ -43,7 +43,7 @@ describe.skipIf(mode === 'record')('web e2e: independent-writer Excel previews',
     await input.press('Enter')
     const sessionId = await settled
     await page.getByText('LIGHTHOUSE', { exact: true }).waitFor()
-    const cwd = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
+    const cwd = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
     if (cwd === undefined) throw new Error('Excel preview Session has no workspace')
     for (const name of excelOpcCases) await writeFile(join(cwd, `${name}.xlsx`), await excelOpcFixture(name))
     for (const name of excelOpeningCases) await writeFile(join(cwd, `${name}.xlsx`), await excelOpeningFixture(name))

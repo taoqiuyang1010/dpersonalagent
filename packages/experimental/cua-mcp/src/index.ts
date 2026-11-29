@@ -3,14 +3,14 @@
  * reference, the Agent's `cua_run_code` registration, and `cua_reset` to an external MCP client. Help exits
  * without claiming stdio; a served connection owns one Agent, created in the configured workspace before the
  * transport opens, until the client closes stdin.
- * @module @deepseek-ai/dsh-cua-mcp
+ * @module @deepersonal/cua-mcp
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-app-boot'
-import { exitOnStdinEnd, internals, parseCmdline } from '@deepseek-ai/dsh-cmdline'
+import type { Context } from '@deepersonal/cordis'
+import Schema from '@deepersonal/schemastery'
+import type {} from '@deepersonal/app-boot'
+import { exitOnStdinEnd, internals, parseCmdline } from '@deepersonal/cmdline'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import { Command } from 'commander'
 import type { ConsentMode } from './consent.ts'
@@ -36,7 +36,7 @@ export interface Config {
   workspace: string
 }
 
-/** Validate the consent mode and require a workspace; the bundle patch maps `DSH_CUA_CONSENT` and `DSH_CUA_WORKSPACE` onto them. */
+/** Validate the consent mode and require a workspace; the bundle patch maps `DEEPERSONAL_CUA_CONSENT` and `DEEPERSONAL_CUA_WORKSPACE` onto them. */
 export const Config: Schema<Partial<Config>, Config> = Schema.object({
   consent: Schema.union([Schema.const('allow'), Schema.const('elicit')]).default('elicit'),
   workspace: Schema.string().required(),
@@ -50,10 +50,10 @@ export const Config: Schema<Partial<Config>, Config> = Schema.object({
  */
 async function prepareWorkspace(workspace: string): Promise<void> {
   if (!isAbsolute(workspace)) {
-    throw new Error(`the workspace ${JSON.stringify(workspace)} is not an absolute directory path; set DSH_CUA_WORKSPACE to an absolute path`)
+    throw new Error(`the workspace ${JSON.stringify(workspace)} is not an absolute directory path; set DEEPERSONAL_CUA_WORKSPACE to an absolute path`)
   }
   await mkdir(workspace, { recursive: true }).catch((error: unknown) => {
-    throw new Error(`the workspace directory ${JSON.stringify(workspace)} cannot be created (${String(error)}); set DSH_CUA_WORKSPACE to a writable location`, { cause: error })
+    throw new Error(`the workspace directory ${JSON.stringify(workspace)} cannot be created (${String(error)}); set DEEPERSONAL_CUA_WORKSPACE to a writable location`, { cause: error })
   })
 }
 
@@ -77,8 +77,8 @@ export function apply(ctx: Context, config: Config): void {
     .addHelpText('after', `
 Examples:
   ${commandName}                          serve one MCP client until it closes stdin
-  DSH_CUA_CONSENT=allow ${commandName}    grant application access without a human
-  DSH_CUA_WORKSPACE=/work ${commandName}  start programs in /work and let them write there
+  DEEPERSONAL_CUA_CONSENT=allow ${commandName}    grant application access without a human
+  DEEPERSONAL_CUA_WORKSPACE=/work ${commandName}  start programs in /work and let them write there
 `)
   let accepted: true | undefined
   program.action(() => { accepted = true })

@@ -7,18 +7,18 @@ import type { Duplex } from 'node:stream'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
-import { BrowserAuth } from '@deepseek-ai/dsh-host-authentication-token/src/browser-auth.ts'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
-import * as FrontendStatic from '@deepseek-ai/dsh-host-frontend-static'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import * as Connection from '@deepersonal/client-connection'
+import * as Token from '@deepersonal/host-authentication-token'
+import { BrowserAuth } from '@deepersonal/host-authentication-token/src/browser-auth.ts'
+import LocalCredentials from '@deepersonal/credentials-local'
+import WebServer from '@deepersonal/host-webserver'
+import * as FrontendStatic from '@deepersonal/host-frontend-static'
+import TypertRegistry from '@deepersonal/typert-registry'
+import TypertGateway from '@deepersonal/api-gateway'
+import RemoteAccess from '@deepersonal/api-remote-access'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import WebSocket, { WebSocketServer } from 'ws'
 import { z } from 'zod'
@@ -352,7 +352,7 @@ describe('operator connect through Loader composition', () => {
       await finish.promise
       await dispose()
     })
-    const token = [...host.ctx.loader.entries()].find(entry => entry.options.name === 'cordis:@deepseek-ai/dsh-host-authentication-token')
+    const token = [...host.ctx.loader.entries()].find(entry => entry.options.name === 'cordis:@deepersonal/host-authentication-token')
     if (token?.fiber === undefined) throw new Error('Token provider did not activate')
     const entered = Promise.withResolvers<undefined>()
     const resume = Promise.withResolvers<undefined>()
@@ -439,14 +439,14 @@ async function boot(): Promise<Host> {
   await writeFile(distIndex, '<head></head><body>operator fixture</body>')
   const configPath = join(root, 'cordis.yml')
   const rows = [
-    { name: '@deepseek-ai/dsh-credentials-local', config: { path: join(root, '.credentials.yaml'), watch: false } },
-    { name: '@deepseek-ai/dsh-host-webserver', config: { host: '127.0.0.1', port: 0 } },
-    { name: '@deepseek-ai/dsh-client-connection' },
-    { name: '@deepseek-ai/dsh-host-authentication-token' },
-    { name: '@deepseek-ai/dsh-host-frontend-static', config: { distIndex } },
-    { name: '@deepseek-ai/dsh-typert-registry' },
-    { name: '@deepseek-ai/dsh-api-remote-access' },
-    { name: '@deepseek-ai/dsh-api-gateway' },
+    { name: '@deepersonal/credentials-local', config: { path: join(root, '.credentials.yaml'), watch: false } },
+    { name: '@deepersonal/host-webserver', config: { host: '127.0.0.1', port: 0 } },
+    { name: '@deepersonal/client-connection' },
+    { name: '@deepersonal/host-authentication-token' },
+    { name: '@deepersonal/host-frontend-static', config: { distIndex } },
+    { name: '@deepersonal/typert-registry' },
+    { name: '@deepersonal/api-remote-access' },
+    { name: '@deepersonal/api-gateway' },
     { name: '@fixture/operator-connect' },
   ]
   await writeFile(configPath, rows.map(row => `- ${JSON.stringify({ ...row, name: `cordis:${row.name}` })}`).join('\n') + '\n')
@@ -456,14 +456,14 @@ async function boot(): Promise<Host> {
     await ctx.plugin(Loader)
     Object.assign(ctx.loader.builtins, {
       include: Include,
-      '@deepseek-ai/dsh-credentials-local': LocalCredentials,
-      '@deepseek-ai/dsh-host-webserver': WebServer,
-      '@deepseek-ai/dsh-client-connection': Connection,
-      '@deepseek-ai/dsh-host-authentication-token': Token,
-      '@deepseek-ai/dsh-host-frontend-static': FrontendStatic,
-      '@deepseek-ai/dsh-typert-registry': TypertRegistry,
-      '@deepseek-ai/dsh-api-remote-access': RemoteAccess,
-      '@deepseek-ai/dsh-api-gateway': TypertGateway,
+      '@deepersonal/credentials-local': LocalCredentials,
+      '@deepersonal/host-webserver': WebServer,
+      '@deepersonal/client-connection': Connection,
+      '@deepersonal/host-authentication-token': Token,
+      '@deepersonal/host-frontend-static': FrontendStatic,
+      '@deepersonal/typert-registry': TypertRegistry,
+      '@deepersonal/api-remote-access': RemoteAccess,
+      '@deepersonal/api-gateway': TypertGateway,
       '@fixture/operator-connect': OperatorConnectFixture,
     })
     await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(configPath).href } })

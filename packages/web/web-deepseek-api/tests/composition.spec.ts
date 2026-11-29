@@ -7,16 +7,16 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import * as Account from '@deepseek-ai/dsh-llm-deepseek-account'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as webApiPlugin from '@deepseek-ai/dsh-web-deepseek-api'
+import type { Context } from '@deepersonal/cordis'
+import type { ModuleLoaderV2 } from '@deepersonal/cordis-plugin-loader'
+import { boot } from '@deepersonal/app-boot'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
+import LlmRuntime from '@deepersonal/llm'
+import * as Account from '@deepersonal/llm-deepseek-account'
+import * as Official from '@deepersonal/llm-deepseek-api-key'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import WebRuntime from '@deepersonal/web'
+import * as webApiPlugin from '@deepersonal/web-deepseek-api'
 import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -27,12 +27,12 @@ afterEach(async () => {
 })
 
 const MODULES = new Map<string, unknown>([
-  ['@deepseek-ai/dsh-llm', LlmRuntime],
-  ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-  ['@deepseek-ai/dsh-llm-deepseek-api-key', Official],
-  ['@deepseek-ai/dsh-llm-deepseek-account', Account],
-  ['@deepseek-ai/dsh-web', WebRuntime],
-  ['@deepseek-ai/dsh-web-deepseek-api', webApiPlugin],
+  ['@deepersonal/llm', LlmRuntime],
+  ['@deepersonal/deepseek-auth', DeepSeekAuth],
+  ['@deepersonal/llm-deepseek-api-key', Official],
+  ['@deepersonal/llm-deepseek-account', Account],
+  ['@deepersonal/web', WebRuntime],
+  ['@deepersonal/web-deepseek-api', webApiPlugin],
 ])
 
 /** One dispatched Search or Fetch API request. */
@@ -62,20 +62,20 @@ async function bootComposition(
   vi.stubGlobal('fetch', fetchMock)
   const root = await mkdtemp(join(tmpdir(), 'dsh-web-deepseek-api-composition-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
-  const previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = root
+  const previousHome = process.env.DEEPERSONAL_HOME
+  process.env.DEEPERSONAL_HOME = root
   cleanups.push(async () => {
-    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DSH_HOME')
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DEEPERSONAL_HOME')
+    else process.env.DEEPERSONAL_HOME = previousHome
   })
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, JSON.stringify([
-    { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-    { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-    { id: 'llm-deepseek', name: '@deepseek-ai/dsh-llm-deepseek-api-key' },
-    { id: 'llm-deepseek-account', name: '@deepseek-ai/dsh-llm-deepseek-account' },
-    { id: 'web', name: '@deepseek-ai/dsh-web', config: { searchProvider: 'deepseek-search-api', fetchProvider: 'deepseek-fetch-api' } },
-    { id: 'web-deepseek-api', name: '@deepseek-ai/dsh-web-deepseek-api', config: web },
+    { id: 'llm', name: '@deepersonal/llm' },
+    { id: 'deepseek-auth', name: '@deepersonal/deepseek-auth' },
+    { id: 'llm-deepseek', name: '@deepersonal/llm-deepseek-api-key' },
+    { id: 'llm-deepseek-account', name: '@deepersonal/llm-deepseek-account' },
+    { id: 'web', name: '@deepersonal/web', config: { searchProvider: 'deepseek-search-api', fetchProvider: 'deepseek-fetch-api' } },
+    { id: 'web-deepseek-api', name: '@deepersonal/web-deepseek-api', config: web },
   ]))
   const ctx: Context = await boot('web-deepseek-api-composition', configPath, [], (host) => {
     const modules: ModuleLoaderV2 = {
@@ -112,9 +112,9 @@ function entry(ctx: Context, id: string) {
 }
 
 describe('web-deepseek-api over the real model routes', () => {
-  it('serves a user with only DEEPSEEK_API_KEY by default, at the origin DEEPSEEK_BASE_URL names', async () => {
+  it('serves a user with only DEEPERSONAL_DEEPSEEK_API_KEY by default, at the origin DEEPERSONAL_DEEPSEEK_BASE_URL names', async () => {
     const { ctx, sent } = await bootComposition({}, {
-      DEEPSEEK_API_KEY: 'chat-key', DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
+      DEEPERSONAL_DEEPSEEK_API_KEY: 'chat-key', DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
     })
     expect([await ctx.web.searchReady(undefined), await ctx.web.fetchReady(undefined)]).toEqual([true, true])
     await ctx.web.search({ query: 'q' })
@@ -128,7 +128,7 @@ describe('web-deepseek-api over the real model routes', () => {
   it('sends Fetch to its own YAML endpoint while Search follows the route', async () => {
     const { ctx, sent } = await bootComposition(
       { fetchBaseURL: 'https://own.deepseek.test/v1/tools', fetchApiKeyEnv: 'OWN_FETCH_KEY' },
-      { DEEPSEEK_API_KEY: 'chat-key', OWN_FETCH_KEY: 'own-key', DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' },
+      { DEEPERSONAL_DEEPSEEK_API_KEY: 'chat-key', OWN_FETCH_KEY: 'own-key', DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' },
     )
     await ctx.web.search({ query: 'q' })
     await ctx.web.fetch({ url: 'https://example.test/' })
@@ -139,7 +139,7 @@ describe('web-deepseek-api over the real model routes', () => {
   })
 
   it('falls back to the signed-in account at the account route origin without a key, outside a DeepSeek conversation', async () => {
-    const { ctx, sent } = await bootComposition({}, { DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' })
+    const { ctx, sent } = await bootComposition({}, { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' })
     expect([await ctx.web.searchReady('moonshotai'), await ctx.web.fetchReady(undefined)]).toEqual([true, true])
     await ctx.web.search({ query: 'q' })
     expect(sent()).toEqual([{ endpoint: 'https://internal.deepseek.test/v1/tools/search', authorization: null, token: 'account-token' }])
@@ -147,7 +147,7 @@ describe('web-deepseek-api over the real model routes', () => {
 
   it('bills each capability as its billing setting chooses', async () => {
     const { ctx, sent } = await bootComposition({ searchBilling: 'account', fetchBilling: 'api-key' }, {
-      DEEPSEEK_API_KEY: 'chat-key', DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
+      DEEPERSONAL_DEEPSEEK_API_KEY: 'chat-key', DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
     })
     await ctx.web.search({ query: 'q' })
     await ctx.web.fetch({ url: 'https://example.test/' })
@@ -160,7 +160,7 @@ describe('web-deepseek-api over the real model routes', () => {
   it('ends an account-billed search in flight when the account signs out, with sign-in guidance', async () => {
     const signedOut = new AbortController()
     const sent = Promise.withResolvers<AbortSignal>()
-    const { ctx } = await bootComposition({ searchBilling: 'account' }, { DEEPSEEK_API_KEY: 'chat-key' }, {
+    const { ctx } = await bootComposition({ searchBilling: 'account' }, { DEEPERSONAL_DEEPSEEK_API_KEY: 'chat-key' }, {
       signedOut: signedOut.signal,
       search: (signal) => {
         sent.resolve(signal)
@@ -188,9 +188,9 @@ describe('web-deepseek-api over the real model routes', () => {
     expect(sent()).toEqual([])
   })
 
-  it('sends DEEPSEEK_API_KEY to the official base once the route entry is disposed, and unregisters with its own fiber', async () => {
+  it('sends DEEPERSONAL_DEEPSEEK_API_KEY to the official base once the route entry is disposed, and unregisters with its own fiber', async () => {
     const { ctx, sent } = await bootComposition({}, {
-      DEEPSEEK_API_KEY: 'chat-key', DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
+      DEEPERSONAL_DEEPSEEK_API_KEY: 'chat-key', DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic',
     })
     await entry(ctx, 'llm-deepseek').dispose()
     expect(await ctx.web.searchReady(undefined)).toBe(true)

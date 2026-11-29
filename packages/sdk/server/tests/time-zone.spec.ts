@@ -1,11 +1,11 @@
 /** Per-prompt user time zones recorded on SDK prompt sources. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PlanMode from '@deepseek-ai/dsh-plan-mode'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import CommandRuntime from '@deepersonal/commands'
+import PlanMode from '@deepersonal/plan-mode'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
@@ -45,7 +45,7 @@ async function zoneServer(turns: number, options: { planMode?: boolean } = {}) {
   /** Wait for the Session to settle, then read the committed sources of its human-input messages. */
   const sources = async (sessionId: string) => {
     await server.wait({ sessionId: brandString<SessionId>(sessionId) })
-    const agent = ctx.agents.get(brandString<SessionId>(sessionId))
+    const agent = ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))
     if (agent === undefined) throw new Error(`no Agent for ${sessionId}`)
     return agent.session.snapshotEvents()
       .flatMap(event => event.type === 'user/message' && event.data.source.kind === 'user' ? [event.data.source] : [])
@@ -70,14 +70,14 @@ describe('SDK prompt time zone', () => {
     const h = await zoneServer(0)
     await expect(h.server.handleRequest('session/prompt', { sessionId: 'zone', contentBlocks: TEXT, timeZone }))
       .rejects.toThrow(new TypeError(`timeZone must be UTC or a valid IANA Area/Location name: ${JSON.stringify(timeZone)}`))
-    expect(h.ctx.agents.get(brandString<SessionId>('zone'))).toBeUndefined()
+    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('zone'))).toBeUndefined()
   })
 
   it.each(['session/prompt', 'session/query'])('rejects a non-string %s timeZone', async (method) => {
     const h = await zoneServer(0)
     await expect(h.server.handleRequest(method, { sessionId: 'zone', contentBlocks: TEXT, timeZone: 8 }))
       .rejects.toThrow(new TypeError(`${method} timeZone must be a string`))
-    expect(h.ctx.agents.get(brandString<SessionId>('zone'))).toBeUndefined()
+    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('zone'))).toBeUndefined()
   })
 
   it('samples the process zone separately for each omitted prompt', async () => {
@@ -122,7 +122,7 @@ async function planMessageSources(path: 'sdk' | 'native') {
   const sessionId = `plan-${path}`
   await h.server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Begin.' }], timeZone: 'Asia/Shanghai' })
   await h.sources(sessionId)
-  const agent = h.ctx.agents.get(brandString<SessionId>(sessionId))
+  const agent = h.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))
   if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
   const line = '/plan Design the change.'
   if (path === 'sdk') {

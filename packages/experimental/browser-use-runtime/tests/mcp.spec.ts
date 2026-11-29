@@ -1,32 +1,32 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import * as PtcToolExecutor from '@deepseek-ai/dsh-tool-executor-ptc'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import * as PtcToolExecutor from '@deepersonal/tool-executor-ptc'
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import BrowserUse from '@deepseek-ai/dsh-browser-use'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import Llm, { LlmAdapter, type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import Sessions, { type SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import Agents from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { bindScopeParent } from '@deepseek-ai/dsh-scope'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import BrowserUse from '@deepersonal/browser-use'
+import SystemPrompt, { renderPrompt } from '@deepersonal/system-prompt'
+import Tools from '@deepersonal/tools'
+import McpResources from '@deepersonal/mcp-resources'
+import { PtcRuntime } from '@deepersonal/ptc-runtime'
+import { brandString } from '@deepersonal/brand'
+import Llm, { LlmAdapter, type ToolCallId, createUserMessage } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import Sessions, { type SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import Agents from '@deepersonal/agent'
+import type { Agent, AgentHandle } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
+import LocalFileSystem from '@deepersonal/fs-local'
+import Projections from '@deepersonal/session-projection'
+import WorkingDirectory from '@deepersonal/working-directory'
+import { bindScopeParent } from '@deepersonal/scope'
 import { BrowserMcpConfig, mountSessionMcp, validateBrowserMcpConfig } from '../src/mcp.ts'
 
 const fixture = fileURLToPath(new URL('./mcp-fixture.mjs', import.meta.url))
@@ -188,8 +188,8 @@ it('waits for SystemPrompt and ToolRuntime before reserving the provider', async
 describe('Session MCP Loader composition', () => {
   it('discovers schemas before the first model request and retains distinct state across turns', async () => {
     const { ctx, root, model, browser } = await load(false, undefined, 5000, [TOOL, '<unlisted-tools>'])
-    const first = await ctx.agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root }, agentOptions: { provider: 'fixture', model: 'fixture' } })
-    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second') })
+    const first = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root }, agentOptions: { provider: 'fixture', model: 'fixture' } })
+    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second') })
     expect(ctx.tools.schemas()).toEqual([])
     first.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Visit the fixture.' }], source: { kind: 'user' } }))
     await first.agent.whenIdle()
@@ -211,7 +211,7 @@ describe('Session MCP Loader composition', () => {
     expect(initial.filter(event => event.event === 'initialize')).toHaveLength(2)
     await first.dispose()
     expect(ctx.tools.schemas(first.agent)).toEqual([])
-    const resumed = await ctx.agents.create({ sessionId: brandString<SessionId>('first') })
+    const resumed = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first') })
     await warm(ctx, resumed.agent)
     expect((await execute(ctx, resumed.agent)).content).toEqual([{ type: 'text', text: 'Visit 1: direct' }])
     await browser.dispose()
@@ -225,9 +225,9 @@ describe('Session MCP Loader composition', () => {
   it('keeps unrelated and child Sessions running without a busy attachment and admits a later owner', async () => {
     const { ctx, root, model } = await load(true)
     registerIndependentTool(ctx)
-    const first = await ctx.agents.create({ sessionId: brandString<SessionId>('first') })
-    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: { provider: 'fixture', model: 'fixture' } })
-    const child = await ctx.agents.create({
+    const first = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first') })
+    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: { provider: 'fixture', model: 'fixture' } })
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('child'), agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (_inner, agent) => { bindScopeParent(agent, first.agent) },
     })
@@ -260,21 +260,21 @@ describe('Session MCP Loader composition', () => {
     expect((await warm(ctx, child.agent)).tools.some(tool => tool.name === TOOL)).toBe(false)
     expect((await execute(ctx, child.agent)).error?.info).toEqual(FOREIGN)
     expect((await warm(ctx, second.agent)).tools.map(tool => tool.name)).toEqual(['unrelated'])
-    const successor = await ctx.agents.create({ sessionId: brandString<SessionId>('successor') })
+    const successor = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('successor') })
     expect((await warm(ctx, successor.agent)).tools.some(tool => tool.name === TOOL)).toBe(true)
     expect((await execute(ctx, successor.agent)).isError).toBe(false)
     await successor.dispose()
     await second.dispose()
-    const resumed = await ctx.agents.create({ sessionId: brandString<SessionId>('second') })
+    const resumed = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second') })
     expect((await warm(ctx, resumed.agent)).tools.some(tool => tool.name === TOOL)).toBe(true)
     expect((await execute(ctx, resumed.agent)).isError).toBe(false)
   })
 
   it('allows another Session to answer while attached-browser discovery is pending', async () => {
     const { ctx, root, model, browser } = await load(true, 'hold')
-    const first = observeActivation(ctx.agents.create({ sessionId: brandString<SessionId>('first') }))
+    const first = observeActivation(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first') }))
     await expect.poll(async () => (await events(root)).some(event => event.event === 'probe')).toBe(true)
-    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: { provider: 'fixture', model: 'fixture' } })
+    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: { provider: 'fixture', model: 'fixture' } })
     second.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Answer without using the browser.' }], source: { kind: 'user' } }))
     await second.agent.whenIdle()
     expect(model.requests).toHaveLength(1)
@@ -282,7 +282,7 @@ describe('Session MCP Loader composition', () => {
     expect((await events(root)).filter(event => event.event === 'start')).toHaveLength(1)
     await browser.dispose()
     await expect(first).rejects.toThrow()
-    expect(ctx.agents.get(brandString<SessionId>('first'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('first'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('first'))).toBeUndefined()
   })
 
@@ -290,7 +290,7 @@ describe('Session MCP Loader composition', () => {
     const failed = await load(false, 'fail', undefined, [TOOL, '<unlisted-tools>'])
     let failedAgent!: Agent
     const laterListener = vi.fn()
-    await expect(failed.ctx.agents.create({
+    await expect(failed.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('failure'), agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner, agent) => {
         failedAgent = agent
@@ -300,7 +300,7 @@ describe('Session MCP Loader composition', () => {
     })).rejects.toThrow('initial connection')
     expect(failed.model.requests).toEqual([])
     expect(laterListener).not.toHaveBeenCalled()
-    expect(failed.ctx.agents.get(failedAgent.id)).toBeUndefined()
+    expect(failed.ctx.deepersonal-agents.get(failedAgent.id)).toBeUndefined()
     expect(failed.ctx.sessions.get(failedAgent.id)).toBeUndefined()
     expect(failed.ctx.tools.schemas(failedAgent)).toEqual([])
     const failedEvents = await events(failed.root)
@@ -309,11 +309,11 @@ describe('Session MCP Loader composition', () => {
       expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
     }
     const held = await load(false, 'hold')
-    const pendingOwner = observeActivation(held.ctx.agents.create({ sessionId: brandString<SessionId>('pending') }))
+    const pendingOwner = observeActivation(held.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('pending') }))
     await expect.poll(async () => (await events(held.root)).some(event => event.event === 'probe')).toBe(true)
     await held.browser.dispose()
     await expect(pendingOwner).rejects.toThrow()
-    expect(held.ctx.agents.get(brandString<SessionId>('pending'))).toBeUndefined()
+    expect(held.ctx.deepersonal-agents.get(brandString<SessionId>('pending'))).toBeUndefined()
     for (const { pid } of (await events(held.root)).filter(event => event.event === 'start')) {
       expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
     }
@@ -321,7 +321,7 @@ describe('Session MCP Loader composition', () => {
 
   it('does not reconnect and silently replace browser state after a process exits', async () => {
     const { ctx, root } = await load()
-    const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('disconnect') })
+    const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('disconnect') })
     await warm(ctx, owner.agent)
     const servingPid = (await events(root)).find(event => event.event === 'initialize')!.pid
     await execute(ctx, owner.agent, 'mcp__browser-fixture__disconnect')
@@ -342,8 +342,8 @@ describe('Session MCP Loader composition', () => {
   it('keeps browser ownership exact when scopes inherit tools and leaves unrelated tools usable', async () => {
     const { ctx } = await load()
     await ctx.systemPrompt.assemble()
-    const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('parent') })
-    const child = await ctx.agents.create({
+    const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('parent') })
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('child'),
       setup: (_inner, agent) => { bindScopeParent(agent, owner.agent) },
     })
@@ -358,8 +358,8 @@ describe('Session MCP Loader composition', () => {
     const { ctx, root } = await load(true)
     await ctx.plugin(McpResources)
     ctx.mcpResources.register('docs', { request: async () => ({ contents: [{ uri: 'docs://memo', text: 'Independent document.' }] }) })
-    const parent = await ctx.agents.create({ sessionId: brandString<SessionId>('resource-parent') })
-    const child = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('resource-parent') })
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('resource-child'),
       setup: (_inner, agent) => { bindScopeParent(agent, parent.agent) },
     })
@@ -382,7 +382,7 @@ describe('Session MCP Loader composition', () => {
     await parent.dispose()
     expect(renderPrompt(await warm(ctx, child.agent))).not.toContain('BROWSER_FIXTURE_INSTRUCTION')
     expect((await resource(ctx, child.agent)).error?.info).toEqual(FOREIGN)
-    const successor = await ctx.agents.create({ sessionId: brandString<SessionId>('resource-successor') })
+    const successor = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('resource-successor') })
     expect(renderPrompt(await warm(ctx, successor.agent))).toContain('BROWSER_FIXTURE_INSTRUCTION')
     expect(browserState(await resource(ctx, successor.agent)).counter).toBe(0)
   })
@@ -390,8 +390,8 @@ describe('Session MCP Loader composition', () => {
   it('uses the child connection for resources and serializes them with browser tools exactly once', async () => {
     const { ctx } = await load()
     await ctx.plugin(McpResources)
-    const parent = await ctx.agents.create({ sessionId: brandString<SessionId>('parent') })
-    const child = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('parent') })
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('child'),
       setup: (_inner, agent) => { bindScopeParent(agent, parent.agent) },
     })
@@ -445,7 +445,7 @@ describe('Session MCP Loader composition', () => {
     await ctx.plugin(PresentationRuntime)
     let created = false
     let initializing!: Agent
-    const creation = observeActivation(ctx.agents.create({
+    const creation = observeActivation(ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('ptc-first-request'), agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner, agent) => {
         initializing = agent
@@ -474,7 +474,7 @@ describe('Session MCP Loader composition', () => {
     const { ctx, root, model } = await load(true, 'gate')
     const controller = new AbortController()
     let initializing!: Agent
-    const creation = observeActivation(ctx.agents.create({
+    const creation = observeActivation(ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('canceled-startup'), signal: controller.signal,
       agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner, agent) => {
@@ -488,7 +488,7 @@ describe('Session MCP Loader composition', () => {
     controller.abort(new Error('cancel browser startup'))
     await expect(creation).rejects.toThrow('cancel browser startup')
     expect(model.requests).toEqual([])
-    expect(ctx.agents.get(initializing.id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(initializing.id)).toBeUndefined()
     expect(ctx.sessions.get(initializing.id)).toBeUndefined()
     expect(ctx.tools.schemas(initializing)).toEqual([])
     expect((await execute(ctx, initializing)).isError).toBe(true)
@@ -496,14 +496,14 @@ describe('Session MCP Loader composition', () => {
       expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
     }
     await writeFile(join(root, 'release'), '')
-    const successor = await ctx.agents.create({ sessionId: initializing.id })
+    const successor = await ctx.deepersonal-agents.create({ sessionId: initializing.id })
     expect((await execute(ctx, successor.agent)).isError).toBe(false)
   })
 
   it('closes the discovered client when a later creation listener rejects', async () => {
     const { ctx, root, model } = await load(false, undefined, undefined, [TOOL, '<unlisted-tools>'])
     let initializing!: Agent
-    await expect(ctx.agents.create({
+    await expect(ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('later-listener-failure'), agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner, agent) => {
         initializing = agent
@@ -515,7 +515,7 @@ describe('Session MCP Loader composition', () => {
       },
     })).rejects.toThrow('later initialization failed')
     expect(model.requests).toEqual([])
-    expect(ctx.agents.get(initializing.id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(initializing.id)).toBeUndefined()
     expect(ctx.sessions.get(initializing.id)).toBeUndefined()
     expect(ctx.tools.schemas(initializing)).toEqual([])
     expect((await execute(ctx, initializing)).isError).toBe(true)
@@ -527,7 +527,7 @@ describe('Session MCP Loader composition', () => {
   it('cancels before browser discovery without starting a process', async () => {
     const { ctx, root, model } = await load(false, 'gate')
     const controller = new AbortController()
-    await expect(ctx.agents.create({
+    await expect(ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('canceled-at-creation'), signal: controller.signal,
       agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner) => {
@@ -535,7 +535,7 @@ describe('Session MCP Loader composition', () => {
       },
     })).rejects.toThrow('cancel before discovery')
     expect(model.requests).toEqual([])
-    expect(ctx.agents.get(brandString<SessionId>('canceled-at-creation'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('canceled-at-creation'))).toBeUndefined()
     await expect(readFile(join(root, 'events.ndjson'))).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
@@ -547,7 +547,7 @@ describe('Session MCP Loader composition', () => {
     const original = await realpath(join(root, 'original'))
     const selected = await realpath(join(root, 'selected'))
     const sessionId = brandString<SessionId>('browser-directory')
-    const first = await ctx.agents.create({ sessionId, meta: { cwd: original } })
+    const first = await ctx.deepersonal-agents.create({ sessionId, meta: { cwd: original } })
     expect((await execute(ctx, first.agent)).isError).toBe(false)
     const initial = await events(root)
     const firstCall = initial.findLast(event => event.event === 'call')
@@ -562,7 +562,7 @@ describe('Session MCP Loader composition', () => {
     expect(changed.filter(event => event.event === 'start')).toHaveLength(starts)
     await first.dispose()
 
-    const resumed = await ctx.agents.resume({ resumeSessionId: sessionId })
+    const resumed = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })
     expect(resumed.agent.session.header.cwd).toBe(original)
     expect((await execute(ctx, resumed.agent)).isError).toBe(false)
     const reopened = await events(root)
@@ -576,7 +576,7 @@ describe('Session MCP Loader composition', () => {
     await ctx.plugin(JsonlSessionPersistence, { root: join(root, 'sessions') })
     await writeFile(join(root, 'release'), '')
     const sessionId = brandString<SessionId>('persisted-browser')
-    const first = await ctx.agents.create({ sessionId, agentOptions: { provider: 'fixture', model: 'fixture' } })
+    const first = await ctx.deepersonal-agents.create({ sessionId, agentOptions: { provider: 'fixture', model: 'fixture' } })
     first.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Visit the fixture.' }], source: { kind: 'user' } }))
     await first.agent.whenIdle()
     expect(model.requests).toHaveLength(2)
@@ -584,7 +584,7 @@ describe('Session MCP Loader composition', () => {
     await rm(join(root, 'release'))
 
     const controller = new AbortController()
-    const canceledResume = observeActivation(ctx.agents.resume({
+    const canceledResume = observeActivation(ctx.deepersonal-agents.resume({
       resumeSessionId: sessionId, signal: controller.signal,
       agentOptions: { provider: 'fixture', model: 'fixture' },
       setup: (inner, agent) => {
@@ -597,14 +597,14 @@ describe('Session MCP Loader composition', () => {
     expect(model.requests).toHaveLength(2)
     controller.abort(new Error('cancel browser resume'))
     await expect(canceledResume).rejects.toThrow('cancel browser resume')
-    expect(ctx.agents.get(sessionId)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     for (const { pid } of (await events(root)).filter(event => event.event === 'start')) {
       expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
     }
 
     let resumed = false
-    const resuming = observeActivation(ctx.agents.resume({ resumeSessionId: sessionId }).then((handle) => {
+    const resuming = observeActivation(ctx.deepersonal-agents.resume({ resumeSessionId: sessionId }).then((handle) => {
       resumed = true
       return handle
     }))
@@ -621,7 +621,7 @@ describe('Session MCP Loader composition', () => {
   it('initializes only future activations after provider reload', async () => {
     const { ctx, root, browser } = await load()
     await browser.dispose()
-    const existing = await ctx.agents.create({ sessionId: brandString<SessionId>('existing') })
+    const existing = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('existing') })
     await ctx.plugin({
       inject: ['browserUse', 'agents', 'tools', 'systemPrompt', 'workingDirectory'],
       apply(inner: Context) {
@@ -629,7 +629,7 @@ describe('Session MCP Loader composition', () => {
       },
     })
     expect((await warm(ctx, existing.agent)).tools).toEqual([])
-    const future = await ctx.agents.create({ sessionId: brandString<SessionId>('future') })
+    const future = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('future') })
     expect((await warm(ctx, future.agent)).tools.some(tool => tool.name === TOOL)).toBe(true)
     expect((await execute(ctx, existing.agent)).isError).toBe(true)
     expect((await execute(ctx, future.agent)).isError).toBe(false)

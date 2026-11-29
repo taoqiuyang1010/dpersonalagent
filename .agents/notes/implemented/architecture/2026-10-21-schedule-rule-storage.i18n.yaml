@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-21-schedule-rule-storage.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-schedule-rule-storage.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-10-21-schedule-rule-storage.md
 /agent-note-schedule-rule-storage-and-shared-recurrence:
   en: 34817514a06a4351
   zh: a9e33a1c4d5845d1

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
 /**
  * One issued token pair.

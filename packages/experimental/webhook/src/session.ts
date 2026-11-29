@@ -1,17 +1,17 @@
 /** Workspace-backed Session creation for one settled webhook rule result. */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import { randomUUID } from 'node:crypto'
 import { isAbsolute } from 'node:path'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AgentOptions } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import { boundContextSummary, createUserMessage, errorChain } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-workspace'
+import { brandString } from '@deepersonal/brand'
+import type { AgentOptions } from '@deepersonal/agent'
+import type {} from '@deepersonal/agent-default-model'
+import type {} from '@deepersonal/agent-preset-registry'
+import { boundContextSummary, createUserMessage, errorChain } from '@deepersonal/llm'
+import type {} from '@deepersonal/permission-presets'
+import type { SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/session-title'
+import type {} from '@deepersonal/workspace'
 import type { WebhookRuleId } from './brand.ts'
 import type { VerifiedWebhookDelivery, WebhookSessionRequest } from './types.ts'
 
@@ -107,7 +107,7 @@ export async function createWebhookSession(
   const workspace = await ctx.workspaceRegistry.create(resolved.workspacePath)
   signal.throwIfAborted()
   const sessionId = brandString<SessionId>(`webhook-${randomUUID()}`)
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId,
     signal,
     meta: { cwd: workspace.path, agentPreset: preset.id },

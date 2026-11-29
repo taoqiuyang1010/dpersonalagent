@@ -3,7 +3,7 @@ description: "共享超时运算、截止时间融合与超时和取消分类，
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-timeout
+# @deepersonal/timeout
 
 [English](README.md) | 中文
 
@@ -30,7 +30,7 @@ kind: "package-library"
 ### 限制超时提示
 
 ```ts
-import { clampTimeout } from '@deepseek-ai/dsh-timeout'
+import { clampTimeout } from '@deepersonal/timeout'
 
 declare const requested: number | undefined
 declare const DEFAULT_TIMEOUT_MS: number
@@ -44,7 +44,7 @@ const timeoutMs = clampTimeout(requested, DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS, 'b
 ### 在 deadline 下运行工作
 
 ```text
-import { deadline, timeoutOf } from '@deepseek-ai/dsh-timeout'
+import { deadline, timeoutOf } from '@deepersonal/timeout'
 
 using d = deadline(upstream, timeoutMs, 'BASH_TIMEOUT')
 const outcome = await runWork({ signal: d.signal })   // work listens on d.signal and terminates itself
@@ -61,7 +61,7 @@ const aborted = d.signal.aborted && !timedOut
 ### 用空闲 watchdog 处理流式传输
 
 ```ts
-import { idleWatchdog } from '@deepseek-ai/dsh-timeout'
+import { idleWatchdog } from '@deepersonal/timeout'
 
 declare const upstream: AbortSignal | undefined
 declare const idleMs: number
@@ -114,7 +114,7 @@ timer 只在某个迭代器 `next()` 尚未完成时启动，并会因不产生�
 
 当你需要消费方或库背后的边界决策时，阅读以下页面。
 
-- [超时 deadline 库 Agent Note](../../../.agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.zh.md)——共享时序、本地强制终止的边界。
+- [超时 deadline 库 Agent Note](../../../.deepersonal-agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.zh.md)——共享时序、本地强制终止的边界。
 - [工具调用超时策略](../../guard/timeout-policy/README.zh.md)——强制执行已声明工具超时的消费方。
 - [bash 提供方](../../shell/bash-local/README.zh.md)——杀死进程组的前台 deadline 消费方。
 - [文件系统子系统](../../../docs/subsystems/filesystem.zh.md)——本地文件 IO 为何不设时限。

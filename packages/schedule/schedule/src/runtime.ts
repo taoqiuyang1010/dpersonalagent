@@ -1,21 +1,21 @@
 /** Host timer over standalone tasks; target Session activation is a delivery operation. */
 import { randomUUID } from 'node:crypto'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'schedule': { kind: 'schedule' } & ContextFormed
   }
 }
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session/types'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-workspace'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId as SessionIdType } from '@deepersonal/session/types'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { SessionPersistenceNotFoundError } from '@deepersonal/session-persistence'
+import { RemoteError } from '@deepersonal/typert-protocol'
+import type {} from '@deepersonal/api-session-controller'
+import type {} from '@deepersonal/session-title'
+import type {} from '@deepersonal/workspace'
 import {
   isRecurringScheduleRecord, MIN_EVERY_INTERVAL_SECONDS, renderRecurringReminderBatchFraming, renderReminderFraming,
   resolveRecurringOccurrence, type RecurringOccurrence,
@@ -102,7 +102,7 @@ export class ScheduleRuntime {
     if (this.running !== undefined) return
     let run: Promise<void>
     try {
-      run = this.ctx.agents.withoutInitiator(async () => {
+      run = this.ctx.deepersonal-agents.withoutInitiator(async () => {
         while (this.requested && !this.stopping) {
           this.requested = false
           await this.transact(async () => { await this.drive() })
@@ -141,7 +141,7 @@ export class ScheduleRuntime {
   async runNow(id: ScheduleId, signal?: AbortSignal): Promise<
     { readonly task: ScheduleTask; readonly admitted: boolean } | undefined
   > {
-    return this.ctx.agents.withoutInitiator(() => this.transact(async () => {
+    return this.ctx.deepersonal-agents.withoutInitiator(() => this.transact(async () => {
       signal?.throwIfAborted()
       const task = this.tasks().find(candidate => candidate.record.id === id)
       if (task === undefined) return

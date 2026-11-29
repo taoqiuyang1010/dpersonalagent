@@ -18,13 +18,13 @@ const root = resolve(import.meta.dirname, '..')
 const PATTERNS = [
   'README.md',
   'README.zh.md',
-  '.agents/notes/**/*.md',
+  '.deepersonal-agents/notes/**/*.md',
   'docs/**/*.md',
   'packages/*/*.md',
   'packages/*/*/*.md',
   'AGENTS.md',
   'packages/AGENTS.md',
-  '.agents/skills/**/*.md',
+  '.deepersonal-agents/skills/**/*.md',
 ]
 
 interface Block {

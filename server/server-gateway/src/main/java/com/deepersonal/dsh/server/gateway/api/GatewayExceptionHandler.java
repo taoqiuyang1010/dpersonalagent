@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.gateway.api;
+package com.deepersonal.deepersonal.server.gateway.api;
 
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

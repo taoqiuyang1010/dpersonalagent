@@ -2,17 +2,17 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { unsupportedInbox, unsupportedModel } from '@deepersonal/agent-loop-testkit'
+import LocalFileSystem from '@deepersonal/fs-local'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
+import type { Session } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import SystemPrompt from '@deepersonal/system-prompt'
+import WorkingDirectoryService from '@deepersonal/working-directory'
 import * as WorkspaceChanges from '../src/index.ts'
 import { changes, endTurn, git, mutate, scratchDir, settle, startTurn, toolCall } from './support.ts'
 
@@ -39,9 +39,9 @@ it('snapshots the worktree the Session entered, lists paths relative to it, and 
   await writeFile(join(main, 'a.txt'), 'main\n')
   git(main, 'add', '-A')
   git(main, 'commit', '-q', '-m', 'init')
-  await mkdir(join(main, '.agents', 'worktrees'), { recursive: true })
-  await writeFile(join(main, '.agents', 'worktrees', '.gitignore'), '*\n')
-  const worktree = join(main, '.agents', 'worktrees', 'x')
+  await mkdir(join(main, '.deepersonal-agents', 'worktrees'), { recursive: true })
+  await writeFile(join(main, '.deepersonal-agents', 'worktrees', '.gitignore'), '*\n')
+  const worktree = join(main, '.deepersonal-agents', 'worktrees', 'x')
   git(main, 'worktree', 'add', '-q', '-b', 'x', worktree)
 
   const ctx = new Context()

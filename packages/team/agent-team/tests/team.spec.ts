@@ -2,21 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset, type SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import Commands from '@deepseek-ai/dsh-commands'
-import SubagentService, { type SubagentActivation } from '@deepseek-ai/dsh-subagent'
-import * as SubagentFork from '@deepseek-ai/dsh-subagent-fork-in-process'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context, Service } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import { SessionLogOffset, type SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import Commands from '@deepersonal/commands'
+import SubagentService, { type SubagentActivation } from '@deepersonal/subagent'
+import * as SubagentFork from '@deepersonal/subagent-fork-in-process'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 import TeamService from '../src/index.ts'
 import type { TeamId, TeamTaskId } from '../src/types.ts'
 import { teamProjectionDefinition } from '../src/projection.ts'
@@ -29,7 +29,7 @@ const contexts: Context[] = []
 
 /** Resident idle recipients exercise delivery without scheduling model work. */
 async function resident(ctx: Context, root: Agent, id: string): Promise<Agent> {
-  return (await ctx.agents.create({
+  return (await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>(id), agentOptions: { provider: 'mock', model: 'mock' },
     meta: { origin: 'subagent', parentSession: root.id },
     setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, root) },
@@ -93,12 +93,12 @@ async function spawn(ctx: Context, lead: Agent, description: string | undefined,
 }
 
 async function waitNoAgent(ctx: Context, id: SessionId): Promise<void> {
-  await vi.waitFor(() => { expect(ctx.agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
+  await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
 }
 
 async function waitRunning(ctx: Context, id: SessionId): Promise<Agent> {
   return vi.waitFor(() => {
-    const agent = ctx.agents.get(id)
+    const agent = ctx.deepersonal-agents.get(id)
     expect(agent?.status).toBe('running')
     return agent!
   }, { timeout: 5_000 })
@@ -131,7 +131,7 @@ describe('Tree-owned task boards', () => {
 
   it.each([false, true])('preserves a selection saved during setup: %s', async (enabled) => {
     const { ctx } = await setup([], { defaultEnabled: true }, false)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('selected-root'),
       setup: (_ctx, agent) => { agent.session.append('team/mode', { enabled }) },
     })
@@ -144,7 +144,7 @@ describe('Tree-owned task boards', () => {
     const { ctx, lead } = await setup([], { defaultEnabled: true }, false)
     await ctx.agentTeams.createTask(lead, { subject: 'source', description: 'belongs to source' })
     await ctx.agentTeams.setEnabled(lead, false)
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('configured-fork'),
       seed: lead.session.snapshotEvents(),
       meta: { parentSession: lead.id, isSeeded: true },
@@ -159,7 +159,7 @@ describe('Tree-owned task boards', () => {
   it('unregisters default initialization when the Team service unloads', async () => {
     const { ctx, teamFiber } = await setup([], { defaultEnabled: true }, false)
     await teamFiber.dispose()
-    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('without-team') })
+    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('without-team') })
     expect(handle.agent.session.ownEvents().filter(event => event.type === 'team/mode')).toEqual([])
     await handle.dispose()
   })
@@ -169,8 +169,8 @@ describe('Tree-owned task boards', () => {
     const failure = new Error('mode save failed')
     const id = brandString<SessionId>('failed-mode-save')
     vi.spyOn(ctx.sessions, 'flush').mockRejectedValueOnce(failure)
-    await expect(ctx.agents.create({ sessionId: id })).rejects.toBe(failure)
-    expect(ctx.agents.get(id)).toBeUndefined()
+    await expect(ctx.deepersonal-agents.create({ sessionId: id })).rejects.toBe(failure)
+    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
   })
 
@@ -218,7 +218,7 @@ describe('Tree-owned task boards', () => {
     try {
       expect(ctx.agentTeams.isEnabled(child)).toBe(false)
       await disabling
-      expect(ctx.agents.get(childId)).toBe(child)
+      expect(ctx.deepersonal-agents.get(childId)).toBe(child)
     } finally {
       release.resolve(undefined)
       await Promise.allSettled([admitted, rejected, disabling])
@@ -339,7 +339,7 @@ describe('Tree-owned task boards', () => {
     const alpha = (await spawn(ctx, lead, 'alpha')).childId
     await waitNoAgent(ctx, alpha)
     await ctx.agentTeams.createTask(lead, { subject: 'parent task', description: 'belongs to parent' })
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('ordinary-fork'),
       seed: lead.session.snapshotEvents(),
       meta: { parentSession: lead.id, isSeeded: true },
@@ -419,7 +419,7 @@ describe('Tree-owned task boards', () => {
     ['create', 'disposed'], ['claim', 'disposed'], ['create', 'cancelled'], ['claim', 'cancelled'],
   ] as const)('rejects a queued %s after its caller is %s', async (action, stopped) => {
     const { ctx, lead } = await setup([])
-    const child = await ctx.agents.create({
+    const child = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('queued-caller'), agentOptions: { provider: 'mock', model: 'mock' },
       meta: { origin: 'subagent', parentSession: lead.id },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead) },
@@ -463,14 +463,14 @@ describe('Tree-owned task boards', () => {
 
   it('does not reinterpret an orphaned subagent child as a Team root', async () => {
     const { ctx } = await setup([textResponse('ordinary child done'), textResponse('orphan turn')])
-    const parent = await ctx.agents.create({
+    const parent = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('temporary-parent'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
     const child = (await spawn(ctx, parent.agent, 'orphan')).childId
     await waitNoAgent(ctx, child)
     await parent.dispose()
-    const orphan = await ctx.agents.resume({
+    const orphan = await ctx.deepersonal-agents.resume({
       resumeSessionId: child,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -479,7 +479,7 @@ describe('Tree-owned task boards', () => {
     await orphan.agent.whenIdle()
     await orphan.dispose()
 
-    const rootWithOfflineSource = await ctx.agents.create({
+    const rootWithOfflineSource = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('orphan-ordinary-root'),
       meta: { parentSession: brandString<SessionId>('absent-parent') },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -848,13 +848,13 @@ describe('Task-board persistence', () => {
   it('commits tasks without writing inboxes or starting idle agents', async () => {
     const { ctx, lead, adapter } = await setup([])
     const alpha = await resident(ctx, lead, 'notify-alpha')
-    const beta = (await ctx.agents.create({
+    const beta = (await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('notify-beta'), meta: { origin: 'subagent', parentSession: alpha.id },
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: (_ctx, agent) => { bindSubagentActivation(ctx, agent, lead, [lead.id, alpha.id]) },
     })).agent
     const unrelated = await ctx.agentLoop.create(brandString<SessionId>('unrelated'), { provider: 'mock', model: 'mock' })
-    const unbound = (await ctx.agents.create({
+    const unbound = (await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('unbound-subagent'),
       meta: { origin: 'subagent', parentSession: lead.id },
       agentOptions: { provider: 'mock', model: 'mock' },

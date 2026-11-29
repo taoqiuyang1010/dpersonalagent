@@ -1,22 +1,22 @@
 /**
  * Caller identity, workspace authorization, and visible lineage projection.
  *
- * @module @deepseek-ai/dsh-tool-session-query/workspace-access
+ * @module @deepersonal/tool-session-query/workspace-access
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import { HarnessError } from '@deepersonal/llm'
 import {
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import type { TurnBoundaryProjection } from '@deepseek-ai/dsh-agent'
+} from '@deepersonal/session'
+import type { TurnBoundaryProjection } from '@deepersonal/agent'
 import type {
   SessionLineageNode,
   SessionRecord,
-} from '@deepseek-ai/dsh-session-query'
-import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
+} from '@deepersonal/session-query'
+import type { ToolRunContext } from '@deepersonal/tools'
 import { serviceBoundary } from './service-boundary.ts'
 
 interface Caller {
@@ -63,7 +63,7 @@ function callerOf(exec: ToolRunContext, ctx: Context): Caller {
   return {
     id: agent.session.id,
     header: agent.session.header,
-    boundary: ctx.agents.turnBoundaryOf(agent.session),
+    boundary: ctx.deepersonal-agents.turnBoundaryOf(agent.session),
   }
 }
 

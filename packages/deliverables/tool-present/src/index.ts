@@ -1,11 +1,11 @@
 /** Scoped tool that declares filesystem deliveries in their owning Session. */
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { ToolArgsError, ToolContextUnavailableError, defineTool, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type {} from '@deepersonal/working-directory'
+import type { Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import { FsError } from '@deepersonal/fs'
+import { ToolArgsError, ToolContextUnavailableError, defineTool, type ToolExecution } from '@deepersonal/tools'
+import type {} from '@deepersonal/agent'
+import type { Session } from '@deepersonal/session'
 import type { PresentedFile } from './types.ts'
 
 /** Stable Loader identity. */
@@ -77,7 +77,7 @@ export function apply(ctx: Context, config: Config): void {
     },
     async execute(args, exec) {
       if (exec.agent === undefined) throw new ToolContextUnavailableError('present requires an agent Session')
-      const boundary = ctx.agents.turnBoundaryOf(exec.agent.session)
+      const boundary = ctx.deepersonal-agents.turnBoundaryOf(exec.agent.session)
       if (boundary.openTurnStartSeq === null) throw new ToolContextUnavailableError('present requires an open turn')
       if (args.files.length === 0 || args.files.length > config.maxFiles) throw new ToolArgsError([`present accepts 1 to ${config.maxFiles} files`])
       const cwd = await ctx.workingDirectory.ensure(exec.agent, exec.signal)

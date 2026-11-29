@@ -42,7 +42,7 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
     await input.fill(prompt)
     await input.press('Enter')
     const sessionId = await settled
-    const session = scaffold.ctx.agents.get(sessionId)?.session
+    const session = scaffold.ctx.deepersonal-agents.get(sessionId)?.session
     if (session === undefined) throw new Error('read turn has no Session')
     const reads = session.snapshotEvents().flatMap(event => event.type === 'tool/result' ? [event.data.meta] : [])
     expect(reads).toHaveLength(FILES.length)

@@ -3,21 +3,21 @@
  *
  * This package owns the Service Definition role of the skill capability seam.
  * Concrete
- * providers such as `@deepseek-ai/dsh-skill-filesystem` decide where skills come
+ * providers such as `@deepersonal/skill-filesystem` decide where skills come
  * from; this service only merges provider catalogs, resolves the winning skill
  * for a name, and exposes the winning summaries and definitions to consumers.
  *
- * @module @deepseek-ai/dsh-skill
+ * @module @deepersonal/skill
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-llm'
+import { Context, Service } from '@deepersonal/cordis'
+import type {} from '@deepersonal/llm'
 import { SkillError } from './error.ts'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { NamedEntries, ScopedLayers, scopeChainOf, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { ScopeKey, ScopeLayer } from '@deepseek-ai/dsh-scope'
-import z from '@deepseek-ai/schemastery'
-import type Schema from '@deepseek-ai/schemastery'
+import { assertNever } from '@deepersonal/util-values'
+import { NamedEntries, ScopedLayers, scopeChainOf, scopeOf } from '@deepersonal/scope'
+import type { ScopeKey, ScopeLayer } from '@deepersonal/scope'
+import z from '@deepersonal/schemastery'
+import type Schema from '@deepersonal/schemastery'
 
 export { SkillError, type SkillErrorCode } from './error.ts'
 
@@ -154,7 +154,7 @@ export interface SkillInvocationSource {
   readonly form: 'instructions'
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     /** A user-explicit skill invocation injected by the host. */
     'skill-invocation': SkillInvocationSource
@@ -283,7 +283,7 @@ export interface Config {
   readonly collectCacheMaxEntries?: number
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     skills: SkillRegistry
   }

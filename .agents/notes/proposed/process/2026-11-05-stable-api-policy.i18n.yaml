@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-05-stable-api-policy.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-11-05-stable-api-policy.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/process/2026-11-05-stable-api-policy.md
 /agent-note-stable-api-policy:
   en: efcff6bc65d1ae54
   zh: 2b32885373cb788d

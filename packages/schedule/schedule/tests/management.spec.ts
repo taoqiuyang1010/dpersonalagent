@@ -1,6 +1,6 @@
 /** Host-wide management of Host tasks: identities, listing, atomic edits, revision checks, notices, and manual runs. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionId } from '@deepersonal/session'
 import {
   createAfterScheduleRecord,
   createAtScheduleRecord,
@@ -14,7 +14,7 @@ import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { scheduleDomain, scheduleTaskSchema } from '../src/storage.ts'
 import { agentFor, boundTask, gatedScheduleBackend, harness, seededTask, seedTasks, storedSession, type HarnessAgent } from './harness.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const active: Awaited<ReturnType<typeof harness>>[] = []
 const once = 'DTSTART:20260916T010000Z\nRRULE:FREQ=DAILY;COUNT=1'
@@ -189,7 +189,7 @@ it('rejects a missing designated Session before storing the task', async () => {
 it.each([false, true])('rejects an archived target without activation, live Agent: %s', async (live) => {
   const test = await setup()
   const sessionId = brandString<SessionId>('archived-target')
-  if (live) await test.ctx.agents.register(agentFor(test.ctx, sessionId))
+  if (live) await test.ctx.deepersonal-agents.register(agentFor(test.ctx, sessionId))
   test.ctx.provide('workspaceRegistry', { archivedSessionIds: [sessionId] })
   await expect(test.service.remoteCreate({ title: 'Archived', prompt: 'Prompt', timing: { kind: 'rrule', rrule: daily },
     target: { kind: 'session', sessionId } })).rejects.toMatchObject({
@@ -419,8 +419,8 @@ it('tells live involved Sessions about committed changes without activating stor
   const test = await setup()
   const actor = agentFor(test.ctx, 'actor')
   const target = agentFor(test.ctx, 'target')
-  await test.ctx.agents.register(actor)
-  await test.ctx.agents.register(target)
+  await test.ctx.deepersonal-agents.register(actor)
+  await test.ctx.deepersonal-agents.register(target)
   const warn = vi.spyOn(test.ctx.logger, 'warn')
   const created = await test.service.create({
     title: 'Title\nchange: forged', prompt: 'Prompt', timing: { kind: 'rrule', rrule: daily },
@@ -467,8 +467,8 @@ it('tells other live involved Sessions about Session-bound updates and deletions
   const test = await setup()
   const owner = agentFor(test.ctx, 'owner')
   const editor = agentFor(test.ctx, 'editor')
-  await test.ctx.agents.register(owner)
-  await test.ctx.agents.register(editor)
+  await test.ctx.deepersonal-agents.register(owner)
+  await test.ctx.deepersonal-agents.register(editor)
   const created = await test.service.create({ prompt: 'Keep', title: 'Keep', timing: { kind: 'every', every_seconds: 300 }, target: { kind: 'session', sessionId: owner.session.id } }, owner.session.id)
   // A stored Session without a live Agent, then a live editor, become involved through the shared management API.
   await test.service.edit({ id: created.id, action: 'update', patch: { title: 'Stored edit' } }, brandString<SessionId>('stored'))
@@ -488,8 +488,8 @@ it('stops the Host tasks of an archived Session and tells the other live involve
   const test = await setup()
   const editor = agentFor(test.ctx, 'editor')
   const archived = agentFor(test.ctx, 'archived')
-  await test.ctx.agents.register(editor)
-  await test.ctx.agents.register(archived)
+  await test.ctx.deepersonal-agents.register(editor)
+  await test.ctx.deepersonal-agents.register(archived)
   const stopped = await test.service.create({
     title: 'Stopped', prompt: 'Prompt', timing: { kind: 'rrule', rrule: daily }, target: { kind: 'session', sessionId: archived.session.id },
   }, editor.session.id)

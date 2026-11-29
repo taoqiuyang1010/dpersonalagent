@@ -55,13 +55,13 @@ describe('concrete terminology policy', () => {
   it('excludes vendored sources and frozen Agent Notes', () => {
     expect(findConcreteTermViolations(`vendor/example/${blockedTerm}.ts`, blockedTerm)).toEqual([])
     expect(findConcreteTermViolations(
-      `.agents/notes/archived/process/${blockedTerm}.md`,
+      `.deepersonal-agents/notes/archived/process/${blockedTerm}.md`,
       blockedTerm,
     )).toEqual([])
     expect(findConcreteTermViolations(
-      '.agents/notes/implemented/process/current.md',
+      '.deepersonal-agents/notes/implemented/process/current.md',
       blockedTerm,
-    )).toEqual([{ file: '.agents/notes/implemented/process/current.md', line: 1 }])
+    )).toEqual([{ file: '.deepersonal-agents/notes/implemented/process/current.md', line: 1 }])
   })
 
   it('preserves historical identifiers only in alpha and RC release schema snapshots', () => {

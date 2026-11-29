@@ -1,22 +1,22 @@
 /** Default-off Host settings read at each delegation and discovery call. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { assembleContextFor } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
+import { Context } from '@deepersonal/cordis'
+import { assembleContextFor } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm/types'
+import { Session, type SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import AgentPresets from '@deepersonal/agent-preset-registry'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SubagentRuntime from '@deepersonal/subagent'
+import * as SubagentSpawn from '@deepersonal/subagent-spawn-in-process'
 import * as tool from '../src/index.ts'
 import SubagentModelSelectionConfig from '../src/model-selection-settings.ts'
 import { callSubagent, ownContext, text } from './harness.ts'
@@ -64,7 +64,7 @@ async function createAgent(ctx: Context, id: string, options: {
   meta?: { parentSession: SessionId; origin: 'subagent' }
   seed?: readonly SessionEvent[]
 } = {}) {
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>(id),
     ...options,
     setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'model-selection-test') },
@@ -173,7 +173,7 @@ describe('SubagentModelSelectionConfig', () => {
       visibleAtAgentCreated = prepared !== undefined && selectable(ctx, prepared)
     })
 
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('direct-agent-setup'),
       setup: async (agentCtx, agent) => {
         prepared = agent
@@ -224,7 +224,7 @@ describe('SubagentModelSelectionConfig', () => {
   it('shares definitions across Agents and updates visibility when selecting another preset', async () => {
     const ctx = await boot()
     await ctx.agentPresets.register({ id: 'minimal', plugins: [] })
-    const createComposed = async (id: string) => ctx.agents.create({
+    const createComposed = async (id: string) => ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(id),
       setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'model-selection-test') },
     })
@@ -273,7 +273,7 @@ describe('SubagentModelSelectionConfig', () => {
     const ctx = await boot()
     try {
       const parent = await createAgent(ctx, 'filter-parent')
-      const child = (await ctx.agents.create({
+      const child = (await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('filter-child'),
         meta: { parentSession: parent.id, origin: 'subagent' },
         setup: async (childCtx) => {
@@ -325,7 +325,7 @@ it('reads the saved default depth at each delegation without remounting the tool
       },
     })
     await ctx.plugin(tool, { provider: 'capture-depth' })
-    const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('live-depth-context') })
+    const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('live-depth-context') })
     const initial = await ctx.systemPrompt.assemble(assembleContextFor(agent))
     expect(initial.contexts.find(part => part.name === 'tool:subagent:depth')?.text)
       .toBe('')

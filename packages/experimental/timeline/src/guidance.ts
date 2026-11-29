@@ -1,8 +1,8 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { scopeParentOf } from '@deepseek-ai/dsh-scope'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/system-prompt'
+import type {} from '@deepersonal/cordis-plugin-loader'
+import { scopeParentOf } from '@deepersonal/scope'
 import type { Config } from './config.ts'
 import { delegationContext, isWorker } from './delegation.ts'
 import type { OwnsAgent } from './delegation.ts'
@@ -161,7 +161,7 @@ export function installGuidance(ctx: Context, config: Config, storage: TimelineS
         dispose()
         masks.delete(agent)
       }
-      for (const agent of ctx.agents.list()) {
+      for (const agent of ctx.deepersonal-agents.list()) {
         if (!owns(agent) || !storage.available(agent.session)) continue
         if (masks.has(agent) || ctx.tools.get('todo_write', agent) === undefined) continue
         // Restrict inherited capabilities. An explicit agent-local override is guarded below;

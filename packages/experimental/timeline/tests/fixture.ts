@@ -2,19 +2,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { pluginRecordOf, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@deepersonal/cordis'
+import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@deepersonal/llm'
+import type { LlmModelReasoningInfo } from '@deepersonal/llm'
+import type { GenerateOptions, StreamChunk } from '@deepersonal/llm'
+import { pluginRecordOf, SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import { defineTool } from '@deepersonal/tools'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type {} from '@deepseek-ai/dsh-session-persistence'
+} from '@deepersonal/agent-loop-testkit'
+import * as Jsonl from '@deepersonal/session-persistence-jsonl'
+import type {} from '@deepersonal/session-persistence'
 import * as Timeline from '../src/index.ts'
 
 export const textOutput = {
@@ -148,12 +148,12 @@ export async function setup(
   try {
     lifecycle =
       restore === undefined
-        ? await ctx.agents.create({
+        ? await ctx.deepersonal-agents.create({
           sessionId: SessionId(`timeline-${Math.random()}`),
           meta: { cwd: process.cwd() },
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
-        : await ctx.agents.resume({
+        : await ctx.deepersonal-agents.resume({
           resumeSessionId: restore.sessionId,
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
@@ -205,8 +205,8 @@ export async function setup(
     await settle()
   }
   const close = async (options: { preserve?: boolean } = {}) => {
-    for (const current of ctx.agents.list()) current.cancel({ kind: 'disposed' })
-    await Promise.all(ctx.agents.list().map(current => current.whenIdle()))
+    for (const current of ctx.deepersonal-agents.list()) current.cancel({ kind: 'disposed' })
+    await Promise.all(ctx.deepersonal-agents.list().map(current => current.whenIdle()))
     await ctx.fiber.dispose()
     await handle.close()
     if (!options.preserve) await rm(root, { recursive: true, force: true })

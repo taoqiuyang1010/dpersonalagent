@@ -1,12 +1,12 @@
 /** Permission admission must finish before Agent creation completes. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PermissionPresetService, { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import PermissionPresetService, { AUTO_PRESET } from '@deepersonal/permission-presets'
+import { Session, type SessionId } from '@deepersonal/session'
+import ApprovalService from '@deepersonal/user-approval'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function setup() {
   const ctx = new Context()
@@ -70,29 +70,29 @@ describe('permission admission during activation', () => {
     const published = vi.fn()
     ctx.on('agent/created', published)
 
-    await expect(ctx.agents.create(options).then(() => 'published')).rejects.toThrow(/permission:.*not ready/)
+    await expect(ctx.deepersonal-agents.create(options).then(() => 'published')).rejects.toThrow(/permission:.*not ready/)
     expect(published).not.toHaveBeenCalled()
-    expect(ctx.agents.get(id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
 
     release.resolve(undefined)
     await fiber
-    expect(ctx.agents.get(id)).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
 
     if (kind === 'auto') {
-      await expect(ctx.agents.create(options)).rejects.toThrow(/cannot restore preset "auto"/)
+      await expect(ctx.deepersonal-agents.create(options)).rejects.toThrow(/cannot restore preset "auto"/)
       expect(published).not.toHaveBeenCalled()
-      expect(ctx.agents.get(id)).toBeUndefined()
+      expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
       expect(ctx.sessions.get(id)).toBeUndefined()
       const admit = vi.fn()
       ctx.permissionPresets.registerAuto(admit)
-      const { agent } = await ctx.agents.create(options)
+      const { agent } = await ctx.deepersonal-agents.create(options)
       expect(admit).toHaveBeenCalledTimes(1)
       expect(ctx.permissionPresets.current(agent.session)).toBe(AUTO_PRESET)
       expect(ctx.approval.overrideOf(agent.session)).toBe('never')
     } else {
-      const { agent } = await ctx.agents.create(options)
+      const { agent } = await ctx.deepersonal-agents.create(options)
       expect(ctx.permissionPresets.current(agent.session)).toBe('workspace-write')
       expect(ctx.approval.overrideOf(agent.session)).toBe('ask')
     }

@@ -1,13 +1,13 @@
-import * as Protocol from '@deepseek-ai/dsh-llm-deepseek'
+import * as Protocol from '@deepersonal/llm-deepseek'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { AttachmentId, ImageVariantId } from '@deepersonal/attachment/types'
+import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@deepersonal/attachment'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import LlmRuntime, { type ToolCallId, createUserMessage,
   CONTEXT_WINDOW_EXCEEDED_CODE,
   createToolResultMessage,
@@ -17,16 +17,16 @@ import LlmRuntime, { type ToolCallId, createUserMessage,
   QUOTA_EXCEEDED_CODE,
   type ReasoningEffortId,
   userAgent,
-} from '@deepseek-ai/dsh-llm'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { PreparedDeepSeekLlmApiExtensions } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { DeepSeekAdapter, resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+} from '@deepersonal/llm'
+import { MAX_TIMER_DELAY_MS } from '@deepersonal/timeout'
+import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@deepersonal/anonymous-user-id'
+import type { SessionId } from '@deepersonal/session'
+import DeepSeekLlmApiExtensionRegistry from '@deepersonal/deepseek-llm-api-extensions'
+import type { PreparedDeepSeekLlmApiExtensions } from '@deepersonal/deepseek-llm-api-extensions'
+import * as LlmDeepSeek from '@deepersonal/llm-deepseek-api-key'
+import { DeepSeekAdapter, resolveAdapterOptions } from '@deepersonal/llm-deepseek'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import type { ContextFormed } from '@deepersonal/llm'
 import { providerError } from '../src/transport.ts'
 import { resolveRequestImageTarget } from '../src/request-pricing.ts'
 import { assemble } from './assemble.ts'
@@ -34,7 +34,7 @@ import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 import type { Behavior } from './mock-server.ts'
 import { requestImageStore } from './helpers.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -45,7 +45,7 @@ let testHome: string
 
 beforeEach(() => {
   testHome = mkdtempSync(join(tmpdir(), 'dsh-llm-deepseek-'))
-  vi.stubEnv('DSH_HOME', testHome)
+  vi.stubEnv('DEEPERSONAL_HOME', testHome)
 })
 
 afterEach(async () => {
@@ -58,7 +58,7 @@ afterEach(async () => {
 async function harness(baseURL: string, config: object = {}) {
   // Configuration carries only the reference; the key comes from the
   // environment, which is the whole credential plane without a mounted seam.
-  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
@@ -1816,7 +1816,7 @@ describe('plugin registration and config', () => {
   })
 
   it('owns the deepseek provider and advertises the default models', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -1950,7 +1950,7 @@ describe('plugin registration and config', () => {
   })
 
   it('uses the default model catalog when apply is called directly', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -1969,7 +1969,7 @@ describe('plugin registration and config', () => {
 
 
   it('advertises configured models without restricting arbitrary request ids', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -2265,9 +2265,9 @@ describe('plugin registration and config', () => {
     },
   )
 
-  it('falls back to DEEPSEEK_API_KEY and DEEPSEEK_BASE_URL env vars', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'env-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:1')
+  it('falls back to DEEPERSONAL_DEEPSEEK_API_KEY and DEEPERSONAL_DEEPSEEK_BASE_URL env vars', async () => {
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'env-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'http://127.0.0.1:1')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -2276,7 +2276,7 @@ describe('plugin registration and config', () => {
   })
 
   it('loads keyless with an empty catalog and fails requests actionably', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', '')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -2292,13 +2292,13 @@ describe('plugin registration and config', () => {
     // The guidance names both places a credential can come from, and nothing
     // else: configuration carries the reference, never a literal key.
     expect(second.finish.failure.message)
-      .toMatch(/store DEEPSEEK_API_KEY through the credentials service.*export DEEPSEEK_API_KEY/s)
+      .toMatch(/store DEEPERSONAL_DEEPSEEK_API_KEY through the credentials service.*export DEEPERSONAL_DEEPSEEK_API_KEY/s)
   })
 
   it('reads the ambient variable when no credentials seam is mounted', async () => {
     // The plain cordis.yml composition: no credential provider, the key in
     // the launching environment.
-    vi.stubEnv('DEEPSEEK_API_KEY', 'ambient-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'ambient-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
@@ -2309,7 +2309,7 @@ describe('plugin registration and config', () => {
   })
 
   it('treats an empty ambient variable as no key when no credentials seam is mounted', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', '')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', '')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -2319,18 +2319,18 @@ describe('plugin registration and config', () => {
   })
 
   it('prefers explicit config over env for key and base URL', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'env-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://env-host:1')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'env-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', 'http://env-host:1')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
     const ctx = await harness(server.url) // harness passes explicit config
     await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(server.requests).toHaveLength(1) // hit the explicit URL, not env
   })
 
-  it('uses DEEPSEEK_BASE_URL when config omits baseURL', async () => {
+  it('uses DEEPERSONAL_DEEPSEEK_BASE_URL when config omits baseURL', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    vi.stubEnv('DEEPSEEK_BASE_URL', server.url)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', server.url)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'test-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(DeepSeekAuth)
@@ -2340,27 +2340,27 @@ describe('plugin registration and config', () => {
   })
 
 
-  it('takes DEEPSEEK_BASE_URL from any environment layer, with explicit config still on top', () => {
+  it('takes DEEPERSONAL_DEEPSEEK_BASE_URL from any environment layer, with explicit config still on top', () => {
     const trusted = createLaunchEnvironmentSnapshot([
-      { source: 'user-env', path: '/home/.dsh/.env', values: { DEEPSEEK_BASE_URL: 'https://user.example' } },
+      { source: 'user-env', path: '/home/.deepersonal/.env', values: { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://user.example' } },
     ])
     expect(resolveAdapterOptions({}, trusted).baseURL).toBe('https://user.example')
     // The product trusts the project it is launched in, so a checkout can
     // point its own agent at the gateway that checkout is meant to use.
     const project = createLaunchEnvironmentSnapshot([
-      { source: 'project-env', path: '/work/.env', values: { DEEPSEEK_BASE_URL: 'https://project.example' } },
+      { source: 'project-env', path: '/work/.env', values: { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://project.example' } },
     ])
     expect(resolveAdapterOptions({}, project).baseURL).toBe('https://project.example')
     // An explicitly configured endpoint outranks every environment layer, so a
     // stale shell value cannot rewrite a deployment's own gateway.
     const shell = createLaunchEnvironmentSnapshot([
-      { source: 'process', values: { DEEPSEEK_BASE_URL: 'https://stale.example' } },
+      { source: 'process', values: { DEEPERSONAL_DEEPSEEK_BASE_URL: 'https://stale.example' } },
     ])
     expect(resolveAdapterOptions({ baseURL: 'https://gateway.internal' }, shell).baseURL).toBe('https://gateway.internal')
   })
   it('uses the public Messages base URL without an endpoint override', async () => {
-    vi.stubEnv('DEEPSEEK_API_KEY', 'k')
-    vi.stubEnv('DEEPSEEK_BASE_URL', undefined)
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'k')
+    vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', undefined)
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     // Registration succeeds; no call is made (would hit api.deepseek.com).

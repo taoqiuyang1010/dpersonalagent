@@ -2,31 +2,31 @@
  * JSON-RPC methods and notifications for out-of-process harness SDKs.
  * The surrounding context owns plugins, persistence, and configured adapters.
  *
- * @module @deepseek-ai/dsh-sdk-jsonrpc-server/server
+ * @module @deepersonal/sdk-jsonrpc-server/server
  */
 
-import type {} from '@deepseek-ai/dsh-fs'
-import { FiberState, type Context, type Fiber } from '@deepseek-ai/cordis'
+import type {} from '@deepersonal/fs'
+import { FiberState, type Context, type Fiber } from '@deepersonal/cordis'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolve } from 'node:path'
 import { QueryActivity } from './query-activity.ts'
 import { SdkUserQuestionBridge } from './user-questions.ts'
 import { queryCommand } from './query-input.ts'
 import { queryCommandImages, queryContent } from './query-content.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
+import { brandString } from '@deepersonal/brand'
+import type { Agent, AgentHandle } from '@deepersonal/agent'
+import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@deepersonal/attachment'
+import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@deepersonal/llm'
+import type { SessionId, SessionLogOffset } from '@deepersonal/session'
+import { canonicalClientTimeZone } from '@deepersonal/util-time'
+import type {} from '@deepersonal/working-directory'
+import type {} from '@deepersonal/user-approval'
+import type {} from '@deepersonal/permission-presets'
 
-import type {} from '@deepseek-ai/dsh-schedule'
-import type { SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import type {} from '@deepersonal/schedule'
+import type { SubagentRunEndInfo } from '@deepersonal/subagent'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
+import * as LlmDeepSeek from '@deepersonal/llm-deepseek-api-key'
 import type {
   ApprovalRequestParams,
   CommandExecution,
@@ -46,9 +46,9 @@ import type {
   SdkEncodedImageBlock,
   SubagentFinishedNotification,
   SubagentStartedNotification,
-} from '@deepseek-ai/dsh-sdk-protocol'
+} from '@deepersonal/sdk-protocol'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     /** SDK prompt with its canonical user time zone, when one was reported or sampled. */
     'sdk-user': { kind: 'user'; clientTimeZone?: string }
@@ -477,7 +477,7 @@ export class HarnessSdkJsonRpcServer {
    * @returns Whether this server owns the Agent or its live subagent tree root.
    */
   private ownsAgent(agent: Agent): boolean {
-    const agents = this.ctx.agents
+    const agents = this.ctx.deepersonal-agents
     if (agents.get(agent.id) !== agent) return false
     if (this.sessions.get(agent.session.id)?.handle.agent === agent) return true
     const subagents = this.ctx.get('subagents')
@@ -697,7 +697,7 @@ export class HarnessSdkJsonRpcServer {
     // No preset composition: this server's compositions keep the model-facing
     // rows in the host plane, so this agent reads them from the global layer. A
     // deployment that configures a roster has to join one here first
-    // (@deepseek-ai/dsh-agent-preset-registry README, "Composing a child agent").
+    // (@deepersonal/agent-preset-registry README, "Composing a child agent").
     const agentOptions = {
       provider: this.provider,
       model: this.model,
@@ -707,7 +707,7 @@ export class HarnessSdkJsonRpcServer {
     // The header records the canonical spelling of the configured directory; see SessionHeader.cwd.
     const fs = this.ctx.get('fs')
     const cwd = fs === undefined ? this.cwd : fs.processPath(await fs.resolve(this.cwd))
-    const handle = await (resume ? this.ctx.agents.resume({
+    const handle = await (resume ? this.ctx.deepersonal-agents.resume({
       resumeSessionId: brandString<SessionId>(sessionId),
       agentOptions,
       // The initialized route replaces the restored Session's model selection.
@@ -724,7 +724,7 @@ export class HarnessSdkJsonRpcServer {
         }
         agent.model.select(selection)
       },
-    }) : this.ctx.agents.create({
+    }) : this.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>(sessionId),
       meta: { cwd },
       agentOptions,

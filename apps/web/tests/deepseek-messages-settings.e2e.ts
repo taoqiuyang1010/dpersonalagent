@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { BlockAssembler, createUserMessage, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { BlockAssembler, createUserMessage, type StreamChunk } from '@deepersonal/llm'
+import { credentialRef } from '@deepersonal/credentials'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold,
   watchConsole, webSnapshotMode, type WebScaffold,
@@ -21,7 +21,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['deepseek-official', 'google', '
   'clears the saved %s key and sends the next request with environment authentication', async (provider) => {
     const messages = provider === 'deepseek-official'
     const google = provider === 'google'
-    const ref = credentialRef(messages ? 'DEEPSEEK_API_KEY' : `${provider.toUpperCase().replaceAll('-', '_')}_API_KEY`)
+    const ref = credentialRef(messages ? 'DEEPERSONAL_DEEPSEEK_API_KEY' : `${provider.toUpperCase().replaceAll('-', '_')}_API_KEY`)
     const envRef = google ? 'GEMINI_API_KEY' : ref
     const calls: { path: string; key: string | undefined }[] = []
     const server = createServer((request, response) => {
@@ -129,7 +129,7 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
     const scaffold = await launchWebScaffold({ deepSeekMissingCredential: true })
     let browser: Browser | undefined
     try {
-      await scaffold.ctx.credentials.set(credentialRef('DEEPSEEK_API_KEY'), 'fixture-protected-old-key')
+      await scaffold.ctx.credentials.set(credentialRef('DEEPERSONAL_DEEPSEEK_API_KEY'), 'fixture-protected-old-key')
       browser = await engine.launch()
       const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
       await page.goto(scaffold.authenticatedUrl)
@@ -146,8 +146,8 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
       expect(await dialog.getByRole('button', { name: '显示密钥' }).count()).toBe(0)
       expect(await page.locator('body').innerHTML()).not.toContain('fixture-protected-old-key')
       await key.press('Backspace')
-      await dialog.getByText('保存以清除已保存的 API key。之后使用环境认证（DEEPSEEK_API_KEY）。', { exact: true }).waitFor()
-      expect(await key.getAttribute('placeholder')).toBe('留空使用环境认证（DEEPSEEK_API_KEY）')
+      await dialog.getByText('保存以清除已保存的 API key。之后使用环境认证（DEEPERSONAL_DEEPSEEK_API_KEY）。', { exact: true }).waitFor()
+      expect(await key.getAttribute('placeholder')).toBe('留空使用环境认证（DEEPERSONAL_DEEPSEEK_API_KEY）')
       await dialog.getByRole('button', { name: '取消', exact: true }).click()
       await edit.click()
       expect(await key.getAttribute('placeholder')).toBe(`fixture-prote${'•'.repeat(8)}-key`)
@@ -263,7 +263,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     await messages.getByText('使用已保存的 API key。', { exact: true }).waitFor()
     await messages.getByText('自定义设置', { exact: true }).click()
     expect(await messages.getByLabel('API 地址', { exact: true }).getAttribute('placeholder'))
-      .toBe('https://api.deepseek.com/anthropic（默认使用环境 DEEPSEEK_BASE_URL）')
+      .toBe('https://api.deepseek.com/anthropic（默认使用环境 DEEPERSONAL_DEEPSEEK_BASE_URL）')
     await compareOrRefreshGolden(join(EXPECTED, 'cards.expected.md'),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
     await messages.getByLabel('API 密钥', { exact: true }).fill('sk-e2e-messages')
@@ -282,7 +282,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     expect(scaffold.ctx.settings.describe().find(row => row.ns === 'llm-deepseek')?.value).not.toHaveProperty('protocol')
     expect(settings).not.toContain('sk-e2e-')
     const credentials = await readFile(join(scaffold.harnessHome, '.credentials.yaml'), 'utf8')
-    expect(credentials).toContain('DEEPSEEK_API_KEY: sk-e2e-messages')
+    expect(credentials).toContain('DEEPERSONAL_DEEPSEEK_API_KEY: sk-e2e-messages')
     expect(credentials).not.toContain('DEEPSEEK_MESSAGES_API_KEY')
     expect(await page.locator('body').innerText()).not.toContain('sk-e2e-')
     await dialog.getByRole('button', { name: '编辑 DeepSeek API (deepseek-official)', exact: true }).click()
@@ -293,7 +293,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     await messages.getByText('保存以替换已保存的 API key。', { exact: true }).waitFor()
     expect(await messages.getByText('使用已保存的 API key。', { exact: true }).count()).toBe(0)
     await key.fill('')
-    await messages.getByText('保存以清除已保存的 API key。之后使用环境认证（DEEPSEEK_API_KEY）。', { exact: true }).waitFor()
+    await messages.getByText('保存以清除已保存的 API key。之后使用环境认证（DEEPERSONAL_DEEPSEEK_API_KEY）。', { exact: true }).waitFor()
     await messages.getByRole('button', { name: '取消', exact: true }).click()
     expect(await readFile(join(scaffold.harnessHome, '.credentials.yaml'), 'utf8')).toBe(credentials)
     await page.keyboard.press('Escape')

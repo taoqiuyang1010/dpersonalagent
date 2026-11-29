@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session'
-import type { PluginRecordMap, Session } from '@deepseek-ai/dsh-session'
+import { Service } from '@deepersonal/cordis'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/client-connection'
+import type {} from '@deepersonal/session-persistence'
+import { appendPluginRecord } from '@deepersonal/session'
+import type { PluginRecordMap, Session } from '@deepersonal/session'
 import type { Config } from './config.ts'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/api-session-controller'
+import { createUserMessage } from '@deepersonal/llm'
+import type { UserMessage } from '@deepersonal/llm'
 import { Checkpoint, CHECKPOINT_BYTES } from './checkpoint.ts'
 import { foldRecord } from './projection.ts'
 import type { TimelineReader, TimelineState } from './projection.ts'
@@ -43,7 +43,7 @@ function changesUrgentPriority(
   return (prioritiesOf(before.tasks).get(change.taskId) === 'P0') !== (prioritiesOf(after.tasks).get(change.taskId) === 'P0')
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     timeline: TimelineStorage
   }
@@ -137,7 +137,7 @@ export class TimelineStorage extends Service implements TimelineReader {
   async edit(input: UserEdit): Promise<UserEditResult> {
     const request = editRequestSchema.parse(input)
     const id = request.sessionId
-    let agent = this.ctx.agents.get(id)
+    let agent = this.ctx.deepersonal-agents.get(id)
     if (agent === undefined) {
       const restored = await this.ctx.get('sessionController')?.resolveAgent(id)
       if (restored !== undefined && 'error' in restored) throw restored.error

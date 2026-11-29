@@ -22,7 +22,7 @@ function load(mainFrame: boolean, response: unknown, origin = 'https://platform.
         ipcRenderer: ipc,
       }
     },
-    process: { isMainFrame: mainFrame, argv: ['--dsh-platform-origin=https://platform.deepseek.com'] }, location: new URL('/usage', origin), exports: {},
+    process: { isMainFrame: mainFrame, argv: ['--deepersonal-platform-origin=https://platform.deepseek.com'] }, location: new URL('/usage', origin), exports: {},
   })
   return { bridge: bridges.get('dsh'), invoke, ipc }
 }

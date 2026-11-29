@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import type { MessageId } from '@deepersonal/llm'
 import type { Config } from './config.ts'
 import { isWorker } from './delegation.ts'
 import type { OwnsAgent } from './delegation.ts'
@@ -9,7 +9,7 @@ import { fixedText } from './policy.ts'
 import type { TimelineStorage } from './storage.ts'
 import { prioritizedTasks } from './tasks.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'timeline-priority': { kind: 'timeline-priority'; form: 'notice'; summary: string }
   }
@@ -39,7 +39,7 @@ export function installReminders(ctx: Context, config: Config, storage: Timeline
   >()
   let disposed = false
   ctx.on('timeline/priority', (session) => {
-    for (const agent of ctx.agents.list()) {
+    for (const agent of ctx.deepersonal-agents.list()) {
       if (isWorker(agent) || agent.session.id !== session.id || agent.status !== 'running' || !owns(agent)) continue
       let state = urgent.get(agent)
       if (state === undefined) {

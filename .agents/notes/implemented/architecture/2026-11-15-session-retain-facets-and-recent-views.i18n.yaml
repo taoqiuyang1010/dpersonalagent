@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-15-session-retain-facets-and-recent-views.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-15-session-retain-facets-and-recent-views.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-11-15-session-retain-facets-and-recent-views.md
 /agent-note-session-retain-facets-and-recently-viewed-sessions:
   en: 903aecad7bc8a610
   zh: 17f8f0c420035cc1

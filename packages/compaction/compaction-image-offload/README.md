@@ -3,7 +3,7 @@ description: "The image offload executor for deployments composing compaction: w
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-compaction-image-offload
+# @deepersonal/compaction-image-offload
 
 English | [中文](README.zh.md)
 
@@ -30,7 +30,7 @@ Mount this plugin in every composition that runs the agent loop with an image-ca
 ### Minimal configuration
 
 ```yaml
-- name: '@deepseek-ai/dsh-compaction-image-offload'
+- name: '@deepersonal/compaction-image-offload'
 ```
 
 ### What you can observe
@@ -62,7 +62,7 @@ The pure projection rejects invalid or repeated image references before Session 
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [Dedicated image-offload events](../../../.agents/notes/implemented/architecture/2026-09-10-image-offload-events.md) — durable selections, ownership, and rejected alternatives.
+- [Dedicated image-offload events](../../../.deepersonal-agents/notes/implemented/architecture/2026-09-10-image-offload-events.md) — durable selections, ownership, and rejected alternatives.
 - [compaction seam](../compaction/README.md) — the neighboring summary and text-pruning operations.
 - [compaction-tool-result-pruner](../compaction-tool-result-pruner/README.md) — the sibling executor that trims tool outputs while preserving image selections.
 - [dsh-llm](../../llm/llm/README.md) — `ImageBlock.offloaded`, `IMAGE_OFFLOAD_REQUIRED`, and the placeholder projection.

@@ -2,14 +2,14 @@
  * Concrete agent-loop plugin: creates scoped ReactLoopAgents, publishes them
  * through the agent/session registries, and owns their ordered teardown.
  *
- * @module @deepseek-ai/dsh-agent-loop
+ * @module @deepersonal/agent-loop
  */
-import type { Volatile } from '@deepseek-ai/cosmokit'
+import type { Volatile } from '@deepersonal/cosmokit'
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
+import { Context, FiberState, Service } from '@deepersonal/cordis'
 import { randomUUID } from 'node:crypto'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import z from '@deepersonal/schemastery'
+import { brandString } from '@deepersonal/brand'
 import type {
   Agent,
   AgentFactory,
@@ -22,16 +22,16 @@ import type {
   ModelSelection,
   ModelSelectionProjectionState,
   InboxState,
-} from '@deepseek-ai/dsh-agent'
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { errorChain, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { interruptedTurnClosers, SessionLogOffset, SessionPreparation } from '@deepseek-ai/dsh-session'
-import type { Session, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionHandle, SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
+} from '@deepersonal/agent'
+import { modelSelectionProjectionDefinition } from '@deepersonal/agent'
+import { errorChain, type ReasoningEffortId } from '@deepersonal/llm'
+import { interruptedTurnClosers, SessionLogOffset, SessionPreparation } from '@deepersonal/session'
+import type { Session, SessionHeader, SessionId } from '@deepersonal/session'
+import type {} from '@deepersonal/system-prompt'
+import type {} from '@deepersonal/tools'
+import type { ProjectionHandle } from '@deepersonal/session-projection'
+import { SessionPersistenceNotFoundError } from '@deepersonal/session-persistence'
+import type { SessionHandle, SessionPersistence } from '@deepersonal/session-persistence'
 import { ReactLoopAgent } from './agent.ts'
 import { inboxProjectionDefinition } from './inbox.ts'
 import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from './constants.ts'
@@ -172,7 +172,7 @@ interface AgentInitializationOptions {
   readonly signal?: AbortSignal | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     agentLoop: AgentLoop
     /**
@@ -317,10 +317,10 @@ export class AgentLoop extends Service implements AgentFactory {
     super(ctx, 'agentLoop')
 
     this.config = {
-      agents: applyLauncherIdentities(config.agents, ctx.get(CONFIGURED_AGENT_IDENTITIES_KEY)),
+      agents: applyLauncherIdentities(config.deepersonal-agents, ctx.get(CONFIGURED_AGENT_IDENTITIES_KEY)),
       maxParallelToolCalls: config.maxParallelToolCalls,
     }
-    validateConfiguredAgents(this.config.agents)
+    validateConfiguredAgents(this.config.deepersonal-agents)
     this.ownership = new FactoryOwnership(ctx.fiber)
     this.runtime = { ctx }
   }
@@ -332,11 +332,11 @@ export class AgentLoop extends Service implements AgentFactory {
     ctx.effect(() => () => ownership.dispose(), 'agentLoop.transactions()')
     this.modelProjectionHandle = await ctx.sessionProjections.register(modelSelectionProjectionDefinition)
     this.inboxProjectionHandle = await ctx.sessionProjections.register(inboxProjectionDefinition)
-    ctx.effect(() => ctx.agents.setFactory(this), 'agentLoop.setFactory()')
+    ctx.effect(() => ctx.deepersonal-agents.setFactory(this), 'agentLoop.setFactory()')
     ctx.systemPrompt.variable('provider', context => context.modelSelection?.provider ?? context.agent?.options.provider)
     ctx.systemPrompt.variable('model', context => context.modelSelection?.model ?? context.agent?.options.model)
 
-    for (const { id, sessionId, cwd, resumeSessionId, ...options } of this.config.agents) {
+    for (const { id, sessionId, cwd, resumeSessionId, ...options } of this.config.deepersonal-agents) {
       const meta = cwd === undefined ? {} : { cwd }
       if (resumeSessionId === undefined || resumeSessionId === '') {
         const configuredId = sessionId ?? brandString<SessionId>(`${id}-session-${randomUUID()}`)
@@ -434,11 +434,11 @@ export class AgentLoop extends Service implements AgentFactory {
   private async waitForDrainingConfiguredIdentity(ownerCtx: Context, sessionId: SessionId): Promise<void> {
     // Only an id still occupying a registry needs waiting for; a live healthy
     // occupant is a collision the create/resume below will surface itself.
-    if (ownerCtx.agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) return
+    if (ownerCtx.deepersonal-agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) return
 
     const released = Promise.withResolvers<void>()
     const checkReleased = (): void => {
-      if (ownerCtx.agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) {
+      if (ownerCtx.deepersonal-agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) {
         released.resolve()
       }
     }
@@ -565,7 +565,7 @@ export class AgentLoop extends Service implements AgentFactory {
           ? callerSignal.reason
           : new Error(`agent "${id}" creation aborted`, { cause: callerSignal.reason })
       }
-      const lastTurn = loopCtx.agents.turnBoundaryOf(session).lastTurn
+      const lastTurn = loopCtx.deepersonal-agents.turnBoundaryOf(session).lastTurn
       const projections = {
         modelSelection: this.modelProjectionHandle.readerFor(session),
         inbox: this.inboxProjectionHandle.readerFor(session),
@@ -634,8 +634,8 @@ export class AgentLoop extends Service implements AgentFactory {
           assertLive()
           // The mounted backend routes announced live events into the active
           // write handle by session id; the loop only owns the handle itself.
-          detachAgent = loopCtx.agents.enter(agent)
-          await loopCtx.agents.announce(agent, source, abort.signal)
+          detachAgent = loopCtx.deepersonal-agents.enter(agent)
+          await loopCtx.deepersonal-agents.announce(agent, source, abort.signal)
           assertLive()
           ready = true
           callerSignal?.removeEventListener('abort', onCallerAbort)

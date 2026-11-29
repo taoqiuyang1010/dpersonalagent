@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Session, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import { bindScopeParent, createScope } from '@deepseek-ai/dsh-scope'
-import { createUserMessage, isAgentLoopRequest, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
+import { Session, SessionId, SessionLogOffset } from '@deepersonal/session'
+import { agentEvents } from '@deepersonal/agent'
+import { bindScopeParent, createScope } from '@deepersonal/scope'
+import { createUserMessage, isAgentLoopRequest, ReasoningEffortId, ToolCallId } from '@deepersonal/llm'
+import { updateVolatile } from '@deepersonal/cosmokit'
 import { textOutput } from './fixture.ts'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool } from '@deepersonal/tools'
 import { Config } from '../src/config.ts'
 import * as Timeline from '../src/index.ts'
 import type { PluginConfig } from '../src/config.ts'
@@ -326,9 +326,9 @@ describe('background summaries through a real agent loop', () => {
     async (main) => {
       const f = await running()
       const namespace: unknown = await import(
-        /* @vite-ignore */ `${import.meta.resolve('@deepseek-ai/dsh-llm/src/call-config.ts')}?timeline-independent-runtime`,
+        /* @vite-ignore */ `${import.meta.resolve('@deepersonal/llm/src/call-config.ts')}?timeline-independent-runtime`,
       )
-      const independent = namespace as typeof import('@deepseek-ai/dsh-llm/src/call-config.ts')
+      const independent = namespace as typeof import('@deepersonal/llm/src/call-config.ts')
       const previous = f.adapter.main.at(-1)
       if (previous?.signal === undefined) throw new Error('The main request signal is missing')
       const request = independent.markAgentLoopRequest({
@@ -732,7 +732,7 @@ describe('background summaries through a real agent loop', () => {
     expect(rollup?.messages[0]?.content.find(block => block.type === 'text')?.text).toContain('"start"')
     expect(JSON.stringify(rollup?.messages)).not.toContain('Fix session recovery.')
     expect(f.adapter.main.at(-1)?.messages).toEqual(original)
-    expect(f.ctx.agents.list()).toHaveLength(1)
+    expect(f.ctx.deepersonal-agents.list()).toHaveLength(1)
   })
   it('summarizes mixed children even after a surface event invalidates the base snapshot', async () => {
     const f = await running({ rollupFactors: [2], levelPrompts: ['', 'Condense child reports.'] })
@@ -1044,7 +1044,7 @@ describe('background summaries through a real agent loop', () => {
     await f.plugin.dispose()
     const parent = {}
     await createScope(f.ctx, parent).ctx.plugin(Timeline, { intervalMs: 60000 })
-    const inside = await f.ctx.agents.create({
+    const inside = await f.ctx.deepersonal-agents.create({
       sessionId: SessionId('inside-timeline-scope'),
       meta: { cwd: process.cwd() },
       agentOptions: { provider: 'fixture', model: 'timeline' },
@@ -1052,7 +1052,7 @@ describe('background summaries through a real agent loop', () => {
     bindScopeParent(inside.agent, parent)
     expect(f.ctx.tools.get('timeline_tree', inside.agent)).toBeDefined()
     expect(f.ctx.tools.get('timeline_tree', f.agent)).toBeUndefined()
-    const worker = await f.ctx.agents.create({
+    const worker = await f.ctx.deepersonal-agents.create({
       sessionId: SessionId('outside-timeline-worker'),
       meta: { origin: 'subagent' },
     })
@@ -1061,7 +1061,7 @@ describe('background summaries through a real agent loop', () => {
     f.ctx.emit('tools/change')
     expect(f.ctx.tools.get('timeline_tree', worker.agent)).toBeUndefined()
     await worker.dispose()
-    const outside = await f.ctx.agents.create({ sessionId: SessionId('outside-timeline-scope') })
+    const outside = await f.ctx.deepersonal-agents.create({ sessionId: SessionId('outside-timeline-scope') })
     await outside.dispose()
     expect(inside.agent.ctx.get('timeline')?.available(inside.agent.session)).toBe(true)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] })
@@ -1078,7 +1078,7 @@ describe('background summaries through a real agent loop', () => {
     const parent = {}
     const scoped = await createScope(f.ctx, parent).ctx.isolate('timeline').plugin(Timeline, { intervalMs: 60000 })
     try {
-      const { agent } = await f.ctx.agents.create({
+      const { agent } = await f.ctx.deepersonal-agents.create({
         sessionId: SessionId('timeline-shared-projection'),
         meta: { cwd: process.cwd() },
         agentOptions: { provider: 'fixture', model: 'timeline' },

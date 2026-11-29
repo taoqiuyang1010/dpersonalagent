@@ -1,12 +1,12 @@
 /** Discover the caller's entire subagent tree; the control plugin owns registration. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { defineTool, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { ROOT_AGENT_NAME } from '@deepseek-ai/dsh-subagent'
-import type { SubagentDescendantListEntry } from '@deepseek-ai/dsh-subagent'
+import type { Context } from '@deepersonal/cordis'
+import { defineTool, ToolContextUnavailableError } from '@deepersonal/tools'
+import type { ToolDefinition } from '@deepersonal/tools'
+import type { Agent } from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import { ROOT_AGENT_NAME } from '@deepersonal/subagent'
+import type { SubagentDescendantListEntry } from '@deepersonal/subagent'
 
 
 type ListAgentsStatus = 'running' | 'inactive' | 'corrupt' | 'unsupported' | 'unavailable'
@@ -82,7 +82,7 @@ export function registerListAgents(ctx: Context): ToolDefinition {
         type: 'text',
         text: [
           `Subagent capacity: running=${value.running}, limit=${value.limit}`,
-          ...value.agents.map(entry =>
+          ...value.deepersonal-agents.map(entry =>
             `${entry.name} [${entry.status}]${entry.description === undefined ? '' : ` — ${entry.description}`}`),
         ].join('\n'),
       }],
@@ -98,9 +98,9 @@ export function registerListAgents(ctx: Context): ToolDefinition {
       return {
         ...ctx.subagents.capacityOf(parent),
         agents: [
-          { name: ROOT_AGENT_NAME, status: statusOf(ctx.agents, root.id), description: 'root agent' },
+          { name: ROOT_AGENT_NAME, status: statusOf(ctx.deepersonal-agents, root.id), description: 'root agent' },
           ...entries
-            .map(entry => project(ctx.agents, entry))
+            .map(entry => project(ctx.deepersonal-agents, entry))
             .filter(entry => entry !== undefined),
         ],
       }

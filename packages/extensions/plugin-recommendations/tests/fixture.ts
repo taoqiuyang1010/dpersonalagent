@@ -1,16 +1,16 @@
 /** Real Agent, skills, card service and projections with a controlled profile manager. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import ActionCards, { type ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
+import { brandString } from '@deepersonal/brand'
+import type { MessageId } from '@deepersonal/llm'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import Skills from '@deepersonal/skill'
+import * as SkillTool from '@deepersonal/tool-skill'
+import RemoteAccess from '@deepersonal/api-remote-access'
+import ActionCards, { type ActionCardId } from '@deepersonal/action-cards'
+import type { Agent } from '@deepersonal/agent'
+import type { BundleInfo, ChangeResult } from '@deepersonal/plugin-manager/types'
 import * as PluginRecommendations from '../src/index.ts'
 
 export const ACTION = 'enable_official_plugin'
@@ -43,7 +43,7 @@ export function cardAnswer(args: object = proposal, action = ACTION): string {
  * @returns the card id.
  */
 export function logProposal(ctx: Context, agent: Agent, id = 'card-plugin-1', args: object = proposal, action = ACTION): ActionCardId {
-  const turn = Math.max(1, ctx.agents.turnBoundaryOf(agent.session).lastTurn)
+  const turn = Math.max(1, ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn)
   agent.session.append('assistant/message', { turn, step: 1, stream: [], message: { id: brandString<MessageId>(id), role: 'assistant',
     content: [{ type: 'text', text: cardAnswer(args, action) }], source: { kind: 'model', provider: 'test', model: 'test' } } }, { surfaceOp: 'append' })
   return brandString<ActionCardId>(id)
@@ -64,7 +64,7 @@ export async function fixture() {
   }
   ctx.provide('pluginManager', manager)
   const fiber = await ctx.plugin(PluginRecommendations)
-  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('recommendations') })
+  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('recommendations') })
   const agent = handle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })

@@ -8,27 +8,27 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
 // Type-only: activate the `ctx.get('subprocess')` Context declaration.
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type { CommandDefinition } from '@deepseek-ai/dsh-commands'
-import type { FileSystem, FsTarget } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { ContentBlock, Message } from '@deepseek-ai/dsh-llm'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-token-meter'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { AskUserQuestionOption } from '@deepseek-ai/dsh-user-questions'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type {} from '@deepersonal/subprocess'
+import type { CommandDefinition } from '@deepersonal/commands'
+import type { FileSystem, FsTarget } from '@deepersonal/fs'
+import { brandString } from '@deepersonal/brand'
+import { HarnessError } from '@deepersonal/error'
+import { createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import { extractTextContent } from '@deepersonal/llm/message'
+import type { ContentBlock, Message } from '@deepersonal/llm'
+import { scopeOf } from '@deepersonal/scope'
+import type { WorkingDirectoryService } from '@deepersonal/working-directory'
+import type {} from '@deepersonal/token-meter'
+import { defineDomain, domainTable } from '@deepersonal/storage-domain'
+import type { Domain } from '@deepersonal/storage-domain'
+import { assertObjectJsonSchema } from '@deepersonal/tools'
+import type { ToolDefinition, ToolExecutionResult } from '@deepersonal/tools'
+import type { AskUserQuestionOption } from '@deepersonal/user-questions'
+import { randomUUID } from '@deepersonal/util-crypto'
+import type { JsonValue } from '@deepersonal/util-values'
 import { record, requireString, stringify } from './values.ts'
 import { z as zod } from 'zod'
 import type { LoadedMod } from './chain.ts'
@@ -412,7 +412,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
     },
     'session.turns': (_input, context) => {
       const agent = requireAgent(context, 'session.turns')
-      return ctx.agents.turnBoundaryOf(agent.session).lastTurn
+      return ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn
     },
     'session.messages': (_input, context) => sessionMessages(requireAgent(context, 'session.messages').session.deriveMessages(), aliases),
     'session.usage': (_input, context): SessionUsage => {

@@ -3,14 +3,14 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { TerminalController } from '@deepseek-ai/dsh-api-terminal-controller'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
+import { TerminalController } from '@deepersonal/api-terminal-controller'
+import SandboxPolicyService from '@deepersonal/sandbox-policy'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import LocalSubprocessRuntime from '@deepersonal/subprocess-local'
+import TerminalSessionService from '@deepersonal/terminal'
 import { PanelTerminalBackend } from '../src/backend.ts'
 import { Config } from '../src/config.ts'
 import { agentFor } from './agent.ts'
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === 'win32')('sidebar terminals in a real shell
         policy: session => ctx.sandboxPolicy.resolve({ session }),
       }, config))
       const owner = agentFor(ctx, 'panel-session', { cwd: root })
-      await ctx.agents.register(owner)
+      await ctx.deepersonal-agents.register(owner)
 
       const opened = await ctx.terminals.spawn(owner, { type: 'shell', name: 'dev server', cwd: root })
       expect(controller.list(owner.id)).toEqual([expect.objectContaining({

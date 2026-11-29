@@ -5,16 +5,16 @@
  */
 import {
   type SessionListState, type SessionSearchResultItem, type SessionSummary,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
-import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
+} from '@deepersonal/api-session-controller/client'
+import { selectSessionDirectory } from '@deepersonal/api-session-controller/client/directories'
+import type { WorkspaceId, WorkspaceView } from '@deepersonal/api-workspace-controller/client'
 import type {
   SessionStatusSnapshot,
-} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { TextSearchIndex, type SearchKeys } from '@deepseek-ai/dsh-util-text-search'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+} from '@deepersonal/client-ui-session-status/client'
+import type { SessionId } from '@deepersonal/session/types'
+import { TextSearchIndex, type SearchKeys } from '@deepersonal/util-text-search'
+import { assertNever } from '@deepersonal/util-values'
+import { workspaceTitleOf } from '@deepersonal/util-workspace-path'
 
 /** Group key for Sessions outside every Workspace. */
 export const UNGROUPED_KEY = ''

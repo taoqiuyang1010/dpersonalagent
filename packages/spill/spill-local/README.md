@@ -3,7 +3,7 @@ description: "The local filesystem spill backend: how spilled text is saved to p
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-spill-local
+# @deepersonal/spill-local
 
 English | [中文](README.zh.md)
 
@@ -32,7 +32,7 @@ Mount this backend in a composition that spills text to the local filesystem. It
 Loading the plugin with no config is safe: files land in a lazily-created private (0700) per-process directory under the OS temp directory. Set `root` when the files must live under a known location.
 
 ```yaml
-- name: '@deepseek-ai/dsh-spill-local'
+- name: '@deepersonal/spill-local'
   config:
     root: /absolute/path/to/spill
     cleanupPeriodDays: 30
@@ -103,7 +103,7 @@ Read these pages when the package-level contract is not enough.
 - [Spill package map](../README.md) — the three-package family and each role.
 - [dsh-spill-policy](../spill-policy/README.md) — the policy that calls this backend when a result is too large.
 - [Spill subsystem](../../../docs/subsystems/spill.md) — the exhaustive vocabulary and ownership.
-- [Tool output spill decision](../../../.agents/notes/implemented/architecture/2026-07-08-tool-output-spill-files.md) — the capability boundary and design rationale.
+- [Tool output spill decision](../../../.deepersonal-agents/notes/implemented/architecture/2026-07-08-tool-output-spill-files.md) — the capability boundary and design rationale.
 
 -----
 

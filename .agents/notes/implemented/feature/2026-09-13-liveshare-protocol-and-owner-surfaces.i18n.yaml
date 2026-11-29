@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-13-liveshare-protocol-and-owner-surfaces.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-13-liveshare-protocol-and-owner-surfaces.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-09-13-liveshare-protocol-and-owner-surfaces.md
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague:
   en: e73b246e19c9b412
   zh: c87594ad5eccbfb5

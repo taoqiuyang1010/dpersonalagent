@@ -6,14 +6,14 @@ import { zstdCompressSync } from 'node:zlib'
 import type { Browser, Locator, Page, Response } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
+import { prepareSessionSnapshotFixtureForComparison } from '@deepersonal/llm-replay'
 import {
   SESSION_FORMAT_VERSION, type SessionId as sessionId, SessionLogOffset, SessionSeq,
   type SessionEvent, type SessionHeader, type SessionId,
-} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent'
-import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { checkpointRecord, projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
+} from '@deepersonal/session'
+import type {} from '@deepersonal/agent'
+import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepersonal/subagent'
+import { checkpointRecord, projectionCacheDomainSpec } from '@deepersonal/session-projection-cache'
 import {
   acknowledgeReloadConnectionLoss, captureExpandedTurnProcessAria, captureStableAria,
   compareOrRefreshGolden,
@@ -24,7 +24,7 @@ import {
   connectFreshWorkspace, dismissSessionPanel, foldControlLayout, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot,
   showSessionPanel, writeComposerDraft,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const BASE_FIXTURE = fileURLToPath(new URL('../../../snapshots/web/live-interactions/session.v3.jsonl', import.meta.url))
 const AVAILABLE_CHILD_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/ui.expected.md', import.meta.url))
@@ -104,7 +104,7 @@ function projectionReadOf(sessionId: SessionId): (response: Response) => boolean
 
 async function waitForAgentToSettle(scaffold: WebScaffold, id: SessionId): Promise<void> {
   const deadline = Date.now() + 30_000
-  while (scaffold.ctx.agents.get(id) !== undefined) {
+  while (scaffold.ctx.deepersonal-agents.get(id) !== undefined) {
     if (Date.now() >= deadline) throw new Error(`subagent ${id} did not settle`)
     await new Promise<void>(resolve => setTimeout(resolve, 10))
   }
@@ -165,7 +165,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
 
-    const parent = scaffold.ctx.agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
+    const parent = scaffold.ctx.deepersonal-agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
     if (parent === undefined) throw new Error('fresh workspace did not publish its parent Agent')
     parentId = parent.id
     const parentSettled = scaffold.whenTurnSettled()
@@ -334,9 +334,9 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       childInheritedEventCount,
       [...childEvents, grandchildCatalogEvent],
     )
-    expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(oneShotId)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(oneShotId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(grandchildId)).toBeUndefined()
     {
       using observed = await scaffold.ctx.sessionQuery.observeSession(parent.id)
       expect(observed.projections?.values.subagentCatalog).toMatchObject([
@@ -431,8 +431,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       await grandchild.waitFor()
       expect(await grandchild.getAttribute('aria-expanded')).toBeNull()
       expect(page.url()).toBe(childUrl)
-      expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
-      expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
+      expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+      expect(scaffold.ctx.deepersonal-agents.get(grandchildId)).toBeUndefined()
       await page.keyboard.press('Escape')
       await menu.waitFor({ state: 'detached' })
     } finally {
@@ -514,7 +514,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       })
       expect(placement).toEqual({ inside: true, gap: 8, top: 0 })
       expect(page.url()).toBe(originalUrl)
-      expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
+      expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
       await page.locator('[data-composer-input]').first().hover()
       await card.waitFor({ state: 'detached' })
       await dismissSessionPanel(page)
@@ -670,8 +670,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await page.waitForTimeout(1_100)
     expect(await childRow.getAttribute('aria-label')).toBe(childLabel)
     expect(await page.getByRole('treeitem', { name: new RegExp(NESTED_LABEL) }).getAttribute('aria-label')).toContain('continuable')
-    expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(grandchildId)).toBeUndefined()
     const snapshot = await captureStableAria(
       page,
       '[role="tree"][aria-label="Subagent sessions"]',
@@ -682,8 +682,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await page.getByRole('treeitem', { name: new RegExp(NESTED_LABEL) }).getByText(NESTED_LABEL, { exact: true }).click()
     await page.getByText(NESTED_PROMPT).waitFor()
     await hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true }).waitFor()
-    expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(grandchildId)).toBeUndefined()
     await hierarchy.getByRole('button').first().click()
     await hierarchy.getByRole('button', { name: /^Switch subagent:/u }).waitFor({ state: 'detached' })
   })
@@ -718,7 +718,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       () => page.getByRole('button', { name: /^Task message received/ }).count(),
       { timeout: 15_000 },
     ).toBe(1)
-    if (scaffold.ctx.agents.get(childId) !== undefined) {
+    if (scaffold.ctx.deepersonal-agents.get(childId) !== undefined) {
       throw new Error(`viewing the child activated it; API calls: ${apiCalls.join(', ')}`)
     }
     const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
@@ -804,12 +804,12 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await input.fill(FOLLOWUP)
     await input.press('Enter')
     await expect.poll(
-      () => scaffold.ctx.agents.get(childId)?.status,
+      () => scaffold.ctx.deepersonal-agents.get(childId)?.status,
       { timeout: 10_000 },
     ).toBe('running')
     await ended
     await expect.poll(() => page.getByText(FOLLOWUP, { exact: true }).count(), { timeout: 10_000 }).toBe(1)
-    await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 10_000 }).toBeUndefined()
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId), { timeout: 10_000 }).toBeUndefined()
     expect(await page.getByRole('button', { name: 'Stop generating' }).count()).toBe(0)
   })
 
@@ -863,8 +863,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
     const crumbs = await hierarchy.getByRole('button').allTextContents()
     expect(crumbs.slice(-2)).toEqual([LABEL, NESTED_LABEL])
-    expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
-    expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(grandchildId)).toBeUndefined()
     await compareOrRefreshGolden(
       GRANDCHILD_EXPECTED,
       await captureStableAria(page, '[class*="centerCol"]', scaffold.workspaceCwd),
@@ -880,7 +880,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await (await showSubagentsSection(page)).getByRole('treeitem', { name: new RegExp(ONE_SHOT_LABEL) })
       .getByText(ONE_SHOT_LABEL, { exact: true }).click()
     await page.getByText('One-shot tasks do not accept follow-ups; review the full execution record here.').waitFor()
-    expect(scaffold.ctx.agents.get(oneShotId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(oneShotId)).toBeUndefined()
   })
 
   it('places an ordinary fork from a subagent beside its workspace-owning ancestor', async () => {
@@ -920,7 +920,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await (await showSubagentsSection(page)).getByRole('treeitem', { name: new RegExp(LABEL) })
       .getByText(LABEL, { exact: true }).click()
     await page.locator('[data-composer-input][contenteditable="true"]').first().waitFor()
-    expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(childId)).toBeUndefined()
 
     const forkResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/session/fork')
@@ -931,7 +931,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     expect(forkReceipt.result).toMatchObject({ ok: true })
     if (!forkReceipt.result.ok) return
     const forkId = brandString<sessionId>(forkReceipt.result.value.sessionId)
-    await expect.poll(() => scaffold.ctx.agents.get(forkId)).not.toBeUndefined()
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(forkId)).not.toBeUndefined()
 
     await sessions.getByRole('treeitem', { name: /Ask a research subagent to/ }).click()
     await showSessionPanel(page)
@@ -957,12 +957,12 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
         && event.data.content.some(block => block.type === 'text' && block.text === POST_FORK_FOLLOWUP))
       return messageIndex >= 0 && events.slice(messageIndex + 1).some(event => event.type === 'turn/end')
     }, { timeout: 30_000 }).toBe(true)
-    expect(scaffold.ctx.agents.get(forkId)).not.toBeUndefined()
-    await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 10_000 }).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(forkId)).not.toBeUndefined()
+    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId), { timeout: 10_000 }).toBeUndefined()
   })
 
   it('shows shared tasks only in the root conversation while keeping child navigation', async () => {
-    const parent = scaffold.ctx.agents.get(parentId)
+    const parent = scaffold.ctx.deepersonal-agents.get(parentId)
     if (parent === undefined) throw new Error('task-board fixture requires the live parent')
     const enabled = scaffold.ctx.agentTeams.isEnabled(parent)
     onTestFinished(() => scaffold.ctx.agentTeams.setEnabled(parent, enabled))
@@ -1010,7 +1010,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
 
   it('holds back the subagents past five behind the fold control and keeps the choice while the panel is hidden', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-fold'))
-    const parent = scaffold.ctx.agents.get(parentId)
+    const parent = scaffold.ctx.deepersonal-agents.get(parentId)
     if (parent === undefined) throw new Error('fold fixture requires the live parent')
     await page.getByRole('tree', { name: 'Sessions' })
       .getByRole('treeitem', { name: /Ask a research subagent to/ }).click()
@@ -1159,7 +1159,7 @@ describe('web e2e: migration-required subagent catalog', () => {
       expect(await childRow.getByRole('button', { name: `Open ${childLabel} in sidebar`, exact: true }).isEnabled()).toBe(true)
       expect(await tree.getByRole('treeitem').count()).toBe(1)
       for (const { id, directory, path, source } of predecessors) {
-        expect(scaffold.ctx.agents.get(id)).toBeUndefined()
+        expect(scaffold.ctx.deepersonal-agents.get(id)).toBeUndefined()
         expect(await readdir(directory)).toEqual(['session.v3.jsonl.zstd'])
         expect(await readFile(path)).toEqual(source)
       }
@@ -1182,7 +1182,7 @@ describe('web e2e: migration-required subagent catalog', () => {
       await compareOrRefreshGolden(MIGRATING_CHILD_EXPECTED,
         `# Before opening the child\n\n${before}\n\n# After opening the child\n\n${after}`, MODE)
       for (const { id, path, source } of predecessors) {
-        expect(scaffold.ctx.agents.get(id)).toBeUndefined()
+        expect(scaffold.ctx.deepersonal-agents.get(id)).toBeUndefined()
         expect(await readFile(path)).toEqual(source)
       }
       expect(observe.mock.calls.some(([id]) => id === grandchildId)).toBe(false)

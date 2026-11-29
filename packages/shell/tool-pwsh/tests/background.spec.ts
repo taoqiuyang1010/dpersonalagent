@@ -1,26 +1,26 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED } from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolTasks from '@deepseek-ai/dsh-tool-jobs'
-import { SandboxPreparationError } from '@deepseek-ai/dsh-sandbox'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@deepseek-ai/dsh-shell'
+import { Context } from '@deepersonal/cordis'
+import type { ToolCallId } from '@deepersonal/llm'
+import { Session, type SessionId } from '@deepersonal/session'
+import { SESSION_FORMAT_VERSION } from '@deepersonal/session/types'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { TOOL_ABORTED } from '@deepersonal/tools'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepersonal/agent-loop-testkit'
+import LocalJobRegistry from '@deepersonal/jobs-local'
+import * as ToolTasks from '@deepersonal/tool-jobs'
+import { SandboxPreparationError } from '@deepersonal/sandbox'
+import { ShellExecutor } from '@deepersonal/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@deepersonal/shell'
 import { renderPwshPromoted } from '../src/render.ts'
-import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import * as ToolPwsh from '@deepersonal/tool-pwsh'
+import * as BashEnvPlugin from '@deepersonal/shell-env'
 import { processSources, ringDelta } from '../src/background.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -70,7 +70,7 @@ class FakePwsh extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -228,7 +228,7 @@ describe('owned background output (pwsh)', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    ctx.agents.register(owner)
+    ctx.deepersonal-agents.register(owner)
     const scripted = observableProcess()
     pwsh.backgroundHandler = () => scripted.proc
     await executeToolFixture(ctx, {
@@ -479,7 +479,7 @@ describe('foreground commands as jobs (pwsh)', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    ctx.agents.register(owner)
+    ctx.deepersonal-agents.register(owner)
     const scripted = runningExecution('')
     pwsh.backgroundHandler = () => scripted.proc
 

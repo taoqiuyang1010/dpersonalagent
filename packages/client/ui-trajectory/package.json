@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-trajectory",
+  "name": "@deepersonal/client-ui-trajectory",
   "description": "Trajectory event ledger and timing overview with live tool-result inspection",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -40,11 +40,11 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-session"
+        "@deepersonal/api-session-controller",
+        "@deepersonal/client-locale",
+        "@deepersonal/client-ui-conversation",
+        "@deepersonal/client-ui-renderer",
+        "@deepersonal/client-ui-session"
       ],
       "platform": "web"
     }
@@ -55,35 +55,35 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepersonal/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-tool-executor-ptc": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/client-locale": "workspace:*",
+    "@deepersonal/client-test-runtime": "workspace:*",
+    "@deepersonal/client-ui-primitives": "workspace:*",
+    "@deepersonal/client-ui-conversation": "workspace:*",
+    "@deepersonal/tool-executor-ptc": "workspace:*",
+    "@deepersonal/util-values": "workspace:*",
+    "@deepersonal/client-ui-slots": "workspace:*",
+    "@deepersonal/compaction": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-chat": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session-status": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
+    "@deepersonal/client-store": "workspace:*",
+    "@deepersonal/client-ui-chat": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/api-session-controller": "workspace:*",
+    "@deepersonal/client-ui-renderer": "workspace:*",
+    "@deepersonal/client-ui-session": "workspace:*",
+    "@deepersonal/client-ui-session-status": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/attachment": "workspace:*",
     "@tanstack/react-virtual": "3.14.10",
     "diff": "^9.0.0",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@deepersonal/api-gateway": "workspace:*",
+    "@deepersonal/tools": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -100,8 +100,8 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@deepersonal/typert-protocol": "workspace:*",
     "zod": "4.6.6",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepersonal/schemastery": "workspace:~"
   }
 }

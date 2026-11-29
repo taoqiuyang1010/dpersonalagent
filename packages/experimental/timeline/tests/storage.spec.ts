@@ -1,8 +1,8 @@
 import { executeTool } from './execute-tool.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pluginRecordOf, Session, SessionId } from '@deepseek-ai/dsh-session'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Peer, type ConnectionRpcHandler } from '@deepseek-ai/dsh-client-connection'
+import { pluginRecordOf, Session, SessionId } from '@deepersonal/session'
+import { ToolCallId } from '@deepersonal/llm'
+import { Peer, type ConnectionRpcHandler } from '@deepersonal/client-connection'
 import { reportId, taskId, treeId, treeSchema } from '../src/records.ts'
 import { patchTasks } from '../src/tasks.ts'
 import { MAX_ANNOTATIONS } from '../src/policy.ts'
@@ -212,7 +212,7 @@ describe('public Timeline storage', () => {
   })
   it('starts each Session independently and rejects mismatched or invalid storage writes', async () => {
     const f = await fixture()
-    const { session: other } = await f.ctx.agents.create({ sessionId: SessionId('other'), meta: { cwd: process.cwd() } }).then(result => result.agent)
+    const { session: other } = await f.ctx.deepersonal-agents.create({ sessionId: SessionId('other'), meta: { cwd: process.cwd() } }).then(result => result.agent)
     await f.ctx.timeline.append(f.agent.session, 'plugin:timeline/tree', tree(f.agent.session))
     expect(f.ctx.timeline.stateOf(other).view.trees).toEqual([])
     await expect(f.ctx.timeline.append(other, 'plugin:timeline/tree', tree(f.agent.session))).rejects.toThrow(

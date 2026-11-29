@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { chromium, type Locator } from 'playwright'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
+import type { AccountView } from '@deepersonal/deepseek-account/types'
+import type {} from '@deepersonal/deepseek-account'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode,
 } from './scaffold.ts'
@@ -56,7 +56,7 @@ it('shows complete English settings navigation across sidebar and narrow layouts
   const navigation = dialog.getByRole('navigation')
   const entries = navigation.getByRole('button')
   const pluginsEntry = 'Plugins'
-  const screenshots = process.env.DSH_SETTINGS_NAV_SCREENSHOTS
+  const screenshots = process.env.DEEPERSONAL_SETTINGS_NAV_SCREENSHOTS
   if (screenshots) await mkdir(screenshots, { recursive: true })
 
   for (const palette of ['light', 'dark'] as const) {

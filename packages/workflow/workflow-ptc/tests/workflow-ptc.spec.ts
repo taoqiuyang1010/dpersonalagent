@@ -1,20 +1,20 @@
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import { describe, expect, it, vi } from 'vitest'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentCapabilities, SubagentProvider, SubagentResult, SubagentRun, SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import type { WorkflowMeta, WorkflowResult, WorkflowResultInfo, WorkflowRun, WorkflowRunInfo } from '@deepseek-ai/dsh-workflow'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import type { Agent } from '@deepersonal/agent'
+import SubagentRuntime from '@deepersonal/subagent'
+import type { SubagentCapabilities, SubagentProvider, SubagentResult, SubagentRun, SubagentStartRequest } from '@deepersonal/subagent'
+import type { WorkflowMeta, WorkflowResult, WorkflowResultInfo, WorkflowRun, WorkflowRunInfo } from '@deepersonal/workflow'
 import * as ptcEngineModule from '../src/index.ts'
 import PtcWorkflowEngine, { type Config } from '../src/index.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import type { SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 import { fakeParent, mountPtcRuntime } from './setup.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Bound observations of process startup and host callbacks on shared CI runners. */
 function waitFor(assertion: () => void, timeout = 60_000): Promise<void> {
@@ -214,7 +214,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       `, { phases: [{ title: 'Scan' }, { title: 'Report' }] }), { files: ['a.ts', 'b.ts'] })
 
       expect(result.stopReason).toBe('completed')
-      expect(result.agentsStarted).toBe(2)
+      expect(result.deepersonal-agentsStarted).toBe(2)
       expect(result.value).toEqual({ answers: ['answer-0', 'answer-1'], count: 2 })
       expect(provider.runs.every(r => r.disposed)).toBe(true)
 
@@ -343,7 +343,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       })
       const result = await handle.result
       expect(result.stopReason).toBe('error')
-      expect(result.agentsStarted).toBe(1)
+      expect(result.deepersonal-agentsStarted).toBe(1)
       expect(result.error).toContain('total agent cap (1)')
       await handle.dispose()
     })
@@ -611,7 +611,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       expect(ends).toEqual([expect.objectContaining({ seq: 1, outcome: 'cancelled' })])
       // workflow/end is an observer's only death signal: it fires for a
       // cancelled run too, mirroring the settled outcome data.
-      expect(runEnds).toEqual([{ stopReason: 'cancelled', error: result.error, agentsStarted: result.agentsStarted }])
+      expect(runEnds).toEqual([{ stopReason: 'cancelled', error: result.error, agentsStarted: result.deepersonal-agentsStarted }])
     })
 
     it('an already-aborted request signal prevents script execution', async () => {

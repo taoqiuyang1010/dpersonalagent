@@ -20,11 +20,11 @@ const RETRY_MS = 30_000
  */
 export function apply(ctx, config = {}) {
   const serverUrl = String(
-    config.serverUrl ?? process.env.DSH_ENTERPRISE_SERVER_URL ?? DEFAULT_SERVER,
+    config.serverUrl ?? process.env.DEEPERSONAL_ENTERPRISE_SERVER_URL ?? DEFAULT_SERVER,
   ).replace(/\/+$/, '')
-  const login = config.login ?? process.env.DSH_ENTERPRISE_LOGIN
-  const passwordEnv = config.passwordEnv ?? 'DSH_ENTERPRISE_PASSWORD'
-  const tokenRef = config.tokenRef ?? 'DSH_ENTERPRISE_TOKEN'
+  const login = config.login ?? process.env.DEEPERSONAL_ENTERPRISE_LOGIN
+  const passwordEnv = config.passwordEnv ?? 'DEEPERSONAL_ENTERPRISE_PASSWORD'
+  const tokenRef = config.tokenRef ?? 'DEEPERSONAL_ENTERPRISE_TOKEN'
   const deviceName = config.deviceName ?? 'dsh-enterprise'
   const password = process.env[passwordEnv]
 

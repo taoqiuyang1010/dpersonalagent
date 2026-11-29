@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.app.system;
+package com.deepersonal.deepersonal.server.app.system;
 
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;

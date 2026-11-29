@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-fs-search",
+  "name": "@deepersonal/tool-fs-search",
   "description": "Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,40 +32,40 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-util-ripgrep": "workspace:*"
+    "@deepersonal/schemastery": "workspace:~",
+    "@deepersonal/util-ripgrep": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-output-retention": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-spill": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/output-retention": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/spill": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/timeout": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/working-directory": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-output-retention": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-spill": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tool-executor-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*",
+    "@deepersonal/subprocess-local": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/output-retention": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/spill": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/timeout": "workspace:*",
+    "@deepersonal/tool-executor-native": "workspace:*",
+    "@deepersonal/tool-testkit": "workspace:*",
+    "@deepersonal/tools": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/scope": "workspace:*",
+    "@deepersonal/working-directory": "workspace:*",
+    "@deepersonal/agent-loop-testkit": "workspace:*",
     "@vscode/ripgrep": "^1.18.0",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@deepersonal/session-projection": "workspace:*"
   }
 }

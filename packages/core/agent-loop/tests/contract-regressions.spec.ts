@@ -1,19 +1,19 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type RequestMessage, createUserMessage, type ToolCallId, LlmError, MessageSource, type ProviderRequestId, StreamChunk  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SessionStore, { Session, SessionEvent, type SessionId, TurnEndReason, type UserMessage } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type PostToolDecision } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { type RequestMessage, createUserMessage, type ToolCallId, LlmError, MessageSource, type ProviderRequestId, StreamChunk  } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import SessionStore, { Session, SessionEvent, type SessionId, TurnEndReason, type UserMessage } from '@deepersonal/session'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime, { type PostToolDecision } from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import AgentRegistry, { type Agent } from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -425,7 +425,7 @@ describe('disposal leaves the two-state status contract balanced', () => {
     await fiber.dispose()
     await driverDone(agent) // must not hang
 
-    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
+    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
   })
 })
 
@@ -585,7 +585,7 @@ describe('turn numbering continues across seeded sessions', () => {
     await ctx2.plugin(AgentLoop, { agents: [] })
     ctx2.llm.registerAdapter(['mock'], second)
 
-    const { agent: forked } = await ctx2.agents.create({
+    const { agent: forked } = await ctx2.deepersonal-agents.create({
       sessionId: brandString<SessionId>('forked'),
       seed: agent.session.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -628,7 +628,7 @@ describe('turn numbering continues across seeded sessions', () => {
     const closer = child.snapshotEvents().at(-1)
     expect(closer?.type === 'turn/end' && closer.data.reason).toEqual({ kind: 'forked' })
 
-    const { agent: forked } = await ctx.agents.create({
+    const { agent: forked } = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('mid-turn-agent'), seed: child.snapshotEvents(),
       inheritedEventCount: child.inheritedEventCount, meta: { isSeeded: true },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -723,7 +723,7 @@ describe('forked tool history reaches the next model request', () => {
       }
       const inheritedResults = source.slice(0, boundary.seq + 1).filter(event => event.type === 'tool/result')
       const expectedResults = [...inheritedResults, ...results].map(event => event.data.message)
-      const { agent: forked } = await ctx.agents.create({
+      const { agent: forked } = await ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('paired-child-agent'), seed: child.snapshotEvents(),
         inheritedEventCount: child.inheritedEventCount, meta: { isSeeded: true },
         agentOptions: { provider: 'mock', model: 'mock' },

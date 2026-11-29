@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-28-apply-patch-file-editing.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-28-apply-patch-file-editing.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-09-28-apply-patch-file-editing.md
 /agent-note-apply-patch-file-editing:
   en: 2ff887cb8deab0eb
   zh: b503b00d8690955c

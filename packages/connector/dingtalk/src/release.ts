@@ -8,8 +8,8 @@ import { accessSync, constants, existsSync, mkdirSync, readFileSync, renameSync,
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import { dshCachePath } from '@deepseek-ai/dsh-home-paths'
+import type { Context } from '@deepersonal/cordis'
+import { dshCachePath } from '@deepersonal/home-paths'
 import { unzipSync } from 'fflate'
 import { x as extract } from 'tar'
 
@@ -83,7 +83,7 @@ export interface DwsReleaseOptions {
   readonly releaseTimeoutMs: number
   /**
    * The profile that loads the plugin: its Harness home and its name. Its downloads go to its own cache directory,
-   * `$DSH_HOME/cache/dingtalk/<profile>`. Without one they go to `$DSH_HOME/cache/dingtalk`, which several
+   * `$DEEPERSONAL_HOME/cache/dingtalk/<profile>`. Without one they go to `$DEEPERSONAL_HOME/cache/dingtalk`, which several
    * installations may share.
    */
   readonly profile?: { readonly home: string; readonly name: string } | undefined
@@ -93,7 +93,7 @@ export interface DwsReleaseOptions {
 export class DwsRelease {
   /**
    * The directory holding `dws` (`dws.exe` on Windows): `binDir`, or `dws-<version>-<platform>-<arch>` in the cache
-   * directory, which is `$DSH_HOME/cache/dingtalk/<profile>` in a profile and `$DSH_HOME/cache/dingtalk` without one.
+   * directory, which is `$DEEPERSONAL_HOME/cache/dingtalk/<profile>` in a profile and `$DEEPERSONAL_HOME/cache/dingtalk` without one.
    */
   readonly directory: string
   /**

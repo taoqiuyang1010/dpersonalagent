@@ -23,7 +23,7 @@ private struct ApplicationFixture {
         try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: executable)
         try Data("original resource".utf8).write(to: resource)
         let plist = try PropertyListSerialization.data(fromPropertyList: [
-            "CFBundleIdentifier": "dev.dsh.cua.cache-test.\(UUID().uuidString)",
+            "CFBundleIdentifier": "dev.deepersonal.cua.cache-test.\(UUID().uuidString)",
             "CFBundleExecutable": "dsh-cua-native", "CFBundleName": "DSH Computer Use", "CFBundlePackageType": "APPL",
         ], format: .xml, options: 0)
         try plist.write(to: application.appendingPathComponent("Contents/Info.plist"))

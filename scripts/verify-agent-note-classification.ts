@@ -1,7 +1,7 @@
 /**
  * Enforce Agent Note lifecycle/class paths and dated filenames. Structural rules
  * are shared with `agent-note-tree.ts`; the closed classification rules live
- * in `.agents/notes/README.md`.
+ * in `.deepersonal-agents/notes/README.md`.
  */
 
 import { existsSync } from 'node:fs'
@@ -13,7 +13,7 @@ const { notes, errors } = walkAgentNoteTree()
 // Keep the former homes unavailable so new notes cannot silently escape this tree.
 for (const legacyRoot of ['docs/rfc', 'docs/rfcs']) {
   if (existsSync(resolve(import.meta.dirname, '..', legacyRoot))) {
-    errors.push(`legacy-path: ${legacyRoot}/ is forbidden — put Agent Notes under .agents/notes/`)
+    errors.push(`legacy-path: ${legacyRoot}/ is forbidden — put Agent Notes under .deepersonal-agents/notes/`)
   }
 }
 

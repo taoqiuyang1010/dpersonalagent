@@ -1,17 +1,17 @@
 /** Fork creation failures release unaccepted child Agents and their storage ownership. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import AgentLoop from '@deepersonal/agent-loop'
+import { AgentRegistry } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import { SessionId } from '@deepersonal/session'
+import type { SessionId as SessionIdType } from '@deepersonal/session'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SubagentRuntime from '@deepersonal/subagent'
+import * as persistence from '@deepersonal/session-persistence-jsonl'
 import * as fork from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { startTestActivation } from '../../subagent/tests/local-activation.ts'
@@ -43,7 +43,7 @@ it('reuses capacity and releases write ownership after fork setup fails', async 
   const childIds: SessionIdType[] = []
   // oxlint-disable-next-line typescript/unbound-method -- Called with the consumer-traced registry below.
   const create = AgentRegistry.prototype.create
-  const created = vi.spyOn(ctx.agents, 'create').mockImplementation(async function (this: AgentRegistry, options) {
+  const created = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(async function (this: AgentRegistry, options) {
     childIds.push(options.sessionId)
     expect(options.parentSource).toMatchObject({ sessionId: parent.id })
     expect(options.seed).toEqual(parent.session.snapshotEvents().slice(0, options.parentSource?.endSeq))
@@ -55,7 +55,7 @@ it('reuses capacity and releases write ownership after fork setup fails', async 
   onTestFinished(() => { created.mockRestore() })
   for (let attempt = 0; attempt < 2; attempt++) {
     await expect(startTestActivation(ctx, 'fork', { parent, prompt: [{ type: 'text', text: 'child task' }] })).rejects.toBe(failure)
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
   }
   expect(created).toHaveBeenCalledTimes(2)
   for (const childId of childIds) {
@@ -66,7 +66,7 @@ it('reuses capacity and releases write ownership after fork setup fails', async 
 
 it('transfers delegated creation to its owner', async () => {
   const { ctx, parent } = await fixture()
-  const created = vi.spyOn(ctx.agents, 'create')
+  const created = vi.spyOn(ctx.deepersonal-agents, 'create')
   onTestFinished(() => { created.mockRestore() })
   const run = await startTestActivation(ctx, 'fork', { parent, prompt: [{ type: 'text', text: 'child task' }] })
   expect((await run.result).stopReason).toBe('completed')
@@ -74,7 +74,7 @@ it('transfers delegated creation to its owner', async () => {
   expect(created).toHaveBeenCalledOnce()
   expect(created.mock.calls[0]?.[0].parentSource).toMatchObject({ sessionId: parent.id })
   expect(created.mock.calls[0]?.[0].seed).toHaveLength(created.mock.calls[0]?.[0].parentSource?.endSeq ?? -1)
-  expect(ctx.agents.get(run.id)).toBeUndefined()
+  expect(ctx.deepersonal-agents.get(run.id)).toBeUndefined()
   const stored = await ctx.sessionPersistence.open(run.id, 'write')
   await stored.close()
 })
@@ -122,11 +122,11 @@ it('releases capacity when fork creation is canceled while child storage is pend
   const rejected = expect(starting).rejects.toBe(reason)
   try {
     await entered.promise
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
     controller.abort(reason)
     await rejected
     release.resolve(undefined)
-    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
     creating.mockRestore()
     const retried = await startTestActivation(ctx, 'fork', { parent, prompt: [{ type: 'text', text: 'retry task' }] })
     try { expect((await retried.result).stopReason).toBe('completed') } finally { await retried.dispose() }

@@ -1,18 +1,18 @@
 /** Workflow child ownership and progress over the shared sandboxed PTC executor. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { PtcBindingFunction, PtcJsonValue, PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentActivation } from '@deepseek-ai/dsh-subagent'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import { assertNever, snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
-import type { WorkflowRunId } from '@deepseek-ai/dsh-workflow/types'
-import type { WorkflowAgentEndInfo, WorkflowAgentInfo, WorkflowErrorCode, WorkflowMeta, WorkflowResult, WorkflowRun } from '@deepseek-ai/dsh-workflow'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type {} from '@deepersonal/working-directory'
+import type { PtcBindingFunction, PtcJsonValue, PtcRuntime } from '@deepersonal/ptc-runtime'
+import type { SandboxExecutionPolicy } from '@deepersonal/sandbox'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session/types'
+import type SubagentRuntime from '@deepersonal/subagent'
+import type { SubagentActivation } from '@deepersonal/subagent'
+import { assertObjectJsonSchema } from '@deepersonal/tools'
+import type { ObjectJsonSchema } from '@deepersonal/tools'
+import { assertNever, snapshotJsonValue } from '@deepersonal/util-values'
+import type { WorkflowRunId } from '@deepersonal/workflow/types'
+import type { WorkflowAgentEndInfo, WorkflowAgentInfo, WorkflowErrorCode, WorkflowMeta, WorkflowResult, WorkflowRun } from '@deepersonal/workflow'
 import { WORKFLOW_GUEST_SOURCE } from './guest-source.ts'
 import type { WorkflowProgress } from './guest-types.ts'
 import { renderThrown } from './realm.ts'
@@ -109,12 +109,12 @@ function errorCode(value: unknown): WorkflowErrorCode {
 function workflowResult(value: unknown): WorkflowResult {
   const result = object(value)
   if (result.stopReason !== 'completed' && result.stopReason !== 'error' && result.stopReason !== 'cancelled') throw new Error('invalid workflow stop reason')
-  if (!Number.isSafeInteger(result.agentsStarted) || (result.agentsStarted as number) < 0) throw new Error('invalid workflow agent count')
+  if (!Number.isSafeInteger(result.deepersonal-agentsStarted) || (result.deepersonal-agentsStarted as number) < 0) throw new Error('invalid workflow agent count')
   if (!Object.hasOwn(result, 'value')) throw new Error('workflow result is missing its value')
   return {
     value: result.value,
     stopReason: result.stopReason,
-    agentsStarted: result.agentsStarted as number,
+    agentsStarted: result.deepersonal-agentsStarted as number,
     ...result.error === undefined ? {} : { error: text(result.error, 'error') },
     ...result.errorCode === undefined ? {} : { errorCode: errorCode(result.errorCode) },
   }

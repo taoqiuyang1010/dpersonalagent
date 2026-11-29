@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.identity.application;
+package com.deepersonal.deepersonal.server.identity.application;
 
 /** Thrown when a login or refresh attempt is not valid. */
 public class InvalidCredentialsException extends RuntimeException {

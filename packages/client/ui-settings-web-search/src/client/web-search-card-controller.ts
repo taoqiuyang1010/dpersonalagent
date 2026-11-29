@@ -27,15 +27,15 @@
  * with the rest of the form, so one save covers everything the page shows.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@deepersonal/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type { WebProviderInfo, WebProviderList as ProviderList } from '@deepseek-ai/dsh-web/types'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type {} from '@deepersonal/api-remotes/client'
+import type { WebProviderInfo, WebProviderList as ProviderList } from '@deepersonal/web/types'
+import { createSnapshotStore, type SnapshotStore } from '@deepersonal/client-store'
 import {
   SettingsFormModel, settingsNumberField, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormShell, type SettingsFormScope,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepersonal/client-ui-primitives'
 
 /**
  * Namespaces this page edits. Spelled here rather than imported: a client
@@ -65,7 +65,7 @@ const MENU_ORDER = {
 } as const satisfies Record<keyof ProviderList, readonly string[]>
 
 /** Credential reference legacy Messages search resolves when its section names none. */
-const DEFAULT_API_KEY_REF = 'DEEPSEEK_API_KEY'
+const DEFAULT_API_KEY_REF = 'DEEPERSONAL_DEEPSEEK_API_KEY'
 
 /** Form field the credential control stages under. */
 const API_KEY_FIELD = 'legacyApiKey'

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,11 +10,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.deepersonal.dsh.server.model.domain.ProviderSummary;
-import com.deepersonal.dsh.server.model.infrastructure.ModelMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ModelRow;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderMapper;
-import com.deepersonal.dsh.server.model.infrastructure.ProviderRow;
+import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
+import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;

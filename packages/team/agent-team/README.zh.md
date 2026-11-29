@@ -3,7 +3,7 @@ description: "在开启 Team 的 Session 中通过持久化共享任务板协调
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-agent-team
+# @deepersonal/agent-team
 
 [English](README.md) | 中文
 
@@ -31,7 +31,7 @@ kind: "package-reference"
 
 模式切换无需等待排队中的任务修改即可生效。每项修改在开始时检查当前模式：已经进入执行的操作继续完成，仍在排队的操作若开始时 Team 仍关闭则被拒绝。重新开启允许后续操作继续。保存失败时，已经追加的选择仍然有效；重试同一选择会再次保存，不重复记录模式。
 
-当 subagent 需要持久化共享任务归属和依赖关系时，添加此包。与 `@deepseek-ai/dsh-tool-agent-team` 一起挂载可提供模型工具。
+当 subagent 需要持久化共享任务归属和依赖关系时，添加此包。与 `@deepersonal/tool-agent-team` 一起挂载可提供模型工具。
 
 ### 何时选择
 
@@ -41,12 +41,12 @@ kind: "package-reference"
 
 <a id="smallest-working-setup"></a>
 
-在已经提供 continuable subagent、其消息工具和持久会话存储的组合（例如基于 `@deepseek-ai/dsh-base` 的 profile）中挂载两个 Team 包：
+在已经提供 continuable subagent、其消息工具和持久会话存储的组合（例如基于 `@deepersonal/base` 的 profile）中挂载两个 Team 包：
 
 ```yaml
 # smallest Team addition over a composition with continuable subagents
-- name: '@deepseek-ai/dsh-agent-team'
-- name: '@deepseek-ai/dsh-tool-agent-team'
+- name: '@deepersonal/agent-team'
+- name: '@deepersonal/tool-agent-team'
 ```
 
 例如，让模型启动子代理审查差异，并在任务板上跟踪工作。配置字段均为可选项，在启动时校验：
@@ -105,7 +105,7 @@ pending 和 in-progress 任务会提示与其他 in-progress 任务的写入范�
 - **显式权限。** 每个服务方法都接收确切的 live 调用方 `Agent`；任务 owner 或 Lead 可以变更任务，只有 Lead 可以 reassign。
 - **超出上限时明确失败。** `maxTasks` 是经过校验的部署值，耗尽时报告类型化错误，而不是复用 id。
 
-[仅等待收件箱的决策](../../../.agents/notes/implemented/simplification/2026-10-29-inbox-only-agent-wait.zh.md)区分任务提交与 Agent 输入等待。
+[仅等待收件箱的决策](../../../.deepersonal-agents/notes/implemented/simplification/2026-10-29-inbox-only-agent-wait.zh.md)区分任务提交与 Agent 输入等待。
 
 ### 源码地图
 
@@ -163,7 +163,7 @@ Team 在激活前要求 `sessionPersistence` 可用。`Service.init` 等待 `age
 - [Agent Teams 子系统](../../../docs/subsystems/agent-team.zh.md)——持久 Team 类型与 `ctx.agentTeams` 服务 API。
 - [tool-agent-team 包](../tool-agent-team/README.zh.md) — 任务工具和共享任务板策略。
 - [Subagent 运行时](../../subagent/subagent/README.zh.md)——teammate 使用的可继续子级、消息、中断与生命周期。
-- [subagent teammate Agent Note](../../../.agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.zh.md)——为何 teammate 是subagent，以及 Team 保留了什么。
+- [subagent teammate Agent Note](../../../.deepersonal-agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.zh.md)——为何 teammate 是subagent，以及 Team 保留了什么。
 - [升级指南](../../../docs/upgrade-guide/v0.2.1-rc.2/agent-team-subagents/guide.zh.md)——已移除的 Team 工具、服务方法与配置键的替代方式。
 
 -----

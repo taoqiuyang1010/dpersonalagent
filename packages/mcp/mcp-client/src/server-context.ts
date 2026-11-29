@@ -2,13 +2,13 @@
  * Publish connection-owned MCP resources, literal server instructions, and an
  * on-demand server's tool catalog.
  *
- * @module @deepseek-ai/dsh-mcp-client
+ * @module @deepersonal/mcp-client
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { McpResourceProvider } from '@deepseek-ai/dsh-mcp-resources'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@deepersonal/cordis'
+import type { McpResourceProvider } from '@deepersonal/mcp-resources'
+import type { ScopeKey } from '@deepersonal/scope'
+import type {} from '@deepersonal/system-prompt'
 
 /** Connection-owned values used by the resource and prompt consumers. */
 export interface ServerContext {

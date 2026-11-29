@@ -3,7 +3,7 @@ description: "The model-facing persistent bash tool for users and maintainers ch
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-bash-persistent
+# @deepersonal/tool-bash-persistent
 
 English | [中文](README.zh.md)
 
@@ -38,9 +38,9 @@ Choose the persistent tool when work depends on cross-call state: a one-shot `ds
 The default `shell` backend starts an interactive bash through `dsh-terminal-bash`; deployments may register another PTY backend and select it by name.
 
 ```yaml
-- name: '@deepseek-ai/dsh-terminal'
-- name: '@deepseek-ai/dsh-terminal-bash'
-- name: '@deepseek-ai/dsh-tool-bash-persistent'
+- name: '@deepersonal/terminal'
+- name: '@deepersonal/terminal-bash'
+- name: '@deepersonal/tool-bash-persistent'
 ```
 
 | Field | Default | Meaning |
@@ -100,7 +100,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [terminal seam](../../terminal/terminal/README.md) — the `ctx.terminals` service behind the tool.
 - [terminal-bash backend](../../terminal/terminal-bash/README.md) — the default `shell` backend.
 - [tool-terminal](../../experimental/tool-terminal/README.md) — six model-facing terminal tools for interactive work.
-- [Persistent PTY sessions Agent Note](../../../.agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md) — the owner-scoped session design and its rationale.
+- [Persistent PTY sessions Agent Note](../../../.deepersonal-agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md) — the owner-scoped session design and its rationale.
 - [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-bash-persistent) — the exact `bash` argument schema.
 - [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-bash-persistent) — every accepted config field and its source declaration.
 

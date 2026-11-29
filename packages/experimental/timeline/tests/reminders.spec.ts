@@ -1,8 +1,8 @@
 import { executeTool } from './execute-tool.ts'
 import { describe, expect, it, vi } from 'vitest'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
+import { ToolCallId } from '@deepersonal/llm'
+import { agentEvents } from '@deepersonal/agent'
+import { updateVolatile } from '@deepersonal/cosmokit'
 import { Config } from '../src/config.ts'
 import type { PluginConfig } from '../src/config.ts'
 import { newId, taskId } from '../src/records.ts'
@@ -282,7 +282,7 @@ describe('stale task-tree reminders', () => {
       expect(reminders(adapter.main[47])).toBe(1)
       expect(reminders(adapter.main[48])).toBe(1)
       expect([...f.agent.inbox.nextTurn, ...f.agent.inbox.nextStep]).toHaveLength(0)
-      expect(f.ctx.agents.list()).toHaveLength(1)
+      expect(f.ctx.deepersonal-agents.list()).toHaveLength(1)
     } finally {
       await f.close()
     }

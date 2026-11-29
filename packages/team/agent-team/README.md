@@ -3,7 +3,7 @@ description: "Coordinate subagents through a durable shared task board in Team-e
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-agent-team
+# @deepersonal/agent-team
 
 English | [中文](README.zh.md)
 
@@ -31,7 +31,7 @@ Set `defaultEnabled: true` to enable new root Sessions, including ordinary forks
 
 Mode changes take effect without waiting for queued task mutations. Each mutation checks the current mode when it starts: an admitted operation finishes, while queued work is rejected if Team is still off when it starts. Enabling again permits subsequent operations. A failed save leaves an appended selection active; retrying the same selection saves without another mode record.
 
-Add this package when subagents need durable shared task ownership and dependencies. Mount it with `@deepseek-ai/dsh-tool-agent-team` for model tools.
+Add this package when subagents need durable shared task ownership and dependencies. Mount it with `@deepersonal/tool-agent-team` for model tools.
 
 ### When to choose it
 
@@ -41,12 +41,12 @@ Choose it when delegated agents must divide and track shared work. Plain subagen
 
 <a id="smallest-working-setup"></a>
 
-Mount both Team packages in a composition that already provides continuable subagents, their messaging tools, and durable session storage, such as a profile built on `@deepseek-ai/dsh-base`:
+Mount both Team packages in a composition that already provides continuable subagents, their messaging tools, and durable session storage, such as a profile built on `@deepersonal/base`:
 
 ```yaml
 # smallest Team addition over a composition with continuable subagents
-- name: '@deepseek-ai/dsh-agent-team'
-- name: '@deepseek-ai/dsh-tool-agent-team'
+- name: '@deepersonal/agent-team'
+- name: '@deepersonal/tool-agent-team'
 ```
 
 For example, ask the model to start a subagent to review the diff and track its work on the task board. Configuration fields are optional and validated at startup:
@@ -105,7 +105,7 @@ The service is built on four commitments:
 - **Explicit authority.** Every service method takes the exact live calling `Agent`; a task owner or the Lead mutates a task, and only the Lead reassigns one.
 - **Bounds that fail loud.** `maxTasks` is a validated deployment value, and exhaustion reports a typed error instead of reusing an id.
 
-The [inbox-only wait decision](../../../.agents/notes/implemented/simplification/2026-10-29-inbox-only-agent-wait.md) separates task commits from Agent input waiting.
+The [inbox-only wait decision](../../../.deepersonal-agents/notes/implemented/simplification/2026-10-29-inbox-only-agent-wait.md) separates task commits from Agent input waiting.
 
 ### Source map
 
@@ -163,7 +163,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [Agent Teams subsystem](../../../docs/subsystems/agent-team.md) — durable Team types and the `ctx.agentTeams` service API.
 - [tool-agent-team package](../tool-agent-team/README.md) — task tools and shared-board policy.
 - [Subagent runtime](../../subagent/subagent/README.md) — continuable children, messaging, interruption, and lifecycle that teammates use.
-- [Subagent teammates Agent Note](../../../.agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.md) — why teammates are subagents and what Team keeps.
+- [Subagent teammates Agent Note](../../../.deepersonal-agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.md) — why teammates are subagents and what Team keeps.
 - [Upgrade guide](../../../docs/upgrade-guide/v0.2.1-rc.2/agent-team-subagents/guide.md) — replacements for the removed Team tools, service methods, and configuration keys.
 
 -----

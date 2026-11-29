@@ -4,18 +4,18 @@ import { cp, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { isPluginStopping } from '@deepseek-ai/dsh-action-cards'
-import type { ActionCardFields, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@deepseek-ai/dsh-action-cards'
-import type {} from '@deepseek-ai/dsh-plugin-manager'
-import type {} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-app-boot'
-import type {} from '@deepseek-ai/dsh-skill'
+import type { Context } from '@deepersonal/cordis'
+import { HarnessError } from '@deepersonal/llm'
+import type {} from '@deepersonal/tools'
+import { brandString } from '@deepersonal/brand'
+import type { SessionId } from '@deepersonal/session/types'
+import type { Agent } from '@deepersonal/agent'
+import { isPluginStopping } from '@deepersonal/action-cards'
+import type { ActionCardFields, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@deepersonal/action-cards'
+import type {} from '@deepersonal/plugin-manager'
+import type {} from '@deepersonal/subagent'
+import type {} from '@deepersonal/app-boot'
+import type {} from '@deepersonal/skill'
 import { registerCreationSkill } from './skill.ts'
 import { validateGeneratedBundle } from './generated-bundle.ts'
 import type { PageData, PageDetails } from './types.ts'
@@ -129,7 +129,7 @@ class PersonalizedPages {
         || z.object({ action: z.enum(['list_plugins', 'list_bundles', 'list_version_exemptions']) }).safeParse(exec.arguments).success) return undefined
       return this.underCreator(exec.agent) ? 'Generate the new bundle files only. The caller installs them after validation.' : undefined
     })
-    for (const agent of ctx.agents.list()) if (agent.session.header.origin !== 'subagent') await this.recoverOnOpen(agent)
+    for (const agent of ctx.deepersonal-agents.list()) if (agent.session.header.origin !== 'subagent') await this.recoverOnOpen(agent)
   }
 
   /** Track an operation until it settles, so unloading waits for it. */
@@ -181,7 +181,7 @@ class PersonalizedPages {
 
   /** Recognize the Creator through subagent headers while intermediate Agents remain live. */
   private underCreator(agent: Agent): boolean {
-    const agents = this.ctx.agents
+    const agents = this.ctx.deepersonal-agents
     if (agents.get(agent.id) !== agent) return false
     const creators = new Set([...this.jobs.values()]
       .filter(job => agents.get(job.parent.id) === job.parent)
@@ -198,7 +198,7 @@ class PersonalizedPages {
   }
 
   private currentRoot(sessionId: SessionId): Agent | undefined {
-    const agent = this.ctx.agents.get(sessionId)
+    const agent = this.ctx.deepersonal-agents.get(sessionId)
     return agent?.session.header.origin === 'subagent' ? undefined : agent
   }
 
@@ -243,7 +243,7 @@ class PersonalizedPages {
     const id = randomUUID()
     const directory = join(this.ctx.profileContext.dir, 'created-plugins', id)
     // The child's start directory is its workspace, so its workspace-write boundary is this source directory.
-    const sourceDirectory = join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, '.dsh-created-plugins', id)
+    const sourceDirectory = join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, '.deepersonal-created-plugins', id)
     const bundleName = RESERVED_PREFIX + id
     const card: PageCard = { cardId: proposal.cardId, phase: 'creating', bundleName, ...location.data }
     this.record(agent, card)
@@ -278,11 +278,11 @@ class PersonalizedPages {
           directory: sourceDirectory, packageName: bundleName,
           packaging: 'Write a package.json with the exact reserved name, version, and dsh.bundle.patch="./cordis.patch.yml". Write cordis.patch.yml as a plain YAML or JSON array containing only {insert:[...]} operations. Do not use groups, aliases, custom tags or includes. Every inserted id must start with the package name plus a colon, and each module name must be this package or one of its exports. Use existing DSH slots and theme tokens. Build and export all runtime entry points before reporting ready. Symlinks must be relative and remain inside this package; the installed copy must work without the source directory.',
           ...(card.customLocation === undefined ? {
-            uiReference: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/'
+            uiReference: fileURLToPath(import.meta.resolve('@deepersonal/creation-recommendations/references/'
               + { 'sidebar-right': 'sidebar-right.md', page: 'session-tab.md', 'sidebar-left': 'sidebar-entry.md' }[card.slot])),
             locationPolicy: 'location and uiReference are the user’s final choice in the card. They override any earlier location described in brief; preserve the requested behavior and data scope while adapting the interface to this chosen location.',
           } : {
-            uiReferences: ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file => fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/' + file))),
+            uiReferences: ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file => fileURLToPath(import.meta.resolve('@deepersonal/creation-recommendations/references/' + file))),
             locationPolicy: 'location.request is the user’s final placement instruction, overriding earlier placement in brief. Resolve it using existing documented DSH extension points; the references describe common placements, not a new custom slot. Preserve the requested behavior and data scope. Do not change the application shell or install anything outside this removable plugin. If the placement cannot be implemented, report ready:false instead of silently substituting another location.',
           }),
           lifecycle: 'Read the relevant absolute uiReference or uiReferences bundled with this plugin before implementation; they supplement the dsh-doc plugin-development guide. Follow their registration, persistence and teardown guidance. Unloading must remove only this plugin’s UI and tabs, preserving unrelated content. Generate and build only; the caller installs and validates the live result.',

@@ -1,17 +1,17 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry, { agentEvents, type Agent } from '@deepersonal/agent'
 import UserQuestionService, {
   TIMED_WAIT_PARAMETER,
   UserQuestionError,
   type AskUserQuestionAnswer,
   type AskUserQuestionRequest,
-} from '@deepseek-ai/dsh-user-questions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createToolResultMessage, createUserMessage, type ToolCallId, type ToolSchema, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId, SESSION_FORMAT_VERSION, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@deepersonal/user-questions'
+import { brandString } from '@deepersonal/brand'
+import { HarnessError } from '@deepersonal/error'
+import { createToolResultMessage, createUserMessage, type ToolCallId, type ToolSchema, type UserMessage } from '@deepersonal/llm'
+import { Session, type SessionId, SESSION_FORMAT_VERSION, TOOL_OUTCOME_UNKNOWN } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 interface QuestionAnswerer {
   ask(request: AskUserQuestionRequest): Promise<AskUserQuestionAnswer>
@@ -212,8 +212,8 @@ describe('UserQuestionService', () => {
     registerAnswerer(ctx, p)
     const root = stubAgent('root', 0)
     const child = stubAgent('child', 0, 'subagent')
-    ctx.agents.enter(root)
-    ctx.agents.enter(child)
+    ctx.deepersonal-agents.enter(root)
+    ctx.deepersonal-agents.enter(child)
 
     await expect(ctx.userQuestions.ask({
       questions: [{ id: 'confirm', question: 'Proceed?' }],
@@ -234,7 +234,7 @@ describe('UserQuestionService', () => {
     const p = provider('yes')
     registerAnswerer(ctx, p)
     const agent = stubAgent('resumed-root', 1)
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
 
     const result = await ctx.userQuestions.ask({
       questions: [{ id: 'confirm', question: 'Proceed?', options: [{ label: 'yes' }] }],
@@ -265,7 +265,7 @@ describe('UserQuestionService', () => {
     const p = { ask: vi.fn(async () => ({ answers: [] })) }
     registerAnswerer(ctx, p)
     const live = stubAgent('same-id')
-    ctx.agents.enter(live)
+    ctx.deepersonal-agents.enter(live)
 
     await expect(ctx.userQuestions.ask({
       questions: [{ id: 'confirm', question: 'Proceed?' }],
@@ -423,7 +423,7 @@ describe('askTimed', () => {
     const ctx = await timedContext()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     const agent = liveAgent('timed-sibling-waits')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const service = ctx.userQuestions
     const laterCallId = brandString<ToolCallId>('ask-later')
     const first = service.askTimed({ agent, questions: timedQuestions }, timedCallId, 1_000)
@@ -449,7 +449,7 @@ describe('askTimed', () => {
     const ctx = await timedContext()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     const agent = liveAgent('timed-no-client')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const turn = new AbortController()
     let forwardedSignal: AbortSignal | undefined
     registerAnswerer(ctx, {
@@ -477,7 +477,7 @@ describe('askTimed', () => {
     const ctx = await timedContext()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     const agent = liveAgent('timed-claimed')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const answer = Promise.withResolvers<AskUserQuestionAnswer>()
     registerAnswerer(ctx, { ask: () => answer.promise })
     let settled = false
@@ -502,7 +502,7 @@ describe('askTimed', () => {
   it('returns the answer when a Client settles the request inside the window', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('timed-answered')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const seen: AskUserQuestionRequest[] = []
     registerAnswerer(ctx, {
       ask: async (request) => { seen.push(request); return { answers: [{ id: 'scope', selected: ['Tool only'] }] } },
@@ -518,7 +518,7 @@ describe('askTimed', () => {
   it('maps the Client deadline rejection to the pending result and rethrows any other code', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('timed-expired')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     let code = 'ASK_TIMED_OUT'
     registerAnswerer(ctx, { ask: () => Promise.reject(wireRejection(code)) })
 
@@ -535,7 +535,7 @@ describe('askTimed', () => {
     try {
       const ctx = await timedContext()
       const agent = liveAgent('timed-unclaimed')
-      ctx.agents.enter(agent)
+      ctx.deepersonal-agents.enter(agent)
       let settled = false
       const result = ctx.userQuestions.askTimed({ agent, questions: timedQuestions }, timedCallId, 5_000)
         .finally(() => { settled = true })
@@ -555,7 +555,7 @@ describe('askTimed', () => {
     try {
       const ctx = await timedContext()
       const agent = liveAgent('timed-aborted-hold')
-      ctx.agents.enter(agent)
+      ctx.deepersonal-agents.enter(agent)
       const controller = new AbortController()
       const result = ctx.userQuestions.askTimed(
         { agent, questions: timedQuestions, signal: controller.signal }, timedCallId, 5_000,
@@ -575,7 +575,7 @@ describe('askTimed', () => {
   it('classifies a provider failure that is not a question error as PROVIDER_ERROR', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('timed-provider-crash')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const crash = new TypeError('provider crashed')
     registerAnswerer(ctx, { ask: () => Promise.reject(crash) })
 
@@ -587,7 +587,7 @@ describe('askTimed', () => {
   it('does not start the unclaimed hold when the turn ended while the request went unclaimed', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('timed-preaborted-hold')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const controller = new AbortController()
     registerAnswerer(ctx, {
       ask: () => {
@@ -605,7 +605,7 @@ describe('askTimed', () => {
   it('rejects non-positive waits before dispatching', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('timed-invalid')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const ask = vi.fn(async () => ({ answers: [] }))
     registerAnswerer(ctx, { ask })
 
@@ -649,7 +649,7 @@ describe('late replies', () => {
   it('steers an answer into a continued question and closes it once the reply is admitted', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-answer')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -673,7 +673,7 @@ describe('late replies', () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-out-of-order')
     const secondCallId = brandString<ToolCallId>('another-timed-batch')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     agent.session.append('tool/call', {
@@ -696,7 +696,7 @@ describe('late replies', () => {
   it('accepts one queued reply and permits retry when it is discarded', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-duplicate')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -717,7 +717,7 @@ describe('late replies', () => {
   it('refuses a reply already present in the durable inbox', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-inbox')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -740,7 +740,7 @@ describe('late replies', () => {
   it('reserves a restored inbox reply while it is claimed for admission', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-restored-claim')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -773,7 +773,7 @@ describe('late replies', () => {
   it('keeps the reservation through unrelated inbox and Session events', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-unrelated')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -811,7 +811,7 @@ describe('late replies', () => {
   it('permits retry when a claimed reply ends without admission', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-claimed')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -833,7 +833,7 @@ describe('late replies', () => {
   it('permits retry when steering a reply throws before it is queued', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-steer-error')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
     const batch = { answers: [{ id: 'scope', selected: ['Tool only'] }] }
@@ -863,7 +863,7 @@ describe('late replies', () => {
   it('refuses an open question and an unknown call', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-open')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
 
     expect(ctx.userQuestions.answer(agent, timedCallId, { answers: [] })).toBe(false)
@@ -876,7 +876,7 @@ describe('late replies', () => {
   it('refuses a batch that does not name each question of the call exactly once', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('late-malformed')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     askInLog(agent, timedCallId)
     continueInLog(agent, timedCallId)
 
@@ -899,7 +899,7 @@ describe('late replies', () => {
     const ctx = await timedContext()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     const agent = liveAgent('approval-blocking')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const answers = [{ id: 'scope', selected: ['Tool only'] }]
     // The plan-review and CUA approvals reach `ctx.userQuestions.ask` with no wait
     // and no timeout; the timed schema in this header must not pull them in.
@@ -939,7 +939,7 @@ describe('late replies', () => {
   it('never lists a call the blocking legacy tool made, even one the process never finished', async () => {
     const ctx = await timedContext()
     const agent = liveAgent('legacy-interrupted')
-    ctx.agents.enter(agent)
+    ctx.deepersonal-agents.enter(agent)
     const legacySchema: ToolSchema = { ...timedToolSchema, parameters: { type: 'object', properties: { questions: { type: 'array' } } } }
     askInLog(agent, timedCallId, [legacySchema])
     agent.session.append('tool/result', {

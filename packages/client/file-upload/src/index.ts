@@ -1,13 +1,13 @@
 /** Host file-upload service: streamed intake and Session-owned staged receipts. */
 
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type { CommandFileReceiptResolver } from '@deepseek-ai/dsh-commands'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { Remote, RemoteError, remoteErrorOf, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import type { ImageAttachmentRef } from '@deepersonal/attachment'
+import type {} from '@deepersonal/client-connection'
+import type { CommandFileReceiptResolver } from '@deepersonal/commands'
+import type { Session, SessionEvent, SessionId } from '@deepersonal/session'
+import { Remote, RemoteError, remoteErrorOf, TypertRemoteService } from '@deepersonal/typert-protocol'
 import { handleFileUploadHttp } from './http-route.ts'
 import { FILE_UPLOAD_PATH } from './protocol.ts'
 import type {
@@ -16,7 +16,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     /** Host storage and staged-receipt service for browser file and image uploads. */
     fileUploads: FileUploads
@@ -253,7 +253,7 @@ export class FileUploads extends TypertRemoteService {
 
   /** Stage one stored upload under a new receipt for the Agent's exact Session. */
   private stage(agent: Agent, attachment: StagedAttachment): FileUploadReceiptId {
-    if (this.ctx.agents.get(agent.id) !== agent) {
+    if (this.ctx.deepersonal-agents.get(agent.id) !== agent) {
       throw new RemoteError(
         'session/not-found',
         `session "${agent.id}" was disposed before its file upload completed`,
@@ -271,7 +271,7 @@ export class FileUploads extends TypertRemoteService {
   }
 
   private async resolveAgent(sessionId: SessionId): Promise<Agent> {
-    const live = this.ctx.agents.get(sessionId)
+    const live = this.ctx.deepersonal-agents.get(sessionId)
     if (live !== undefined) return live
     const resolver = this.agentResolution.resolver
     if (resolver === undefined) {

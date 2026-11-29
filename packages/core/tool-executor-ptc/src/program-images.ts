@@ -4,9 +4,9 @@
  * @module
  */
 
-import type { ImageBlock } from '@deepseek-ai/dsh-llm'
-import type { PtcJsonValue } from '@deepseek-ai/dsh-ptc-runtime'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { ImageBlock } from '@deepersonal/llm'
+import type { PtcJsonValue } from '@deepersonal/ptc-runtime'
+import type { JsonValue } from '@deepersonal/util-values'
 
 /**
  * Replace each image entry whose attachment is one of the finalized result images.

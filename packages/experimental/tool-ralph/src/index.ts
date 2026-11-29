@@ -2,17 +2,17 @@
  * Model-facing foreground Ralph loop over the workflow and subagent seams. A
  * fixed script starts one fresh structured-output child per round, carrying
  * only the immutable objective and the previous bounded handoff between them.
- * @module @deepseek-ai/dsh-tool-ralph
+ * @module @deepersonal/tool-ralph
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { SubagentProvider } from '@deepseek-ai/dsh-subagent'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { ToolCallView, ToolResultView } from '@deepseek-ai/dsh-tools'
-import type { WorkflowResult, WorkflowRun } from '@deepseek-ai/dsh-workflow'
+import type { Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import type { ContentBlock } from '@deepersonal/llm'
+import type { JsonValue } from '@deepersonal/util-values'
+import type { SubagentProvider } from '@deepersonal/subagent'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepersonal/tools'
+import type { ToolCallView, ToolResultView } from '@deepersonal/tools'
+import type { WorkflowResult, WorkflowRun } from '@deepersonal/workflow'
 import { RalphError } from './error.ts'
 
 export const name = 'tool-ralph'
@@ -472,7 +472,7 @@ export function apply(ctx: Context, config: Config): void {
         if (value.status === 'round-failed') throw new RalphError(renderRoundFailure(value, resolved.maxResultChars), 'RALPH_ROUND_FAILED')
         return {
           runId: run.id,
-          agentsStarted: settled.agentsStarted,
+          agentsStarted: settled.deepersonal-agentsStarted,
           result: value as unknown as JsonValue,
         }
       } finally {

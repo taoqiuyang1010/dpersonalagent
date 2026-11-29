@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.directory.api;
+package com.deepersonal.deepersonal.server.directory.api;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

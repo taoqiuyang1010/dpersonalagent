@@ -4,9 +4,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Page } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { ClientModuleLoaderTarget } from '@deepseek-ai/dsh-client-modules/client'
-import { formatSessionReferenceMention } from '@deepseek-ai/dsh-session-reference'
+import type { SessionId } from '@deepersonal/session'
+import type { ClientModuleLoaderTarget } from '@deepersonal/client-modules/client'
+import { formatSessionReferenceMention } from '@deepersonal/session-reference'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, writeComposerDraft } from './support.ts'
 
@@ -62,7 +62,7 @@ async function observeDraftApi(page: Page): Promise<void> {
         Object.defineProperty(globalThis, '__ModuleLoader__', { configurable: true, writable: true, value: target })
         let load = target.load.bind(target)
         const observeLoad: ClientModuleLoaderTarget['load'] = (registration) => {
-          if (registration.id !== '@deepseek-ai/dsh-client-ui-workspace' || registration.chunk !== undefined) {
+          if (registration.id !== '@deepersonal/client-ui-workspace' || registration.chunk !== undefined) {
             load(registration)
             return
           }
@@ -474,7 +474,7 @@ it('rematches the current draft after a delayed real skills catalog without repl
   let catalogRequests = 0
   const { scaffold, page, console, firstId } = await launchDraftFixture(async (_page, scaffold) => {
     for (const name of ['draft-late-original', 'draft-late-current']) {
-      const directory = join(scaffold.workspaceCwd, '.agents', 'skills', name)
+      const directory = join(scaffold.workspaceCwd, '.deepersonal-agents', 'skills', name)
       await mkdir(directory, { recursive: true })
       await writeFile(join(directory, 'SKILL.md'), [
         '---', `name: ${name}`, `description: Draft catalog fixture ${name}`, '---',

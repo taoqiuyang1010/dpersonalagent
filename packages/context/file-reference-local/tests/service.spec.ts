@@ -1,22 +1,22 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { Context } from '@deepseek-ai/cordis'
+import LocalFileSystem from '@deepersonal/fs-local'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import WorkingDirectory from '@deepersonal/working-directory'
+import { Context } from '@deepersonal/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRegistry from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { FILE_REFERENCE_PROMPT } from '@deepseek-ai/dsh-file-reference'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SystemPrompt, { renderPrompt } from '@deepersonal/system-prompt'
+import ToolRegistry from '@deepersonal/tools'
+import { defineContentToolFixture } from '@deepersonal/tool-testkit'
+import { FILE_REFERENCE_PROMPT } from '@deepersonal/file-reference'
 import LocalFileReferenceService from '../src/index.ts'
 import { WorkspaceFileSearch } from '../src/search.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const roots: string[] = []
 
@@ -62,7 +62,7 @@ async function stubAgent(
     cancel() {},
     whenIdle: () => Promise.resolve(),
   } as unknown as Agent
-  return { agent, dispose: await ctx.agents.register(agent) }
+  return { agent, dispose: await ctx.deepersonal-agents.register(agent) }
 }
 
 describe('LocalFileReferenceService', () => {
@@ -76,7 +76,7 @@ describe('LocalFileReferenceService', () => {
     try {
       expect(ctx.fileReferences).toBeInstanceOf(LocalFileReferenceService)
       const { agent } = await stubAgent(ctx, 'deferred-prompt')
-      expect(ctx.agents.get(agent.id)).toBe(agent)
+      expect(ctx.deepersonal-agents.get(agent.id)).toBe(agent)
       await ctx.plugin(SystemPrompt, { personaPrefix: '' })
       await ctx.plugin(ToolRegistry)
       await ctx.plugin(NativeToolExecutor)

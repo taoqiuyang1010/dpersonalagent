@@ -29,13 +29,13 @@ Vue 3 与 Vuetify 只用于管理后台。DSH 客户端仍是既有的 React Web
 | `dsh-credentials-keychain` | `serviceName` | 各平台钥匙串往返 |
 | `dsh-enterprise` | profile 插件行 | profile 装载、行覆盖、卸载 |
 
-每个包都把 `@deepseek-ai/cordis` 声明为 peer 依赖，用 `ctx.effect()` 注册服务，并在挂载时校验配置。bundle 包自身不承载行为，只负责组合插件行。
+每个包都把 `@deepersonal/cordis` 声明为 peer 依赖，用 `ctx.effect()` 注册服务，并在挂载时校验配置。bundle 包自身不承载行为，只负责组合插件行。
 
 ### 依赖
 
 | 包 | 基线 | 用途 |
 |---|---|---|
-| `@deepseek-ai/cordis` | 仓库工作区 | 插件上下文、服务、effect |
+| `@deepersonal/cordis` | 仓库工作区 | 插件上下文、服务、effect |
 | `openid-client` | 6.9.1 | OIDC 发现、PKCE、令牌刷新 |
 | `@napi-rs/keyring` | 2.1.2 | 原生操作系统凭据库 |
 | `eventsource-parser` | 4.1.3 | server-sent events 解析 |
@@ -237,7 +237,7 @@ SPA 通过 `POST /api/admin/auth/login` 登录；Java 返回十五分钟访问�
 
 ## 目录与命名约定
 
-- 服务端基础包为 `com.<company>.dsh.server`，第三段即 Maven 模块名；模块绝不 import 另一个模块的 `infrastructure` 包。
+- 服务端基础包为 `com.<company>.deepersonal.server`，第三段即 Maven 模块名；模块绝不 import 另一个模块的 `infrastructure` 包。
 - Mapper XML 与 Flyway 迁移属于拥有该表的模块；迁移版本使用时间戳（`V20261128120000__...sql`），模块之间不会撞号。
 - Vue feature 使用单数域切片（`models`、`users`、`monitoring`）；跨功能访问只走 `src/api` 或 `src/components`，绝不引用另一个 feature 的 `views` 或 `components`。
 - `src/api/generated` 只由 `openapi-typescript` 写入；手改在评审中被拒绝，生成在 typecheck 之前运行。

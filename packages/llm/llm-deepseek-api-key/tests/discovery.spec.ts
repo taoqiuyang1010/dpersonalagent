@@ -1,12 +1,12 @@
 /** Model discovery requires the API-key route's own credential. */
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import LlmRuntime from '@deepersonal/llm'
 import { expect, it, vi } from 'vitest'
 import * as ApiKey from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import DeepSeekAuth from '@deepersonal/deepseek-auth'
 
 it.each([undefined, ''])('hides models without an API key: %j', async (key) => {
-  vi.stubEnv('DEEPSEEK_API_KEY', key)
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', key)
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
@@ -20,7 +20,7 @@ it.each([undefined, ''])('hides models without an API key: %j', async (key) => {
 })
 
 it('advertises configured models with an API key', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-api-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'fixture-api-key')
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
@@ -36,7 +36,7 @@ it('advertises configured models with an API key', async () => {
 })
 
 it('reports malformed credentials during discovery under the settings namespace the provider directory lists', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'invalid\nheader')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'invalid\nheader')
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
@@ -46,7 +46,7 @@ it('reports malformed credentials during discovery under the settings namespace 
     expect(directory?.settingsNs).toBe('llm-deepseek-api-key')
     const failure = ctx.llm.listModels('deepseek-official')
     await expect(failure).rejects.toMatchObject({ code: 'INVALID_CREDENTIAL' })
-    await expect(failure).rejects.toThrow('llm-deepseek-api-key: the API key resolved from DEEPSEEK_API_KEY contains characters')
+    await expect(failure).rejects.toThrow('llm-deepseek-api-key: the API key resolved from DEEPERSONAL_DEEPSEEK_API_KEY contains characters')
   } finally {
     await ctx.fiber.dispose()
     vi.unstubAllEnvs()
@@ -54,7 +54,7 @@ it('reports malformed credentials during discovery under the settings namespace 
 })
 
 it('names the Loader entry id in credential diagnostics, as product profiles mount the route', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'invalid\nheader')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'invalid\nheader')
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
@@ -69,7 +69,7 @@ it('names the Loader entry id in credential diagnostics, as product profiles mou
     }, {})
     expect(ctx.llm.listConfigurableProviders().map(entry => entry.settingsNs)).toEqual(['llm-deepseek'])
     await expect(ctx.llm.listModels('deepseek-official')).rejects.toThrow(
-      'llm-deepseek: the API key resolved from DEEPSEEK_API_KEY contains characters no HTTP header can carry',
+      'llm-deepseek: the API key resolved from DEEPERSONAL_DEEPSEEK_API_KEY contains characters no HTTP header can carry',
     )
   } finally {
     await ctx.fiber.dispose()
@@ -78,7 +78,7 @@ it('names the Loader entry id in credential diagnostics, as product profiles mou
 })
 
 it('connects its route id, key reference and deployment, so other DeepSeek consumers send its key to its origin', async () => {
-  vi.stubEnv('DEEPSEEK_API_KEY', 'default-key')
+  vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'default-key')
   vi.stubEnv('ROUTE_KEY', 'fixture-api-key')
   const ctx = new Context()
   try {
@@ -94,7 +94,7 @@ it('connects its route id, key reference and deployment, so other DeepSeek consu
     await expect(ctx.deepseekAuth.authorize(search)).rejects.toThrow('llm-deepseek-api-key: the API key resolved from ROUTE_KEY contains characters')
     await route.dispose()
     expect(ctx.deepseekAuth.routeKind('deepseek-official')).toBeUndefined()
-    expect(await ctx.deepseekAuth.authorize(search)).toMatchObject({ endpoint: 'https://api.deepseek.com/v1/tools/search', reference: 'DEEPSEEK_API_KEY' })
+    expect(await ctx.deepseekAuth.authorize(search)).toMatchObject({ endpoint: 'https://api.deepseek.com/v1/tools/search', reference: 'DEEPERSONAL_DEEPSEEK_API_KEY' })
   } finally {
     await ctx.fiber.dispose()
     vi.unstubAllEnvs()

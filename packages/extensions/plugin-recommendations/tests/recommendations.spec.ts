@@ -1,10 +1,10 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards'
+import { brandString } from '@deepersonal/brand'
+import { createUserMessage, type ToolCallId } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import type { BundleInfo, ChangeResult } from '@deepersonal/plugin-manager/types'
+import type { ActionCardId } from '@deepersonal/action-cards'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as PluginRecommendations from '../src/index.ts'
 import { ACTION, bundle, cardAnswer, cardId, fixture, logProposal, proposal } from './fixture.ts'
@@ -95,7 +95,7 @@ describe('official recommendations', () => {
     expect(await f.ctx.pluginRecommendations.describe(f.agent, unnamed)).toEqual({ status: 'refused', reason: 'unknown' })
     expect(await f.ctx.actionCards.act(f.agent, unnamed, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(await f.ctx.pluginRecommendations.describe(f.agent, brandString<ActionCardId>('toString'))).toEqual({ status: 'refused', reason: 'unknown' })
-    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(undefined)
+    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(undefined)
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual({ status: 'refused', reason: 'not-live-root' })
     const service = f.ctx.pluginRecommendations
     await f.fiber.dispose()
@@ -213,7 +213,7 @@ describe('official recommendations', () => {
   it('refuses a click whose root leaves while the catalog is read', async () => {
     const f = await fixture()
     f.propose()
-    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(f.agent).mockReturnValue(undefined)
+    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(f.agent).mockReturnValue(undefined)
     expect(await f.ctx.actionCards.act(f.agent, cardId, 'enable')).toEqual({ status: 'refused', reason: 'not-live-root' })
     expect(f.manager.setBundleEnabled).not.toHaveBeenCalled()
   })

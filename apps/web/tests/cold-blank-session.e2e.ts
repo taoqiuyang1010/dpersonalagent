@@ -3,14 +3,14 @@
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
+import { createUserMessage } from '@deepersonal/llm'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepersonal/session'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold,
   watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { newEnglishPage, saveFailureShot } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SESSION_ID = brandString<SessionId>('cold-inbox-web-e2e')
 const PENDING_TEXT = 'Accepted before the Host restarted'
@@ -39,7 +39,7 @@ describe('web e2e: cold Inbox recovery', () => {
     } finally {
       await handle.close()
     }
-    expect(scaffold.ctx.agents.get(SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(SESSION_ID)).toBeUndefined()
     expect(scaffold.ctx.sessions.get(SESSION_ID)).toBeUndefined()
     browser = await chromium.launch()
     page = await newEnglishPage(browser)

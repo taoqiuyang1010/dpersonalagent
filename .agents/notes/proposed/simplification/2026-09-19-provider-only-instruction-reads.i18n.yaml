@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-19-provider-only-instruction-reads.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-provider-only-instruction-reads.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/proposed/simplification/2026-09-19-provider-only-instruction-reads.md
 /agent-note-read-instruction-files-only-through-a-filesystem-provider:
   en: 522a0143262cd96a
   zh: 667e48df6cd37c61

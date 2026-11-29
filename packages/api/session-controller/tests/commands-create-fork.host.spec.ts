@@ -1,13 +1,13 @@
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent, AgentHandle, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import type { Workspace, WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import type { Agent, AgentHandle, CreateAgentOptions } from '@deepersonal/agent'
+import type {} from '@deepersonal/agent-preset-registry'
+import { createUserMessage } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import { RemoteError } from '@deepersonal/typert-protocol'
+import TypertRegistry from '@deepersonal/typert-registry'
+import type { Workspace, WorkspaceId } from '@deepersonal/workspace'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ApiSessionAgentController,
@@ -17,7 +17,7 @@ import {
 } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
 import { installSessionReadTestServices, testSessionPersistence } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function expectFailure(operation: Promise<unknown>, code: string): Promise<void> {
   await expect(operation).rejects.toMatchObject({ code })
@@ -249,7 +249,7 @@ describe('Session fork failures', () => {
     const creation = await baseContext()
     creation.provide('workspaceRegistry', { list: () => [] } as never)
     const source = completedSession(creation, 'creation-source', '/workspace')
-    vi.spyOn(creation.agents, 'create').mockRejectedValue(new Error('factory failed'))
+    vi.spyOn(creation.deepersonal-agents, 'create').mockRejectedValue(new Error('factory failed'))
     const creationController = new SessionCommandController(creation, controllerAgents(creation), '/default')
     await expectFailure(creationController.fork({ sessionId: source.id }), 'gateway/internal')
     await creation.fiber.dispose()
@@ -264,7 +264,7 @@ describe('Session fork failures', () => {
       attachSession: () => Promise.reject(new Error('workspace write failed')),
     } as unknown as Workspace
     ctx.provide('workspaceRegistry', { list: () => [workspace] } as never)
-    const create = vi.spyOn(ctx.agents, 'create').mockImplementation(
+    const create = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(
       (options: CreateAgentOptions) => Promise.resolve(resolvedHandle(ctx, options.sessionId)),
     )
     const controller = new SessionCommandController(ctx, controllerAgents(ctx), '/default')
@@ -281,7 +281,7 @@ describe('Session fork failures', () => {
     const ctx = await baseContext()
     ctx.provide('workspaceRegistry', { list: () => [] } as never)
     const source = completedSession(ctx, 'preset-source', '/workspace')
-    const create = vi.spyOn(ctx.agents, 'create').mockImplementation(
+    const create = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(
       (options: CreateAgentOptions) => Promise.resolve(resolvedHandle(ctx, options.sessionId)),
     )
     const controller = new SessionCommandController(ctx, controllerAgents(ctx, {

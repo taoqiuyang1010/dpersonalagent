@@ -104,7 +104,7 @@ describe('profile plugin reconciliation', () => {
     installed(location, 'new-library', false)
     const result = reconcileProfilePlugins({ ...location, before, preserveDisabled })
     const bundles = ['template', 'template', 'active', ...preserveDisabled ? [] : ['disabled'], 'gaining', 'added']
-    expect(result.plugins.manifest.dsh?.profile?.bundles).toEqual(bundles)
+    expect(result.plugins.manifest.deepersonal?.profile?.bundles).toEqual(bundles)
     expect(result.plugins.dependencies.filter(dependency => dependency.enabled).map(dependency => dependency.name))
       .toEqual(['active', ...preserveDisabled ? [] : ['disabled'], 'gaining', 'added'])
     expect(result.addedPlainDependencies).toEqual(['new-library'])
@@ -121,7 +121,7 @@ describe('profile plugin reconciliation', () => {
     const before = readProfilePlugins(location)
     writeManifest(location.profileDir, { dependencies: { added: '^1' } })
     installed(location, 'added')
-    expect(reconcileProfilePlugins({ ...location, before, preserveDisabled: false }).plugins.manifest.dsh?.profile?.bundles)
+    expect(reconcileProfilePlugins({ ...location, before, preserveDisabled: false }).plugins.manifest.deepersonal?.profile?.bundles)
       .toEqual(['added'])
   })
 
@@ -130,8 +130,8 @@ describe('profile plugin reconciliation', () => {
     writeManifest(location.profileDir, { dependencies: { missing: '^1' }, dsh: { profile: { bundles: ['missing', 'template'] } } })
     const before = readProfilePlugins(location)
     const reconciled = reconcileProfilePlugins({ ...location, before, preserveDisabled: true })
-    expect(reconciled.plugins.manifest.dsh?.profile?.bundles).toEqual(['template'])
-    expect(writeProfileBundles(location.profileDir, reconciled.plugins.manifest, ['template', 'manual']).dsh?.profile?.bundles)
+    expect(reconciled.plugins.manifest.deepersonal?.profile?.bundles).toEqual(['template'])
+    expect(writeProfileBundles(location.profileDir, reconciled.plugins.manifest, ['template', 'manual']).deepersonal?.profile?.bundles)
       .toEqual(['template', 'manual'])
   })
 })

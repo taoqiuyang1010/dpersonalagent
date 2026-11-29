@@ -1,9 +1,9 @@
-import { Context, Service } from '@deepseek-ai/cordis'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
-import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import { DetailFailure } from '@deepseek-ai/dsh-plugin-detail'
-import type { BundleInfo } from '@deepseek-ai/dsh-plugin-manager/types'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@deepersonal/cordis'
+import { updateVolatile } from '@deepersonal/cosmokit'
+import { getDshRuntimeVersion } from '@deepersonal/app-boot'
+import { DetailFailure } from '@deepersonal/plugin-detail'
+import type { BundleInfo } from '@deepersonal/plugin-manager/types'
+import { remoteErrorOf } from '@deepersonal/typert-protocol'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import PluginMarket, { type Config, type MarketQuery } from '../src/index.ts'
 import { parseIndexBody } from '../src/parse.ts'
@@ -242,7 +242,7 @@ it('reads an index with installation status, compatibility, and install argument
   expect(by.catalog?.installation).toEqual({ status: 'not-installed' })
   expect(by.incompatible?.defaultVersion).toBeUndefined()
   expect(by.incompatible?.installation).toEqual({ status: 'update-available', installedVersion: '0.9.0' })
-  expect(by.incompatible?.versions[0]?.compatibility).toEqual({ compatible: false, runtimeVersion: runtime, requirements: { 'engines.dsh': '0.0.1' }, exempted: false })
+  expect(by.incompatible?.versions[0]?.compatibility).toEqual({ compatible: false, runtimeVersion: runtime, requirements: { 'engines.deepersonal': '0.0.1' }, exempted: false })
   expect(by.exempted?.versions[0]).toMatchObject({ install: { spec: 'exempted@1.0.0', registry: 'https://r.example/' }, compatibility: { compatible: false, exempted: true } })
   expect(market.listIndexes()).toEqual([{ url: URL_A, title: { en: 'Market', zh: '市场' }, description: 'Bundles' }])
 })

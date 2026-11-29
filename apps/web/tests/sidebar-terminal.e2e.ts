@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterEach, beforeEach, describe, expect, it, onTestFailed, vi } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-api-terminal-controller'
-import type { SubprocessTerminalHandle } from '@deepseek-ai/dsh-subprocess'
-import { createProcessInspector, type ProcessIdentity } from '@deepseek-ai/dsh-subprocess-local/src/process-inspector.ts'
+import { createMessage, createUserMessage } from '@deepersonal/llm'
+import type {} from '@deepersonal/api-terminal-controller'
+import type { SubprocessTerminalHandle } from '@deepersonal/subprocess'
+import { createProcessInspector, type ProcessIdentity } from '@deepersonal/subprocess-local/src/process-inspector.ts'
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { openSettings, connectFreshWorkspace, saveFailureShot } from './support.ts'
 
@@ -86,7 +86,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const agent = scaffold.ctx.agents.list()[0]
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]
     if (agent === undefined) throw new Error('Workspace did not create a Session')
     handles = []
     const subprocess = agent.ctx.get('subprocess')
@@ -206,7 +206,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     const process = processIdentity(0)
     const terminal = page.locator('[data-sidebar-terminal]')
     const screen = page.locator('.xterm-rows:visible')
-    await command(page, "DSH_THEME_PROBE=retained; PS1=''; printf '\\033cTHEME_CONTENT_RETAINED\\n'")
+    await command(page, "DEEPERSONAL_THEME_PROBE=retained; PS1=''; printf '\\033cTHEME_CONTENT_RETAINED\\n'")
     await expect.poll(() => screen.innerText()).toContain('THEME_CONTENT_RETAINED')
     const readColors = () => terminal.evaluate((root) => {
       const xterm = root.querySelector('.xterm')!
@@ -238,7 +238,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.emulateMedia({ colorScheme: 'light' })
     await expect.poll(readColors).toEqual(light)
     await expect.poll(() => screen.innerText()).toContain('THEME_CONTENT_RETAINED')
-    await command(page, 'printf "THEME_STATE:%s\\n" "$DSH_THEME_PROBE"')
+    await command(page, 'printf "THEME_STATE:%s\\n" "$DEEPERSONAL_THEME_PROBE"')
     await expect.poll(() => screen.innerText()).toContain('THEME_STATE:retained')
     expect(handles).toHaveLength(1)
     expect(alive(process)).toBe(true)
@@ -249,7 +249,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
 
   it('starts in the current directory while earlier terminals keep theirs and the sandbox root follows the directory', async () => {
     onTestFailed(() => saveFailureShot(page, 'sidebar-terminal-directory'))
-    const agent = scaffold.ctx.agents.list()[0]!
+    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
     const directories = agent.ctx.get('workingDirectory')
     if (directories === undefined) throw new Error('Session working-directory provider is missing')
     const original = directories.get(agent.session)
@@ -300,9 +300,9 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await expect.poll(async () => await screen.innerText()).toContain('TERMINAL_READY')
     const aria = await terminal.ariaSnapshot()
     await compareOrRefreshGolden(expected, aria, webSnapshotMode())
-    await command(page, "printf 'DSH_PID:%s\\n' \"$$\"")
-    await expect.poll(async () => await screen.innerText()).toMatch(/DSH_PID:\d+/u)
-    const pid = Number((await screen.innerText()).match(/DSH_PID:(\d+)/u)?.[1])
+    await command(page, "printf 'DEEPERSONAL_PID:%s\\n' \"$$\"")
+    await expect.poll(async () => await screen.innerText()).toMatch(/DEEPERSONAL_PID:\d+/u)
+    const pid = Number((await screen.innerText()).match(/DEEPERSONAL_PID:(\d+)/u)?.[1])
     const firstProcess = processIdentity(0)
     expect(alive(firstProcess)).toBe(true)
     await command(page, 'dsh_terminal_completion_probe(){ printf "completed_from_shell\\n"; }')
@@ -330,7 +330,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.getByRole('button', { name: 'Collapse right sidebar', exact: true }).click()
     expect(alive(firstProcess)).toBe(true)
     await page.locator('[data-sidebar-right-expand]').click()
-    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id)
+    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id)
     const dockedCols = terminals()[0]!.cols
     await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
     await expect.poll(() => terminals()[0]!.cols).toBeGreaterThan(dockedCols)
@@ -379,7 +379,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await tab.locator('[data-dockkit-tab-close]').click()
     await expect.poll(() => alive(firstProcess), { timeout: 10_000 }).toBe(false)
     await expect.poll(() => descendants.some(alive), { timeout: 10_000 }).toBe(false)
-    await expect.poll(() => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id).length).toBe(0)
+    await expect.poll(() => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id).length).toBe(0)
     expect(unaryInput).toEqual([])
     expect(tripwire.pageErrors).toEqual([])
   })
@@ -423,13 +423,13 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.keyboard.press('Escape')
     await entry.getByRole('button', { name: /^New terminal/u }).click()
     await expect.poll(() => handles.length).toBe(2)
-    expect(scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id).map(info => info.shell.path)).toEqual(['/bin/sh', '/bin/sh'])
+    expect(scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id).map(info => info.shell.path)).toEqual(['/bin/sh', '/bin/sh'])
     expect(tripwire.pageErrors).toEqual([])
   })
 
   it('explains that exited terminals count toward the quota and permits creation after closing one', async () => {
     onTestFailed(() => saveFailureShot(page, 'sidebar-terminal-quota'))
-    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id)
+    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id)
     for (let count = 1; count <= 2; count++) {
       await openTerminal(page)
       await command(page, 'exit')
@@ -509,7 +509,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     const retains = vi.spyOn(scaffold.ctx.terminalController, 'retain')
     await openTerminal(page)
     const original = processIdentity(0)
-    const sessionId = scaffold.ctx.agents.list()[0]!.id
+    const sessionId = scaffold.ctx.deepersonal-agents.list()[0]!.id
     // Shell activity is exercised with real PTYs in the provider tests; this scenario isolates window ownership.
     vi.spyOn(handles[0]!, 'inspectActivity').mockResolvedValue({ state: 'idle', revision: 1 })
     await page.getByRole('button', { name: 'Collapse right sidebar', exact: true }).click()
@@ -575,7 +575,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
 
   it('validates terminal uplink frames and keeps a read-only attachment following output', async () => {
     await openTerminal(page)
-    const sessionId = scaffold.ctx.agents.list()[0]!.id
+    const sessionId = scaffold.ctx.deepersonal-agents.list()[0]!.id
     const terminalId = scaffold.ctx.terminalController.list(sessionId)[0]!.id
     const result = await page.evaluate(async ({ sessionId, terminalId }) => {
       const socket = new WebSocket(new URL('/api/remote.mux', location.href).href.replace(/^http/u, 'ws'))

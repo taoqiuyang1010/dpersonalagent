@@ -6,29 +6,29 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'packages/experimental/cua': '@deepseek-ai/dsh-cua',
-  'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
-  'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
-  'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',
-  'packages/experimental/cua-windows': '@deepseek-ai/dsh-cua-windows',
-  'packages/experimental/timeline': '@deepseek-ai/dsh-timeline',
-  'packages/experimental/tool-session-query': '@deepseek-ai/dsh-tool-session-query',
-  'packages/experimental/session-title-all-prompts-llm': '@deepseek-ai/dsh-session-title-all-prompts-llm',
-  'packages/experimental/tool-terminal': '@deepseek-ai/dsh-tool-terminal',
-  'packages/experimental/terminal-panel': '@deepseek-ai/dsh-terminal-panel',
-  'packages/experimental/tool-ralph': '@deepseek-ai/dsh-tool-ralph',
-  'packages/experimental/skill-badge': '@deepseek-ai/dsh-skill-badge',
-  'packages/experimental/hook-protocol': '@deepseek-ai/dsh-hook-protocol',
-  'packages/experimental/hooks-claude-code': '@deepseek-ai/dsh-hooks-claude-code',
-  'packages/experimental/hooks-codex': '@deepseek-ai/dsh-hooks-codex',
-  'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
-  'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
-  'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
-  'packages/experimental/deepseek-chat-import': '@deepseek-ai/dsh-deepseek-chat-import',
-} satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
+  'packages/experimental/cua': '@deepersonal/cua',
+  'packages/experimental/cua-bundle': '@deepersonal/cua-bundle',
+  'packages/experimental/cua-macos': '@deepersonal/cua-macos',
+  'packages/experimental/cua-mcp': '@deepersonal/cua-mcp',
+  'packages/experimental/cua-windows': '@deepersonal/cua-windows',
+  'packages/experimental/timeline': '@deepersonal/timeline',
+  'packages/experimental/tool-session-query': '@deepersonal/tool-session-query',
+  'packages/experimental/session-title-all-prompts-llm': '@deepersonal/session-title-all-prompts-llm',
+  'packages/experimental/tool-terminal': '@deepersonal/tool-terminal',
+  'packages/experimental/terminal-panel': '@deepersonal/terminal-panel',
+  'packages/experimental/tool-ralph': '@deepersonal/tool-ralph',
+  'packages/experimental/skill-badge': '@deepersonal/skill-badge',
+  'packages/experimental/hook-protocol': '@deepersonal/hook-protocol',
+  'packages/experimental/hooks-claude-code': '@deepersonal/hooks-claude-code',
+  'packages/experimental/hooks-codex': '@deepersonal/hooks-codex',
+  'packages/experimental/webhook': '@deepersonal/webhook',
+  'packages/experimental/webhook-github': '@deepersonal/webhook-github',
+  'packages/experimental/forge-gitlab': '@deepersonal/forge-gitlab',
+  'packages/experimental/deepseek-chat-import': '@deepersonal/deepseek-chat-import',
+} satisfies Record<`packages/experimental/${string}`, `@deepersonal/${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
-export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepseek-ai/dsh-experimental-'
+export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepersonal/experimental-'
 
 /** Existing experimental packages that keep the legacy prefix until a rename; this list must not grow. */
 export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = [
@@ -91,7 +91,7 @@ export function isExperimentalPackageName(name: string): boolean {
  */
 export function hasExperimentalPackageReference(reference: string): boolean {
   const normalized = reference.replaceAll('\\', '/')
-  return [...normalized.matchAll(/(?:^|[/:\u0000])(@deepseek-ai\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
+  return [...normalized.matchAll(/(?:^|[/:\u0000])(@deepersonal\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
     .some(([, name]) => name !== undefined && isExperimentalPackageName(name))
 }
 
@@ -102,7 +102,7 @@ export function hasExperimentalPackageReference(reference: string): boolean {
  */
 export function experimentalPackageRecordNamespace(name: string): string | undefined {
   if (!isExperimentalPackageName(name)) return undefined
-  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@deepseek-ai/dsh-'.length)
+  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@deepersonal/'.length)
 }
 
 /** Experimental packages excluded from public releases and npm baselines. */

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent, SessionId } from '@deepersonal/session'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   fixtureUserPrompts, launchWebScaffold, watchConsole, webSnapshotMode,
@@ -41,7 +41,7 @@ describe.skipIf(MODE === 'record')('web e2e: durable workflow run in Chat', () =
       if (event.type !== 'turn/end' || session.header.origin === 'subagent') return
       dispose()
       void (async () => {
-        await scaffold.ctx.agents.get(session.id)?.whenIdle()
+        await scaffold.ctx.deepersonal-agents.get(session.id)?.whenIdle()
         await scaffold.ctx.sessions.flush(session)
         resolve(session.id)
       })().catch(reject)

@@ -1,6 +1,6 @@
 /** Observe step-admitted capabilities without changing either shipped tool executor. */
 import { writeFile } from 'node:fs/promises'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@deepersonal/llm'
 
 export const inject = ['tools', 'agents', 'loader']
 
@@ -37,7 +37,7 @@ export function apply(ctx, config) {
     await ctx.loader.await()
     const presets = ctx.get('agentPresets')
     if (presets === undefined) throw new Error('Web tool parity requires the shipped presets')
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: 'tool-parity', cwd: config.cwd,
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-pro' },
       setup: scope => presets.mount(scope, config.preset).then(() => undefined),

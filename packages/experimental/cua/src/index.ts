@@ -2,15 +2,15 @@
 import { join } from 'node:path'
 import { Buffer } from 'node:buffer'
 import { tmpdir } from 'node:os'
-import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ComputerUseProviderName } from '@deepseek-ai/dsh-computer-use/types'
-import { admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentRef, ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { withFileLock } from '@deepersonal/atomic-write'
+import type { Context } from '@deepersonal/cordis'
+import Schema from '@deepersonal/schemastery'
+import type { Agent } from '@deepersonal/agent'
+import type { ComputerUseProviderName } from '@deepersonal/computer-use/types'
+import { admitEncodedImages } from '@deepersonal/attachment'
+import type { ImageAttachmentRef, ImageRequestTarget } from '@deepersonal/attachment'
+import type { ContentBlock } from '@deepersonal/llm'
+import type { JsonValue } from '@deepersonal/util-values'
 import { z } from 'zod'
 import { NativeClient, NativeError, type NativeClientConfig, type NativeChannelFactory } from './native-client.ts'
 import { SystemInputControl } from './system-input.ts'
@@ -25,12 +25,12 @@ import { CuaConfigFields, type CuaScreenshotTargetConfig, type CuaStandaloneRunC
 import { fixedScreenshotTarget, installCuaTools } from './tool-registration.ts'
 import { CuaCoordinates } from './coordinates.ts'
 import { observeNativeWindows } from './native-observation.ts'
-import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type {} from '@deepseek-ai/dsh-computer-use'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@deepersonal/tools'
+import type {} from '@deepersonal/subprocess'
+import type {} from '@deepersonal/computer-use'
+import type {} from '@deepersonal/ptc-runtime'
+import type {} from '@deepersonal/cordis-plugin-loader'
+import { brandString } from '@deepersonal/brand'
 
 export { CuaAccess } from './access.ts'
 export type { CuaStartupCapabilities } from './types.ts'
@@ -255,7 +255,7 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
   }>()
   const closedOwners = new WeakSet<Agent>()
   function ownerFor(agent: Agent) {
-    if (closedOwners.has(agent) || ctx.agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('dsh-cua agent has been disposed')
+    if (closedOwners.has(agent) || ctx.deepersonal-agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('dsh-cua agent has been disposed')
     const existing = ownerCleanups.get(agent)
     if (existing) return existing
     const controller = new AbortController()
@@ -306,7 +306,7 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
       else if (useSystemInput !== undefined) params.useSystemInput = useSystemInput
       if (heldInputs && (method === 'sendKeyEvent' || method === 'toggleMouse') && params.direction === 'down') {
         const owner = await heldInputs.ready(agent)
-        owner.track(client, ctx.agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null)
+        owner.track(client, ctx.deepersonal-agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null)
       }
       const nativeParams = method === 'findApps'
         ? { ...params, maxAppMatches: config.maxAppMatches }

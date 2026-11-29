@@ -3,9 +3,9 @@
  * returning to the source checkout, through the shared runtime.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { WorktreeError } from '@deepseek-ai/dsh-experimental-worktree'
-import { defineTool, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@deepersonal/cordis'
+import { WorktreeError } from '@deepersonal/experimental-worktree'
+import { defineTool, ToolContextUnavailableError } from '@deepersonal/tools'
 
 /** Cordis plugin name. */
 export const name = 'tool-worktree'

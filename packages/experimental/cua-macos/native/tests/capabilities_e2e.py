@@ -471,7 +471,7 @@ def main():
         executable.parent.mkdir(parents=True)
         state_file = root / "state.json"
         info = {"CFBundleName": "Capabilities Fixture", "CFBundleDisplayName": "Capabilities Fixture",
-                "CFBundleIdentifier": "test.dsh.cua." + uuid.uuid4().hex,
+                "CFBundleIdentifier": "test.deepersonal.cua." + uuid.uuid4().hex,
                 "CFBundleExecutable": "CapabilitiesFixture", "CFBundlePackageType": "APPL",
                 "DSHFixtureStatePath": str(state_file), "DSHFixtureBackground": args.click_only or args.keyboard_only or args.drag_only or args.toggle_only or args.mixed_only or args.system_input_only,
                 "DSHFixtureKeyboard": args.keyboard_only or args.mixed_only}

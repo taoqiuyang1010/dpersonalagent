@@ -17,9 +17,9 @@ import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import {
   SESSION_FORMAT_VERSION, type SessionId as sessionId, type SessionEvent, type SessionHeader, type SessionId,
-} from '@deepseek-ai/dsh-session'
-import { SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+} from '@deepersonal/session'
+import { SUBAGENT_DESCRIPTOR_VERSION } from '@deepersonal/subagent'
+import { createSystemMessage, createUserMessage } from '@deepersonal/llm'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole,
   webSnapshotMode, type WebScaffold,
@@ -27,7 +27,7 @@ import {
 import { openSettings,
   connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDraft,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/agent-preset-selection', import.meta.url))
 const HERO_EXPECTED = join(SNAPSHOT_DIR, 'hero.expected.md')
@@ -63,7 +63,7 @@ async function seedRefusingPreset(root: string): Promise<void> {
  * @param workspaceCwd - the scaffold's temp project parent.
  */
 async function seedWorkspaceSkill(workspaceCwd: string): Promise<void> {
-  const directory = join(workspaceCwd, 'workspace', '.agents', 'skills', SKILL_NAME)
+  const directory = join(workspaceCwd, 'workspace', '.deepersonal-agents', 'skills', SKILL_NAME)
   await mkdir(directory, { recursive: true })
   await writeFile(join(directory, 'SKILL.md'), [
     '---',
@@ -453,7 +453,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-creator'))
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const standard = scaffold.ctx.agents.list()[0]
+    const standard = scaffold.ctx.deepersonal-agents.list()[0]
     if (standard === undefined) throw new Error('Connecting the workspace did not create a Session')
     expect(scaffold.ctx.agentPresets.composedPreset(standard.ctx)).toBe('standard')
     await page.getByRole('button', { name: 'Standard mode', exact: true }).waitFor()
@@ -473,7 +473,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     expect(creation.request().postDataJSON()).not.toHaveProperty('payload.args.request.sessionId')
     const creationBody = await creation.json() as { result: { ok: boolean; value: { sessionId: SessionId; agentPreset: string } } }
     expect(creationBody).toMatchObject({ result: { ok: true, value: { agentPreset: 'cordis' } } })
-    const creator = scaffold.ctx.agents.get(creationBody.result.value.sessionId)
+    const creator = scaffold.ctx.deepersonal-agents.get(creationBody.result.value.sessionId)
     if (creator === undefined) throw new Error('The Creator entry did not publish its Session')
     expect(creator.id).not.toBe(standard.id)
     const picker = page.getByTitle('Choose the agent preset for your new task', { exact: true }).filter({ hasText: 'Creator mode' })
@@ -514,7 +514,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     expect(await reopening.json()).toMatchObject({ result: { ok: true, value: { sessionId: standard.id, agentPreset: 'standard' } } })
     await composerOf(standard.id).filter({ hasText: draft }).waitFor()
     expect(await composerOf(standard.id).innerText()).toBe(draft)
-    const reopened = scaffold.ctx.agents.get(standard.id)
+    const reopened = scaffold.ctx.deepersonal-agents.get(standard.id)
     if (reopened === undefined) throw new Error('New Session did not keep the Standard blank live')
     expect(reopened.session.header.agentPreset).toBe('standard')
     expect(scaffold.ctx.sessionProjections.checkpoint(reopened.session).agentPreset?.val).toBe('standard')

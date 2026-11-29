@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-07-30-followup-enqueue-and-owned-runs.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-30-followup-enqueue-and-owned-runs.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-07-30-followup-enqueue-and-owned-runs.md
 /agent-note-follow-up-enqueue-and-owned-run-boundaries:
   en: 30b533c813f80a2c
   zh: 5f56ae990ca597f2

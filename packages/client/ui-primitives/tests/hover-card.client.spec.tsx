@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { HoverCard, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { HoverCard, Tooltip } from '@deepersonal/client-ui-primitives'
 import { POINTER_GRACE_MS } from '../src/pointer-grace.ts'
 
 afterEach(cleanup)
@@ -148,7 +148,7 @@ describe('HoverCard', () => {
     const card = screen.getByText('card body').parentElement as HTMLElement
     expect(card.parentElement?.parentElement).toBe(document.body)
     // The stylesheet places a compact card against the named anchor, so the script gives it no coordinates.
-    expect(wrapper.style.anchorName).toMatch(/^--dsh-hover-card-/)
+    expect(wrapper.style.anchorName).toMatch(/^--deepersonal-hover-card-/)
     expect(card.style.positionAnchor).toBe(wrapper.style.anchorName)
     expect([card.style.left, card.style.top]).toEqual(['', ''])
     // The name lasts as long as the card.
@@ -282,9 +282,9 @@ describe('HoverCard', () => {
   })
 
   it('keeps previews clear of the frame top strip except below an anchor inside it', () => {
-    const prior = document.documentElement.style.getPropertyValue('--dsh-frame-top-clearance')
-    const priority = document.documentElement.style.getPropertyPriority('--dsh-frame-top-clearance')
-    document.documentElement.style.setProperty('--dsh-frame-top-clearance', '100px')
+    const prior = document.documentElement.style.getPropertyValue('--deepersonal-frame-top-clearance')
+    const priority = document.documentElement.style.getPropertyPriority('--deepersonal-frame-top-clearance')
+    document.documentElement.style.setProperty('--deepersonal-frame-top-clearance', '100px')
     try {
       const { wrapper } = mount({ variant: 'preview' })
       wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 600, width: 600, height: 32 })
@@ -301,8 +301,8 @@ describe('HoverCard', () => {
       fireEvent(window, new Event('resize'))
       expect(card.style.top).toBe('50px')
     } finally {
-      if (prior === '') document.documentElement.style.removeProperty('--dsh-frame-top-clearance')
-      else document.documentElement.style.setProperty('--dsh-frame-top-clearance', prior, priority)
+      if (prior === '') document.documentElement.style.removeProperty('--deepersonal-frame-top-clearance')
+      else document.documentElement.style.setProperty('--deepersonal-frame-top-clearance', prior, priority)
     }
   })
 

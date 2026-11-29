@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-executor-native",
+  "name": "@deepersonal/tool-executor-native",
   "description": "Native tool execution plugin",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -32,11 +32,11 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/tools": "workspace:*"
   }
 }

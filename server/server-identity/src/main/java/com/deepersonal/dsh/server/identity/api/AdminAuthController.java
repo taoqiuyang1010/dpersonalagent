@@ -1,10 +1,10 @@
-package com.deepersonal.dsh.server.identity.api;
+package com.deepersonal.deepersonal.server.identity.api;
 
-import com.deepersonal.dsh.server.identity.application.AuthService;
-import com.deepersonal.dsh.server.identity.application.IdentityProperties;
-import com.deepersonal.dsh.server.identity.application.InvalidCredentialsException;
-import com.deepersonal.dsh.server.identity.application.JwtTokenService;
-import com.deepersonal.dsh.server.identity.application.TokenPair;
+import com.deepersonal.deepersonal.server.identity.application.AuthService;
+import com.deepersonal.deepersonal.server.identity.application.IdentityProperties;
+import com.deepersonal.deepersonal.server.identity.application.InvalidCredentialsException;
+import com.deepersonal.deepersonal.server.identity.application.JwtTokenService;
+import com.deepersonal.deepersonal.server.identity.application.TokenPair;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;

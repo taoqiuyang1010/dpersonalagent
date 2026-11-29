@@ -1,12 +1,12 @@
 /** Child LLM route selection for the subagent tool. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import type { LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { AgentOptions } from '@deepseek-ai/dsh-agent'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
-import { ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import z from '@deepseek-ai/schemastery'
+import { brandString } from '@deepersonal/brand'
+import type { ReasoningEffortId } from '@deepersonal/llm/types'
+import type { LlmRuntime } from '@deepersonal/llm'
+import type { AgentOptions } from '@deepersonal/agent'
+import { SubagentError } from '@deepersonal/subagent'
+import { ToolArgsError, ToolContextUnavailableError } from '@deepersonal/tools'
+import z from '@deepersonal/schemastery'
 
 /** One exact child LLM route authorized by a user setting. */
 export interface AllowedModelRoute {

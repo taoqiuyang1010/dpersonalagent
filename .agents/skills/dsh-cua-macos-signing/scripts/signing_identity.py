@@ -25,12 +25,12 @@ import sys
 import tempfile
 
 COMMON_NAME = "DSH Computer Use Dev (local)"
-OWNER_MARKER = ".dsh-cua-macos-signing"
+OWNER_MARKER = ".deepersonal-cua-macos-signing"
 OWNER_VERSION = "1\n"
 SECURITY = "/usr/bin/security"
 OPENSSL = "/usr/bin/openssl"
-SETUP_COMMAND = "python3 .agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py setup"
-REMOVE_COMMAND = "python3 .agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py remove"
+SETUP_COMMAND = "python3 .deepersonal-agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py setup"
+REMOVE_COMMAND = "python3 .deepersonal-agents/skills/dsh-cua-macos-signing/scripts/signing_identity.py remove"
 CERTIFICATE_CONFIG = f"""[req]
 distinguished_name = subject
 x509_extensions = extensions

@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { initialShortcutConfig, parseShortcutDefinitions, parseShortcutEdit } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import type { DesktopShortcutInput, DesktopShortcutsApi, ShortcutCommandId, ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+import type { SessionId } from '@deepersonal/session'
+import { initialShortcutConfig, parseShortcutDefinitions, parseShortcutEdit } from '@deepersonal/client-shortcuts/protocol'
+import type { DesktopShortcutInput, DesktopShortcutsApi, ShortcutCommandId, ShortcutRevision } from '@deepersonal/client-shortcuts/protocol'
 import { desktopKeybindings } from '../../desktop/src/keybindings.ts'
 import { acknowledgeReloadConnectionLoss, compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { writeComposerDraft } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 declare global {
   interface Window {
@@ -142,9 +142,9 @@ it.each([
         const readFontSizes = () => page.evaluate(() => {
           const style = document.body.style
           return {
-            text: Number.parseInt(style.getPropertyValue('--dsh-content-font-size'), 10),
-            code: Number.parseInt(style.getPropertyValue('--dsh-code-font-size'), 10),
-            terminal: Number.parseInt(style.getPropertyValue('--dsh-terminal-font-size'), 10),
+            text: Number.parseInt(style.getPropertyValue('--deepersonal-content-font-size'), 10),
+            code: Number.parseInt(style.getPropertyValue('--deepersonal-code-font-size'), 10),
+            terminal: Number.parseInt(style.getPropertyValue('--deepersonal-terminal-font-size'), 10),
           }
         })
         const defaults = { text: 14, code: 11, terminal: 13 }

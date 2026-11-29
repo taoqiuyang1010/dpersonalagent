@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { scopeOf, scopeParentOf } from '@deepseek-ai/dsh-scope'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
+import { scopeOf, scopeParentOf } from '@deepersonal/scope'
 import type { TimelineStorage } from './storage.ts'
 
 const planningTools = ['timeline_tree', 'timeline_tasks', 'timeline_pull', 'timeline_read', 'timeline_reply']
@@ -95,5 +95,5 @@ export function installDelegation(ctx: Context, owns: OwnsAgent): void {
       }
       : undefined,
   )
-  for (const agent of ctx.agents.list()) attach(agent)
+  for (const agent of ctx.deepersonal-agents.list()) attach(agent)
 }

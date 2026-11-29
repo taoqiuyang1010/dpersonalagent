@@ -1,6 +1,6 @@
-package com.deepersonal.dsh.server.identity.api;
+package com.deepersonal.deepersonal.server.identity.api;
 
-import com.deepersonal.dsh.server.identity.application.InvalidCredentialsException;
+import com.deepersonal.deepersonal.server.identity.application.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;

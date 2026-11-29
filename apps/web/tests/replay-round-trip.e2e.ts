@@ -1,4 +1,4 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 // Web e2e scenario: fresh round trip. A real chromium types a prompt into the
 // real composer; the wire, Remote gateway, agent loop, and the REAL bash tool (echo
 // in the temp workspace) all run; the model adapter is dsh-llm-replay (keyless)
@@ -7,8 +7,8 @@ import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 // record cannot hang on a live model answering differently); assertion steps
 // run in replay/refresh only. Streaming fidelity is asserted from the durable
 // embedded Assistant stream, not transient DOM.
-// Record: DSH_SNAPSHOT=record writes the current Session generation, then a keyless
-// DSH_SNAPSHOT=refresh regenerates ui.expected.md.
+// Record: DEEPERSONAL_SNAPSHOT=record writes the current Session generation, then a keyless
+// DEEPERSONAL_SNAPSHOT=refresh regenerates ui.expected.md.
 // Suite setup (beforeAll, not per step): one fixed page clock
 // (page.clock.setFixedTime) and one routed Remote mux socket
 // (page.routeWebSocket) serve every step below, so the reconnect checkpoints
@@ -19,10 +19,10 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page, Route, WebSocketRoute } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { type ToolCallId, expandAssistantStream } from '@deepseek-ai/dsh-llm'
-import type { SessionId, Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SessionListValue } from '@deepseek-ai/dsh-api-session-controller/types'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { type ToolCallId, expandAssistantStream } from '@deepersonal/llm'
+import type { SessionId, Session, SessionEvent } from '@deepersonal/session'
+import type { SessionListValue } from '@deepersonal/api-session-controller/types'
+import type { RemoteResult } from '@deepersonal/typert-protocol'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria, captureStableAria,
   compareOrRefreshGolden, fixtureUserPrompts,
@@ -31,7 +31,7 @@ import {
 import {
   connectFreshWorkspace, expandTurnProcesses, newEnglishPage, REPO_ROOT, saveFailureShot,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/fresh-round-trip', import.meta.url))
 const FIXTURE = fileURLToPath(new URL('../../../snapshots/web/fresh-round-trip/session.v3.jsonl', import.meta.url))
@@ -116,7 +116,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
       const selected = JSON.parse(localStorage.getItem('dsh.sessions.current')!) as { sessionId: string }
       return selected.sessionId
     }) as SessionId
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('the selected Web Session has no live Agent')
     await agent.whenIdle()
     const release = Promise.withResolvers<undefined>()
@@ -234,7 +234,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
 
   it('keeps value-free Web guidance in the system prompt and process values in runtime context', async () => {
     if (settledSessionId === undefined) throw new Error('the drive turn did not publish a session id')
-    const agent = scaffold.ctx.agents.get(settledSessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(settledSessionId)
     if (agent === undefined) throw new Error(`the settled Web agent ${settledSessionId} is no longer live`)
     const system = systemPromptText(agent.session)
     if (system === undefined) throw new Error('the settled Web request has no system prompt')
@@ -263,7 +263,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
     // conversation fixture that other browser scenarios replay.
     const probe = await launchWebScaffold()
     try {
-      const handle = await probe.ctx.agents.create({
+      const handle = await probe.ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('web-url-probe'),
         setup: agentCtx => probe.ctx.agentPresets.mount(agentCtx).then(() => undefined),
       })
@@ -273,7 +273,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
           callId: brandString<ToolCallId>('web-url-probe'),
           name: 'bash',
           arguments: {
-            command: 'printf \'%s\\n\' "$DSH_WEB_URL"',
+            command: 'printf \'%s\\n\' "$DEEPERSONAL_WEB_URL"',
             description: 'Print current Web runtime',
           },
           agent: handle.agent,

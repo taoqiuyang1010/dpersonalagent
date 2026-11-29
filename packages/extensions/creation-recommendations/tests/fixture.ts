@@ -2,19 +2,19 @@
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { expect, onTestFinished, TestRunner, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import ActionCards, { type ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
-import type { SubagentActivationSpec, SubagentResult } from '@deepseek-ai/dsh-subagent'
+import { brandString } from '@deepersonal/brand'
+import type { MessageId } from '@deepersonal/llm'
+import type { SessionId, SessionEvent } from '@deepersonal/session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import Skills from '@deepersonal/skill'
+import * as SkillTool from '@deepersonal/tool-skill'
+import RemoteAccess from '@deepersonal/api-remote-access'
+import ActionCards, { type ActionCardId } from '@deepersonal/action-cards'
+import type { Agent } from '@deepersonal/agent'
+import type { BundleInfo, ChangeResult } from '@deepersonal/plugin-manager/types'
+import type { SubagentActivationSpec, SubagentResult } from '@deepersonal/subagent'
 import * as CreationRecommendations from '../src/index.ts'
 import type { PageData } from '../src/types.ts'
 
@@ -77,7 +77,7 @@ export async function fixture(initial?: PageCardState) {
   const workspace = join(directory, 'workspace')
   await mkdir(workspace)
   ctx.provide('profileContext', { dir: directory, cwd: workspace })
-  const agentHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('creation-root'), meta: { cwd: workspace } })
+  const agentHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creation-root'), meta: { cwd: workspace } })
   const agent = agentHandle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })
@@ -91,7 +91,7 @@ export async function fixture(initial?: PageCardState) {
   /** Log an answer that ends with a card block, named by the answer message id, as the loop does after the model responds. */
   let step = 0
   const propose = async (id = 'card-creation-1', args: object = proposal, caller = agent) => {
-    const turn = Math.max(1, ctx.agents.turnBoundaryOf(caller.session).lastTurn)
+    const turn = Math.max(1, ctx.deepersonal-agents.turnBoundaryOf(caller.session).lastTurn)
     const text = `I can build it.\n\n\`\`\`action-card\n${JSON.stringify({ action: ACTION, ...args })}\n\`\`\`\n`
     caller.session.append('assistant/message', { turn, step: ++step, stream: [], message: { id: brandString<MessageId>(id), role: 'assistant',
       content: [{ type: 'text', text }], source: { kind: 'model', provider: 'test', model: 'test' } } }, { surfaceOp: 'append' })

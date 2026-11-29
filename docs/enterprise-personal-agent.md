@@ -104,7 +104,7 @@ The telemetry plugin subscribes to the durable `session/event` stream and to a s
 
 ### Local state and offline behavior
 
-- The outbox lives under `$DSH_HOME/enterprise/telemetry` with owner-only permissions and a configurable size limit, and it survives restarts and process crashes.
+- The outbox lives under `$DEEPERSONAL_HOME/enterprise/telemetry` with owner-only permissions and a configurable size limit, and it survives restarts and process crashes.
 - While offline, the client keeps executing local tools and queues telemetry; model calls fail with a clear `server-unreachable` error because the gateway is the only model path.
 - When the outbox exceeds its limit, the client drops the oldest low-priority events and records a `telemetry/dropped` counter that the next batch reports.
 - Logout clears the access token and the in-memory catalog after a bounded outbox flush, but does not delete local sessions; queued batches wait for the next login.
@@ -402,12 +402,12 @@ server/                     Java 17 Maven multi-module application
   server-app/
 apps/admin-web/             Vue 3 SPA, static build
 packages/enterprise/
-  identity-enterprise/      @deepseek-ai/dsh-identity-enterprise
-  llm-enterprise-catalog/   @deepseek-ai/dsh-llm-enterprise-catalog
-  llm-enterprise-gateway/   @deepseek-ai/dsh-llm-enterprise-gateway
-  telemetry-enterprise/     @deepseek-ai/dsh-telemetry-enterprise
-  credentials-keychain/     @deepseek-ai/dsh-credentials-keychain
-packages/bundle/enterprise/ @deepseek-ai/dsh-enterprise
+  identity-enterprise/      @deepersonal/identity-enterprise
+  llm-enterprise-catalog/   @deepersonal/llm-enterprise-catalog
+  llm-enterprise-gateway/   @deepersonal/llm-enterprise-gateway
+  telemetry-enterprise/     @deepersonal/telemetry-enterprise
+  credentials-keychain/     @deepersonal/credentials-keychain
+packages/bundle/enterprise/ @deepersonal/enterprise
 ```
 
 `packages/enterprise` becomes a package group with its own group README and product classification. The Maven modules are outside the pnpm workspace, and the admin app joins the existing `apps/*` workspace glob. The Java server and the static Vue SPA deploy independently of the client release train; the SPA has no runtime backend of its own.

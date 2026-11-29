@@ -15,7 +15,7 @@ class DeepSeekHarnessConfig:
     """Configuration for launching the local DeepSeek Harness SDK runtime.
 
     The runtime inherits the caller's environment by default, so existing
-    DEEPSEEK_API_KEY and DEEPSEEK_BASE_URL settings keep working. Use ``env`` to
+    DEEPERSONAL_DEEPSEEK_API_KEY and DEEPERSONAL_DEEPSEEK_BASE_URL settings keep working. Use ``env`` to
     intentionally override or inject variables for a subprocess.
     These values are startup input, not a live Session state mirror; Session
     commands do not rewrite this object.
@@ -122,16 +122,16 @@ class DeepSeekHarness:
         self._cwd = cwd
         env = dict(self.config.env)
         if self.config.base_url is not None:
-            env["DEEPSEEK_BASE_URL"] = self.config.base_url
+            env["DEEPERSONAL_DEEPSEEK_BASE_URL"] = self.config.base_url
         if self.config.api_key is not None:
-            env["DEEPSEEK_API_KEY"] = self.config.api_key
+            env["DEEPERSONAL_DEEPSEEK_API_KEY"] = self.config.api_key
 
         self._client = HarnessClient(
             HarnessConfig(
-                dsh_bin=self.config.dsh_bin,
+                dsh_bin=self.config.deepersonal_bin,
                 profile=self.config.profile,
                 patches=self.config.patches,
-                dsh_home=self.config.dsh_home,
+                dsh_home=self.config.deepersonal_home,
                 cwd=runtime_cwd,
                 env=env,
                 initialize_timeout_seconds=self.config.initialize_timeout_seconds,

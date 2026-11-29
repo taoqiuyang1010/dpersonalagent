@@ -1,8 +1,8 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import type {
   ConversationMatch, ConversationNodeContext, ConversationNodeDefinition, TurnErrorNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { TurnEndReason } from '@deepseek-ai/dsh-session/types'
+} from '@deepersonal/client-ui-conversation/client'
+import type { TurnEndReason } from '@deepersonal/session/types'
 import { chatNode } from './common.ts'
 import { displayFailure } from './event-projection.ts'
 

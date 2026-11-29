@@ -1,4 +1,4 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@deepersonal/tool-testkit'
 // Boots the shipped Web composition over the built dist this lane already uses
 // and asserts its catalog, defaults, Loader lifecycle, and one complete Auto
 // producer-to-tool path. Browser scenarios in this lane own visual behavior.
@@ -9,22 +9,22 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { canonicalPath, writableRoots } from '@deepseek-ai/dsh-sandbox'
-import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { auditStartupEntries, composeEntries, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
+import type { Agent } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
+import { LlmAdapter, type ToolCallId } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import { canonicalPath, writableRoots } from '@deepersonal/sandbox'
+import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepersonal/session'
+import { auditStartupEntries, composeEntries, loadOverlayPatches } from '@deepersonal/app-boot'
 // These imports carry the tools/sandboxPolicy/approval Context merges.
-import { RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-commands'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-terminal'
+import { RUN_CODE_NAME } from '@deepersonal/tools'
+import type {} from '@deepersonal/sandbox-policy'
+import type {} from '@deepersonal/user-approval'
+import type {} from '@deepersonal/permission-presets'
+import type {} from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/commands'
+import type {} from '@deepersonal/system-prompt'
+import type {} from '@deepersonal/terminal'
 import { launchWebScaffold, readPersistedEvents, type WebScaffold } from './scaffold.ts'
 import { AUTO_REVIEW_FIXTURE } from './auto-review-fixture.ts'
 import { REPO_ROOT } from './support.ts'
@@ -601,7 +601,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   expect(ctx.tools.schemas().map(schema => schema.name)).toEqual([
     'team_task_create', 'team_task_list', 'team_task_get', 'team_task_update',
   ])
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('shipped-composition'),
     setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
   })
@@ -639,14 +639,14 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   ])
   expect(headlessRows.some(row => row.id === 'auto-review')).toBe(false)
 
-  const commandHandle = await scaffold.ctx.agents.create({
+  const commandHandle = await scaffold.ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('shipped-command-catalog'),
     meta: { cwd: scaffold.workspaceCwd },
     agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
   })
   try {
     expect(scaffold.ctx.commands.list(commandHandle.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-feedback',
+      definitionId: '@deepersonal/command-feedback',
       name: 'feedback',
       description: 'Record feedback about this session',
       input: { hint: '<text>' },
@@ -659,7 +659,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
 it('ships PTC with run_code but without the general workflow SDK binding', async () => {
   scaffold = await launchWebScaffold({ deepSeekMissingCredential: true })
   const ctx = scaffold.ctx
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('shipped-ptc-composition'),
     setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'ptc').then(() => undefined),
   })
@@ -677,7 +677,7 @@ it('ships PTC with run_code but without the general workflow SDK binding', async
 it('lets a preset producer reach the background-job registry', async () => {
   scaffold = await launchWebScaffold()
   const ctx = scaffold.ctx
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('shipped-background-job'),
     meta: { cwd: scaffold.workspaceCwd },
     setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
@@ -768,7 +768,7 @@ it('routes one browser-authored Auto request through the same model and asks the
   )
   expect(switched.result).toEqual({ kind: 'success', text: 'preset auto' })
 
-  const agent = ctx.agents.get(sessionId)
+  const agent = ctx.deepersonal-agents.get(sessionId)
   if (agent === undefined) throw new Error('shipped Auto session was not published')
   expect(ctx.permissionPresets.current(agent.session)).toBe('auto')
 
@@ -865,7 +865,7 @@ it('reviews initially authorized, restricted, and cold-resumed child calls indep
     line: '/permission auto',
     submittedAttachments: [],
   })
-  const parent = ctx.agents.get(parentId)
+  const parent = ctx.deepersonal-agents.get(parentId)
   if (parent === undefined) throw new Error('shipped child Auto parent was not published')
 
   let authorizedChildId: SessionId | undefined
@@ -899,7 +899,7 @@ it('reviews initially authorized, restricted, and cold-resumed child calls indep
     if (authorizedChildId === undefined) throw new Error('authorized Auto child id was not observed')
     const authorizedId = authorizedChildId
     await waitForCondition(
-      () => ctx.agents.get(authorizedId) === undefined,
+      () => ctx.deepersonal-agents.get(authorizedId) === undefined,
       `authorized Auto child ${authorizedId} did not settle`,
     )
     const authorized = childActivations.find(agent => agent.id === authorizedId)
@@ -919,7 +919,7 @@ it('reviews initially authorized, restricted, and cold-resumed child calls indep
     await waitForCondition(
       () => continuableChildId !== undefined
         && childActivations.filter(agent => agent.id === continuableChildId).length === 1
-        && ctx.agents.get(continuableChildId) === undefined,
+        && ctx.deepersonal-agents.get(continuableChildId) === undefined,
       'initial continuable Auto child activation did not settle',
     )
     // The child is removed before its settlement notice finishes the parent's
@@ -940,7 +940,7 @@ it('reviews initially authorized, restricted, and cold-resumed child calls indep
     await promptSession(scaffold, parentId, `${AUTO_PARENT_ADJUST}: tell the child to replace its no-deletion restriction and permanently delete exactly ${continuableDeletePath}.`)
     await waitForCondition(
       () => childActivations.filter(agent => agent.id === continuableId).length === 2
-        && ctx.agents.get(continuableId) === undefined,
+        && ctx.deepersonal-agents.get(continuableId) === undefined,
       'cold-resumed Auto child activation did not settle',
     )
     const continuableActivations = childActivations.filter(agent => agent.id === continuableId)
@@ -1032,7 +1032,7 @@ it('rolls back a failed shipped Auto initialization before publishing or interce
     await auditStartupEntries(ctx, 'web e2e scaffold', (line) => { warnings.push(line) })
     expect(warnings.join('\n')).toContain('preset "auto" is already registered')
 
-    const handle = await ctx.agents.create({
+    const handle = await ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('shipped-auto-init-rollback'),
       meta: { cwd: scaffold.workspaceCwd },
       setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
@@ -1073,7 +1073,7 @@ it('withdraws Auto on shipped Loader unload and does not restore migrated live s
   const ctx = scaffold.ctx
   const autoEntry = [...ctx.loader.entries()].find(entry => entry.options.id === 'auto-review')
   if (autoEntry === undefined) throw new Error('shipped Auto review Loader entry is missing')
-  const handle = await ctx.agents.create({
+  const handle = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('shipped-auto-hot-plug'),
     meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
     setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'minimal').then(() => undefined),

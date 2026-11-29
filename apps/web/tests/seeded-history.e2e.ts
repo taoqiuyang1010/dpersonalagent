@@ -7,7 +7,7 @@
 // command-row surfaces: the seeded manual `/compact` lifecycle folds into its
 // checkpoint, an Access-chip pick later runs `/permission` on the host, and
 // `/feedback` pins its expandable correlation ids. The seed is a recorded
-// fixture under the same record discipline as every other: DSH_SNAPSHOT=record drives the turn
+// fixture under the same record discipline as every other: DEEPERSONAL_SNAPSHOT=record drives the turn
 // live through the composer (real read tool against seeded workspace files)
 // and harvests session.v3.jsonl; replay/refresh seed it cold and only render.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -15,13 +15,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, ContextFormed, Message, MessageSource } from '@deepseek-ai/dsh-llm'
-import { deriveEventMessage, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { TokenMeter } from '@deepseek-ai/dsh-token-meter'
-import type {} from '@deepseek-ai/dsh-api-terminal-controller'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
+import { createMessage, createUserMessage } from '@deepersonal/llm'
+import type { ContentBlock, ContextFormed, Message, MessageSource } from '@deepersonal/llm'
+import { deriveEventMessage, type SessionId } from '@deepersonal/session'
+import type { SessionEvent } from '@deepersonal/session'
+import type { TokenMeter } from '@deepersonal/token-meter'
+import type {} from '@deepersonal/api-terminal-controller'
 import { join } from 'node:path'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria, captureStableAria,
@@ -30,9 +30,9 @@ import {
   webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { expandOwningTurnProcess, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot, WEB_FIXTURE_TIME } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'fixture': { kind: 'fixture' } & ContextFormed
   }
@@ -404,10 +404,10 @@ describe('web e2e: seeded history renders through cold resume', () => {
     expect(await page.getByText(PROMPT, { exact: true }).count()).toBe(1)
 
     await expect.poll(
-      () => scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID)) !== undefined,
+      () => scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID)) !== undefined,
       { timeout: 10_000 },
     ).toBe(true)
-    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const injected = agent.session.append('user/message', createUserMessage({
       content: [{
@@ -616,7 +616,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     await expect.poll(() => access.isEnabled(), { timeout: 10_000 }).toBe(true)
     const row = page.locator('[data-variant="others"]').filter({ hasText: 'preset read-only' })
     expect(await row.count()).toBe(0)
-    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const events = agent.session.snapshotEvents()
     const run = events.findLast(event => event.type === 'command/run' && event.data.name === 'permission')
@@ -630,8 +630,8 @@ describe('web e2e: seeded history renders through cold resume', () => {
 
   it.skipIf(MODE === 'record')('reports full feedback correlation ids in an expandable two-line row', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-seeded-feedback-row'))
-    const previousDshHome = process.env.DSH_HOME
-    process.env.DSH_HOME = scaffold.harnessHome
+    const previousDshHome = process.env.DEEPERSONAL_HOME
+    process.env.DEEPERSONAL_HOME = scaffold.harnessHome
     try {
       const input = page.locator('[data-composer-input]').first()
       await input.fill('/feedback the diff view is unreadable')
@@ -645,7 +645,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
       await disclosure.click()
       await expect.poll(() => disclosure.getAttribute('aria-expanded')).toBe('true')
 
-      const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
+      const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
       if (agent === undefined) throw new Error('seeded session did not attach an agent')
       const done = agent.session.snapshotEvents().filter(event => event.type === 'command/done').at(-1)
       if (done?.type !== 'command/done') throw new Error('feedback command did not settle')
@@ -664,13 +664,13 @@ describe('web e2e: seeded history renders through cold resume', () => {
         .split(userId).join('{{userId}}')
       await compareOrRefreshGolden(FEEDBACK_ROW_EXPECTED, snapshot, MODE)
     } finally {
-      if (previousDshHome === undefined) delete process.env.DSH_HOME
-      else process.env.DSH_HOME = previousDshHome
+      if (previousDshHome === undefined) delete process.env.DEEPERSONAL_HOME
+      else process.env.DEEPERSONAL_HOME = previousDshHome
     }
   }, 60_000)
 
   it.skipIf(MODE === 'record')('shows short injected context as a collapsed Context row without dropping the event', async () => {
-    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const contextRows = page.locator('[data-chat-flow-kind="context"]')
     const before = await contextRows.count()
@@ -745,7 +745,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const terminals = () => scaffold.ctx.terminalController.list(sessionId)
     await expect.poll(() => terminals().length).toBe(1)
     const previous = terminals()[0]!.id
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('Recorded Session did not attach an Agent for its terminal')
     await scaffold.ctx.terminalController.close(agent, previous)
     const warningStart = tripwire.warnings.length

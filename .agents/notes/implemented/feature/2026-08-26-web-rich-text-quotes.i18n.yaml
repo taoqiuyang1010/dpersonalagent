@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-08-26-web-rich-text-quotes.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-26-web-rich-text-quotes.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-08-26-web-rich-text-quotes.md
 /agent-note-durable-rich-text-quotes-in-the-web-composer:
   en: 49522a0a81db6981
   zh: 92e81872377e96e9

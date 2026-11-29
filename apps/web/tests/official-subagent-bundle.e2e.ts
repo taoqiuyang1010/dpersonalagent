@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import { parseSessionHeader } from '@deepseek-ai/dsh-llm-replay'
-import type {} from '@deepseek-ai/dsh-plugin-manager'
-import type {} from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { startMockLlmServer, type MockLlmServer } from '@deepersonal/llm-mock-server'
+import { parseSessionHeader } from '@deepersonal/llm-replay'
+import type {} from '@deepersonal/plugin-manager'
+import type {} from '@deepersonal/tools'
+import type {} from '@deepersonal/subagent'
 import {
   assertFinalWorkspaceSnapshot, assertFixtureInventory, captureExpandedTurnProcessAria, compareOrRefreshGolden,
   fixtureUserPrompts, launchWebScaffold, seedSession, selectedSessionFixture, watchConsole, webSnapshotMode, type WebScaffold,
@@ -20,7 +20,7 @@ import { connectFreshWorkspace, newEnglishPage, saveFailureShot } from './suppor
 const DIR = fileURLToPath(new URL('../../../snapshots/web/official-subagent-bundle', import.meta.url))
 const FIXTURE = join(DIR, 'session.v4.jsonl')
 const PACKAGE = fileURLToPath(new URL('../../../packages/subagent/subagent-claude-code', import.meta.url))
-const BUNDLE = '@deepseek-ai/dsh-subagent-claude-code'
+const BUNDLE = '@deepersonal/subagent-claude-code'
 const RESPONSE = 'OFFICIAL_SUBAGENT_OK'
 const MODE = webSnapshotMode()
 
@@ -138,7 +138,7 @@ describe.skipIf(MODE === 'record')('web snapshot: Official native subagent bundl
     await input.fill(prompts[0]!)
     await input.press('Enter')
     const sessionId = await settled
-    const agent = scaffold.ctx.agents.get(sessionId)
+    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
     if (agent === undefined) throw new Error('Native delegation Session has no live Agent')
     const firstTurnEvents = agent.session.snapshotEvents()
     const toolResults = firstTurnEvents.filter(event => event.type === 'tool/result').map(event => event.data)

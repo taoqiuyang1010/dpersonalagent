@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-14-deepseek-account-login.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-deepseek-account-login.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-09-14-deepseek-account-login.md
 /agent-note-deepseek-account-browser-login:
   en: 8328647bcdf8a666
   zh: 445a07c7ec4bcca4

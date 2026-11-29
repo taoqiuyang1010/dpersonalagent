@@ -3,7 +3,7 @@ description: "面向用户与维护者的计划模式说明：用于选择、配
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-plan-mode
+# @deepersonal/plan-mode
 
 [English](README.md) | 中文
 
@@ -36,7 +36,7 @@ kind: "package-reference"
 唯一必需的配置是 agent 规划期间遵循的引导文本；添加任何其他配置都会在加载时失败。
 
 ```yaml
-- name: '@deepseek-ai/dsh-plan-mode'
+- name: '@deepersonal/plan-mode'
   config:
     section: |
       You are in plan mode. Explore and design before presenting the complete
@@ -122,7 +122,7 @@ agent 完成计划后，会以 markdown 形式、从标题开头书写计划并�
 - [plan/ 包映射](../README.zh.md)——本组及其唯一的包。
 - [`exit_plan_mode` 工具目录条目](../../../docs/tool-catalog.zh.md#deepseek-aidsh-plan-mode)——模型收到的确切 schema。
 - [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-plan-mode)——每个受支持配置字段及其含义。
-- [已归档的plan 专用协作状态](../../../.agents/notes/archived/simplification/2026-07-22-plan-specific-collaboration-state.md)——计划模式背后的设计决策。
+- [已归档的plan 专用协作状态](../../../.deepersonal-agents/notes/archived/simplification/2026-07-22-plan-specific-collaboration-state.md)——计划模式背后的设计决策。
 
 -----
 

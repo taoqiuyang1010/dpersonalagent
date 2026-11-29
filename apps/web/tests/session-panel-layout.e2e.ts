@@ -14,9 +14,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { createLaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
+import type { SessionId } from '@deepersonal/session'
+import { brandString } from '@deepersonal/brand'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { saveFailureShot } from './support.ts'
 
@@ -173,7 +173,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       const scroll = document.querySelector<HTMLElement>('[data-conversation-scroll]')
       const frame = document.querySelector<HTMLElement>('[data-chat-aside]')
       if (body === null || scroll === null || frame === null) return null
-      const published = body.style.getPropertyValue('--dsh-conversation-viewport-width')
+      const published = body.style.getPropertyValue('--deepersonal-conversation-viewport-width')
       return published === `${scroll.clientWidth}px` ? frame.getBoundingClientRect().width : null
     }), { timeout: 10_000 }).toBe(width)
   }
@@ -475,7 +475,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await setGutter(DOCK_GUTTER + 100)
     await shows(page, 'docked')
     // Give the Session a subagent and a running background job, so the panel shows three sections.
-    const agent = scaffold.ctx.agents.get(SEED_ID)
+    const agent = scaffold.ctx.deepersonal-agents.get(SEED_ID)
     if (agent === undefined) throw new Error('the seeded Session has no live Agent')
     const release = Promise.withResolvers<{ status: 'completed' }>()
     onTestFinished(() => { release.resolve({ status: 'completed' }) })

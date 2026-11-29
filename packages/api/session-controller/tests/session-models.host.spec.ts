@@ -4,28 +4,28 @@
  * catalog injection, unavailable-model refusals, and the prompt-assembly
  * boundary for a running selection change.
  */
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { AgentModel, modelSelectionProjectionDefinition } from '@deepersonal/agent'
+import { createInboxStub } from '@deepersonal/agent-loop-testkit'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 import { describe, expect, it, vi, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import AttachmentStore from '@deepersonal/attachment'
+import { brandString } from '@deepersonal/brand'
+import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepersonal/llm'
 import type {
   GenerateOptions, LlmCallConfigAdapterDefaults, LlmModelInfo,
   LlmModelReasoningInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk,
   UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+} from '@deepersonal/llm'
+import SessionStore from '@deepersonal/session'
+import type { SessionId } from '@deepersonal/session'
 import type { SessionPromptRequest, SessionRequestId } from '../src/types.ts'
 import { buildModelCatalog, hasProviderApiKey } from '../src/catalog.ts'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import SystemPrompt from '@deepersonal/system-prompt'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import { createSessionTestController, createSessionTestRemote } from './test-remote.ts'
 
 function request<P>(payload: P): P {
@@ -150,7 +150,7 @@ async function harness(logged?: {
     followup: vi.fn(),
     steer: vi.fn(),
   } satisfies Agent
-  await ctx.agents.register(agent)
+  await ctx.deepersonal-agents.register(agent)
   return { ctx, agent, sessionId: session.id }
 }
 
@@ -551,7 +551,7 @@ describe('Web session model selection', () => {
       saveDefaultModelSelection: (selection) => { stored = selection },
       cwd: '/tmp',
     })
-    ctx.agents.setFactory({
+    ctx.deepersonal-agents.setFactory({
       async createAgent(ownerCtx, options) {
         const session = ctx.sessions.create(options.sessionId)
         const agentOptions = options.agentOptions ?? {}
@@ -559,14 +559,14 @@ describe('Web session model selection', () => {
         const model = new AgentModel(() => projection.stateOf(session), session, agentOptions)
         const agent: Agent = { ...template, id: session.id, session, ctx: ownerCtx, options: agentOptions, model }
         await options.setup?.(ownerCtx, agent)
-        await ctx.agents.register(agent)
+        await ctx.deepersonal-agents.register(agent)
         return { agent, dispose: () => Promise.resolve() }
       },
       resume: () => Promise.reject(new Error('unexpected resume')),
     })
     const first = expectValue(await remote.create({ cwd: '/tmp' }))
     const second = expectValue(await remote.create({ cwd: '/tmp' }))
-    const agent = ctx.agents.get(first.sessionId)!
+    const agent = ctx.deepersonal-agents.get(first.sessionId)!
     expect(agent.model.current()).toEqual(stored)
     stored = { provider: 'deepseek-official', model: 'deepseek-reasoner' }
     expect(agent.model.current()).toEqual(stored)

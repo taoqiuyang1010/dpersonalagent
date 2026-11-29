@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.api;
+package com.deepersonal.deepersonal.server.model.api;
 
 /**
  * Enabled flag payload.

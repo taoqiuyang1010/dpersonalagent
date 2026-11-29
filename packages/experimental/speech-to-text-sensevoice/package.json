@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice",
+  "name": "@deepersonal/experimental-speech-to-text-sensevoice",
   "description": "Local SenseVoice ONNX transcription with a managed sherpa-onnx process",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
@@ -38,21 +38,21 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~",
+    "@deepersonal/timeout": "workspace:*",
     "zod": "4.6.6",
     "sherpa-onnx-node": "1.13.8"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/experimental-speech-to-text": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/experimental-speech-to-text": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*",
+    "@deepersonal/subprocess-local": "workspace:*",
     "tsx": "^4.23.13"
   }
 }

@@ -1,9 +1,9 @@
 /**
  * Types of DeepSeek request authentication. Host-only: an authorization carries a secret, so none of these values
  * crosses a Remote boundary or enters a log.
- * @module @deepseek-ai/dsh-deepseek-auth/types
+ * @module @deepersonal/deepseek-auth/types
  */
-import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
+import type { CredentialRef } from '@deepersonal/credentials'
 
 /** A way to authenticate a DeepSeek API request: the API key, or the account sign-in. */
 export type DeepSeekAuthKind = 'api-key' | 'account'
@@ -18,7 +18,7 @@ export type DeepSeekApiKeyHeader = 'authorization' | 'x-api-key'
 export interface DeepSeekAuthConnection {
   /** Base URL of the deployment; the credential is sent only to destinations under its origin. */
   readonly baseURL: string
-  /** API key only: the credential reference the key is read under; `DEEPSEEK_API_KEY` when omitted. */
+  /** API key only: the credential reference the key is read under; `DEEPERSONAL_DEEPSEEK_API_KEY` when omitted. */
   readonly reference?: CredentialRef
   /**
    * API key only: the settings namespace or package name prefixed to the diagnostic of an unusable key; the

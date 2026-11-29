@@ -3,18 +3,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalFileReference from '@deepseek-ai/dsh-file-reference-local'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@deepersonal/cordis'
+import AgentLoop from '@deepersonal/agent-loop'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import type { SessionId } from '@deepersonal/session'
+import LocalFileReference from '@deepersonal/file-reference-local'
+import type { Agent } from '@deepersonal/agent'
+import { createUserMessage } from '@deepersonal/llm'
+import type { ContextFormed } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepersonal/llm' {
   interface MessageSourceMap {
     'due-work': { kind: 'due-work'; plugin: string } & ContextFormed
   }
@@ -80,7 +80,7 @@ describe('serial creation listener integrations', () => {
     ctx.logger.error = ((error: unknown) => { errors.push(String(error)) }) as typeof ctx.logger.error
     await ctx.plugin(LocalFileReference)
     try {
-      await expect(ctx.agents.create({
+      await expect(ctx.deepersonal-agents.create({
         sessionId: brandString<SessionId>('review-file-reference'),
         setup(agentCtx) {
           let rejected = false
@@ -92,7 +92,7 @@ describe('serial creation listener integrations', () => {
         },
       })).rejects.toThrow('context:file-reference')
       expect(errors.some(error => error.includes('context:file-reference'))).toBe(true)
-      expect(ctx.agents.list()).toEqual([])
+      expect(ctx.deepersonal-agents.list()).toEqual([])
       expect(ctx.sessions.list()).toEqual([])
     } finally {
       await ctx.fiber.dispose()
@@ -131,7 +131,7 @@ describe('serial creation listener integrations', () => {
     })
     ctx.on('agent/created', () => { laterCreated = true })
     ctx.on('session/event', (_session, event) => { if (event.type === 'turn/start') { turns += 1; turn.resolve(undefined) } })
-    const creating = ctx.agents.create({ sessionId })
+    const creating = ctx.deepersonal-agents.create({ sessionId })
     try {
       await entered.promise
       await delivery

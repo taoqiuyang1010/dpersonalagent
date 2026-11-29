@@ -3,19 +3,19 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepersonal/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as Fork from '@deepseek-ai/dsh-subagent-fork-in-process'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import { createUserMessage } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import * as JsonlSessionPersistence from '@deepersonal/session-persistence-jsonl'
+import * as Spawn from '@deepersonal/subagent-spawn-in-process'
+import * as Fork from '@deepersonal/subagent-fork-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SubagentRuntime from '../src/index.ts'
 import { TestSessionQuery } from './test-session-query.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'dsh-child-directory-'))
@@ -39,7 +39,7 @@ async function fixture() {
   await ctx.plugin(Fork, { providerName: 'fork' })
   const adapter = new MockAdapter([textResponse('parent'), textResponse('child'), textResponse('continued')])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const { agent: parent } = await ctx.agents.create({
+  const { agent: parent } = await ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>('directory-parent'),
     meta: { cwd: origin },
     agentOptions: { provider: 'mock', model: 'mock' },
@@ -75,12 +75,12 @@ describe('subagent working directories', () => {
       parent, cwd: form === 'absolute' ? second : 'second', prompt: [{ type: 'text', text: 'child' }],
       signal: new AbortController().signal,
     })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined() })
     await ctx.workingDirectory.set(parent, first)
     await ctx.subagents.sendMessage(parent, started.childId, [{ type: 'text', text: 'continue' }], {
       signal: new AbortController().signal,
     })
-    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined() })
     using observed = await ctx.sessionQuery.observeSession(started.childId)
     expect(observed.header.cwd).toBe(origin)
     const last = observed.events.findLast(event => event.type === 'workspace-root/change')
@@ -91,8 +91,8 @@ describe('subagent working directories', () => {
     const { ctx, parent, second, adapter } = await fixture()
     const beforeSessions = ctx.sessions.list().length
     const childId = brandString<SessionId>('missing-directory-service')
-    const create = ctx.agents.create.bind(ctx.agents)
-    const creation = vi.spyOn(ctx.agents, 'create').mockImplementation(options => create({
+    const create = ctx.deepersonal-agents.create.bind(ctx.deepersonal-agents)
+    const creation = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(options => create({
       ...options,
       setup: (childCtx, child) => options.setup?.(childCtx.isolate('workingDirectory'), child),
     }))
@@ -108,7 +108,7 @@ describe('subagent working directories', () => {
         message: expect.stringMatching(/subagents require the working-directory service/) as string,
       })
 
-      expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
+      expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
       expect(parent.session.snapshotEvents().filter(event => event.type === 'subagent/catalog')).toEqual([])
       expect(ctx.sessions.list()).toHaveLength(beforeSessions)
       expect(adapter.requests).toEqual([])

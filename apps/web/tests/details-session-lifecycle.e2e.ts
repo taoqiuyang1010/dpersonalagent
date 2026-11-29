@@ -215,7 +215,7 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await blankColumn.locator('[data-dockkit-add-tab]').click()
     await blankColumn.locator('[data-sidebar-right-guide-entry="terminal"]')
       .getByRole('button', { name: /^New terminal/u }).click()
-    const agent = scaffold.ctx.agents.list().find(agent => agent.session.header.cwd === workspace)
+    const agent = scaffold.ctx.deepersonal-agents.list().find(agent => agent.session.header.cwd === workspace)
     if (agent === undefined) throw new Error('Blank Session has no workspace Agent')
     await expect.poll(() => scaffold.ctx.terminalController.list(agent.id).map(terminal => terminal.state)).toEqual(['running'])
     await page.locator('.xterm-helper-textarea:visible').click()

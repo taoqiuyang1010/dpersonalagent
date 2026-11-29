@@ -1,14 +1,14 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type LlmAttemptId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
-import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import { brandString } from '@deepersonal/brand'
+import { type LlmAttemptId, createUserMessage } from '@deepersonal/llm'
+import type TypertGatewayService from '@deepersonal/api-gateway'
+import SessionStore, { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset } from '@deepersonal/session'
+import type { SessionEvent, SessionHeader } from '@deepersonal/session'
+import { RemoteError } from '@deepersonal/typert-protocol'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import SessionController from '../src/index.ts'
 import type { ApiSessionAgentController } from '../src/agent.ts'
@@ -141,7 +141,7 @@ describe('SessionController facade', () => {
       status: 'idle',
       ctx,
     } as Agent
-    await ctx.agents.register(agent)
+    await ctx.deepersonal-agents.register(agent)
     const resolveUploadAgent = (id: SessionId): Promise<Agent> => {
       if (uploadResolver === undefined) throw new Error('file upload resolver was not registered')
       return uploadResolver(id)
@@ -149,7 +149,7 @@ describe('SessionController facade', () => {
     await expect(resolveUploadAgent(sessionId)).resolves.toBe(agent)
     const activationError = new RemoteError('session/not-found', 'missing upload session', { sessionId })
     vi.spyOn(
-      (controller as unknown as { agents: ApiSessionAgentController }).agents,
+      (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents,
       'resolveAgent',
     ).mockResolvedValueOnce({ error: activationError })
     await expect(resolveUploadAgent(sessionId)).rejects.toBe(activationError)
@@ -218,7 +218,7 @@ describe('SessionController facade', () => {
         }),
       }) as never)
       const controller = await createSessionTestController(ctx, defaults)
-      const agents = (controller as unknown as { agents: ApiSessionAgentController }).agents
+      const agents = (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents
       const apiError = vi.fn()
       ctx.on('api-session/error', apiError)
       const logError = vi.spyOn(ctx.logger, 'error').mockImplementation(() => {})
@@ -276,7 +276,7 @@ describe('SessionController facade', () => {
       }),
     }) as never)
     const controller = await createSessionTestController(ctx, defaults)
-    const agents = (controller as unknown as { agents: ApiSessionAgentController }).agents
+    const agents = (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents
     const started = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     vi.spyOn(agents, 'resolveObservedAgent').mockImplementation(async () => {

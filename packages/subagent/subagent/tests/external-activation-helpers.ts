@@ -1,15 +1,15 @@
 /** Registered parent fixtures for external backend activation tests. */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 
 import { randomUUID } from 'node:crypto'
 import { onTestFinished } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import { unsupportedModel, createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { Context } from '@deepersonal/cordis'
+import AgentRegistry from '@deepersonal/agent'
+import type { Agent } from '@deepersonal/agent'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import { unsupportedModel, createInboxStub } from '@deepersonal/agent-loop-testkit'
 import type { SubagentActivation, SubagentStartRequest } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const parents = new WeakMap<Context, Promise<WeakMap<Agent, Agent>>>()
 
@@ -51,7 +51,7 @@ export async function externalTestParent(ctx: Context, cwd?: string): Promise<Ag
     whenIdle: () => Promise.resolve(),
     runMaintenance: task => task(new AbortController().signal),
   }
-  ctx.agents.register(parent)
+  ctx.deepersonal-agents.register(parent)
   return parent
 }
 
@@ -62,7 +62,7 @@ export async function startExternalActivation(
   request: SubagentStartRequest,
 ): Promise<SubagentActivation> {
   const registry = await parentStore(ctx)
-  let parent = ctx.agents.get(request.parent.id) === request.parent
+  let parent = ctx.deepersonal-agents.get(request.parent.id) === request.parent
     ? request.parent
     : registry.get(request.parent)
   if (parent === undefined) {

@@ -17,7 +17,7 @@ function fixtureRoot(): string {
 }
 
 function writeSkill(root: string, name: string, frontmatter: string, policy = ''): void {
-  const directory = join(root, '.agents/skills', name)
+  const directory = join(root, '.deepersonal-agents/skills', name)
   mkdirSync(join(directory, 'agents'), { recursive: true })
   writeFileSync(join(directory, 'SKILL.md'), `---\nname: ${name}\ndescription: Test skill\n${frontmatter}---\n\nTest.\n`)
   writeFileSync(
@@ -46,8 +46,8 @@ describe('cross-product skill invocation metadata gate', () => {
     writeSkill(root, 'codex-only', '', 'policy:\n  allow_implicit_invocation: false\n')
 
     expect(collectSkillInvocationMetadataViolations(root)).toEqual([
-      '.agents/skills/claude-only: Claude Code manual-only=true but Codex manual-only=false',
-      '.agents/skills/codex-only: Claude Code manual-only=false but Codex manual-only=true',
+      '.deepersonal-agents/skills/claude-only: Claude Code manual-only=true but Codex manual-only=false',
+      '.deepersonal-agents/skills/codex-only: Claude Code manual-only=false but Codex manual-only=true',
     ])
   })
 })

@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-08-10-fork-children-stay-one-shot.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-10-fork-children-stay-one-shot.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/architecture/2026-08-10-fork-children-stay-one-shot.md
 /agent-note-forked-children-preserve-the-parent-request-prefix:
   en: 5254ea4573dedd96
   zh: ba4ab4517dad0d9f

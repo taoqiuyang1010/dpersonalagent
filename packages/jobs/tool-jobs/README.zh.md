@@ -3,7 +3,7 @@ description: "面向模型的后台任务控制，供选择、配置或排查 jo
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-jobs
+# @deepersonal/tool-jobs
 
 [English](README.md) | 中文
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在 agent 需要启动、观察和停止后台任务的任何组合中加载本插件：它注册三个工具、附加生产方所需的控制器，并投递完成通知。它需要组合中已提供的 `ctx.tools`、`ctx.jobs` 与 `ctx.systemPrompt` 服务；完成通知经 `ctx.agents` 解析投递目标，凡有归属任务的组合都已提供它。
+在 agent 需要启动、观察和停止后台任务的任何组合中加载本插件：它注册三个工具、附加生产方所需的控制器，并投递完成通知。它需要组合中已提供的 `ctx.tools`、`ctx.jobs` 与 `ctx.systemPrompt` 服务；完成通知经 `ctx.deepersonal-agents` 解析投递目标，凡有归属任务的组合都已提供它。
 
 ### 三个工具
 
@@ -48,7 +48,7 @@ kind: "package-reference"
 不带配置加载插件是常用路径；`waitTimeoutMs` 高于 `maxWaitTimeoutMs` 时会在加载时失败。
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-jobs'
+- name: '@deepersonal/tool-jobs'
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -113,7 +113,7 @@ kind: "package-reference"
 - [进程本地注册表](../jobs-local/README.zh.md)——任务在本进程中的运行位置。
 - [生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-jobs)——`job_output`、`job_list` 与 `job_kill` 的确切 schema。
 - [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-jobs)——每个受支持配置字段及其源声明。
-- [任务注册表 seam Agent Note](../../../.agents/notes/archived/architecture/2026-07-26-job-registry-seam.md)——按所有者隔离的注册表约定及其理由。
+- [任务注册表 seam Agent Note](../../../.deepersonal-agents/notes/archived/architecture/2026-07-26-job-registry-seam.md)——按所有者隔离的注册表约定及其理由。
 
 -----
 

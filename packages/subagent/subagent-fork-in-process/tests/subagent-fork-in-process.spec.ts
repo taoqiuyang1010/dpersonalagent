@@ -1,20 +1,20 @@
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { mountLocalActivations, startTestActivation as start } from '../../subagent/tests/local-activation.ts'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@deepersonal/llm'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentRegistry from '@deepersonal/agent'
+import type { SessionId } from '@deepersonal/session'
+import AgentLoop from '@deepersonal/agent-loop'
+import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
+import SubagentRuntime from '@deepersonal/subagent'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { StreamChunk } from '@deepersonal/llm'
 import * as fork from '../src/index.ts'
-import { STRUCTURED_OUTPUT_TOOL } from '@deepseek-ai/dsh-subagent'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { STRUCTURED_OUTPUT_TOOL } from '@deepersonal/subagent'
+import { brandString } from '@deepersonal/brand'
 
 type Script = ConstructorParameters<typeof MockAdapter>[0]
 
@@ -45,15 +45,15 @@ function text(blocks: readonly { type: string; text?: string }[]): string {
 describe('dsh-subagent-fork-in-process', () => {
   it('emits subagent/start only after the seeded child is published', async () => {
     const { ctx, parent } = await setup([textResponse('child answer')])
-    let childAtStart: ReturnType<typeof ctx.agents.get>
+    let childAtStart: ReturnType<typeof ctx.deepersonal-agents.get>
     ctx.on('subagent/start', (info) => {
-      if (info.provider === 'fork') childAtStart = ctx.agents.get(info.id)
+      if (info.provider === 'fork') childAtStart = ctx.deepersonal-agents.get(info.id)
     })
 
     const starting = start(ctx, 'fork', { prompt: [{ type: 'text', text: 'child q' }], parent })
     expect(childAtStart).toBeUndefined()
     const run = await starting
-    expect(childAtStart).toBe(ctx.agents.get(run.id))
+    expect(childAtStart).toBe(ctx.deepersonal-agents.get(run.id))
     expect(childAtStart?.id).toBe(run.id)
 
     await run.result

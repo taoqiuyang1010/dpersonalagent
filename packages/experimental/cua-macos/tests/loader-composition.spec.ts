@@ -1,31 +1,31 @@
 /** Real Loader, AgentLoop and helper-process transport; only desktop and model responses are fixtures. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
+import * as NativeToolExecutor from '@deepersonal/tool-executor-native'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import LlmRuntime, { LlmAdapter, type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SubprocessLocal from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import Include from '@deepersonal/cordis-plugin-include'
+import AgentRegistry from '@deepersonal/agent'
+import AgentLoop from '@deepersonal/agent-loop'
+import ComputerUseRegistry from '@deepersonal/computer-use'
+import LocalAttachmentStore from '@deepersonal/attachment-local'
+import LlmRuntime, { LlmAdapter, type ToolCallId, createUserMessage } from '@deepersonal/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import SessionStore, { type SessionId } from '@deepersonal/session'
+import SessionProjectionRegistry from '@deepersonal/session-projection'
+import SystemPrompt from '@deepersonal/system-prompt'
+import ToolRuntime from '@deepersonal/tools'
+import SubprocessLocal from '@deepersonal/subprocess-local'
 import { z } from 'zod'
 import * as NativeProvider from '../src/index.ts'
-import { createCuaApi } from '@deepseek-ai/dsh-cua/api'
-import type { CuaElementId } from '@deepseek-ai/dsh-cua/api'
+import { createCuaApi } from '@deepersonal/cua/api'
+import type { CuaElementId } from '@deepersonal/cua/api'
 import { installNativeFixture, startFixtureHost } from './native-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 /** Element ids are opaque strings; these fixtures use the macOS decimal form. */
 const element = (id: string): CuaElementId => id as CuaElementId
@@ -102,7 +102,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
   for (const entry of context.loader.entries()) await entry.fiber?.await()
   const model = new VisualModel()
   context.llm.registerAdapter(['native-fixture'], model)
-  const handle = await context.agents.create({ sessionId: brandString<SessionId>('native-loader'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const handle = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const agent = handle.agent
   const idle: PromiseWithResolvers<void> = Promise.withResolvers()
   const stop = context.on('agent/status', ({ agent: subject, status }) => {
@@ -189,7 +189,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
     { appHandle: retainedApp.appHandle, windowId: '7', maxElements: 100000, maxDepth: 50 },
     { appHandle: retainedApp.appHandle, windowId: '7', maxElements: 5000, maxDepth: 50 },
   ])
-  const peer = await context.agents.create({ sessionId: brandString<SessionId>('native-loader-peer'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const peer = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader-peer'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const peerApp = await objectApi(peer.agent).getApp('test.fixture')
   const peerWindow = await peerApp.getWindow('7')
   expect(peerApp.appHandle).not.toBe(retainedApp.appHandle)
@@ -215,7 +215,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
   await peer.dispose()
   expect((await readEvents()).filter(event => event.event === 'exit')).toHaveLength(1)
 
-  const next = await context.agents.create({ sessionId: brandString<SessionId>('native-loader-next'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const next = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader-next'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const stale = await executeToolFixture(context, { agent: next.agent, signal: new AbortController().signal,
     callId: brandString<ToolCallId>('stale-window'), name: 'cua', arguments: { method: 'screenshot', params: { appHandle: 'fixture-app', windowId: '7' } },
   })

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.model.application;
+package com.deepersonal.deepersonal.server.model.application;
 
 /** Thrown when a provider kind is not supported. */
 public class InvalidProviderKindException extends RuntimeException {

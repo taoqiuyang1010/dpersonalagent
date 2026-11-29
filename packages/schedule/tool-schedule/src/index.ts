@@ -4,19 +4,19 @@
  * plugin registers them in the mounting scope, so a preset decides which
  * agents receive them. Tasks belong to the Host, not to a Session: the tools
  * read and change any task by id, and only the delivery target names a Session.
- * @module @deepseek-ai/dsh-tool-schedule
+ * @module @deepersonal/tool-schedule
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
 // Type-only: make `ctx.get('agentPresets')` resolve to the preset roster when
 // composed. A rosterless deployment records no preset for a created Session.
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import { delegationDepthOf } from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, ToolRunContext } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepersonal/agent-preset-registry'
+import type { ContentBlock } from '@deepersonal/llm'
+import { delegationDepthOf } from '@deepersonal/subagent'
+import type {} from '@deepersonal/system-prompt'
+import { defineTool } from '@deepersonal/tools'
+import type { GenericCallView, ToolRunContext } from '@deepersonal/tools'
 import {
   DEFAULT_LIST_LIMIT,
   MAX_LIST_LIMIT,
@@ -24,13 +24,13 @@ import {
   MIN_EVERY_INTERVAL_SECONDS,
   ScheduleInputError,
   formatScheduleLocalTime,
-} from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
+} from '@deepersonal/schedule'
+import type { ScheduleId } from '@deepersonal/schedule/client'
 import type {
   InternalScheduleError, ScheduleEditRequest, ScheduleTargetRequest, ScheduleToolError,
   ScheduleCatalogEntry, ScheduleDeliveryReceipt, ScheduleRecord, SubagentSessionError,
-} from '@deepseek-ai/dsh-schedule'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@deepersonal/schedule'
+import { brandString } from '@deepersonal/brand'
 
 /** Plugin name registered with the Loader. */
 export const name = 'tool-schedule'

@@ -5,18 +5,18 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { FiberState } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
-import type {} from '@deepseek-ai/dsh-experimental-client-ui-forge'
+import { FiberState } from '@deepersonal/cordis'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm'
+import type {} from '@deepersonal/experimental-worktree'
+import type {} from '@deepersonal/experimental-client-ui-forge'
 import { chromium } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { launchWebScaffold, watchConsole } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, PLUGIN_TOGGLE_SETTLE_MS, saveFailureShot } from './support.ts'
 
-const BUNDLE = '@deepseek-ai/dsh-experimental-forge-bundle'
-const STANDALONE = '@deepseek-ai/dsh-experimental-tool-worktree'
+const BUNDLE = '@deepersonal/experimental-forge-bundle'
+const STANDALONE = '@deepersonal/experimental-tool-worktree'
 const exec = promisify(execFile)
 
 it('persists the unified review and worktree switch and retains checkouts after disabling', async () => {
@@ -38,7 +38,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
-  const agent = scaffold.ctx.agents.list()[0]
+  const agent = scaffold.ctx.deepersonal-agents.list()[0]
   if (agent === undefined) throw new Error('connected workspace did not create an Agent')
   const repository = agent.session.header.cwd
   if (repository === undefined) throw new Error('connected workspace has no directory')
@@ -63,7 +63,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
     const manifest = JSON.parse(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/package.json'), 'utf8')) as {
       dsh: { profile: { bundles: string[] } }
     }
-    return manifest.dsh.profile.bundles
+    return manifest.deepersonal.profile.bundles
   }
   const openPlugins = async () => {
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
@@ -93,7 +93,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
   expect(tools()).toContain('enter_worktree')
   expect(tools()).toContain('exit_worktree')
   expect(scaffold.ctx.get('forgePanel')).toBeDefined()
-  const created = { path: join(repository, '.agents/worktrees/gui-opt-in'), baseCommit: (await git('rev-parse', 'HEAD')).stdout.trim() }
+  const created = { path: join(repository, '.deepersonal-agents/worktrees/gui-opt-in'), baseCommit: (await git('rev-parse', 'HEAD')).stdout.trim() }
   const result = await scaffold.ctx.tools.execute({
     agent, signal: new AbortController().signal,
     calls: [{ type: 'tool-call', id: brandString<ToolCallId>('gui-opt-in'), name: 'enter_worktree', arguments: JSON.stringify({ name: 'gui-opt-in' }) }],

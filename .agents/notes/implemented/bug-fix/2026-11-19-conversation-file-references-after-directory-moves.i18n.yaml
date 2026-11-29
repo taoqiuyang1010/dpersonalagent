@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-19-conversation-file-references-after-directory-moves.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-19-conversation-file-references-after-directory-moves.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/bug-fix/2026-11-19-conversation-file-references-after-directory-moves.md
 /agent-note-conversation-file-references-after-directory-moves:
   en: 7c9b48dfb0ed6d1d
   zh: ee798f35eb331fa0

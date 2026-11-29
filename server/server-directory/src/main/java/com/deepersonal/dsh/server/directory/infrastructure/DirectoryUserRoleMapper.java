@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.directory.infrastructure;
+package com.deepersonal.deepersonal.server.directory.infrastructure;
 
 import java.util.List;
 import org.apache.ibatis.annotations.Delete;

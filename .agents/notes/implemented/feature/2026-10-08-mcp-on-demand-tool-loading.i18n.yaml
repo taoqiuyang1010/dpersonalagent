@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-10-08-mcp-on-demand-tool-loading.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-08-mcp-on-demand-tool-loading.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-10-08-mcp-on-demand-tool-loading.md
 /agent-note-on-demand-mcp-tool-loading:
   en: f3ae8820249277c7
   zh: e93dfdb03fbf1788

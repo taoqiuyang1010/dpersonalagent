@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import yaml from 'js-yaml'
 import { expect, it, onTestFinished } from 'vitest'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
+import { credentialRef } from '@deepersonal/credentials'
+import { startMockLlmServer, type MockLlmServer } from '@deepersonal/llm-mock-server'
 import { launchWebScaffold, webSnapshotMode } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings } from './support.ts'
 
@@ -54,7 +54,7 @@ function catalogCardSkills(body: unknown): readonly string[] {
 async function openClient(server: MockLlmServer) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-card-switch-browser-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  const key = credentialRef('DSH_CARD_SWITCH_BROWSER_KEY')
+  const key = credentialRef('DEEPERSONAL_CARD_SWITCH_BROWSER_KEY')
   const overlay = join(root, 'cards.yml')
   await writeFile(overlay, JSON.stringify([
     { id: 'llm-deepseek', config: { baseURL: server.baseURL, apiKeyEnv: key } },

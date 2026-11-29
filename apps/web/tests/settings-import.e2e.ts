@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
 import { WELCOME_NOTICE_VERSION, launchWebScaffold, watchConsole } from './scaffold.ts'
 import { ZH_BROWSER_LOCALE } from './support.ts'
 
@@ -34,7 +34,7 @@ it('imports settings.yaml into the profile once and applies the imported values'
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-    await expect.poll(() => page.evaluate(() => document.body.style.getPropertyValue('--dsh-content-font-size')), { timeout: 10_000 }).toBe('16px')
+    await expect.poll(() => page.evaluate(() => document.body.style.getPropertyValue('--deepersonal-content-font-size')), { timeout: 10_000 }).toBe('16px')
     expect(tripwire.pageErrors).toEqual([])
   } finally {
     await browser.close()

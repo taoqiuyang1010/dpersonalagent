@@ -23,8 +23,8 @@
 声明服务依赖，并通过插件的 `ctx` 注册。Cordis 管理返回的清理函数，在插件卸载时清理注册。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@deepersonal/cordis'
+import '@deepersonal/system-prompt'
 
 export const name = 'example-response-style'
 export const inject = ['systemPrompt']
@@ -49,8 +49,8 @@ export function apply(ctx: Context) {
 对于会变化的指令，保留一次注册，让同步 `text` 回调读取当前状态。在插件的 `apply(ctx)` 中调用此辅助函数，再从你负责的状态变化处理器调用返回的 `update()`。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@deepersonal/cordis'
+import '@deepersonal/system-prompt'
 
 export function registerInstructions(ctx: Context, initialText: string) {
   let currentText = initialText
@@ -122,8 +122,8 @@ pnpm exec vitest run packages/core/system-prompt/tests
 ## 延伸阅读
 
 - [系统提示 API 参考](../subsystems/system-prompt.zh.md)——类型和服务方法。
-- [按节准入的设计理由](../../.agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.zh.md)——注册、作用域覆盖与退役。
-- [延后的压缩重建](../../.agents/notes/implemented/architecture/2026-11-09-deferred-system-compaction.zh.md)——已捕获的段与压缩后重建的指令。
+- [按节准入的设计理由](../../.deepersonal-agents/notes/implemented/architecture/2026-10-21-section-based-system-updates.zh.md)——注册、作用域覆盖与退役。
+- [延后的压缩重建](../../.deepersonal-agents/notes/implemented/architecture/2026-11-09-deferred-system-compaction.zh.md)——已捕获的段与压缩后重建的指令。
 
 <a id="dev-note"></a>
 

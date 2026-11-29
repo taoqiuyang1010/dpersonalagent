@@ -1,19 +1,19 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { AgentHandle } from '@deepseek-ai/dsh-agent'
-import type { SessionAttachmentValue } from '@deepseek-ai/dsh-api-session-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { AgentHandle } from '@deepersonal/agent'
+import type { SessionAttachmentValue } from '@deepersonal/api-session-controller'
+import { brandString } from '@deepersonal/brand'
+import { type ToolCallId, createUserMessage } from '@deepersonal/llm'
+import type { GenerateOptions } from '@deepersonal/llm'
+import type { SessionId } from '@deepersonal/session'
+import type { Session } from '@deepersonal/session'
+import type {} from '@deepersonal/agent-preset-registry'
+import type {} from '@deepersonal/system-prompt'
 import {
   acknowledgeReloadConnectionLoss,
   assertFixtureInventory,
@@ -58,7 +58,7 @@ describe('minimal agent preset', () => {
       order: 999,
       text: 'THIS TEXT MUST NOT REACH THE MODEL.',
     })
-    agentHandle = await scaffold.ctx.agents.create({
+    agentHandle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('minimal-preset-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
@@ -109,14 +109,14 @@ describe('minimal agent preset', () => {
       signal,
       callId: brandString<ToolCallId>('minimal-bash-state-setup'),
       name: 'bash',
-      arguments: { command: `cd ${JSON.stringify(stateDir)} && export DSH_MINIMAL_STATE=PERSISTED` },
+      arguments: { command: `cd ${JSON.stringify(stateDir)} && export DEEPERSONAL_MINIMAL_STATE=PERSISTED` },
       agent: agentHandle.agent,
     })
     const bash = await executeToolFixture(scaffold.ctx, {
       signal,
       callId: brandString<ToolCallId>('minimal-bash-state-read'),
       name: 'bash',
-      arguments: { command: 'printf \'%s:%s\n\' "$DSH_MINIMAL_STATE" "$PWD"' },
+      arguments: { command: 'printf \'%s:%s\n\' "$DEEPERSONAL_MINIMAL_STATE" "$PWD"' },
       agent: agentHandle.agent,
     })
     const text = (result: typeof bash): string => result.content
@@ -226,7 +226,7 @@ describe('minimal manual compaction', () => {
       requests.push(options)
       yield* next()
     })
-    handle = await scaffold.ctx.agents.create({
+    handle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('minimal-compact-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
@@ -408,7 +408,7 @@ describe('minimal image reading', () => {
     await writeFile(join(scaffold.workspaceCwd, 'red.png'), Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64',
     ))
-    handle = await scaffold.ctx.agents.create({
+    handle = await scaffold.ctx.deepersonal-agents.create({
       sessionId: brandString<SessionId>('minimal-image-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash-vision-exp' },
@@ -459,7 +459,7 @@ describe('minimal image reading', () => {
   it.skipIf(MODE === 'record')('reads image bytes and preserves the supplied reference with another Session as the gateway scope', async () => {
     const image = handle.agent.session.deriveMessages().flatMap(message => message.content).find(block => block.type === 'image')
     if (image?.type !== 'image') throw new Error('minimal read_image produced no durable image')
-    const unrelated = await scaffold.ctx.agents.create({ sessionId: brandString<SessionId>('minimal-image-unrelated') })
+    const unrelated = await scaffold.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('minimal-image-unrelated') })
     try {
       expect(unrelated.agent.session.deriveMessages().flatMap(message => message.content).some(block => block.type === 'image')).toBe(false)
       const read = async (attachment: unknown, rpcId: string) => {
@@ -514,13 +514,13 @@ describe('minimal image reading', () => {
       interruptedTurn(index + 2, `Later image-history message ${index + 2}`))
     const historicalId = brandString<SessionId>('minimal-image-cold')
     await seedSession(scaffold, `${recorded}${laterTurns[0]}\n`, historicalId, 'minimal')
-    expect(scaffold.ctx.agents.get(historicalId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(historicalId)).toBeUndefined()
     page = await openSession(historicalId)
     let card = await imageCard(page)
     await expect.poll(() => card.locator('img').first().evaluate(img => img instanceof HTMLImageElement && img.naturalWidth)).toBe(1)
 
     const pagedId = await seedSession(scaffold, `${recorded}${laterTurns.join('\n')}\n`, 'minimal-image-paged', 'minimal')
-    expect(scaffold.ctx.agents.get(pagedId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(pagedId)).toBeUndefined()
     page = await openSession(pagedId)
     await page.getByText('Later image-history message 53', { exact: true }).waitFor()
     expect(await page.locator('[data-tool="read_image"]').count()).toBe(0)

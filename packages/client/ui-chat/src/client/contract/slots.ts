@@ -1,28 +1,28 @@
 /** Chat-owned Slot declarations and composed component props. */
 import type { RefObject } from 'react'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionId, SessionSeq } from '@deepseek-ai/dsh-session/types'
-import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { FileAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { InboxState } from '@deepseek-ai/dsh-agent/types'
+import type { MessageId } from '@deepersonal/llm/types'
+import type { SessionId, SessionSeq } from '@deepersonal/session/types'
+import type { PendingSubmission } from '@deepersonal/api-session-controller/client'
+import type { FileAttachmentRef } from '@deepersonal/attachment'
+import type { InboxState } from '@deepersonal/agent/types'
 import type {
   CommandNode, CompactionSummaryNode, ConversationLocationDataStore, ConversationTurnDataMap,
   TextInteractionGesture, TextInteractionSurface,
   ConversationGroupData, GroupSnapshot,
   MessageImageLoader, MessageImageSource, MessageImagesOwnerProps, RenderEntry, TurnLocation, UserTextFacts, UserTextInput,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@deepersonal/client-ui-conversation/client'
 import type {
   HostObservable, InjectFace, KeyedSnapshotSelectorHook, PropsLocale, PropsRenderSlots, PropsRuntime,
   PropsRenderFactories, PropsStore, SlotHookFactory, SnapshotSelectorHook,
-} from '@deepseek-ai/dsh-client-ui-slots'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { ConnectionStateSource } from '@deepseek-ai/dsh-client-connection/client'
-import type { FileDragActions, MarkdownDelegateFenceInfo, MarkdownFileMentions, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+} from '@deepersonal/client-ui-slots'
+import type { ObservableSnapshot } from '@deepersonal/client-store'
+import type { ConnectionStateSource } from '@deepersonal/client-connection/client'
+import type { FileDragActions, MarkdownDelegateFenceInfo, MarkdownFileMentions, MarkdownLabels } from '@deepersonal/client-ui-primitives'
+import type { ContextMenuTriggerProps } from '@deepersonal/client-ui-context-menu/client'
 import type { ChatKey } from '../locale.ts'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type {} from '@deepersonal/client-ui-layout/client'
 // Type-only: the Session-scope access Hook (`useAccess`) the Chat entries read.
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepersonal/client-ui-session/client'
 import type { createChatStore } from '../stores.ts'
 import type { ChatPresentationPolicy } from '../presentation-policy.ts'
 import type { FlowMotionRows } from '../chat/flow-motion.ts'
@@ -152,7 +152,7 @@ export interface ChatFileMentions {
   ): MarkdownFileMentions | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@deepersonal/cordis' {
   interface Context {
     /** Optional prose file-mention provider. */
     chatFileMentions: ChatFileMentions
@@ -399,7 +399,7 @@ export type ChatViewSlotProps =
 export type MessageImagesProps =
   PropsRuntime<'conversation.chat.user.images' | 'conversation.chat.message.images'> & PropsRenderFactories
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepersonal/client-ui-slots' {
   interface SessionStandardProps {
     /** Selector hook over the current Conversation binding's Chat target. */
     useChat: UseChat
@@ -440,7 +440,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
      * positions itself in it, enables its own pointer events, and keeps
      * within the end gutter to stay clear of the transcript column. The
      * layer publishes that gutter, the inline space between the transcript
-     * column and the frame's end edge, as the `--dsh-chat-aside-gutter`
+     * column and the frame's end edge, as the `--deepersonal-chat-aside-gutter`
      * custom property; its percentage resolves in the inline sizes of an
      * element whose containing block is the layer.
      */

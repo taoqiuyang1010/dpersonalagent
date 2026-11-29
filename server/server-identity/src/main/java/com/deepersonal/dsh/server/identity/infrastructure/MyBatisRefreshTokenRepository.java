@@ -1,7 +1,7 @@
-package com.deepersonal.dsh.server.identity.infrastructure;
+package com.deepersonal.deepersonal.server.identity.infrastructure;
 
-import com.deepersonal.dsh.server.identity.domain.RefreshToken;
-import com.deepersonal.dsh.server.identity.domain.RefreshTokenRepository;
+import com.deepersonal.deepersonal.server.identity.domain.RefreshToken;
+import com.deepersonal.deepersonal.server.identity.domain.RefreshTokenRepository;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;

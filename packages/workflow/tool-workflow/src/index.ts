@@ -2,30 +2,30 @@
  * The model-facing `workflow` tool: run a JavaScript orchestration script that fans out
  * subagents, and return the script's final value. It owns the model-facing schema and run lifecycle; script
  * parsing, execution, caps, and cancellation live behind `ctx.workflowEngine`
- * (`@deepseek-ai/dsh-workflow`), so a hardened engine swaps in without touching what the model
+ * (`@deepersonal/workflow`), so a hardened engine swaps in without touching what the model
  * sees. Foreground execution awaits `run.result` and always disposes the run; non-completed reasons
  * become tool errors. `run_in_background: true` instead registers the run as an owned `ctx.jobs` job
  * and returns its id immediately — the job's output ring streams live progress, and the run's value
  * arrives with the job's completion notice. Presentation is an args-only generic card
  * titled from `meta.name`. Explicit-ask usage guidance is registered as the tool's own prompt
  * section rather than deployment persona prose.
- * @module @deepseek-ai/dsh-tool-workflow
+ * @module @deepersonal/tool-workflow
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { ToolCallView, ToolResultView } from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JobId, JobOutcome, JobToolCall } from '@deepseek-ai/dsh-jobs'
-import type { Session, SessionEventMap } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { WorkflowError } from '@deepseek-ai/dsh-workflow'
+import type { Context } from '@deepersonal/cordis'
+import z from '@deepersonal/schemastery'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepersonal/tools'
+import type { ToolCallView, ToolResultView } from '@deepersonal/tools'
+import type { Agent } from '@deepersonal/agent'
+import type { ContentBlock } from '@deepersonal/llm'
+import type { JobId, JobOutcome, JobToolCall } from '@deepersonal/jobs'
+import type { Session, SessionEventMap } from '@deepersonal/session'
+import type { JsonValue } from '@deepersonal/util-values'
+import { WorkflowError } from '@deepersonal/workflow'
 import type {
   WorkflowResult, WorkflowRun, WorkflowStopReason,
-} from '@deepseek-ai/dsh-workflow'
-import type { WorkflowRunId } from '@deepseek-ai/dsh-workflow/types'
+} from '@deepersonal/workflow'
+import type { WorkflowRunId } from '@deepersonal/workflow/types'
 import { createWorkflowRecordMirror } from './record.ts'
 import type { WorkflowRecordMirror } from './record.ts'
 import type {
@@ -33,7 +33,7 @@ import type {
   ToolWorkflowRunEndData, ToolWorkflowRunStartData,
 } from './types.ts'
 
-declare module '@deepseek-ai/dsh-jobs' {
+declare module '@deepersonal/jobs' {
   interface JobKindMap {
     workflow: 'workflow'
   }
@@ -223,8 +223,8 @@ function jobOutcomeOf(result: WorkflowResult, name: string, maxChars: number): J
     case 'completed':
       return {
         status: 'completed',
-        detail: `${result.agentsStarted} agent${result.agentsStarted === 1 ? '' : 's'}`,
-        result: renderResult(name, result.agentsStarted, result.value as JsonValue, maxChars),
+        detail: `${result.deepersonal-agentsStarted} agent${result.deepersonal-agentsStarted === 1 ? '' : 's'}`,
+        result: renderResult(name, result.deepersonal-agentsStarted, result.value as JsonValue, maxChars),
       }
     case 'cancelled':
       return { status: 'killed' }
@@ -272,7 +272,7 @@ function startBackgroundRun(
 ): { kind: 'background'; jobId: JobId; runId: WorkflowRunId } {
   const jobs = ctx.get('jobs')
   if (jobs === undefined) {
-    throw new ToolContextUnavailableError('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+    throw new ToolContextUnavailableError('background jobs unavailable: load @deepersonal/jobs and @deepersonal/tool-jobs')
   }
   let run!: WorkflowRun
   const jobId = jobs.start({
@@ -406,7 +406,7 @@ export function apply(ctx: Context, config: Config): void {
         type: 'text',
         text: value.kind === 'background'
           ? `workflow "${args.meta.name}" started in the background as job ${value.jobId}. Its return value arrives with the completion notice; check on it with job_output, stop it with job_kill.`
-          : renderResult(args.meta.name, value.agentsStarted, value.result, maxResultChars),
+          : renderResult(args.meta.name, value.deepersonal-agentsStarted, value.result, maxResultChars),
       }],
     },
     async execute(args, exec) {
@@ -468,7 +468,7 @@ export function apply(ctx: Context, config: Config): void {
         return {
           kind: 'foreground' as const,
           runId: run.id,
-          agentsStarted: result.agentsStarted,
+          agentsStarted: result.deepersonal-agentsStarted,
           result: result.value as JsonValue,
         }
       } finally {

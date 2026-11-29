@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.directory.domain;
+package com.deepersonal.deepersonal.server.directory.domain;
 
 import java.util.List;
 

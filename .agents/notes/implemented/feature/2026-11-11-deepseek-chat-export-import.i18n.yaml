@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-11-11-deepseek-chat-export-import.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-11-deepseek-chat-export-import.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/feature/2026-11-11-deepseek-chat-export-import.md
 /agent-note-import-deepseek-website-chat-exports:
   en: 28f67da94fa101de
   zh: e532503740e4516e

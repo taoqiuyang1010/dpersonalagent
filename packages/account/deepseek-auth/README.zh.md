@@ -3,7 +3,7 @@ description: "面向调用 DeepSeek API 的插件的 DeepSeek 请求鉴权：一
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-auth
+# @deepersonal/deepseek-auth
 
 [English](README.md) | 中文
 
@@ -34,8 +34,8 @@ Host 插件发往 DeepSeek 部署的每一个请求都使用它。凡是挂载�
 ### 为请求鉴权
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-deepseek-auth'
+import type { Context } from '@deepersonal/cordis'
+import type {} from '@deepersonal/deepseek-auth'
 
 declare const ctx: Context
 declare const route: string | undefined // provider route of the conversation's latest model request
@@ -74,15 +74,15 @@ await fetch(authorization.endpoint, { method: 'POST', headers: authorization.hea
 
 | 种类 | 其模型路由已挂载 | 未挂载 |
 |---|---|---|
-| API 密钥 | `deepseek-official` 路由设置里的密钥引用和 base URL，即 Models 页面编辑的那份 | `DEEPSEEK_API_KEY`，发往 `https://api.deepseek.com` |
-| 账号登录 | 账号服务的凭据，发往 `deepseek-account` 路由 base URL 的 origin | 账号服务的凭据，发往 `DEEPSEEK_BASE_URL` 所指的 origin，默认为官方 API |
+| API 密钥 | `deepseek-official` 路由设置里的密钥引用和 base URL，即 Models 页面编辑的那份 | `DEEPERSONAL_DEEPSEEK_API_KEY`，发往 `https://api.deepseek.com` |
+| 账号登录 | 账号服务的凭据，发往 `deepseek-account` 路由 base URL 的 origin | 账号服务的凭据，发往 `DEEPERSONAL_DEEPSEEK_BASE_URL` 所指的 origin，默认为官方 API |
 
 模型路由插件在 `ctx.effect()` 内登记它注册的提供方路由和自己的设置：
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-deepseek-auth'
+import type { Context } from '@deepersonal/cordis'
+import { credentialRef } from '@deepersonal/credentials'
+import type {} from '@deepersonal/deepseek-auth'
 
 declare const ctx: Context
 declare const settings: () => { baseURL: string; apiKeyEnv: string }
@@ -101,7 +101,7 @@ ctx.effect(() => ctx.deepseekAuth.connect('api-key', 'deepseek-official', () => 
 
 - 没有候选持有凭据时，`authorize()` 返回 `undefined`。失败的措辞由消费方决定；`candidates()` 提供要指出的种类和密钥引用。
 - 空白的或含有 HTTP 请求头无法携带的字符的 API 密钥，以 `DeepSeekAuthError`（代码 `INVALID_CREDENTIAL`）失败。消息指出属主和要修正的引用，不包含密钥。
-- 连接无法解析的种类（路由设置抛出、base URL 无法解析，或 `DEEPSEEK_BASE_URL` 不是 HTTP(S) URL）在 `candidates()` 中表现为未解析条目。`authorize()` 在此以代码 `UNRESOLVED_CONNECTION` 停止，不再尝试后面的种类。
+- 连接无法解析的种类（路由设置抛出、base URL 无法解析，或 `DEEPERSONAL_DEEPSEEK_BASE_URL` 不是 HTTP(S) URL）在 `candidates()` 中表现为未解析条目。`authorize()` 在此以代码 `UNRESOLVED_CONNECTION` 停止，不再尝试后面的种类。
 - 对同一种类第二次 `connect()` 抛出 `DUPLICATE_CONNECTION`。
 - 凭据存储的失败向上传播。
 
@@ -143,7 +143,7 @@ ctx.effect(() => ctx.deepseekAuth.connect('api-key', 'deepseek-official', () => 
 - [账号包映射](../README.zh.md)——账号服务与本服务。
 - [DeepSeek 账号子系统](../../../docs/subsystems/account.zh.md)——账号登录以及本服务释放的请求凭据。
 - [凭据引用 seam](../../credentials/credentials/README.zh.md)——密钥引用如何读取与检查。
-- [DeepSeek 请求鉴权](../../../.agents/notes/implemented/architecture/2026-11-10-deepseek-request-authentication.zh.md)——决策及被否决的替代方案。
+- [DeepSeek 请求鉴权](../../../.deepersonal-agents/notes/implemented/architecture/2026-11-10-deepseek-request-authentication.zh.md)——决策及被否决的替代方案。
 
 -----
 

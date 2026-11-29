@@ -1,10 +1,10 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@deepersonal/cordis'
 import { existsSync, writeFileSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepersonal/llm'
+import { brandString } from '@deepersonal/brand'
+import type { ReasoningEffortId } from '@deepersonal/llm/types'
+import { LlmAdapter } from '@deepersonal/llm'
 
 /**
  * Scripted model for the CHILD runtime: validates either the routed success
@@ -24,7 +24,7 @@ class RouteEchoAdapter extends LlmAdapter {
   }
 
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
-    const failure = process.env.DSH_TEST_CHILD_FAILURE === '1'
+    const failure = process.env.DEEPERSONAL_TEST_CHILD_FAILURE === '1'
     // An explicit route carries `max`; the default route leaves the effort to the model.
     const dynamicRoute = options.provider === 'mock'
       && options.model === 'mock-routed'

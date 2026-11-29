@@ -104,7 +104,7 @@ LLM 适配器在 `ctx.llm` 上注册 provider 路由 `enterprise`，实现与其
 
 ### 本地状态与离线行为
 
-- 发件箱位于 `$DSH_HOME/enterprise/telemetry`，仅所有者可读，大小上限可配置，并能跨重启与进程崩溃保留。
+- 发件箱位于 `$DEEPERSONAL_HOME/enterprise/telemetry`，仅所有者可读，大小上限可配置，并能跨重启与进程崩溃保留。
 - 离线时客户端继续执行本地工具并排队遥测；模型调用以明确的 `server-unreachable` 错误失败，因为网关是唯一的模型路径。
 - 发件箱超过上限时，客户端丢弃最旧的低优先级事件，并记录一个由下一批次上报的 `telemetry/dropped` 计数。
 - 注销会在有限次发件箱刷新之后清除访问令牌与内存中的目录，但不会删除本地会话；未上传的批次等待下一次登录。
@@ -402,12 +402,12 @@ server/                     Java 17 Maven multi-module application
   server-app/
 apps/admin-web/             Vue 3 SPA, static build
 packages/enterprise/
-  identity-enterprise/      @deepseek-ai/dsh-identity-enterprise
-  llm-enterprise-catalog/   @deepseek-ai/dsh-llm-enterprise-catalog
-  llm-enterprise-gateway/   @deepseek-ai/dsh-llm-enterprise-gateway
-  telemetry-enterprise/     @deepseek-ai/dsh-telemetry-enterprise
-  credentials-keychain/     @deepseek-ai/dsh-credentials-keychain
-packages/bundle/enterprise/ @deepseek-ai/dsh-enterprise
+  identity-enterprise/      @deepersonal/identity-enterprise
+  llm-enterprise-catalog/   @deepersonal/llm-enterprise-catalog
+  llm-enterprise-gateway/   @deepersonal/llm-enterprise-gateway
+  telemetry-enterprise/     @deepersonal/telemetry-enterprise
+  credentials-keychain/     @deepersonal/credentials-keychain
+packages/bundle/enterprise/ @deepersonal/enterprise
 ```
 
 `packages/enterprise` 将成为新的包组，拥有自己的组 README 与产品分类。Maven 模块位于 pnpm 工作区之外，管理应用加入现有 `apps/*` 工作区 glob。Java 服务端与静态 Vue SPA 独立于客户端发布节奏部署；SPA 自身没有运行时后端。

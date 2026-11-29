@@ -1,6 +1,6 @@
 /** Runtime inspection, session queries, and workflow reports from recorded text. */
 import type { ToolDetailsModel } from '../components/ToolDetails.tsx'
-import { hasSpillNotice } from '@deepseek-ai/dsh-spill-policy/notice'
+import { hasSpillNotice } from '@deepersonal/spill-policy/notice'
 import {
   detailJson, detailList, detailRecord, inspectionItems,
   type DetailItem, type DetailTranslate,
@@ -41,7 +41,7 @@ function workflowDetails(name: string, args: Record<string, unknown>, text: stri
     if (value === undefined) return null
     const header: DetailItem = {
       title: match[1], badge: { label: t('detail.status.completed'), tone: 'success' },
-      fields: [{ label: t('detail.field.agents'), value: match[2] }],
+      fields: [{ label: t('detail.field.deepersonal-agents'), value: match[2] }],
       ...(typeof args.code === 'string' ? { groups: [{ label: t('detail.workflow.script'), items: [{ fields: [], code: { text: args.code, language: 'javascript' } }] }] } : {}),
     }
     return detailList([header, ...inspectionItems(value, t)], match[1], t)

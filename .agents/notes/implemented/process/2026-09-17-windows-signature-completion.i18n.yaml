@@ -1,7 +1,7 @@
 # Bilingual-pair consistency record for 2026-09-17-windows-signature-completion.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-17-windows-signature-completion.md
+#   pnpm run verify-translation-pairing --write .deepersonal-agents/notes/implemented/process/2026-09-17-windows-signature-completion.md
 /agent-note-separate-windows-hardware-signing-from-timestamp-completion:
   en: 1e28eec77c3e64c0
   zh: 59e5a5cd5b377949

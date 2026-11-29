@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { chromium, type Locator } from 'playwright'
 import { expect, it } from 'vitest'
-import type { ScheduleTiming } from '@deepseek-ai/dsh-schedule/client'
+import type { ScheduleTiming } from '@deepersonal/schedule/client'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { revealNavigationDrawer, writeComposerDraft } from './support.ts'
 
@@ -39,7 +39,7 @@ it.each([
       await input.getByText(copy.prompt, { exact: true }).waitFor()
       expect(await input.evaluate(element => [...element.children].map(paragraph => paragraph.textContent).join('\n')))
         .toBe(draft === '' ? copy.prompt : `${draft}\n${copy.prompt}`)
-      const events = scaffold.ctx.agents.list().flatMap(agent => agent.session.snapshotEvents())
+      const events = scaffold.ctx.deepersonal-agents.list().flatMap(agent => agent.session.snapshotEvents())
       expect(events.filter(event => event.type === 'user/message' || event.type === 'turn/start')).toEqual([])
       expect(await scaffold.ctx.schedule.catalog()).toEqual([])
     }
@@ -85,7 +85,7 @@ it.each([
       await input.getByText(copy.prompt, { exact: true }).waitFor()
       expect(await input.evaluate(element => [...element.children].map(paragraph => paragraph.textContent).join('\n')))
         .toBe(draft === '' ? copy.prompt : `${draft}\n${copy.prompt}`)
-      const events = scaffold.ctx.agents.list().flatMap(agent => agent.session.snapshotEvents())
+      const events = scaffold.ctx.deepersonal-agents.list().flatMap(agent => agent.session.snapshotEvents())
       expect(events.filter(event => event.type === 'user/message' || event.type === 'turn/start')).toEqual([])
       expect(await scaffold.ctx.schedule.catalog()).toEqual([])
     }
@@ -378,7 +378,7 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
     expect(await detail.getByText('最近运行会话', { exact: true }).count()).toBe(0)
     expect(await detail.getByText('运行间隔至少', { exact: false }).count()).toBe(1)
     expect(tripwire.pageErrors).toEqual([])
-    expect(scaffold.ctx.agents.get(task.target.sessionId)).toBeUndefined()
+    expect(scaffold.ctx.deepersonal-agents.get(task.target.sessionId)).toBeUndefined()
   } finally {
     try { await browser?.close() } finally { await scaffold.close() }
   }

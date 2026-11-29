@@ -1,8 +1,8 @@
 import { access, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@deepersonal/cordis'
+import type { Agent } from '@deepersonal/agent'
 import { inspectRemoval, removeCheckout } from '../src/removal.ts'
 import type { GitCommands, GitRead, GitScan } from '../src/removal.ts'
 import type { RestoreWorktreeRequest } from '../src/types.ts'
@@ -23,7 +23,7 @@ const commands: GitCommands = { read: run, scan }
 
 /** The inspection-and-removal step archive cleanup runs, with the pool the harness configures. */
 function remove(ctx: Context, _agent: Agent, request: RestoreWorktreeRequest, admit: () => boolean = () => true): Promise<boolean> {
-  return removeCheckout(ctx, '.agents/worktrees', request, commands, new AbortController().signal, admit)
+  return removeCheckout(ctx, '.deepersonal-agents/worktrees', request, commands, new AbortController().signal, admit)
 }
 
 const disposers: (() => Promise<void>)[] = []
@@ -164,7 +164,7 @@ describe('safe worktree removal', () => {
       const listed: GitScan = async (directory, args, onField) => changed === 'registration' && args[0] === 'worktree'
         ? scanText(`worktree ${root}\0branch refs/heads/main\0\0`, onField)
         : await scan(directory, args, onField)
-      expect(await inspectRemoval(ctx, '.agents/worktrees', worktree, { read, scan: listed }, new AbortController().signal)).toBe(false)
+      expect(await inspectRemoval(ctx, '.deepersonal-agents/worktrees', worktree, { read, scan: listed }, new AbortController().signal)).toBe(false)
       await access(worktree.path)
     },
   )

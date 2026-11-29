@@ -4,13 +4,13 @@ import { renderFileActions } from './file-actions.tsx'
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
-import type { SidebarRightTabActions } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { fileAddressFor } from '@deepseek-ai/dsh-util-workspace-path'
-import type { WorkspaceDiffHunk } from '@deepseek-ai/dsh-workspace-changes/types'
+import type { SessionListState } from '@deepersonal/api-session-controller/client'
+import type { TabId } from '@deepersonal/client-ui-dockkit'
+import type { SidebarRightTabActions } from '@deepersonal/client-ui-sidebar-right/client'
+import { makeTranslate } from '@deepersonal/client-test-runtime'
+import type { SessionId } from '@deepersonal/session/types'
+import { fileAddressFor } from '@deepersonal/util-workspace-path'
+import type { WorkspaceDiffHunk } from '@deepersonal/workspace-changes/types'
 import {
   changesDiffUrl, changesReviewAddress, changesSummaryUrl, parseChangesReviewAddress, type ChangesDiff, type ChangesSummary,
 } from '../src/changes.ts'
@@ -24,7 +24,7 @@ import { hunkRows, MAX_RENDERED_LINES, renderedHunks, splitRows } from '../src/c
 import { changesReviewDefinition } from '../src/client/review-definition.ts'
 import { createReviewStore } from '../src/client/review-store.ts'
 import { en, zh } from '../src/client/locales.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 afterEach(() => {
   cleanup()
@@ -335,16 +335,16 @@ describe('ReviewTab', () => {
     const summaries = new ChangesSummaryStore()
     summaries.state.set({ [SUMMARY_URL]: { ...summary, files: [
       { path: 'notes.txt', display: 'notes.txt', added: 1, deleted: 1 },
-      { path: '.agents/worktrees/topic/src/a.ts', display: '.agents/worktrees/topic/src/a.ts', added: 1, deleted: 0 },
+      { path: '.deepersonal-agents/worktrees/topic/src/a.ts', display: '.deepersonal-agents/worktrees/topic/src/a.ts', added: 1, deleted: 0 },
     ] } })
-    const moved = '/work/app/.agents/worktrees/topic'
+    const moved = '/work/app/.deepersonal-agents/worktrees/topic'
     const outside = mount({ summaries, cwd: moved, params: { index: 0 } })
     fireEvent.click(outside.view.getByRole('button', { name: 'Open notes.txt in sidebar' }))
     // The Session's directory no longer contains the file, so its address carries the absolute path.
     expect(outside.tabActions.openResource).toHaveBeenCalledWith(fileAddressFor(SESSION, moved, '/work/app/notes.txt'))
     outside.view.unmount()
     const inside = mount({ summaries, cwd: moved, params: { index: 1 } })
-    fireEvent.click(inside.view.getByRole('button', { name: 'Open .agents/worktrees/topic/src/a.ts in sidebar' }))
+    fireEvent.click(inside.view.getByRole('button', { name: 'Open .deepersonal-agents/worktrees/topic/src/a.ts in sidebar' }))
     expect(inside.tabActions.openResource).toHaveBeenCalledWith(fileAddressFor(SESSION, moved, 'src/a.ts'))
   })
 

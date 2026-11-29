@@ -2,14 +2,14 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Agent, AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent, AssistantStreamFrame } from '@deepersonal/agent'
+import { brandString } from '@deepersonal/brand'
 import {
   AssistantStreamAccumulator, type LlmAttemptId, type ToolCallId,
   createAssistantMessage, createToolResultMessage, createUserMessage,
   type StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+} from '@deepersonal/llm'
+import type { SessionEvent } from '@deepersonal/session'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -92,7 +92,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagent task summary', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.locator('[class*="frame"]').waitFor()
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const connected = scaffold.ctx.agents.list()[0]
+    const connected = scaffold.ctx.deepersonal-agents.list()[0]
     if (connected === undefined) throw new Error('Subagent summary fixture has no connected Agent')
     agent = connected
   })

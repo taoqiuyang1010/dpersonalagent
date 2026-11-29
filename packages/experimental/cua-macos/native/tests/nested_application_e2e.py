@@ -29,7 +29,7 @@ def main():
         application = helper.parents[2]
         manifest = application / 'Contents/Info.plist'
         info = plistlib.loads(manifest.read_bytes())
-        info['CFBundleIdentifier'] = 'dev.dsh.cua.nested-test.' + uuid.uuid4().hex
+        info['CFBundleIdentifier'] = 'dev.deepersonal.cua.nested-test.' + uuid.uuid4().hex
         manifest.write_bytes(plistlib.dumps(info))
         subprocess.run(['codesign', '--force', '--sign', '-', '--timestamp=none', str(application)],
                        check=True, capture_output=True, timeout=30)

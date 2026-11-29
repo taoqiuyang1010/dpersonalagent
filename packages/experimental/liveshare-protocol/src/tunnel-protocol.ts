@@ -1,6 +1,6 @@
 /** IPC frames between the owner host plugin and its one tunnel worker, plus the Relay wire frames. */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { Branded } from '@deepersonal/brand'
 
 export * from './viewer-states.ts'
 
@@ -552,7 +552,7 @@ function isTunnelShareSpec(value: unknown): value is TunnelShareSpec {
     && typeof value.ownerDisplayName === 'string'
     && (value.ownerProviderId === undefined || typeof value.ownerProviderId === 'string')
     && (value.ownerTenantId === undefined || typeof value.ownerTenantId === 'string')
-    && (value.dshVersion === undefined || typeof value.dshVersion === 'string')
+    && (value.deepersonalVersion === undefined || typeof value.deepersonalVersion === 'string')
     && isOwnerPlatform(value.platform)
     && (value.ownerInstanceId === undefined || typeof value.ownerInstanceId === 'string')
     && (value.allowsFork === undefined || typeof value.allowsFork === 'boolean')

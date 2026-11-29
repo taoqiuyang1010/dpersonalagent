@@ -25,7 +25,7 @@ it('lists dsh-doc once without loading instructions or calling tools for an ordi
       await composer.fill(prompts[0]!)
       await composer.press('Enter')
       const sessionId = await settled
-      const agent = scaffold.ctx.agents.get(sessionId)
+      const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
       if (agent === undefined) throw new Error('standard documentation session is missing')
       const events = agent.session.snapshotEvents()
       expect(events.filter(event => event.type === 'tool/call')).toEqual([])

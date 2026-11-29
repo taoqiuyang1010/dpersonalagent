@@ -1,21 +1,21 @@
 /** CUA tool and prompt ownership follows live Agent presets and provider disposal. */
 import { resolve } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Subprocess from '@deepseek-ai/dsh-subprocess'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context, FiberState } from '@deepersonal/cordis'
+import Loader from '@deepersonal/cordis-plugin-loader'
+import AgentPresets from '@deepersonal/agent-preset-registry'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
+import ComputerUseRegistry from '@deepersonal/computer-use'
+import NodeRuntime from '@deepersonal/ptc-runtime-node'
+import Subprocess from '@deepersonal/subprocess'
+import Sandbox from '@deepersonal/sandbox-local'
+import SandboxPolicy from '@deepersonal/sandbox-policy'
+import { scopeTarget } from '@deepersonal/scope'
+import WorkingDirectory from '@deepersonal/working-directory'
+import type { SessionId } from '@deepersonal/session'
+import type { Agent } from '@deepersonal/agent'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { CuaConfig, installCua } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@deepersonal/brand'
 
 const programPrompt = 'Fixture CUA program guidance\n\nAX read defaults: maxElements=2000, maxDepth=25.\n\nMaximum click holdMs: 5000 ms.'
 
@@ -56,7 +56,7 @@ async function setup(presetIds: readonly string[] | false = ['standard', 'ptc'],
       } })
     }
   }
-  const create = (id: string, preset: string) => ctx.agents.create({
+  const create = (id: string, preset: string) => ctx.deepersonal-agents.create({
     sessionId: brandString<SessionId>(id), setup: async (owner) => { await ctx.agentPresets.mount(owner, preset) },
   })
   return { ctx, create }
@@ -110,7 +110,7 @@ it('gives every Agent off the configured preset a program tool without changing 
     await handle.dispose()
     expect(ctx.tools.get('cua_run_code', handle.agent)).toBeUndefined()
   }
-  const uncomposed = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-uncomposed') })
+  const uncomposed = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-uncomposed') })
   expect(ctx.tools.get('cua_run_code', uncomposed.agent)).toBeDefined()
   expect(ctx.tools.get('cua', uncomposed.agent)).toBeUndefined()
   expect(await cuaPrompts(ctx, uncomposed.agent)).toEqual([programPrompt])
@@ -142,10 +142,10 @@ it('keeps explicitly configured global raw-tool registration', async () => {
 it('gives Agents a program tool in a composition without a preset registry', async () => {
   const { ctx } = await setup(false)
   expect(ctx.get('agentPresets')).toBeUndefined()
-  const existing = await ctx.agents.create({ sessionId: brandString<SessionId>('no-registry-existing') })
+  const existing = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('no-registry-existing') })
   const mounted = await ctx.plugin(provider, {})
   await expect.poll(() => ctx.tools.get('cua_run_code', existing.agent)).toBeDefined()
-  const fresh = await ctx.agents.create({ sessionId: brandString<SessionId>('no-registry-fresh') })
+  const fresh = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('no-registry-fresh') })
   expect(ctx.tools.schemas(fresh.agent).map(tool => tool.name)).toContain('cua_run_code')
   expect(ctx.tools.get('cua', fresh.agent)).toBeUndefined()
   expect(await cuaPrompts(ctx, fresh.agent)).toEqual([programPrompt])
@@ -160,7 +160,7 @@ it('gives Agents a program tool in a composition without a preset registry', asy
 it('switches the tool form when the preset registry loads, unloads, and loads again', async () => {
   const { ctx, create } = await setup(false)
   await ctx.plugin(provider, {})
-  const early = await ctx.agents.create({ sessionId: brandString<SessionId>('registry-early') })
+  const early = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('registry-early') })
   expect(ctx.tools.get('cua_run_code', early.agent)).toBeDefined()
   const { registry, declaration } = await mountPtcRegistry(ctx)
   const ptc = await create('registry-ptc', 'ptc')
@@ -317,7 +317,7 @@ it('creates raw Agents while private runtime startup is pending', async () => {
   expect(raw).toBeDefined()
   expect((await cuaPrompts(ctx, ptc.agent)).join('')).toContain('Fixture CUA guidance')
   await expect(create('private-pending-standard', 'standard')).rejects.toThrow('CUA program tool is unavailable')
-  await expect(ctx.agents.create({ sessionId: brandString<SessionId>('private-pending-uncomposed') }))
+  await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('private-pending-uncomposed') }))
     .rejects.toThrow('CUA program tool is unavailable')
   await ctx.plugin(Sandbox)
   const standard = await create('private-restored-standard', 'standard')
@@ -538,6 +538,6 @@ it.each([
   expect(prompt).not.toContain('Raw tools use { method, params }')
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@deepersonal/system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }

@@ -1,4 +1,4 @@
-package com.deepersonal.dsh.server.directory.infrastructure;
+package com.deepersonal.deepersonal.server.directory.infrastructure;
 
 /** MyBatis row for {@code app_role}. */
 public class RoleRow {

@@ -28,7 +28,7 @@ def main():
         binary = root / "fixture"
         subprocess.run(["xcrun", "swiftc", str(ROOT / "tests/CapabilitiesFixture.swift"), "-o", str(binary)],
                        check=True, timeout=60)
-        identifier = "test.dsh.consent." + uuid.uuid4().hex
+        identifier = "test.deepersonal.consent." + uuid.uuid4().hex
         expected = hashlib.sha256(("macos:bundle-id:" + identifier).encode()).hexdigest()
         helper = NativeHelper(transcript, args.helper)
         cleanup.callback(helper.stop)

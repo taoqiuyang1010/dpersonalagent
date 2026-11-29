@@ -1,16 +1,16 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { brandString } from '@deepersonal/brand'
+import type { ToolCallId } from '@deepersonal/llm'
+import type { ActionCardId } from '@deepersonal/action-cards'
+import type { SessionId } from '@deepersonal/session'
+import { defineTool } from '@deepersonal/tools'
 import { readFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
+import type { ChangeResult } from '@deepersonal/plugin-manager/types'
 import * as CreationRecommendations from '../src/index.ts'
 import { ACTION, fixture, cardId, proposal, installedBundle, recordCard, writeBundle } from './fixture.ts'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@deepersonal/tool-testkit'
 
 /** The Remote result for a recorded page decision. */
 function settled(phase: string, data: object) {
@@ -78,10 +78,10 @@ describe('interface creation', () => {
     const prompt = spec.prompt.find(block => block.type === 'text')!.text
     expect(prompt).toContain('Load the dsh-doc skill and read references/plugin-development.md from its reported base directory.')
     expect(prompt).not.toContain('cordis-plugin-development')
-    const guide = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/session-tab.md'))
+    const guide = fileURLToPath(import.meta.resolve('@deepersonal/creation-recommendations/references/session-tab.md'))
     expect(spec.prompt.find(block => block.type === 'text')?.text).toContain(JSON.stringify(guide))
     expect(await readFile(guide, 'utf8')).toContain('conversation.view')
-    expect(spec.cwd!.startsWith(join(f.agent.session.header.cwd!, '.dsh-created-plugins'))).toBe(true)
+    expect(spec.cwd!.startsWith(join(f.agent.session.header.cwd!, '.deepersonal-created-plugins'))).toBe(true)
     expect(f.manager.installBundle).toHaveBeenCalledOnce()
     const installedDirectory = f.manager.installBundle.mock.calls[0]![0]
     expect(spec.cwd).not.toBe(installedDirectory)
@@ -107,7 +107,7 @@ describe('interface creation', () => {
   it('leaves existing subagent receipts unchanged when the recommendation plugin loads', async () => {
     const f = await fixture()
     await f.fiber.dispose()
-    const child = await f.ctx.agents.create({ sessionId: brandString<SessionId>('existing-creator-child'),
+    const child = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('existing-creator-child'),
       meta: { parentSession: f.agent.id, origin: 'subagent' } })
     await f.propose('card-creation-1', proposal, child.agent)
     const receipt = { cardId, phase: 'interrupted', slot: 'page' as const, bundleName: '@dsh-local/view-existing' }
@@ -124,7 +124,7 @@ describe('interface creation', () => {
     await f.act('create', 'sidebar-left')
     const spec = await f.complete()
     const instructions: unknown = JSON.parse(spec.prompt.find(block => block.type === 'text')!.text)
-    expect(instructions).toMatchObject({ location: 'sidebar-left', uiReference: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/sidebar-entry.md')),
+    expect(instructions).toMatchObject({ location: 'sidebar-left', uiReference: fileURLToPath(import.meta.resolve('@deepersonal/creation-recommendations/references/sidebar-entry.md')),
       locationPolicy: 'location and uiReference are the user’s final choice in the card. They override any earlier location described in brief; preserve the requested behavior and data scope while adapting the interface to this chosen location.',
     })
     expect(f.current()).toMatchObject({ phase: 'installed', slot: 'sidebar-left' })
@@ -156,11 +156,11 @@ describe('interface creation', () => {
 
   it('uses the profile workspace when an accepted Session has no recorded working directory', async () => {
     const f = await fixture()
-    const handle = await f.ctx.agents.create({ sessionId: brandString<SessionId>('without-cwd') })
+    const handle = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('without-cwd') })
     await f.propose('card-creation-1', proposal, handle.agent)
     await f.act('create', 'sidebar-right', undefined, handle.agent)
     const spec = await f.entered.promise
-    expect(spec.cwd!.startsWith(join(f.ctx.profileContext.cwd, '.dsh-created-plugins'))).toBe(true)
+    expect(spec.cwd!.startsWith(join(f.ctx.profileContext.cwd, '.deepersonal-created-plugins'))).toBe(true)
     await f.act('cancel', 'sidebar-right', undefined, handle.agent)
     expect(f.manager.installBundle).not.toHaveBeenCalled()
   })
@@ -177,7 +177,7 @@ describe('interface creation', () => {
     const spec = await f.complete()
     const instructions: unknown = JSON.parse(spec.prompt.find(block => block.type === 'text')!.text)
     const references = ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file =>
-      fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/' + file)))
+      fileURLToPath(import.meta.resolve('@deepersonal/creation-recommendations/references/' + file)))
     expect(instructions).toMatchObject({ location: { request: '左侧入口打开全屏日历' }, uiReferences: references })
     expect(instructions).toHaveProperty('locationPolicy', expect.stringContaining('instead of silently substituting another location'))
     expect(instructions).not.toHaveProperty('uiReference')
@@ -271,7 +271,7 @@ describe('interface creation', () => {
   it('refuses clicks from non-root or unauthorized connections', async () => {
     const f = await fixture()
     await f.propose()
-    const liveAgent = vi.spyOn(f.ctx.agents, 'get').mockReturnValue(undefined)
+    const liveAgent = vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValue(undefined)
     expect(await f.act('create')).toEqual({ status: 'refused', reason: 'not-live-root' })
     liveAgent.mockRestore()
     vi.spyOn(f.ctx.remoteAccess, 'allows').mockReturnValue(false)
@@ -426,7 +426,7 @@ describe('interface creation', () => {
     await f.propose()
     await f.act('create')
     const spec = await f.entered.promise
-    const childHandle = await f.ctx.agents.create({ sessionId: spec.childId!,
+    const childHandle = await f.ctx.deepersonal-agents.create({ sessionId: spec.childId!,
       meta: { parentSession: f.agent.id, origin: 'subagent' } })
     const child = childHandle.agent
     f.ctx.tools.register(defineTool({ name: 'plugin_manager', description: 'fixture', parameters: { action: { type: 'string', required: true } },
@@ -438,9 +438,9 @@ describe('interface creation', () => {
     expect((await run('install', f.agent)).isError).toBe(false)
     const unrelated = await f.harness.create(brandString<SessionId>('other-root'))
     expect((await run('install', unrelated)).isError).toBe(false)
-    const helper = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-helper'),
+    const helper = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-helper'),
       meta: { parentSession: child.id, origin: 'subagent' } })
-    const nested = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-nested'),
+    const nested = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-nested'),
       meta: { parentSession: helper.agent.id, origin: 'subagent' } })
     await childHandle.dispose()
     expect((await run('install', child)).isError).toBe(false)
@@ -449,13 +449,13 @@ describe('interface creation', () => {
       expect((await run('list_bundles', owned)).isError).toBe(false)
     }
     // Historical ordinary forks do not acquire subagent restrictions.
-    const lineage = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-lineage'), meta: { parentSession: child.id } })
+    const lineage = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-lineage'), meta: { parentSession: child.id } })
     expect((await run('install', lineage.agent)).isError).toBe(false)
-    const unlinked = await f.ctx.agents.create({ sessionId: brandString<SessionId>('unlinked-subagent'), meta: { origin: 'subagent' } })
+    const unlinked = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unlinked-subagent'), meta: { origin: 'subagent' } })
     expect((await run('install', unlinked.agent)).isError).toBe(false)
-    const cycle = await f.ctx.agents.create({ sessionId: brandString<SessionId>('cycle-first'),
+    const cycle = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cycle-first'),
       meta: { origin: 'subagent', parentSession: brandString<SessionId>('cycle-second') } })
-    await f.ctx.agents.create({ sessionId: brandString<SessionId>('cycle-second'),
+    await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cycle-second'),
       meta: { origin: 'subagent', parentSession: cycle.agent.id } })
     expect((await run('install', cycle.agent)).isError).toBe(false)
     await helper.dispose()
@@ -523,7 +523,7 @@ describe('interface creation', () => {
     f.startActivation.mockImplementation(async (spec) => { const value = await original(spec); await gate.promise; return value })
     await f.act('create')
     const spec = await f.entered.promise
-    const unrelated = await f.ctx.agents.create({ sessionId: brandString<SessionId>('unrelated') })
+    const unrelated = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unrelated') })
     await unrelated.dispose()
     expect(spec.signal.aborted).toBe(false)
     await f.agentHandle.dispose()
@@ -575,7 +575,7 @@ describe('interface creation', () => {
     f.result.resolve({ output: [], stopReason: 'completed', structured: { ready: true } })
     await installing.promise
     await f.agentHandle.dispose()
-    const replacement = state === 'closed' ? undefined : await f.ctx.agents.create({
+    const replacement = state === 'closed' ? undefined : await f.ctx.deepersonal-agents.create({
       sessionId: f.agent.id, meta: { origin: 'subagent' },
     })
     f.bundles.push(installedBundle(name))
@@ -603,7 +603,7 @@ describe('interface creation', () => {
     await installing.promise
     const seed = [...f.events]
     await f.agentHandle.dispose()
-    const reopened = await f.ctx.agents.create({ sessionId: f.agent.id, seed })
+    const reopened = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id, seed })
     const current = () => f.cardOf(cardId, reopened.agent)
     expect(current()?.phase).toBe('installing')
     expect(await f.act('create', 'page', undefined, reopened.agent)).toEqual({ status: 'accepted' })
@@ -622,7 +622,7 @@ describe('interface creation', () => {
     await f.act('create')
     await f.entered.promise
     await f.agentHandle.dispose()
-    const reopened = await f.ctx.agents.create({ sessionId: f.agent.id, seed: [...f.events] })
+    const reopened = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id, seed: [...f.events] })
     expect(await f.act('create', 'page', undefined, reopened.agent)).toEqual({ status: 'accepted' })
     expect(f.startActivation).toHaveBeenCalledOnce()
     cleanup.resolve(undefined)

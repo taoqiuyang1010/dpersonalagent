@@ -1244,9 +1244,9 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(code).toBe(0)
       expect(stderr).toBe('')
       expect(stdout).toContain("name: '@deepersonal/headless'")
-      expect(stdout).not.toMatch(/name: '@deepersonal\/dsh-host-/)
+      expect(stdout).not.toMatch(/name: '@deepersonal\/host-/)
       expect(stdout).not.toContain("name: '@deepersonal/web-app'")
-      expect(stdout).not.toMatch(/name: '@deepersonal\/dsh-client-/)
+      expect(stdout).not.toMatch(/name: '@deepersonal\/client-/)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
     it('prints the exact standalone sdk-minimal tree without dsh-base', async () => {

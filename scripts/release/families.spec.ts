@@ -378,7 +378,7 @@ describe('release families', () => {
     // would order this, and the traversal drops the install edge instead. That
     // order would publish charlie before the alpha it installs, so it is refused
     // here rather than published.
-    expect(() => { dsh.publishOrder(members) }).toThrow(/no publish order honours @deepersonal\/dsh-charlie -> @deepersonal\/dsh-alpha/)
+    expect(() => { dsh.publishOrder(members) }).toThrow(/no publish order honours @deepersonal\/charlie -> @deepersonal\/alpha/)
   })
 
   it('ignores devDependencies when ordering', () => {
@@ -412,12 +412,12 @@ describe('release families', () => {
     const installed = member('apps/cli', '@deepersonal/app')
 
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/src/bin.ts']) })
-      .toThrow(/@deepersonal\/dsh packed no documentation/)
+      .toThrow(/@deepersonal\/app packed no documentation/)
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/docs/guide.md', 'package/src/bin.ts']) })
-      .toThrow(/@deepersonal\/dsh packed no upgrade guide index/)
+      .toThrow(/@deepersonal\/app packed no upgrade guide index/)
     const docs = ['package/docs/guide.md', 'package/docs/upgrade-guide/README.md']
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', ...docs]) })
-      .toThrow(/@deepersonal\/dsh packed no source/)
+      .toThrow(/@deepersonal\/app packed no source/)
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', ...docs, 'package/src/bin.ts']) })
       .not.toThrow()
   })

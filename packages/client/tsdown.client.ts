@@ -97,7 +97,7 @@ function compiledClientStyle(
  * Everything else under @deepersonal/* is either a module-table entry
  * (external) or a leak the purity gate rejects.
  */
-export const INLINE_SAFE = /^(?:@deepersonal\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepersonal\/dsh-util-file-drag$|@deepersonal\/dsh-token-meter\/client$|@deepersonal\/dsh-commands\/builtin$|@deepersonal\/dsh-native-command\/types$|@deepersonal\/dsh-host-open-in-app\/shared$|@deepersonal\/dsh-plugin-manager\/registry$|@deepersonal\/dsh-plugin-market-index\/source$|@deepersonal\/dsh-agent-preset-registry\/display$|@deepersonal\/dsh-api-workspace-controller\/default-workspace$|@deepersonal\/dsh-api-session-controller\/client\/directories$|@deepersonal\/dsh-spill-policy\/notice$)/
+export const INLINE_SAFE = /^(?:@deepersonal\/(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepersonal\/util-file-drag$|@deepersonal\/token-meter\/client$|@deepersonal\/commands\/builtin$|@deepersonal\/native-command\/types$|@deepersonal\/host-open-in-app\/shared$|@deepersonal\/plugin-manager\/registry$|@deepersonal\/plugin-market-index\/source$|@deepersonal\/agent-preset-registry\/display$|@deepersonal\/api-workspace-controller\/default-workspace$|@deepersonal\/api-session-controller\/client\/directories$|@deepersonal\/spill-policy\/notice$)/
 
 /**
  * Vendored framework libraries: rescoped into @deepersonal, so the gate below
@@ -108,7 +108,7 @@ export const INLINE_SAFE = /^(?:@deepersonal\/dsh-(?:file-reference|fs-patch|ses
 const VENDORED_LIBRARY = /^@deepersonal\/(?:(?:cosmokit|schemastery)(?:\/|$)|cordis-plugin-timer$)/
 
 /** Generated descriptor/codec contribution with no shared runtime identity. */
-const GENERATED_REMOTE = /^@deepersonal\/dsh-[a-z0-9]+(?:-[a-z0-9]+)*\/remote$/
+const GENERATED_REMOTE = /^@deepersonal\/[a-z0-9]+(?:-[a-z0-9]+)*\/remote$/
 
 /**
  * Workspace mode replaces an empty config array with the root defaults. A

@@ -80,7 +80,7 @@ describe('gen-persistence-catalog collectLogEvents', () => {
       'packages/group/alien/package.json': '{ "name": "@deepersonal/alien" }\n',
       'packages/group/alien/src/types.ts':
         'export interface SessionEventMap {\n  /** Not the real vocabulary. */\n  \'alien/event\': { turn: number }\n}\n',
-    }))).toThrow(/top-level interface SessionEventMap .* is outside @deepersonal\/dsh-session \(package @deepersonal\/dsh-alien\)/)
+    }))).toThrow(/top-level interface SessionEventMap .* is outside @deepersonal\/session \(package @deepersonal\/alien\)/)
   })
 
   it('hard-errors on a non-exported top-level interface even in the owning package', () => {

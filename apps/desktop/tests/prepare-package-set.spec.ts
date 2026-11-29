@@ -66,7 +66,7 @@ describe('desktop package-set selection', () => {
     expect(() => selectDesktopPackageClosure(available, { platform: 'win32', arch: 'x64' })).toThrow(/unpacked package/u)
     expect(() => selectDesktopPackageClosure(new Map([
       ['@deepersonal/app', packed('@deepersonal/app')],
-    ]), { platform: 'win32', arch: 'x64' })).toThrow(/omit @deepersonal\/dsh-desktop-host/u)
+    ]), { platform: 'win32', arch: 'x64' })).toThrow(/omit @deepersonal\/desktop-host/u)
   })
 
   it('leaves independently published Office packages to npm resolution', () => {

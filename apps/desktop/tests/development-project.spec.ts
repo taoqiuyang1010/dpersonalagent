@@ -120,6 +120,6 @@ describe('desktop development project', () => {
       dependencyDir: dependencies,
       release: release(),
       target: 'mac-x64',
-    })).toThrow(/must be @deepersonal\/dsh@1\.2\.3/u)
+    })).toThrow(/must be @deepersonal\/app@1\.2\.3/u)
   })
 })

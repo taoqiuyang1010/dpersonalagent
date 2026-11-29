@@ -1,6 +1,6 @@
 /** Typed native fixture shared by CUA composition and recorded-session replay. */
-import type { NativeChannelFactory } from '@deepersonal/dsh-cua/native-client'
-import type { JsonValue } from '@deepersonal/dsh-util-values'
+import type { NativeChannelFactory } from '@deepersonal/cua/native-client'
+import type { JsonValue } from '@deepersonal/util-values'
 
 export const png: string
 

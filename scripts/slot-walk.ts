@@ -13,7 +13,7 @@ import ts from 'typescript'
 const SLOTS_MODULE = '@deepersonal/client-ui-slots'
 
 /** Cheap textual prefilter for a slot-contract merge, quote-style agnostic. */
-const MERGE_HEAD = /declare module ['"]@deepersonal\/dsh-client-ui-slots['"]/
+const MERGE_HEAD = /declare module ['"]@deepersonal\/client-ui-slots['"]/
 
 /** Cheap textual prefilter for a Slot or Factory registration call site. */
 const REGISTER_HEAD = /\.(?:register|registerFactory)\(/

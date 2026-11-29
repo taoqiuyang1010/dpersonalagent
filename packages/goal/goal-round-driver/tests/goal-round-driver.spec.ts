@@ -788,7 +788,7 @@ describe('same-session goal driving', () => {
 
   it('contains synchronous scheduler startup failure', async () => {
     const test = await harness([])
-    vi.spyOn(test.ctx.deepersonal-agents, 'withoutInitiator').mockImplementationOnce(() => {
+    vi.spyOn(test.ctx.agents, 'withoutInitiator').mockImplementationOnce(() => {
       throw 'scheduler closed'
     })
     test.ctx.goals.create(test.agent, { objective: 'fail startup closed' })
@@ -801,7 +801,7 @@ describe('same-session goal driving', () => {
 
   it('contains an asynchronously rejected scheduler task', async () => {
     const test = await harness([])
-    vi.spyOn(test.ctx.deepersonal-agents, 'withoutInitiator').mockImplementationOnce(
+    vi.spyOn(test.ctx.agents, 'withoutInitiator').mockImplementationOnce(
       () => Promise.reject(new Error('scheduler task rejected')),
     )
     test.ctx.goals.create(test.agent, { objective: 'fail task closed' })
@@ -1034,7 +1034,7 @@ describe('same-session goal driving', () => {
 
   it('keeps a running goal active when its Agent is disposed mid-round', async () => {
     const test = await harness(['hang'])
-    const handle = await test.ctx.deepersonal-agents.create({
+    const handle = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('goal-session-agent-disposed'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1055,7 +1055,7 @@ describe('same-session goal driving', () => {
       name: 'goal-test-reloaded-owner',
       inject: ['agents'],
       async apply(ownerCtx: Context) {
-        agent = (await ownerCtx.deepersonal-agents.create({
+        agent = (await ownerCtx.agents.create({
           sessionId: brandString<SessionId>('goal-session-owner-unload'),
           agentOptions: { provider: 'mock', model: 'mock' },
         })).agent
@@ -1081,7 +1081,7 @@ describe('same-session goal driving', () => {
       name: 'goal-test-agent-owner',
       inject: ownerUnloadsFirst ? ['goalTestRootService', 'agents'] : ['agents'],
       async apply(owner: Context) {
-        agent = (await owner.deepersonal-agents.create({
+        agent = (await owner.agents.create({
           sessionId: brandString<SessionId>(`goal-session-root-disposal-${String(ownerUnloadsFirst)}`),
           agentOptions: { provider: 'mock', model: 'mock' },
         })).agent
@@ -1167,7 +1167,7 @@ describe('same-session goal driving', () => {
 
   it('ignores a post-turn failure reported for a retired agent', async () => {
     const test = await harness([textResponse('ordinary work')])
-    const handle = await test.ctx.deepersonal-agents.create({
+    const handle = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('goal-session-retired'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1180,7 +1180,7 @@ describe('same-session goal driving', () => {
 
     agentEvents(test.ctx, handle.agent).emit('agent/error', { turn: closed.data.turn, step: 1, error: new Error('late flush failure') })
 
-    expect(test.ctx.deepersonal-agents.get(handle.agent.id)).toBeUndefined()
+    expect(test.ctx.agents.get(handle.agent.id)).toBeUndefined()
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('goal-round-driver'))
   })
 
@@ -1289,12 +1289,12 @@ describe('same-session goal driving', () => {
     })
     orphan.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
 
-    const handle = await test.ctx.deepersonal-agents.create({
+    const handle = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('goal-session-disposed'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
     await handle.dispose()
 
-    expect(test.ctx.deepersonal-agents.get(handle.agent.id)).toBeUndefined()
+    expect(test.ctx.agents.get(handle.agent.id)).toBeUndefined()
   })
 })

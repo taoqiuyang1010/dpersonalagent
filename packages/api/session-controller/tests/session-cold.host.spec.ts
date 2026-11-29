@@ -268,7 +268,7 @@ describe('attached updatedAt tracks human prompts', () => {
       ],
       meta: { cwd: '/proj', createdAt: 500 },
     })
-    await ctx.deepersonal-agents.register({ id: resumed.id, session: resumed, status: 'idle', ctx } as Agent)
+    await ctx.agents.register({ id: resumed.id, session: resumed, status: 'idle', ctx } as Agent)
     const boundary = resumed.snapshotEvents().at(-1)
     expect(boundary?.type).toBe('session/end-seed')
     expect(boundary?.time).toBeGreaterThan(worked)
@@ -369,7 +369,7 @@ describe('Remote Agent and Session lookup policy', () => {
         [Symbol.asyncDispose]: () => Promise.resolve(),
       }),
     })
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+    const resume = vi.spyOn(ctx.agents, 'resume')
     const remote = await createSessionTestRemote(ctx, {
       defaultModelSelection: () => ({ provider: 'p', model: 'm' }),
       cwd: '/tmp',
@@ -383,7 +383,7 @@ describe('Remote Agent and Session lookup policy', () => {
 
     expect(response).toEqual({ ok: true, value: { accepted: true } })
     expect(resume).toHaveBeenCalledOnce()
-    const resumedAgent = ctx.deepersonal-agents.get(sessionId)
+    const resumedAgent = ctx.agents.get(sessionId)
     expect(resumedAgent?.inbox.nextTurn).toEqual([])
     expect(resumedAgent?.session.snapshotEvents().at(-1)).toMatchObject({
       type: 'agent/inbox/spliced',
@@ -428,7 +428,7 @@ describe('Remote Agent and Session lookup policy', () => {
     const resumedSession = { id: sessionId, header: meta, events: [] } as unknown as import('@deepersonal/session').Session
     const resumedAgent = { id: sessionId, session: resumedSession, status: 'idle', ctx } as Agent
     const release = Promise.withResolvers<undefined>()
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume').mockImplementation(async () => {
+    const resume = vi.spyOn(ctx.agents, 'resume').mockImplementation(async () => {
       await release.promise
       return { agent: resumedAgent, dispose: () => Promise.resolve() }
     })
@@ -473,8 +473,8 @@ describe('Remote Agent and Session lookup policy', () => {
       meta: { cwd: '/proj', parentSession: sid('session-parent'), origin: 'subagent' },
     })
     const liveAgent = { id: liveSession.id, session: liveSession, status: 'idle', ctx } as Agent
-    await ctx.deepersonal-agents.register(liveAgent)
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+    await ctx.agents.register(liveAgent)
+    const resume = vi.spyOn(ctx.agents, 'resume')
     const defaultAgentLookup = ctx.typert.lookups.get('agent')
     const defaultSessionLookup = ctx.typert.lookups.get('session')
     await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
@@ -511,12 +511,12 @@ describe('Remote Agent and Session lookup policy', () => {
       inspect: () => Promise.resolve({ meta, events: [] as SessionEvent[] }),
       locate: () => undefined,
     })
-    vi.spyOn(ctx.deepersonal-agents, 'resume').mockImplementationOnce(async () => {
+    vi.spyOn(ctx.agents, 'resume').mockImplementationOnce(async () => {
       const session = ctx.sessions.create(sessionId, {
         meta: { cwd: '/proj', origin: 'subagent' },
       })
       const published = { id: session.id, session, status: 'idle', ctx } as Agent
-      await ctx.deepersonal-agents.register(published)
+      await ctx.agents.register(published)
       return { agent: published, dispose: () => Promise.resolve() }
     })
     const defaultLookup = ctx.typert.lookups.get('agent')
@@ -571,7 +571,7 @@ describe('subagent ownership fence', () => {
       list: () => Promise.resolve([meta]),
       inspect,
     })
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+    const resume = vi.spyOn(ctx.agents, 'resume')
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
     await ctx.sessionProjections.register(subagentIdentityProjectionDefinition)
 
@@ -586,7 +586,7 @@ describe('subagent ownership fence', () => {
     }, new AbortController().signal)
     expect(history.records.map(record => record.event.type))
       .toEqual(events.map(event => event.type))
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
 
     const prompt = await remote.prompt(promptRequest({
       sessionId,
@@ -605,7 +605,7 @@ describe('subagent ownership fence', () => {
     expect(create.ok).toBe(false)
     if (!create.ok) expect(create.error.code).toBe('session/agent-busy')
     expect(resume).not.toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     // One log open serves all three cold reads: the observation cache reuses
     // the prepared Session while the stat revision is unchanged.
     expect(inspect).toHaveBeenCalledTimes(1)
@@ -635,7 +635,7 @@ describe('subagent ownership fence', () => {
     // descriptor event; the pre-release decision stops recognizing them, so
     // the ownership fence lets generic resume reach the registry instead of
     // answering `agent-busy`.
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+    const resume = vi.spyOn(ctx.agents, 'resume')
       .mockRejectedValue(new Error('registry unavailable in this bench'))
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
 
@@ -656,7 +656,7 @@ describe('subagent ownership fence', () => {
     await ctx.plugin(AgentRegistry)
     const parentSession = ctx.sessions.create(sid('session-parent'), { meta: { cwd: '/proj' } })
     const parent = { id: parentSession.id, session: parentSession, status: 'idle', ctx } as Agent
-    await ctx.deepersonal-agents.register(parent)
+    await ctx.agents.register(parent)
 
     const originSession = ctx.sessions.create(sid('session-origin-child'), {
       meta: { cwd: '/proj', parentSession: parent.id, origin: 'subagent' },
@@ -671,13 +671,13 @@ describe('subagent ownership fence', () => {
       cancel,
       updateInbox,
     } as unknown as Agent
-    await ctx.deepersonal-agents.register(originChild)
+    await ctx.agents.register(originChild)
 
     const startingSession = ctx.sessions.create(sid('session-starting-child'), {
       meta: { cwd: '/proj', parentSession: parent.id, origin: 'subagent' },
     })
     const startingChild = { id: startingSession.id, session: startingSession, status: 'idle', ctx } as Agent
-    ctx.deepersonal-agents.enter(startingChild)
+    ctx.agents.enter(startingChild)
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
 
     const stopped = await remote.cancel(request({ sessionId: originChild.id }))
@@ -706,7 +706,7 @@ describe('subagent ownership fence', () => {
     expect(create.ok).toBe(false)
     if (!create.ok) expect(create.error.code).toBe('session/agent-busy')
 
-    expect(ctx.deepersonal-agents.get(originChild.id)).toBe(originChild)
+    expect(ctx.agents.get(originChild.id)).toBe(originChild)
   })
 
   it('does not classify an ordinary fork from an inherited ancestor descriptor', async () => {
@@ -733,7 +733,7 @@ describe('subagent ownership fence', () => {
       runMaintenance: async () => { throw new Error('unexpected maintenance') },
       send: vi.fn(), inject: vi.fn(), steer: vi.fn(),
     }
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
 
     const response = await remote.prompt(promptRequest({
@@ -760,7 +760,7 @@ describe('subagent ownership fence', () => {
       runMaintenance: async () => { throw new Error('unexpected maintenance') },
       send: vi.fn(), inject: vi.fn(), steer: vi.fn(),
     }
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const remote = await createSessionTestRemote(ctx, {
       defaultModelSelection: () => ({ provider: 'p', model: 'm' }),
       cwd: '/tmp',
@@ -885,7 +885,7 @@ describe('sessions.prompt synchronous rejection', () => {
     const options = { provider: 'p', model: 'm' }
     const followup = vi.fn()
     const steer = vi.fn()
-    await ctx.deepersonal-agents.register({
+    await ctx.agents.register({
       id: session.id,
       options,
       whenIdle: vi.fn(() => Promise.resolve()),
@@ -988,7 +988,7 @@ describe('sessions.prompt synchronous rejection', () => {
     const session = ctx.sessions.create(sid('session-throwing'))
     // A live structural stub whose delivery verbs throw synchronously, the
     // shape a disposed loop presents at this gateway boundary.
-    await ctx.deepersonal-agents.register({
+    await ctx.agents.register({
       id: session.id,
       session,
       model: await modelFor(ctx, session),
@@ -1033,15 +1033,15 @@ describe('sessions.prompt synchronous rejection', () => {
     // while the generic cold resume is in flight, so the resume collides.
     const parentSession = ctx.sessions.create(sid('race-parent'), { meta: { cwd: '/proj' } })
     const parent = { id: parentSession.id, session: parentSession, status: 'idle', ctx } as Agent
-    await ctx.deepersonal-agents.register(parent)
+    await ctx.agents.register(parent)
     const childSession = ctx.sessions.create(sessionId, {
       meta: { cwd: '/proj', parentSession: parent.id, origin: 'subagent' },
     })
     const child = { id: sessionId, session: childSession, status: 'idle', ctx } as unknown as Agent
-    vi.spyOn(ctx.deepersonal-agents, 'resume').mockImplementationOnce(async () => {
+    vi.spyOn(ctx.agents, 'resume').mockImplementationOnce(async () => {
       // The parent's `enter()` wins the identity between the pre-resume
       // re-check and publication; the generic resume then collides.
-      await ctx.deepersonal-agents.register(child)
+      await ctx.agents.register(child)
       throw new Error('session id already published')
     })
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })

@@ -220,7 +220,7 @@ describe('share-bound receiving Session admission', () => {
       await writer.close()
     }
     // The recovered turn reaches the pre-step waterfall only after a model route resolves.
-    const handle = await fixture.ctx.deepersonal-agents.resume({
+    const handle = await fixture.ctx.agents.resume({
       resumeSessionId: stored.id,
       agentOptions: { provider: 'unused', model: 'unused' },
     })

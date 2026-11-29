@@ -170,7 +170,7 @@ export function dshHomePath(...segments: string[]): string {
  */
 export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {}, ...segments: string[]): string {
   if (typeof optionsOrSegment === 'string') return dshPath('cache', optionsOrSegment, ...segments)
-  return dshPath({ category: 'cache', dshHome: optionsOrSegment.deepersonalHome }, ...segments)
+  return dshPath({ category: 'cache', dshHome: optionsOrSegment.dshHome }, ...segments)
 }
 
 /**

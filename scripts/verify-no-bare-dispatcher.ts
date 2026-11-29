@@ -130,7 +130,7 @@ function agentBindings(source: ts.SourceFile): { agents: Set<string>; namespaces
  * @returns true when constructing it selects a transport.
  */
 function namesAgent(expression: ts.Expression, bound: ReturnType<typeof agentBindings>): boolean {
-  if (ts.isIdentifier(expression)) return bound.deepersonal-agents.has(expression.text)
+  if (ts.isIdentifier(expression)) return bound.agents.has(expression.text)
   if (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression)) {
     return bound.namespaces.has(expression.expression.text) && AGENT_EXPORTS.has(expression.name.text)
   }

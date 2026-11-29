@@ -82,7 +82,7 @@ async function startChild(
     signal: testSignal,
   })
   await vi.waitFor(() => {
-    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
+    expect(ctx.agents.get(started.childId)).toBeUndefined()
   }, { timeout: 5_000 })
   return started.childId
 }
@@ -334,7 +334,7 @@ describe('SubagentRuntime.listDescendants', () => {
     expect(await ctx.subagents.listDescendants(parent.id)).toEqual([
       { kind: 'child', id, mode: 'one-shot', activity: 'inactive', hasChildren: false, parentId: parent.id, depth: 1 },
     ])
-    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
+    expect(ctx.agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
   })
 

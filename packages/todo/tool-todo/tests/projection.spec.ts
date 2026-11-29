@@ -39,7 +39,7 @@ async function harness(withTodoTool: boolean): Promise<Bench> {
   await ctx.plugin(AgentRegistry)
   if (withTodoTool) await ctx.plugin(ToolTodo, { allowParallelInProgress: true })
   const session = ctx.sessions.create()
-  await ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+  await ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
   return {
     ctx,
     session,

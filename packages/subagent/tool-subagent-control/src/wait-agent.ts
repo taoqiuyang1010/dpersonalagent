@@ -33,7 +33,7 @@ function waitForInput(
   rootCallId: ToolCallId,
 ): Promise<{ timedOut: boolean }> {
   lifetime.throwIfAborted()
-  if (ctx.deepersonal-agents.get(agent.id) !== agent) {
+  if (ctx.agents.get(agent.id) !== agent) {
     throw new AgentWaitError('wait_agent requires the exact live calling agent', 'WAIT_UNAVAILABLE')
   }
   const previous = reported.get(agent)

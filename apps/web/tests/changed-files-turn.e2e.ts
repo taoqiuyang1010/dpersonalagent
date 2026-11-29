@@ -179,7 +179,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
       preparation.contentRelease.resolve(undefined)
     })
     const [sessionId] = await Promise.all([settled, ...observations]).finally(() => { releasePreparations?.() })
-    const session = scaffold.ctx.deepersonal-agents.get(sessionId)?.session
+    const session = scaffold.ctx.agents.get(sessionId)?.session
     if (session?.header.cwd === undefined) throw new Error('changed-files Session has no workspace')
     cwd = session.header.cwd
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)

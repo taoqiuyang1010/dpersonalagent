@@ -243,7 +243,7 @@ describe('Session projection discovery', () => {
     expect(observe).toHaveBeenCalledWith(parent.header.id, { signal, projectionMode: 'all' })
     expect(open).toHaveBeenCalledWith(parent.header.id, 'read', { signal })
     expect(fixture.ctx.sessions.get(parent.header.id)).toBeUndefined()
-    expect(fixture.ctx.deepersonal-agents.get(parent.header.id)).toBeUndefined()
+    expect(fixture.ctx.agents.get(parent.header.id)).toBeUndefined()
   })
 
   it('reports read-prepared historical files as migration-required until a successor is published', async () => {

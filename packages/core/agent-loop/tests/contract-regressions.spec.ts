@@ -425,7 +425,7 @@ describe('disposal leaves the two-state status contract balanced', () => {
     await fiber.dispose()
     await driverDone(agent) // must not hang
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
   })
 })
 
@@ -585,7 +585,7 @@ describe('turn numbering continues across seeded sessions', () => {
     await ctx2.plugin(AgentLoop, { agents: [] })
     ctx2.llm.registerAdapter(['mock'], second)
 
-    const { agent: forked } = await ctx2.deepersonal-agents.create({
+    const { agent: forked } = await ctx2.agents.create({
       sessionId: brandString<SessionId>('forked'),
       seed: agent.session.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -628,7 +628,7 @@ describe('turn numbering continues across seeded sessions', () => {
     const closer = child.snapshotEvents().at(-1)
     expect(closer?.type === 'turn/end' && closer.data.reason).toEqual({ kind: 'forked' })
 
-    const { agent: forked } = await ctx.deepersonal-agents.create({
+    const { agent: forked } = await ctx.agents.create({
       sessionId: brandString<SessionId>('mid-turn-agent'), seed: child.snapshotEvents(),
       inheritedEventCount: child.inheritedEventCount, meta: { isSeeded: true },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -723,7 +723,7 @@ describe('forked tool history reaches the next model request', () => {
       }
       const inheritedResults = source.slice(0, boundary.seq + 1).filter(event => event.type === 'tool/result')
       const expectedResults = [...inheritedResults, ...results].map(event => event.data.message)
-      const { agent: forked } = await ctx.deepersonal-agents.create({
+      const { agent: forked } = await ctx.agents.create({
         sessionId: brandString<SessionId>('paired-child-agent'), seed: child.snapshotEvents(),
         inheritedEventCount: child.inheritedEventCount, meta: { isSeeded: true },
         agentOptions: { provider: 'mock', model: 'mock' },

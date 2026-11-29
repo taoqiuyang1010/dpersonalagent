@@ -80,7 +80,7 @@ interface FakeDelivery {
 
 /**
  * A fake agent with the shared agent/session identity, registered in
- * `ctx.deepersonal-agents` with a dedicated lifecycle scope.
+ * `ctx.agents` with a dedicated lifecycle scope.
  */
 async function fakeAgent(ctx: Context, sessionId: string, delivery: FakeDelivery = {}): Promise<Agent> {
   const scopeFiber = ctx.plugin(() => {})
@@ -98,7 +98,7 @@ async function fakeAgent(ctx: Context, sessionId: string, delivery: FakeDelivery
   const nextStep: ReturnType<typeof createUserMessage>[] = []
   Object.assign(agent, { inbox: { nextStep, nextTurn: [], remove: delivery.remove ?? (() => true) } })
   fakeInboxes.set(agent, nextStep)
-  agentRegistryDisposers.set(agent, await ctx.deepersonal-agents.register(agent))
+  agentRegistryDisposers.set(agent, await ctx.agents.register(agent))
   agentScopeFibers.set(agent, scopeFiber)
   return agent
 }
@@ -781,7 +781,7 @@ describe('completion notices across scoped mounts', () => {
     const owner = await fakeAgent(ctx, 'sess-scoped', { inject })
     await detachAgent(owner)
     Object.assign(owner, { ctx: agentScope.ctx })
-    const dispose = await ctx.deepersonal-agents.register(owner)
+    const dispose = await ctx.agents.register(owner)
 
     try {
       const p = producer({ owner: owner.id, label: 'pnpm test' })

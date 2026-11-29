@@ -66,7 +66,7 @@ it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits 
   expect(await send('upload-resumed-marker')).toBe(sessionId)
   expect(server.requests).toHaveLength(3)
   const resumed = server.requests[2]!.body as { dsh_session_log: { events: unknown[] } }
-  expect(resumed).toHaveProperty('dsh_session_log.afterSeq', first.deepersonal_session_log.throughSeq)
-  expect(JSON.stringify(resumed.deepersonal_session_log.events)).toContain('"upload-disabled-marker"')
+  expect(resumed).toHaveProperty('dsh_session_log.afterSeq', first.dsh_session_log.throughSeq)
+  expect(JSON.stringify(resumed.dsh_session_log.events)).toContain('"upload-disabled-marker"')
   expect(server.requests.map(request => request.outcome)).toEqual(['completed', 'completed', 'completed'])
 })

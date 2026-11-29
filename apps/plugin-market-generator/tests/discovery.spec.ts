@@ -59,10 +59,10 @@ describe('isBundle and dshRange', () => {
     expect(isPrivate(undefined)).toBe(false)
   })
 
-  it('copies engines.deepersonal, else joins DSH peer ranges, and refuses ranges installation rejects', () => {
+  it('copies engines.dsh, else joins DSH peer ranges, and refuses ranges installation rejects', () => {
     expect(dshRange({ engines: { dsh: '>=0.2.0' }, peerDependencies: { '@deepersonal/app': '1' } })).toBe('>=0.2.0')
     expect(dshRange({ peerDependencies: { react: '18', '@deepersonal/agent': 'workspace:*', '@deepersonal/app': '*' } })).toBeUndefined()
-    // Installation refuses an empty range, any `workspace:` engines.deepersonal, and a padded workspace peer on every DSH version.
+    // Installation refuses an empty range, any `workspace:` engines.dsh, and a padded workspace peer on every DSH version.
     for (const manifest of [
       { peerDependencies: { '@deepersonal/app': ' ' } }, { engines: { dsh: '' } }, { engines: { dsh: 'workspace:*' } },
       { peerDependencies: { '@deepersonal/app': ' workspace:*' } },

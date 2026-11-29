@@ -33,7 +33,7 @@ async function fixture(request: JsonRpcTransportPeer['request'], hostQuestions =
   await server.initialize({ cwd: root, provider: 'mock', model: 'mock', capabilities: { userQuestions: hostQuestions } })
   await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'start' }] })
   await server.wait({ sessionId: 'main' })
-  const agent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+  const agent = ctx.agents.get(brandString<SessionId>('main'))!
   return { ctx, server, transport, agent }
 }
 
@@ -56,7 +56,7 @@ it('keeps native answerers when the SDK host did not advertise question support'
 
 it('does not forward questions belonging to another runtime root', async () => {
   const f = await fixture(async () => answer)
-  const foreign = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('foreign'), agentOptions: { provider: 'mock', model: 'mock' } })
+  const foreign = await f.ctx.agents.create({ sessionId: brandString<SessionId>('foreign'), agentOptions: { provider: 'mock', model: 'mock' } })
   try {
     await expect(f.ctx.userQuestions.ask({ agent: foreign.agent, questions })).rejects.toMatchObject({ code: 'NO_PROVIDER' })
     expect(f.transport.request).not.toHaveBeenCalled()

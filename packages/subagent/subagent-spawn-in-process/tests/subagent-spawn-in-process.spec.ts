@@ -65,9 +65,9 @@ describe('dsh-subagent-spawn-in-process', () => {
 
   it('emits subagent/start only after the fresh child is published', async () => {
     const { ctx, parent } = await setup([textResponse('child answer')])
-    let childAtStart: ReturnType<typeof ctx.deepersonal-agents.get>
+    let childAtStart: ReturnType<typeof ctx.agents.get>
     ctx.on('subagent/start', (info) => {
-      if (info.provider === 'spawn') childAtStart = ctx.deepersonal-agents.get(info.id)
+      if (info.provider === 'spawn') childAtStart = ctx.agents.get(info.id)
     })
 
     const starting = start(ctx, 'spawn', { prompt: [{ type: 'text', text: 'do X' }], parent })
@@ -75,7 +75,7 @@ describe('dsh-subagent-spawn-in-process', () => {
     // still inside its unpublished setup transaction.
     expect(childAtStart).toBeUndefined()
     const run = await starting
-    expect(childAtStart).toBe(ctx.deepersonal-agents.get(run.id))
+    expect(childAtStart).toBe(ctx.agents.get(run.id))
     expect(childAtStart?.id).toBe(run.id)
 
     await run.result
@@ -112,9 +112,9 @@ describe('dsh-subagent-spawn-in-process', () => {
   it('releases the child before delivering its result', async () => {
     const { ctx, parent } = await setup([textResponse('x')])
     const run = await start(ctx, 'spawn', { prompt: [{ type: 'text', text: 'p' }], parent })
-    expect(ctx.deepersonal-agents.get(run.id)).toBeDefined()
+    expect(ctx.agents.get(run.id)).toBeDefined()
     await run.result
-    expect(ctx.deepersonal-agents.get(run.id)).toBeUndefined()
+    expect(ctx.agents.get(run.id)).toBeUndefined()
     await run.dispose()
   })
 
@@ -171,7 +171,7 @@ describe('dsh-subagent-spawn-in-process', () => {
     // Same-tick cancellation must win before async factory publication: no child may become
     // visible, `started` must not fulfill, and the empty script proves no model turn occurs.
     const { ctx, parent } = await setup([])
-    const beforeAgents = ctx.deepersonal-agents.list().length
+    const beforeAgents = ctx.agents.list().length
     const beforeSessions = ctx.sessions.list().length
     const published: string[] = []
     ctx.on('session/created', () => void published.push('session/created'))
@@ -184,7 +184,7 @@ describe('dsh-subagent-spawn-in-process', () => {
 
     await expect(starting).rejects.toThrow()
     await Promise.resolve()
-    expect(ctx.deepersonal-agents.list()).toHaveLength(beforeAgents)
+    expect(ctx.agents.list()).toHaveLength(beforeAgents)
     expect(ctx.sessions.list()).toHaveLength(beforeSessions)
     expect(published).toEqual([])
   })
@@ -233,7 +233,7 @@ describe('dsh-subagent-spawn-in-process', () => {
   it('inherits the parent cwd into the child session', async () => {
     const { ctx } = await setup([textResponse('x')])
     // A parent WITH a cwd (config agents have none, so create one explicitly).
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('cwd-parent-session'),
       meta: { cwd: '/tmp/parent-workspace' },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -249,7 +249,7 @@ describe('dsh-subagent-spawn-in-process', () => {
   it('uses request.agentOptions.model when the parent has no model of its own', async () => {
     const { ctx } = await setup([textResponse('explicit model child')])
     // A parent with NO model (its own turns would need one supplied per-request).
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('modelless-parent-session'),
       agentOptions: {},
     })
@@ -330,7 +330,7 @@ describe('dsh-subagent-spawn-in-process', () => {
     await new Promise(resolve => setTimeout(resolve, 30))
     await fiber.dispose()
     expect(ctx.subagents.getProvider('spawn')).toBeUndefined()
-    expect(ctx.deepersonal-agents.get(run.id)).toBeDefined()
+    expect(ctx.agents.get(run.id)).toBeDefined()
     await run.dispose()
     const result = await run.result
     expect(result.stopReason).toBe('aborted')
@@ -376,12 +376,12 @@ describe('dsh-subagent-spawn-in-process', () => {
   it('spawning from a DISPOSING parent fails loud with no orphaned child (INACTIVE_EFFECT teaching error)', async () => {
     const { ctx } = await setup([])
     // A handle-owned parent we can dispose (config agents dispose with the loop fiber).
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('doomed-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
     await parentHandle.dispose()
-    const before = ctx.deepersonal-agents.list().length
+    const before = ctx.agents.list().length
     const sessionsBefore = ctx.sessions.list().length
     const published: string[] = []
     ctx.on('session/created', () => void published.push('session/created'))
@@ -390,14 +390,14 @@ describe('dsh-subagent-spawn-in-process', () => {
       prompt: [{ type: 'text', text: 'do X' }],
       parent: parentHandle.agent,
     })).rejects.toThrow(/exact live parent agent/)
-    expect(ctx.deepersonal-agents.list().length).toBe(before)
+    expect(ctx.agents.list().length).toBe(before)
     expect(ctx.sessions.list()).toHaveLength(sessionsBefore)
     expect(published).toEqual([])
   })
 
   it('parent disposal during the child setup transaction prevents every publication notification', async () => {
     const { ctx } = await setup([])
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('setup-race-parent-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

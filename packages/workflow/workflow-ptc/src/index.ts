@@ -184,7 +184,7 @@ class PtcWorkflowEngine extends WorkflowEngine {
         stopReason: settled.stopReason,
         ...settled.error !== undefined ? { error: settled.error } : {},
         ...settled.errorCode !== undefined ? { errorCode: settled.errorCode } : {},
-        agentsStarted: settled.deepersonal-agentsStarted,
+        agentsStarted: settled.agentsStarted,
       })
     })
 

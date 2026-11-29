@@ -552,7 +552,7 @@ function isTunnelShareSpec(value: unknown): value is TunnelShareSpec {
     && typeof value.ownerDisplayName === 'string'
     && (value.ownerProviderId === undefined || typeof value.ownerProviderId === 'string')
     && (value.ownerTenantId === undefined || typeof value.ownerTenantId === 'string')
-    && (value.deepersonalVersion === undefined || typeof value.deepersonalVersion === 'string')
+    && (value.dshVersion === undefined || typeof value.dshVersion === 'string')
     && isOwnerPlatform(value.platform)
     && (value.ownerInstanceId === undefined || typeof value.ownerInstanceId === 'string')
     && (value.allowsFork === undefined || typeof value.allowsFork === 'boolean')

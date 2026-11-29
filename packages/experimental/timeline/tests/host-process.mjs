@@ -37,7 +37,7 @@ try {
     ctx.llm.registerAdapter(['fixture'], new Adapter())
     await ctx.plugin(Timeline, { intervalMs: 86400000, rollupFactors: [] })
     await mountAgentLoopTestHarness(ctx)
-    const { agent } = await ctx.deepersonal-agents.create({
+    const { agent } = await ctx.agents.create({
       sessionId: SessionId(id),
       meta: { cwd: process.cwd() },
       agentOptions: { provider: 'fixture', model: 'timeline' },

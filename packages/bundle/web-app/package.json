@@ -241,7 +241,7 @@
     "@deepersonal/tool-testkit": "workspace:*",
     "@deepersonal/tools": "workspace:*",
     "@deepersonal/typert-registry": "workspace:*",
-    "@deepersonal/libreoffice-kit": "0.2.3",
+    "@deepseek-ai/libreoffice-kit": "0.2.3",
     "@deepersonal/otel": "workspace:*"
   }
 }

@@ -21,7 +21,7 @@ async function harness(): Promise<{
   const fiber = await ctx.plugin(AgentRegistry)
   return {
     ctx,
-    service: ctx.deepersonal-agents,
+    service: ctx.agents,
     dispose: fiber.dispose,
   }
 }

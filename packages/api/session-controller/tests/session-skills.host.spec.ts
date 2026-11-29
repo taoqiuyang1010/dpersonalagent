@@ -57,7 +57,7 @@ describe('SessionSkillCatalog', () => {
     const dispose = vi.spyOn(observed, Symbol.dispose)
     const observeSession = vi.fn(() => Promise.resolve(observed))
     ctx.provide('sessionQuery', { observeSession } as never)
-    const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+    const resume = vi.spyOn(ctx.agents, 'resume')
     const ensureDirectory = vi.spyOn(ctx.workingDirectory, 'ensure')
     const list = vi.fn(() => Promise.resolve([
       {
@@ -89,7 +89,7 @@ describe('SessionSkillCatalog', () => {
     expect(dispose).toHaveBeenCalledOnce()
     expect(resume).not.toHaveBeenCalled()
     expect(ensureDirectory).not.toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(list).toHaveBeenCalledWith({ cwd: '/cold/project', scope: undefined })
   })
 
@@ -111,7 +111,7 @@ describe('SessionSkillCatalog', () => {
       const list = vi.fn(() => Promise.resolve([]))
       ctx.provide('skills', { list } as never)
       const ensure = vi.spyOn(ctx.workingDirectory, 'ensure')
-      const resume = vi.spyOn(ctx.deepersonal-agents, 'resume')
+      const resume = vi.spyOn(ctx.agents, 'resume')
       await expect(new SessionSkillCatalog(ctx).list({ sessionId }, new AbortController().signal))
         .resolves.toEqual({ skills: [] })
       expect(list).toHaveBeenCalledWith({ cwd: expected, scope: undefined })
@@ -127,7 +127,7 @@ describe('SessionSkillCatalog', () => {
     const sessionId = brandString<SessionId>('live-skills')
     const session = ctx.sessions.create(sessionId, { meta: { cwd: '/live/project' } })
     const agent = { id: sessionId, session, status: 'idle', ctx } as Agent
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const ensureDirectory = vi.spyOn(ctx.workingDirectory, 'ensure').mockResolvedValue('/live/current')
     ctx.provide('sessionQuery', {
       observeSession: () => Promise.resolve(observation(sessionId, { cwd: '/live/project' })),
@@ -176,7 +176,7 @@ describe('SessionSkillCatalog', () => {
     await expect(catalog.list({ sessionId }, new AbortController().signal)).resolves.toEqual({ skills: [] })
     expect(acquireScope).toHaveBeenCalledWith('minimal')
     expect(list).toHaveBeenCalledWith({ cwd: '/cold/project', scope })
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
   })
 
   it('falls back to the global registry when the recorded preset is unavailable', async () => {

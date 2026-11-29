@@ -92,7 +92,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagent task summary', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.locator('[class*="frame"]').waitFor()
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const connected = scaffold.ctx.deepersonal-agents.list()[0]
+    const connected = scaffold.ctx.agents.list()[0]
     if (connected === undefined) throw new Error('Subagent summary fixture has no connected Agent')
     agent = connected
   })

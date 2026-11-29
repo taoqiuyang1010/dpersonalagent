@@ -288,7 +288,7 @@ export function apply(ctx: Context, config: Config): void {
 /* jscpd:ignore-start */
 function lastTurn(ctx: Context, agent: Agent | undefined): number {
   if (!agent) return 0
-  return ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn
+  return ctx.agents.turnBoundaryOf(agent.session).lastTurn
 }
 /* jscpd:ignore-end */
 

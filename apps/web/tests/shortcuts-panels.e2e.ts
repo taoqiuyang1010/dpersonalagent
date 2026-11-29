@@ -62,9 +62,9 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      const before = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
+      const before = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
       await connectFreshWorkspace(page, scaffold.workspaceCwd)
-      const agent = scaffold.ctx.deepersonal-agents.list().find(agent => !before.has(agent.id))
+      const agent = scaffold.ctx.agents.list().find(agent => !before.has(agent.id))
       if (agent === undefined) throw new Error('The workspace did not create a Session')
       // A settled fixture activates the ordinary Session UI; this scenario issues no model requests.
       agent.session.append('turn/start', { turn: 1 })

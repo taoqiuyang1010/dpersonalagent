@@ -156,7 +156,7 @@ export function apply(ctx: Context, config: Config): void {
   })
   ctx.on('session/event', (session, event) => {
     if (event.type !== 'user/message' || event.data.source.kind !== 'skill-invocation' || !skills.has(event.data.source.name)) return
-    const agent = ctx.deepersonal-agents.get(session.id)
+    const agent = ctx.agents.get(session.id)
     if (agent?.session === session) marked.add(agent)
   })
   ctx.on('agent/disposed', ({ agent }) => { marked.delete(agent) })

@@ -164,8 +164,8 @@ export class FileSystemSkillProvider implements SkillProvider {
   ) {
     this.name = config.providerName ?? 'filesystem'
     this.includeDefaultRoots = config.includeDefaultRoots ?? true
-    this.deepersonalHome = resolveDshHome(config.deepersonalHome)
-    this.deepersonal-agentsHome = resolveAgentsHome(config.deepersonal-agentsHome)
+    this.dshHome = resolveDshHome(config.dshHome)
+    this.agentsHome = resolveAgentsHome(config.agentsHome)
     this.customSkillDirs = (config.customSkillDirs ?? []).map(root => resolve(root))
     this.watchManager = new SkillWatchManager(ctx, control.invalidate, resolveWatchConfig(config))
     control.signal.addEventListener('abort', () => { void this.dispose() }, { once: true })
@@ -261,8 +261,8 @@ export class FileSystemSkillProvider implements SkillProvider {
     roots.push(...this.customSkillDirs.map(path => ({ path, source: 'custom' as const, rank: CUSTOM_RANK })))
     if (this.includeDefaultRoots) {
       roots.push(
-        { path: join(this.deepersonalHome, 'skills'), source: 'user-dsh', rank: USER_DEEPERSONAL_RANK, skipSystem: true },
-        { path: join(this.deepersonal-agentsHome, 'skills'), source: 'user-agents', rank: USER_AGENTS_RANK },
+        { path: join(this.dshHome, 'skills'), source: 'user-dsh', rank: USER_DEEPERSONAL_RANK, skipSystem: true },
+        { path: join(this.agentsHome, 'skills'), source: 'user-agents', rank: USER_AGENTS_RANK },
       )
     }
     if (this.bundledSkillDir !== undefined) {

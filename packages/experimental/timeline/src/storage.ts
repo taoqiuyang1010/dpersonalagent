@@ -137,7 +137,7 @@ export class TimelineStorage extends Service implements TimelineReader {
   async edit(input: UserEdit): Promise<UserEditResult> {
     const request = editRequestSchema.parse(input)
     const id = request.sessionId
-    let agent = this.ctx.deepersonal-agents.get(id)
+    let agent = this.ctx.agents.get(id)
     if (agent === undefined) {
       const restored = await this.ctx.get('sessionController')?.resolveAgent(id)
       if (restored !== undefined && 'error' in restored) throw restored.error

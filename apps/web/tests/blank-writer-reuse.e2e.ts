@@ -21,7 +21,7 @@ describe.each([false, true])('web e2e: selected blank writer held: %s', (held) =
     scaffold = await launchWebScaffold({})
     const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd)
     for (const sessionId of [HELD, FREE]) {
-      const handle = await scaffold.ctx.deepersonal-agents.create({
+      const handle = await scaffold.ctx.agents.create({
         sessionId,
         meta: { cwd: scaffold.workspaceCwd },
         agentOptions: scaffold.ctx.agentDefaultModel.currentSelection(),
@@ -69,10 +69,10 @@ describe.each([false, true])('web e2e: selected blank writer held: %s', (held) =
     }).toBe(true)
     const selectedId = brandString<SessionId>((await selected(first))!)
     expect(selectedId).not.toBe(FREE)
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(selectedId)).toBeDefined()
+    await expect.poll(() => scaffold.ctx.agents.get(selectedId)).toBeDefined()
     if (!held) {
       expect(selectedId).toBe(HELD)
-      const reclaimed = scaffold.ctx.deepersonal-agents.get(HELD)!
+      const reclaimed = scaffold.ctx.agents.get(HELD)!
       expect(scaffold.ctx.sessionProjections.checkpoint(reclaimed.session).plan?.val).toMatchObject({ active: true })
       await expect(scaffold.ctx.sessionPersistence.open(HELD, 'write'))
         .rejects.toMatchObject({ name: 'SessionAlreadyOwnedError' })
@@ -87,7 +87,7 @@ describe.each([false, true])('web e2e: selected blank writer held: %s', (held) =
     await writer?.close()
     writer = undefined
     const third = await openSavedBlank()
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(HELD)).toBeDefined()
+    await expect.poll(() => scaffold.ctx.agents.get(HELD)).toBeDefined()
     await expect.poll(() => selected(third)).toBe(HELD)
     expect(scaffold.ctx.workspaceRegistry.list()[0]!.sessionIds).toHaveLength(count)
     for (const tripwire of tripwires) {

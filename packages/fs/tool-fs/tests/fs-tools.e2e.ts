@@ -59,7 +59,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('fs tools with-key sm
     const sessionDir = await mkdtemp(join(tmpdir(), 'dsh-fs-e2e-session-'))
     try {
       ctx = await fsHarness(configDir, SYSTEM)
-      const handle = await ctx.deepersonal-agents.create({
+      const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>(`fs-e2e-cwd-${Date.now()}`),
         meta: { cwd: sessionDir },
         agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },

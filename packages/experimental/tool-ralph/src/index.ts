@@ -472,7 +472,7 @@ export function apply(ctx: Context, config: Config): void {
         if (value.status === 'round-failed') throw new RalphError(renderRoundFailure(value, resolved.maxResultChars), 'RALPH_ROUND_FAILED')
         return {
           runId: run.id,
-          agentsStarted: settled.deepersonal-agentsStarted,
+          agentsStarted: settled.agentsStarted,
           result: value as unknown as JsonValue,
         }
       } finally {

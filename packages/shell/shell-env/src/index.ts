@@ -110,7 +110,7 @@ export class ShellEnvRegistry extends Service {
    */
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'shellEnv')
-    this.deepersonalHome = resolveDshHome(config.deepersonalHome)
+    this.dshHome = resolveDshHome(config.dshHome)
   }
 
   /**
@@ -163,7 +163,7 @@ export class ShellEnvRegistry extends Service {
    */
   collect(execution: ToolExecution): DshEnvironment {
     const values: Record<DshEnvironmentKey, string> = {
-      [DEEPERSONAL_HOME_ENV]: this.deepersonalHome,
+      [DEEPERSONAL_HOME_ENV]: this.dshHome,
       [DEEPERSONAL_SHELL_KEY]: '1',
     }
     // A single-executable application runs its embedded entry instead of a script argument. The

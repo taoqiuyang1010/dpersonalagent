@@ -126,7 +126,7 @@ it('ignores dependency-only manifest changes and reloads a changed bundle list',
   const manifestPath = join(f.dir, 'package.json')
   const manifest = readProfileManifest('test', f.dir)
   manifest.dependencies = { added: '1.0.0' }
-  delete manifest.deepersonal!.profile!.bundles
+  delete manifest.dsh!.profile!.bundles
   writeFileSync(manifestPath, JSON.stringify(manifest))
   f.emit(2, manifestPath)
   await f.drain()
@@ -135,7 +135,7 @@ it('ignores dependency-only manifest changes and reloads a changed bundle list',
   mkdirSync(packageDir, { recursive: true })
   writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ name: 'added', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
   writeFileSync(join(packageDir, 'deepersonal.patch.yml'), '- insert:\n    - id: bundled\n      name: cordis:probe\n      disabled: true\n')
-  manifest.deepersonal!.profile!.bundles = ['added']
+  manifest.dsh!.profile!.bundles = ['added']
   writeFileSync(manifestPath, JSON.stringify(manifest))
   f.emit(2, manifestPath)
   await f.drain()

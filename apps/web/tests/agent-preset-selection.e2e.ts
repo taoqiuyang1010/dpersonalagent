@@ -453,7 +453,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-creator'))
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const standard = scaffold.ctx.deepersonal-agents.list()[0]
+    const standard = scaffold.ctx.agents.list()[0]
     if (standard === undefined) throw new Error('Connecting the workspace did not create a Session')
     expect(scaffold.ctx.agentPresets.composedPreset(standard.ctx)).toBe('standard')
     await page.getByRole('button', { name: 'Standard mode', exact: true }).waitFor()
@@ -473,7 +473,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     expect(creation.request().postDataJSON()).not.toHaveProperty('payload.args.request.sessionId')
     const creationBody = await creation.json() as { result: { ok: boolean; value: { sessionId: SessionId; agentPreset: string } } }
     expect(creationBody).toMatchObject({ result: { ok: true, value: { agentPreset: 'cordis' } } })
-    const creator = scaffold.ctx.deepersonal-agents.get(creationBody.result.value.sessionId)
+    const creator = scaffold.ctx.agents.get(creationBody.result.value.sessionId)
     if (creator === undefined) throw new Error('The Creator entry did not publish its Session')
     expect(creator.id).not.toBe(standard.id)
     const picker = page.getByTitle('Choose the agent preset for your new task', { exact: true }).filter({ hasText: 'Creator mode' })
@@ -514,7 +514,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     expect(await reopening.json()).toMatchObject({ result: { ok: true, value: { sessionId: standard.id, agentPreset: 'standard' } } })
     await composerOf(standard.id).filter({ hasText: draft }).waitFor()
     expect(await composerOf(standard.id).innerText()).toBe(draft)
-    const reopened = scaffold.ctx.deepersonal-agents.get(standard.id)
+    const reopened = scaffold.ctx.agents.get(standard.id)
     if (reopened === undefined) throw new Error('New Session did not keep the Standard blank live')
     expect(reopened.session.header.agentPreset).toBe('standard')
     expect(scaffold.ctx.sessionProjections.checkpoint(reopened.session).agentPreset?.val).toBe('standard')

@@ -1541,7 +1541,7 @@ function configureDualRuntimeClient(root: string, splitProjects: boolean): void 
     dsh?: { client?: object }
     exports: Record<string, unknown>
   }
-  manifest.deepersonal = { client: {} }
+  manifest.dsh = { client: {} }
   manifest.exports['./client'] = {
     types: './lib/types/client.d.ts',
     default: './lib/client.js',

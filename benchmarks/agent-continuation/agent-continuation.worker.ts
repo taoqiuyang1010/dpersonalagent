@@ -95,13 +95,13 @@ async function measure(root: string, scenario: string): Promise<ContinuationRepo
       },
     })))
     if (!toolHeavy) {
-      handle = await ctx.deepersonal-agents.resume({ resumeSessionId: PARENT_ID, agentOptions: { provider: 'bench', model: 'bench' } })
+      handle = await ctx.agents.resume({ resumeSessionId: PARENT_ID, agentOptions: { provider: 'bench', model: 'bench' } })
     }
     const beforeHeap = await collectHeap()
     const cpuStart = process.cpuUsage()
     const start = performance.now()
     if (handle === undefined) {
-      handle = await ctx.deepersonal-agents.resume({ resumeSessionId: PARENT_ID, agentOptions: { provider: 'bench', model: 'bench' } })
+      handle = await ctx.agents.resume({ resumeSessionId: PARENT_ID, agentOptions: { provider: 'bench', model: 'bench' } })
     }
     const resumed = performance.now()
     await runTurns(handle.agent, toolHeavy ? WORKLOAD.continuationTurns : WORKLOAD.requestTurns)

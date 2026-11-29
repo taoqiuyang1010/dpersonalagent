@@ -45,7 +45,7 @@ it('isolates replay skill discovery from every ambient host root', async () => {
     // registry, so the roots under test are only reachable through a composed
     // agent's view — the same scope the `skills/list` Remote resolves for a
     // browser request about a session.
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('hermetic-skills'),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx).then(() => undefined),
     })

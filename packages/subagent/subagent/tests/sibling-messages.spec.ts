@@ -107,13 +107,13 @@ function startNamed(ctx: Context, parent: Agent, marker: string, name?: string, 
 
 /** Wait until a child's first model request is open. */
 async function running(ctx: Context, id: SessionId): Promise<Agent> {
-  await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(id)?.status).toBe('running') })
-  return ctx.deepersonal-agents.get(id)!
+  await vi.waitFor(() => { expect(ctx.agents.get(id)?.status).toBe('running') })
+  return ctx.agents.get(id)!
 }
 
 /** Wait until a child released its Activation. */
 async function settled(ctx: Context, id: SessionId): Promise<void> {
-  await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
+  await vi.waitFor(() => { expect(ctx.agents.get(id)).toBeUndefined() }, { timeout: 5_000 })
 }
 
 /** Read a child's stored user messages after its Activation settles. */
@@ -179,7 +179,7 @@ describe('tree-wide messages', () => {
     source.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
     const fork = ctx.sessions.fork(source, undefined, brandString<SessionId>('ordinary-fork'))
     const caller = { ...parent, id: fork.id, session: fork }
-    onTestFinished(ctx.deepersonal-agents.enter(caller))
+    onTestFinished(ctx.agents.enter(caller))
     expect(ctx.subagents.rootOf(caller)).toBe(caller)
     for (const [id, parentSession] of [
       ['orphan', undefined], ['offline-parent', brandString<SessionId>('absent')], ['cycle', brandString<SessionId>('cycle')],
@@ -188,7 +188,7 @@ describe('tree-wide messages', () => {
         meta: { origin: 'subagent', ...parentSession === undefined ? {} : { parentSession } },
       })
       const child = { ...parent, id: session.id, session }
-      onTestFinished(ctx.deepersonal-agents.enter(child))
+      onTestFinished(ctx.agents.enter(child))
       expect(() => ctx.subagents.rootOf(child)).toThrow(expect.objectContaining({ code: 'UNAUTHORIZED' }))
     }
   })
@@ -245,7 +245,7 @@ describe('tree-wide messages', () => {
     expect(delivered.data.source).toEqual({ kind: 'agent-message', form: 'relay', senderSessionId: a })
     await settled(ctx, branchId)
     expect(resumed).toEqual([{ id: leafId, parent: branchId }])
-    expect(ctx.deepersonal-agents.get(branchId)).toBeUndefined()
+    expect(ctx.agents.get(branchId)).toBeUndefined()
     expect(adapter.routed.filter(request => request.sessionId === leafId)).toHaveLength(2)
     const branchMessages = await storedUserMessages(ctx, branchId)
     expect(branchMessages.some(event => textOf(event).includes('cold cousin'))).toBe(false)
@@ -259,8 +259,8 @@ describe('tree-wide messages', () => {
     await settled(ctx, b)
     const observe = ctx.sessionQuery.observeSession.bind(ctx.sessionQuery)
     let stale = false
-    const get = ctx.deepersonal-agents.get.bind(ctx.deepersonal-agents)
-    const registry = vi.spyOn(ctx.deepersonal-agents, 'get').mockImplementation(id => id === a && stale ? undefined : get(id))
+    const get = ctx.agents.get.bind(ctx.agents)
+    const registry = vi.spyOn(ctx.agents, 'get').mockImplementation(id => id === a && stale ? undefined : get(id))
     const query = vi.spyOn(ctx.sessionQuery, 'observeSession').mockImplementation(async (...args) => {
       const observation = await observe(...args)
       stale = true
@@ -269,7 +269,7 @@ describe('tree-wide messages', () => {
     try {
       await expect(ctx.subagents.sendMessage(sender, b, [{ type: 'text', text: 'rejected' }], { signal }))
         .rejects.toMatchObject({ code: 'UNAUTHORIZED' })
-      expect(ctx.deepersonal-agents.get(b)).toBeUndefined()
+      expect(ctx.agents.get(b)).toBeUndefined()
     } finally {
       registry.mockRestore()
       query.mockRestore()
@@ -289,8 +289,8 @@ describe('tree-wide messages', () => {
       return observe(...args)
     })
     await expect(ctx.subagents.sendMessage(parent, leafId, [], { signal })).rejects.toMatchObject({ code: 'NOT_RESUMABLE' })
-    expect(ctx.deepersonal-agents.get(branchId)).toBeUndefined()
-    expect(ctx.deepersonal-agents.get(leafId)).toBeUndefined()
+    expect(ctx.agents.get(branchId)).toBeUndefined()
+    expect(ctx.agents.get(leafId)).toBeUndefined()
   })
 
   it.each(['missing', 'cyclic'] as const)('rejects %s creation evidence before restoring a target', async (evidence) => {
@@ -312,7 +312,7 @@ describe('tree-wide messages', () => {
     try {
       await expect(ctx.subagents.sendMessage(parent, leafId, [{ type: 'text', text: 'rejected' }], { signal }))
         .rejects.toMatchObject({ code: 'UNAUTHORIZED' })
-      expect(ctx.deepersonal-agents.get(leafId)).toBeUndefined()
+      expect(ctx.agents.get(leafId)).toBeUndefined()
     } finally {
       query.mockRestore()
     }
@@ -327,8 +327,8 @@ describe('tree-wide messages', () => {
     const observe = ctx.sessionQuery.observeSession.bind(ctx.sessionQuery)
     let replaced = false
     const replacement = new Proxy(parent, {})
-    const get = ctx.deepersonal-agents.get.bind(ctx.deepersonal-agents)
-    const registry = vi.spyOn(ctx.deepersonal-agents, 'get').mockImplementation(id => id === parent.id && replaced ? replacement : get(id))
+    const get = ctx.agents.get.bind(ctx.agents)
+    const registry = vi.spyOn(ctx.agents, 'get').mockImplementation(id => id === parent.id && replaced ? replacement : get(id))
     const query = vi.spyOn(ctx.sessionQuery, 'observeSession').mockImplementation(async (...args) => {
       const observation = await observe(...args)
       replaced = true
@@ -337,7 +337,7 @@ describe('tree-wide messages', () => {
     try {
       await expect(ctx.subagents.sendMessage(sender, b, [{ type: 'text', text: 'rejected' }], { signal }))
         .rejects.toMatchObject({ code: 'UNAUTHORIZED' })
-      expect(ctx.deepersonal-agents.get(b)).toBeUndefined()
+      expect(ctx.agents.get(b)).toBeUndefined()
     } finally {
       registry.mockRestore()
       query.mockRestore()
@@ -367,7 +367,7 @@ describe('tree-wide messages', () => {
       await entered.promise
       delivery = ctx.subagents.sendMessage(parent, leafId, [{ type: 'text', text: 'after close' }], { signal })
       await delivery
-      expect(ctx.deepersonal-agents.get(branchId)).toBe(branch)
+      expect(ctx.agents.get(branchId)).toBe(branch)
       release.resolve(undefined)
       const messages = await storedUserMessages(ctx, leafId)
       expect(messages.some(message => textOf(message) === 'Agent lead sent a message: after close')).toBe(true)

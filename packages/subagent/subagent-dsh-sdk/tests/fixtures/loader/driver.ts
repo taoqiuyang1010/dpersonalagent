@@ -17,7 +17,7 @@ const ctx = await bootProductionProfile({
 })
 try {
   const result = await runFixtureTurn(ctx, { task: 'delegate' })
-  const parent = ctx.deepersonal-agents.get(brandString<SessionId>(result.sessionId))
+  const parent = ctx.agents.get(brandString<SessionId>(result.sessionId))
   if (parent === undefined) throw new Error('delegating parent is unavailable')
   await ctx.subagents.waitForTreeWork(parent)
   await parent.whenIdle()

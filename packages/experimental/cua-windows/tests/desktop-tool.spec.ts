@@ -37,7 +37,7 @@ it.skipIf(!helperPath || !selector)('admits real application screenshots through
   ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] }))
   await ctx.plugin(Provider, { helperPath: helperPath!, agentPreset: false })
   ctx.llm.registerAdapter(['desktop-test'], new ImageAdapter())
-  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('desktop-screenshot'), agentOptions: { provider: 'desktop-test', model: 'vision' } })
+  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('desktop-screenshot'), agentOptions: { provider: 'desktop-test', model: 'vision' } })
   let sequence = 0
   const dispatch: Parameters<typeof createCuaApi>[0] = async (operation) => {
     const batch = await ctx.tools.execute({ agent: owner.agent, signal: new AbortController().signal,

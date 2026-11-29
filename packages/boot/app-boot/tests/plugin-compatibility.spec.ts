@@ -1,4 +1,4 @@
-/** Plugin dsh requirement checks prefer engines.deepersonal, retain exact mismatches, and never inherit exemption entries. */
+/** Plugin dsh requirement checks prefer engines.dsh, retain exact mismatches, and never inherit exemption entries. */
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -128,7 +128,7 @@ describe('plugin compatibility', () => {
   })
 })
 
-describe('engines.deepersonal', () => {
+describe('engines.dsh', () => {
   const failingPeers = { '@deepersonal/app': '^0.2.0' }
   const passingPeers = { '@deepersonal/app': '*' }
   function engines(dsh: unknown, peerDependencies: object = {}) {
@@ -141,20 +141,20 @@ describe('engines.deepersonal', () => {
 
   it('decides alone when unsatisfied, ignoring passing peers', () => {
     expect(engines('^0.2.0', passingPeers)).toEqual({
-      ...identity, runtimeVersion: runtime, requirements: { 'engines.deepersonal': '^0.2.0' }, exempted: false,
+      ...identity, runtimeVersion: runtime, requirements: { 'engines.dsh': '^0.2.0' }, exempted: false,
     })
   })
 
   it.each(['', ' ', 'broken', 'workspace:^', 'workspace:*', 'workspace:~'])('treats %j as an unmet range', (range) => {
-    expect(engines(range, passingPeers)?.requirements).toEqual({ 'engines.deepersonal': range })
+    expect(engines(range, passingPeers)?.requirements).toEqual({ 'engines.dsh': range })
   })
 
   it.each([null, [], 'bad', 1, false, undefined])('rejects malformed engines: %j', (value) => {
     expect(() => evaluatePluginCompatibility({ ...identity, engines: value }, {}, runtime)).toThrow('Plugin manifest engines must be an object')
   })
 
-  it.each([null, [], {}, 1, false, undefined])('rejects a non-string engines.deepersonal: %j', (value) => {
-    expect(() => engines(value, passingPeers)).toThrow('Plugin manifest engines.deepersonal must be a string')
+  it.each([null, [], {}, 1, false, undefined])('rejects a non-string engines.dsh: %j', (value) => {
+    expect(() => engines(value, passingPeers)).toThrow('Plugin manifest engines.dsh must be a string')
   })
 
   it('falls back to peers when engines has no own dsh member', () => {
@@ -170,7 +170,7 @@ describe('engines.deepersonal', () => {
   it('applies exact-version exemptions to an engines mismatch', () => {
     const manifest = { ...identity, engines: { dsh: '^0.2.0' } }
     expect(evaluatePluginCompatibility(manifest, { '@example/plugin@2.0.0': [runtime] }, runtime)).toMatchObject({
-      requirements: { 'engines.deepersonal': '^0.2.0' }, exempted: true,
+      requirements: { 'engines.dsh': '^0.2.0' }, exempted: true,
     })
   })
 })

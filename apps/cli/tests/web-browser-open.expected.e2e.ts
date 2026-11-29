@@ -79,7 +79,7 @@ describe.skipIf(!builtArtifactsExist)('dsh web browser-open assembled snapshot',
       status: opened.status,
       bootManifest: opened.bootManifest,
       apiKeyPresent: opened.apiKeyPresent,
-      dshHomePresent: opened.deepersonalHomePresent,
+      dshHomePresent: opened.dshHomePresent,
       stderr: result.stderr,
     }).toMatchInlineSnapshot(`
       {

@@ -314,7 +314,7 @@ describe('Agent.cancel()', () => {
   it('does not latch a wake landing after disposal begins', async () => {
     const adapter = new MockAdapter(['hang-slow', textResponse('late reply')])
     const ctx = await harness(adapter)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('dispose-window-wake'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -339,7 +339,7 @@ describe('Agent.cancel()', () => {
     const releaseCleanup = Promise.withResolvers<undefined>()
     let disposal: Promise<void> | undefined
     try {
-      const handle = await ctx.deepersonal-agents.create({
+      const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>('idle-disposal-wake'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -387,7 +387,7 @@ describe('Agent.cancel()', () => {
   it('disposal from the running notification drops queued work before turn start', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
     const ctx = await harness(adapter)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('dispose-running-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -868,7 +868,7 @@ describe('Agent.cancel()', () => {
     await ctx.plugin(AgentLoop, { agents: [] })
     ctx.llm.registerAdapter(['mock'], adapter)
 
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('dispose-step-start-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1098,7 +1098,7 @@ describe('Agent.cancel()', () => {
   it('preserves the first user cancellation when lifecycle teardown races it', async () => {
     const adapter = new MockAdapter(['hang'])
     const ctx = await harness(adapter)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('cancel-dispose-race'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

@@ -298,7 +298,7 @@ describe('web e2e: shipped right Sidebar', () => {
       await connectFreshWorkspace(page, scaffold.workspaceCwd)
       // A settled session is what keys the surface; seed one turn through the
       // real append path so the Chat surface is live before the Sidebar is driven.
-      const agent = scaffold.ctx.deepersonal-agents.list()[0]
+      const agent = scaffold.ctx.agents.list()[0]
       if (agent === undefined) throw new Error('connected workspace did not create an Agent')
       // The wire parameter is `agentId`; the client passes a session id. If the
       // scaffold's Agent and Session carry different ids, that mismatch is the
@@ -857,7 +857,7 @@ describe('web e2e: shipped right Sidebar', () => {
         } | undefined
       }).get('workspaceFiles')
       if (files === undefined) throw new Error('host endpoint is not provided')
-      const agent = scaffold.ctx.deepersonal-agents.list()[0]
+      const agent = scaffold.ctx.agents.list()[0]
       if (agent === undefined) throw new Error('no Agent to read for')
       const scope = {
         sessionId: agent.session.id,

@@ -178,9 +178,9 @@ describe('runScenario', () => {
   it('builds dsh profile argv and rebases relative modules in live and replay patches', async () => {
     const { dir, fixtureFile } = await scenario({})
     const patchDir = join(dir, 'patches')
-    const basePatch = join(patchDir, 'base.deepersonal.yml')
-    const selectedPatch = join(patchDir, 'selected.deepersonal.yml')
-    const replayPatch = join(patchDir, 'selected.deepersonal.snapshot.yml')
+    const basePatch = join(patchDir, 'base.dsh.yml')
+    const selectedPatch = join(patchDir, 'selected.dsh.yml')
+    const replayPatch = join(patchDir, 'selected.dsh.snapshot.yml')
     const packageDir = join(dir, 'node_modules', 'example-package')
     const scopedPackageDir = join(dir, 'node_modules', '@fixture', 'example-package')
     await Promise.all([
@@ -227,7 +227,7 @@ describe('runScenario', () => {
     await live.spawned
     await live.close()
     const materializedRoot = join(dir, '.deepersonal-profile-patches')
-    const materialized = await readFile(await materializedPatch(materializedRoot, '0-base.deepersonal.yml'), 'utf8')
+    const materialized = await readFile(await materializedPatch(materializedRoot, '0-base.dsh.yml'), 'utf8')
     expect(materialized).toContain(pathToFileURL(join(patchDir, 'plugin.mjs')).href)
     expect(materialized).toContain(pathToFileURL(join(dir, 'nested.mjs')).href)
     expect(materialized).toContain('example-package')
@@ -235,7 +235,7 @@ describe('runScenario', () => {
       .toBe(await realpath(packageDir))
     expect(await realpath(join(dir, '.deepersonal', 'profiles', 'acp', 'node_modules', '@fixture', 'example-package')))
       .toBe(await realpath(scopedPackageDir))
-    expect(await readFile(await materializedPatch(materializedRoot, '1-selected.deepersonal.yml'), 'utf8')).toContain('[]')
+    expect(await readFile(await materializedPatch(materializedRoot, '1-selected.dsh.yml'), 'utf8')).toContain('[]')
 
     const replay = launchAcpTestAgent({
       agent: profileAgent,
@@ -245,12 +245,12 @@ describe('runScenario', () => {
     })
     await replay.spawned
     await replay.close()
-    expect(await readFile(await materializedPatch(materializedRoot, '1-selected.deepersonal.snapshot.yml'), 'utf8'))
+    expect(await readFile(await materializedPatch(materializedRoot, '1-selected.dsh.snapshot.yml'), 'utf8'))
       .toContain('[]')
     expect((await readdir(materializedRoot, { withFileTypes: true })).filter(entry => entry.isDirectory()))
       .toHaveLength(2)
 
-    const conflictPatch = join(dir, 'conflict.deepersonal.yml')
+    const conflictPatch = join(dir, 'conflict.dsh.yml')
     const conflictPackage = join(dir, 'node_modules', 'conflict-package')
     const otherPackage = join(dir, 'other-conflict-package')
     const conflictLink = join(dir, '.deepersonal', 'profiles', 'acp', 'node_modules', 'conflict-package')
@@ -270,7 +270,7 @@ describe('runScenario', () => {
       env: { DEEPERSONAL_SNAPSHOT: 'record', DEEPERSONAL_SNAPSHOT_FILE: fixtureFile },
     })).toThrow('snapshot profile package conflict-package resolves to two directories')
 
-    const invalidPatch = join(dir, 'invalid.deepersonal.yml')
+    const invalidPatch = join(dir, 'invalid.dsh.yml')
     await writeFile(invalidPatch, 'not: a-list\n')
     expect(() => launchAcpTestAgent({
       agent: { ...profileAgent, configPath: invalidPatch },

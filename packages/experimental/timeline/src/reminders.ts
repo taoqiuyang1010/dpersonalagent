@@ -39,7 +39,7 @@ export function installReminders(ctx: Context, config: Config, storage: Timeline
   >()
   let disposed = false
   ctx.on('timeline/priority', (session) => {
-    for (const agent of ctx.deepersonal-agents.list()) {
+    for (const agent of ctx.agents.list()) {
       if (isWorker(agent) || agent.session.id !== session.id || agent.status !== 'running' || !owns(agent)) continue
       let state = urgent.get(agent)
       if (state === undefined) {

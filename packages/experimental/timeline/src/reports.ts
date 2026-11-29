@@ -543,5 +543,5 @@ export function installReports(ctx: Context, config: Config, storage: TimelineSt
     },
     'timeline: timers and requests',
   )
-  for (const agent of ctx.deepersonal-agents.list()) attach(agent)
+  for (const agent of ctx.agents.list()) attach(agent)
 }

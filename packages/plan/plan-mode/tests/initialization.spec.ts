@@ -24,7 +24,7 @@ describe('plan-mode activation', () => {
     ctx.llm.registerAdapter(['mock'], adapter)
     const seed = Session.create(brandString<SessionId>('plan-seed'))
     seed.append('plan/mode', { active })
-    const { agent } = await ctx.deepersonal-agents.create({
+    const { agent } = await ctx.agents.create({
       sessionId: brandString<SessionId>('initial-plan'), seed: seed.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

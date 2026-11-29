@@ -106,7 +106,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
     })
     if (!created.ok) throw new Error(`session.create failed: ${created.error.code}`)
     parentId = brandString<sessionId>(created.value.sessionId)
-    const parent = scaffold.ctx.deepersonal-agents.get(parentId)
+    const parent = scaffold.ctx.agents.get(parentId)
     if (parent === undefined) throw new Error('created parent session did not publish a live Agent')
 
     const started = await scaffold.ctx.subagents.startActivation({
@@ -153,7 +153,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
 
     // Parked, not resumed: the Activation stays resident with an idle driver,
     // the follow-up is retained, and no second turn opened.
-    const child = scaffold.ctx.deepersonal-agents.get(childId)
+    const child = scaffold.ctx.agents.get(childId)
     expect(child).toBeDefined()
     expect(child!.status).toBe('idle')
     expect(child!.inbox.nextTurn).toHaveLength(1)
@@ -172,7 +172,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagents/interruptByUser over the 
       },
     })
     expect(waking).toMatchObject({ ok: true })
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId), { timeout: 60_000 }).toBeUndefined()
+    await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 60_000 }).toBeUndefined()
 
     // The settled child's loop appended every turn's closing events durably,
     // so the physical log carries the complete record asserted here.

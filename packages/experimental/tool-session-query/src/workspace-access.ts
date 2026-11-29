@@ -63,7 +63,7 @@ function callerOf(exec: ToolRunContext, ctx: Context): Caller {
   return {
     id: agent.session.id,
     header: agent.session.header,
-    boundary: ctx.deepersonal-agents.turnBoundaryOf(agent.session),
+    boundary: ctx.agents.turnBoundaryOf(agent.session),
   }
 }
 

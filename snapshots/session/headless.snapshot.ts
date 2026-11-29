@@ -542,7 +542,7 @@ const workspaceSetups: Record<string, (cwd: string) => Promise<void>> = {
     snapshotGit(cwd, ['add', 'tracked.txt'])
     snapshotGit(cwd, ['commit', '-m', 'Snapshot seed'])
     await writeFile(join(cwd, '.git', 'info', 'attributes'), WORKTREE_CHECKOUT_ATTRIBUTES)
-    snapshotGit(cwd, ['config', 'filter.deepersonal-snapshot-checkout.smudge', WORKTREE_CHECKOUT_FILTER])
+    snapshotGit(cwd, ['config', 'filter.dsh-snapshot-checkout.smudge', WORKTREE_CHECKOUT_FILTER])
     await copyFile(join(cwd, '.git', 'config'), join(cwd, '.git', 'config.before-worktree'))
     await writeFile(join(cwd, '.git', 'info', 'exclude'), '/.deepersonal/\n/.snapshot-patches/\n')
     await writeFile(join(cwd, 'tracked.txt'), 'DIRTY SOURCE\n')
@@ -915,7 +915,7 @@ async function verifyWorktree(log: string, cwd: string): Promise<void> {
   const checkout = join(cwd, '.deepersonal-agents', 'worktrees', 'isolated')
   expect(await readFile(join(cwd, '.git', 'config'))).toEqual(await readFile(join(cwd, '.git', 'config.before-worktree')))
   expect(await readFile(join(cwd, '.git', 'info', 'attributes'), 'utf8')).toBe(WORKTREE_CHECKOUT_ATTRIBUTES)
-  expect(snapshotGit(cwd, ['config', 'filter.deepersonal-snapshot-checkout.smudge'])).toBe(WORKTREE_CHECKOUT_FILTER)
+  expect(snapshotGit(cwd, ['config', 'filter.dsh-snapshot-checkout.smudge'])).toBe(WORKTREE_CHECKOUT_FILTER)
   expect(await readFile(join(checkout, 'tracked.txt'), 'utf8')).toBe('COMMITTED CONTENT\n')
   expect(await readFile(join(checkout, 'result.txt'), 'utf8')).toBe('WORKTREE RESULT\n')
   expect(existsSync(join(checkout, 'local.txt'))).toBe(false)
@@ -1406,8 +1406,8 @@ describe('headless recorded-session snapshots', () => {
       const patchSources = [
         join(baseComposition.dir, 'deepersonal.yml'),
         ...composition === baseComposition && !replaying ? [] : [compositionPatch],
-        ...model === undefined ? [] : [join(baseComposition.dir, 'model.deepersonal.yml')],
-        ...existsSync(join(scenario.dir, 'runtime.deepersonal.yml')) ? [join(scenario.dir, 'runtime.deepersonal.yml')] : [],
+        ...model === undefined ? [] : [join(baseComposition.dir, 'model.dsh.yml')],
+        ...existsSync(join(scenario.dir, 'runtime.dsh.yml')) ? [join(scenario.dir, 'runtime.dsh.yml')] : [],
       ]
       const patchRoot = '.snapshot-patches'
       const patches = patchSources.map((source, index) => join(patchRoot, `${String(index)}-${basename(source)}`))

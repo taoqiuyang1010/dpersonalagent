@@ -114,8 +114,8 @@ describe('hooks-codex bridge', () => {
     const inject = vi.fn()
     const agent = { id: session.id, session, ctx, inject } as unknown as Agent
 
-    ctx.effect(() => ctx.deepersonal-agents.enter(agent))
-    await ctx.deepersonal-agents.announce(agent, 'resume')
+    ctx.effect(() => ctx.agents.enter(agent))
+    await ctx.agents.announce(agent, 'resume')
 
     expect(inject).toHaveBeenCalledWith(expect.objectContaining({
       content: [{ type: 'text', text: 'resumed context' }],

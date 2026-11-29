@@ -57,7 +57,7 @@ async function setup(build?: (id: JobId) => ScriptedCall[]) {
   // script is appended once the registry has issued it.
   const adapter = new ScriptedAdapter([])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('steer-wait'), agentOptions: { provider: 'mock', model: 'mock' } })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('steer-wait'), agentOptions: { provider: 'mock', model: 'mock' } })
   const agent = handle.agent
   const done = Promise.withResolvers<JobOutcome>()
   const cancel = vi.fn(() => { done.resolve({ status: 'killed' }) })

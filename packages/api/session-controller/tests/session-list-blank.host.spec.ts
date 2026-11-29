@@ -49,7 +49,7 @@ async function harness(): Promise<{ ctx: Context; remote: TestSessionRemote; att
     ctx,
     remote: await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' }),
     attach: async (session) => {
-      await ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+      await ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
     },
   }
 }
@@ -136,7 +136,7 @@ async function resumeAndObserve(ctx: Context, remote: TestSessionRemote, id: Ses
   ctx.on('api-session/added', (summary) => {
     if (summary.sessionId === id) added.push(summary)
   })
-  await ctx.deepersonal-agents.resume({ resumeSessionId: id })
+  await ctx.agents.resume({ resumeSessionId: id })
   const listed = await remote.list({})
   if (!listed.ok) throw new Error('list failed')
   return { added, listed: listed.value.items.find(item => item.sessionId === id) }

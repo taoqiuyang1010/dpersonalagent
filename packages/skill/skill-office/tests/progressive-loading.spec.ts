@@ -60,7 +60,7 @@ async function setup(mode: 'native' | 'ptc', skills: string[]) {
     textResponse('Done.'), textResponse('Continued.'), textResponse('Fork continued.'),
   ])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('progressive-office'), agentOptions: { provider: 'mock', model: 'model' } })
+  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('progressive-office'), agentOptions: { provider: 'mock', model: 'model' } })
   return { ctx, agent, adapter }
 }
 
@@ -86,9 +86,9 @@ it.each(['native', 'ptc'] as const)('loads the office skill in %s; resume and fo
   }
   for (const request of requests) expect(request).not.toMatch(/dsoffice|fragment rectangles/u)
   const seed = agent.session.snapshotEvents()
-  const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('resumed-office'), agentOptions: { provider: 'mock', model: 'model' }, seed })
+  const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('resumed-office'), agentOptions: { provider: 'mock', model: 'model' }, seed })
   await send(resumed)
-  const { agent: forked } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('forked-office'), agentOptions: { provider: 'mock', model: 'model' }, seed, meta: { parentSession: agent.id } })
+  const { agent: forked } = await ctx.agents.create({ sessionId: brandString<SessionId>('forked-office'), agentOptions: { provider: 'mock', model: 'model' }, seed, meta: { parentSession: agent.id } })
   await send(forked)
   for (const request of adapter.requests.slice(2)) {
     const text = JSON.stringify(request)

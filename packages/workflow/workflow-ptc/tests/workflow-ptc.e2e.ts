@@ -51,7 +51,7 @@ return { prose, containsFour: judged === null ? null : judged.containsFour }`
 describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC workflow engine with-key e2e', () => {
   it('runs a two-phase script in the Node PTC runtime over real children, one through the structured runtime', async () => {
     ctx = await harness()
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: 'wf-ptc-e2e-session' as never,
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
     })
@@ -70,7 +70,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC workflow engine 
     await run.dispose()
 
     expect(result.stopReason).toBe('completed')
-    expect(result.deepersonal-agentsStarted).toBe(2)
+    expect(result.agentsStarted).toBe(2)
     const value = result.value as { prose: string; containsFour: boolean | null }
     // World checks: the prose child really answered (a real completion), and
     // the structured child judged it against the REAL schema-forced tool.
@@ -84,7 +84,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC workflow engine 
     expect(childIds.length).toBe(2)
     // The children were disposed to quiescence after collection.
     for (const childId of childIds) {
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>(childId))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>(childId))).toBeUndefined()
     }
     await parentHandle.dispose()
   }, 240_000)

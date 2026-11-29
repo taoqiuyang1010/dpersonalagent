@@ -33,7 +33,7 @@ async function setup() {
     inheritsParentContext: false,
     prepareContinuable: () => Promise.resolve({}),
   })
-  const { agent: parent } = await ctx.deepersonal-agents.create({
+  const { agent: parent } = await ctx.agents.create({
     sessionId: brandString<SessionId>('parked-wait-root'),
     agentOptions: { provider: 'mock', model: 'mock' },
   })
@@ -185,7 +185,7 @@ describe('completion around parked child inboxes', () => {
       }
       await expect(waiting).resolves.toBe(true)
       expect(owner.inbox.nextStep).toHaveLength(1)
-      expect(ctx.deepersonal-agents.get(owner.id)).toBe(owner)
+      expect(ctx.agents.get(owner.id)).toBe(owner)
     } finally {
       await harness.dispose()
     }
@@ -204,7 +204,7 @@ describe('completion around parked child inboxes', () => {
       })
       const started = await harness.start()
       await flushing.promise
-      const child = ctx.deepersonal-agents.get(started.childId)!
+      const child = ctx.agents.get(started.childId)!
       const activation = managerState(ctx).resident.get(started.childId)!
       const joinedResult = gate()
       const originalCatch = activation.result.promise.catch.bind(activation.result.promise)
@@ -220,7 +220,7 @@ describe('completion around parked child inboxes', () => {
       await expect(waiting).resolves.toBe(true)
       expect(resultSettled).toBe(false)
       expect(child.inbox.nextStep).toHaveLength(1)
-      expect(ctx.deepersonal-agents.get(child.id)).toBe(child)
+      expect(ctx.agents.get(child.id)).toBe(child)
       catchSpy.mockRestore()
       releaseFlush.resolve(undefined)
     } finally {
@@ -241,7 +241,7 @@ describe('completion around parked child inboxes', () => {
 
       const creating = gate()
       const releaseCreate = gate()
-      const agents = managerState(ctx).ownerCtx.deepersonal-agents
+      const agents = managerState(ctx).ownerCtx.agents
       const create = agents.create.bind(agents)
       const createSpy = vi.spyOn(agents, 'create').mockImplementation(async (options) => {
         creating.resolve(undefined)

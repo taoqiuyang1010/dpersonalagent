@@ -108,7 +108,7 @@ describe('real Loader composition', () => {
       .filter(entry => entry.fiber === undefined && !entry.disabled)
       .map(entry => entry.options.name)
     expect(unloaded).toEqual([])
-    expect(loaded.deepersonal-agents).toBeInstanceOf(AgentRegistry)
+    expect(loaded.agents).toBeInstanceOf(AgentRegistry)
 
     const adapter = new TransientOnceAdapter()
     loaded.llm.registerAdapter(['mock'], adapter)

@@ -380,7 +380,7 @@ describe('web e2e: Markdown file links', () => {
     const stored = () => page.evaluate(key => localStorage.getItem(key), `deepersonal.sidebar-right.v1.${id}`)
     await expect.poll(stored).toContain(sessionFileAddress(id, join(scaffold.workspaceCwd, 'pinned.txt')))
 
-    const agent = scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.id === id)
+    const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.id === id)
     if (agent === undefined) throw new Error('the opened Session has no live Agent')
     await scaffold.ctx.workingDirectory.set(agent, worktree)
     // The opened tab stores the absolute path, so a reload in the new directory restores the same file.

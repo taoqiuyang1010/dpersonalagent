@@ -325,7 +325,7 @@ const SUBAGENT_TYPE = 'general-purpose'
 /** The last open turn number in the agent's log, or 0 without an agent. */
 function lastTurn(ctx: Context, agent: Agent | undefined): number {
   if (!agent) return 0
-  return ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn
+  return ctx.agents.turnBoundaryOf(agent.session).lastTurn
 }
 
 function base(agent: Agent | undefined, event: string): Record<string, unknown> {

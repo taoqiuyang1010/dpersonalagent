@@ -44,7 +44,7 @@ it.skipIf(mode === 'record')('shows standard CUA programs and their recorded sou
   onTestFailed(() => saveFailureShot(page, 'web-e2e-cua-run-code'))
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
-  const agent = scaffold.ctx.deepersonal-agents.list()[0]!
+  const agent = scaffold.ctx.agents.list()[0]!
   expect(scaffold.ctx.agentPresets.composedPreset(agent.ctx)).toBe('standard')
   expect(scaffold.ctx.tools.schemas(agent).map(tool => tool.name)).toContain('cua_run_code')
   expect(scaffold.ctx.tools.schemas(agent).map(tool => tool.name)).not.toContain('cua')

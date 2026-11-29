@@ -171,7 +171,7 @@ describe('Session control Inbox projection', () => {
     session.append('agent/inbox/spliced', {
       target: 'next-turn', start: 0, inserted: [pending],
     })
-    expect(ctx.deepersonal-agents.get(session.id)).toBeUndefined()
+    expect(ctx.agents.get(session.id)).toBeUndefined()
     const frame = await nextInboxFrame(iterator)
     expect(frame.sessionId).toBe(session.id)
     expect(inboxValue(frame)).toMatchObject({ 'next-turn': [pending], 'next-step': [] })

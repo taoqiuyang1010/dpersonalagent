@@ -46,7 +46,7 @@ it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['comp
       await writeFile(join(appDirectory, 'Contents/Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>test.deepersonal.turn-input</string>
+<key>CFBundleIdentifier</key><string>test.dsh.turn-input</string>
 <key>CFBundleName</key><string>Input Receiver</string>
 <key>CFBundleExecutable</key><string>InputReceiver</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -103,7 +103,7 @@ it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['comp
       const received = async () => (await observe()).events.filter(event => event.sourcePid === sourcePid)
       await mountAgentLoopTestHarness(ctx)
       ctx.llm.registerAdapter(['desktop-fixture'], new Model())
-      const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`desktop-${ending}`), meta: { cwd: directory },
+      const handle = await ctx.agents.create({ sessionId: brandString<SessionId>(`desktop-${ending}`), meta: { cwd: directory },
         agentOptions: { provider: 'desktop-fixture', model: 'fixture' } })
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Exercise owned input' }], source: { kind: 'user' } }))
       if (ending === 'thinking-stop') { await thinking.promise; handle.agent.cancel({ kind: 'user' }) }

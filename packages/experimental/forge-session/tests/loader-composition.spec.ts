@@ -296,7 +296,7 @@ async function load(mode: 'native' | 'ptc' = 'native') {
 
 async function observerFixture() {
   const { ctx, path, root } = await load()
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('reference-observer') })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('reference-observer') })
   const controller = new AbortController()
   const exec: ToolExecution = {
     name: 'bash', agent: handle.agent,

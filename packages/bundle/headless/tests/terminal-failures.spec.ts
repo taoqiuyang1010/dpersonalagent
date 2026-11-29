@@ -134,7 +134,7 @@ describe('headless terminal failures', () => {
 
   it('ignores a different Agent failure during root completion', async () => {
     const test = await harness()
-    const { agent: other } = await test.ctx.deepersonal-agents.create({
+    const { agent: other } = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('other'), agentOptions: { provider: 'mock', model: 'mock' },
     })
     test.ctx.on('agent/pre-step', ({ agent }, next) => {

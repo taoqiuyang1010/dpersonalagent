@@ -189,7 +189,7 @@ describe('Desktop local packaging configuration', () => {
         CSC_LINK: join(directory, 'keys/signing.p12'), CSC_KEY_PASSWORD: ' # literal ',
       })
       expect(parent.DEEPERSONAL_DESKTOP_WINDOWS_TOKEN_PIN).toBe('stale-pin')
-      expect(parent.deepersonal_desktop_mandatory_update_config).toBe('stale-policy')
+      expect(parent.dsh_desktop_mandatory_update_config).toBe('stale-policy')
     })
   })
 

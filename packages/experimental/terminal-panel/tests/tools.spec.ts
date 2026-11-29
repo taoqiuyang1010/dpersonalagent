@@ -150,7 +150,7 @@ describe('plugin', () => {
     const { ctx, controller } = await composed({})
     const open = vi.spyOn(controller, 'openForAgent').mockRejectedValue(new Error('no shell in this test'))
     const owner = agentFor(ctx, 'session')
-    await ctx.deepersonal-agents.register(owner)
+    await ctx.agents.register(owner)
     await expect(ctx.terminals.spawn(owner, { type: 'shell', name: 'watch' })).rejects.toThrow('no shell in this test')
     expect(open.mock.calls[0]?.[0]).toBe(owner)
     expect(open.mock.calls[0]?.[1]).toMatchObject({ title: 'watch', policy: { mode: 'workspace-write', workspaceRoot: '/workspace' } })

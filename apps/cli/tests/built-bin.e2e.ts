@@ -28,7 +28,7 @@ const SPAWN_TIMEOUT_MS = 60_000
 // prints what this manifest carries, so no test may pin it to a literal.
 const cliVersion = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version
 const dshBin = join(repoRoot, 'apps/cli/lib/bin.js')
-const invalidProvider = fileURLToPath(new URL('./fixtures/invalid-provider.deepersonal.yml', import.meta.url))
+const invalidProvider = fileURLToPath(new URL('./fixtures/invalid-provider.dsh.yml', import.meta.url))
 const webReadyExitHook = new URL('./fixtures/web-browser-open/register.mjs', import.meta.url).href
 
 async function runBuiltBin(
@@ -431,7 +431,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
 
   it('ignores an optional SDK plugin import failure before stdin reaches EOF', async () => {
     const home = mkdtempSync(join(tmpdir(), 'dsh-built-sdk-startup-failure-'))
-    const patch = join(home, 'broken-sdk.deepersonal.yml')
+    const patch = join(home, 'broken-sdk.dsh.yml')
     writeFileSync(patch, [
       '- insert:',
       '    - id: missing-sdk-startup-plugin',
@@ -700,7 +700,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh: { profile: { bundles: string[] } }
       }
       expect(manifest.dependencies).toEqual({})
-      expect(manifest.deepersonal.profile).toEqual({
+      expect(manifest.dsh.profile).toEqual({
         bundles: ['@deepersonal/base', '@deepersonal/web-app'],
       })
       expect(readFileSync(join(dir, 'deepersonal.patch.yml'), 'utf8')).toContain('[]')
@@ -899,13 +899,13 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       await waitForFile(fixture.settled)
       await withFileLock(manifestPath, async () => {
         const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-        manifest.deepersonal.profile.bundles.push('extra-bundle')
+        manifest.dsh.profile.bundles.push('extra-bundle')
         await writeFileAtomic(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
       })
       await waitForFile(mounted)
       await withFileLock(manifestPath, async () => {
         const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-        manifest.deepersonal.profile.bundles = manifest.deepersonal.profile.bundles.filter(name => name !== 'extra-bundle')
+        manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter(name => name !== 'extra-bundle')
         await writeFileAtomic(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
       })
       await waitForFile(unmounted)
@@ -1098,7 +1098,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh: { profile: { bundles: string[] } }
       }
       expect(Object.keys(manifest.dependencies)).toEqual(['anchored-bundle'])
-      expect(manifest.deepersonal.profile.bundles).toContain('anchored-bundle')
+      expect(manifest.dsh.profile.bundles).toContain('anchored-bundle')
 
       const removed = await runBuiltBin(
         ['plugin', '--profile', 'anchor', 'remove', 'anchored-bundle'],
@@ -1113,7 +1113,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh: { profile: { bundles: string[] } }
       }
       expect(Object.keys(afterRemove.dependencies ?? {})).toEqual([])
-      expect(afterRemove.deepersonal.profile.bundles).not.toContain('anchored-bundle')
+      expect(afterRemove.dsh.profile.bundles).not.toContain('anchored-bundle')
     } finally {
       rmSync(home, { recursive: true, force: true })
       rmSync(checkout, { recursive: true, force: true })
@@ -1143,14 +1143,14 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh: { profile: { bundles: string[] } }
       }
       expect(Object.keys(installed.dependencies).sort()).toEqual(['bundle-alias', 'ordinary-library'])
-      expect(installed.deepersonal.profile.bundles).toEqual(['@deepersonal/base', 'bundle-alias'])
-      installed.deepersonal.profile.bundles = ['@deepersonal/base']
+      expect(installed.dsh.profile.bundles).toEqual(['@deepersonal/base', 'bundle-alias'])
+      installed.dsh.profile.bundles = ['@deepersonal/base']
       writeFileSync(manifestPath, JSON.stringify(installed))
       const refreshed = await runBuiltBin(['plugin', '--profile', 'alias', 'root'], { DEEPERSONAL_HOME: home }, home)
       expect(refreshed.code).toBe(0)
       expect(refreshed.stderr).not.toContain('declares no dsh.bundle')
       const active = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(active.deepersonal.profile.bundles).toEqual(['@deepersonal/base'])
+      expect(active.dsh.profile.bundles).toEqual(['@deepersonal/base'])
       const removed = await runBuiltBin(['plugin', '--profile', 'alias', 'remove', 'bundle-alias'], { DEEPERSONAL_HOME: home }, home)
       expect(removed.code).toBe(0)
       const remaining = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
@@ -1158,7 +1158,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         dsh: { profile: { bundles: string[] } }
       }
       expect(Object.keys(remaining.dependencies)).toEqual(['ordinary-library'])
-      expect(remaining.deepersonal.profile.bundles).toEqual(['@deepersonal/base'])
+      expect(remaining.dsh.profile.bundles).toEqual(['@deepersonal/base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -1182,7 +1182,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const first = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DEEPERSONAL_HOME: home })
       expect(first.code).toBe(0)
       let manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(manifest.deepersonal.profile.bundles).toEqual(['@deepersonal/base'])
+      expect(manifest.dsh.profile.bundles).toEqual(['@deepersonal/base'])
       // v2: the installed package now declares dsh.bundle (an update landed).
       writeFileSync(join(installed, 'package.json'), JSON.stringify({
         name: 'late-bundle', version: '2.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } },
@@ -1191,7 +1191,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       const second = await runBuiltBin(['plugin', '--profile', 'up', 'root'], { DEEPERSONAL_HOME: home })
       expect(second.code).toBe(0)
       manifest = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
-      expect(manifest.deepersonal.profile.bundles).toEqual(['@deepersonal/base'])
+      expect(manifest.dsh.profile.bundles).toEqual(['@deepersonal/base'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -1318,7 +1318,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         '    x: 1',
         '',
       ].join('\n'))
-      const overlay = join(home, 'overlay.deepersonal.yml')
+      const overlay = join(home, 'overlay.dsh.yml')
       writeFileSync(overlay, [
         '- id: agent-loop',
         '  config:',

@@ -58,7 +58,7 @@ describe('minimal agent preset', () => {
       order: 999,
       text: 'THIS TEXT MUST NOT REACH THE MODEL.',
     })
-    agentHandle = await scaffold.ctx.deepersonal-agents.create({
+    agentHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('minimal-preset-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
@@ -226,7 +226,7 @@ describe('minimal manual compaction', () => {
       requests.push(options)
       yield* next()
     })
-    handle = await scaffold.ctx.deepersonal-agents.create({
+    handle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('minimal-compact-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
@@ -408,7 +408,7 @@ describe('minimal image reading', () => {
     await writeFile(join(scaffold.workspaceCwd, 'red.png'), Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64',
     ))
-    handle = await scaffold.ctx.deepersonal-agents.create({
+    handle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('minimal-image-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'minimal' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash-vision-exp' },
@@ -459,7 +459,7 @@ describe('minimal image reading', () => {
   it.skipIf(MODE === 'record')('reads image bytes and preserves the supplied reference with another Session as the gateway scope', async () => {
     const image = handle.agent.session.deriveMessages().flatMap(message => message.content).find(block => block.type === 'image')
     if (image?.type !== 'image') throw new Error('minimal read_image produced no durable image')
-    const unrelated = await scaffold.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('minimal-image-unrelated') })
+    const unrelated = await scaffold.ctx.agents.create({ sessionId: brandString<SessionId>('minimal-image-unrelated') })
     try {
       expect(unrelated.agent.session.deriveMessages().flatMap(message => message.content).some(block => block.type === 'image')).toBe(false)
       const read = async (attachment: unknown, rpcId: string) => {
@@ -514,13 +514,13 @@ describe('minimal image reading', () => {
       interruptedTurn(index + 2, `Later image-history message ${index + 2}`))
     const historicalId = brandString<SessionId>('minimal-image-cold')
     await seedSession(scaffold, `${recorded}${laterTurns[0]}\n`, historicalId, 'minimal')
-    expect(scaffold.ctx.deepersonal-agents.get(historicalId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(historicalId)).toBeUndefined()
     page = await openSession(historicalId)
     let card = await imageCard(page)
     await expect.poll(() => card.locator('img').first().evaluate(img => img instanceof HTMLImageElement && img.naturalWidth)).toBe(1)
 
     const pagedId = await seedSession(scaffold, `${recorded}${laterTurns.join('\n')}\n`, 'minimal-image-paged', 'minimal')
-    expect(scaffold.ctx.deepersonal-agents.get(pagedId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(pagedId)).toBeUndefined()
     page = await openSession(pagedId)
     await page.getByText('Later image-history message 53', { exact: true }).waitFor()
     expect(await page.locator('[data-tool="read_image"]').count()).toBe(0)

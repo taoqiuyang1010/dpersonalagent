@@ -134,7 +134,7 @@ describe('web e2e: requested SVG is explicitly delivered', () => {
     await input.fill(prompts[0]!)
     await input.press('Enter')
     const sessionId = await settled
-    const session = scaffold.ctx.deepersonal-agents.get(sessionId)?.session
+    const session = scaffold.ctx.agents.get(sessionId)?.session
     if (session?.header.cwd === undefined) throw new Error('SVG Session has no workspace')
     cwd = session.header.cwd
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)

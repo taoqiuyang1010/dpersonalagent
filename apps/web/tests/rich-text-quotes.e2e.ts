@@ -560,7 +560,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     } finally {
       await page.setViewportSize(viewport)
     }
-    const beforeOffset = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SESSION_ID))!.session.seq
+    const beforeOffset = scaffold.ctx.agents.get(brandString<SessionId>(SESSION_ID))!.session.seq
     const settled = scaffold.whenTurnSettled()
     await page.getByRole('button', { name: 'Send message' }).click()
     const settledSessionId = await settled
@@ -583,7 +583,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     expect(textAppearance.fontSize).toBe(quoteStyle.fontSize)
     expect(textAppearance.lineHeight).toBe(quoteStyle.lineHeight)
     expect(await longSentQuote.locator('[data-secret], [data-ref-chip], strong').count()).toBe(0)
-    const events = scaffold.ctx.deepersonal-agents.get(settledSessionId)!.session.snapshotEvents(beforeOffset)
+    const events = scaffold.ctx.agents.get(settledSessionId)!.session.snapshotEvents(beforeOffset)
     expect(events.some(event => event.type === 'user/message'
       && event.data.source.kind === 'skill-invocation')).toBe(true)
     expect(events.some(event => event.type === 'user/message'

@@ -93,7 +93,7 @@ const RUNTIME_WORKSPACE_ENTRIES = [
   '.snapshot-patches',
 ] as const
 const dshSdkDiagnosticChildPatch = fileURLToPath(new URL(
-  './subagent-dsh-sdk-diagnostic/child.deepersonal.yml',
+  './subagent-dsh-sdk-diagnostic/child.dsh.yml',
   import.meta.url,
 ))
 const dshSdkChildConfig = fileURLToPath(new URL(
@@ -146,14 +146,14 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'TEAM_CONFIG_OK',
     patches: [
       fileURLToPath(new URL('../../apps/cli/config/examples/team-mode.yml', import.meta.url)),
-      fileURLToPath(new URL('./team-default-enabled/capture.deepersonal.yml', import.meta.url)),
+      fileURLToPath(new URL('./team-default-enabled/capture.dsh.yml', import.meta.url)),
     ],
     modelRequestsFile: 'team-requests.jsonl',
   },
   'approval': {
     approvalOutcomes: ['allowed-once', 'rejected'],
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./approval/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./approval/runtime.dsh.yml', import.meta.url))],
   },
 
   'desktop-context': {
@@ -166,50 +166,50 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   'desktop-ptc-context': { expectedFinalResponse: 'SDK snapshot OK' },
   'desktop-ptc-context-scoped': {
     expectedFinalResponse: 'SDK snapshot OK',
-    patches: [fileURLToPath(new URL('./desktop-ptc-context-scoped/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./desktop-ptc-context-scoped/runtime.dsh.yml', import.meta.url))],
   },
   'cua-run-code': {
     expectedFinalResponse: 'The retained application and window report Count: 2. The counter persisted across calls, and the program exposes only tools.cua. The screenshot was attached after the first call.',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./cua-run-code/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./cua-run-code/runtime.dsh.yml', import.meta.url))],
   },
   'manual-compact': {
     expectedFinalResponse: 'SDK_COMPACT_OK',
-    patches: [fileURLToPath(new URL('./manual-compact/capture.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./manual-compact/capture.dsh.yml', import.meta.url))],
     modelRequestsFile: 'compact-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'permission-switch': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./permission-switch/capture.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./permission-switch/capture.dsh.yml', import.meta.url))],
     modelRequestsFile: 'permission-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-identity': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'danger-full-access' },
-    patches: [fileURLToPath(new URL('./command-identity/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./command-identity/runtime.dsh.yml', import.meta.url))],
     modelRequestsFile: 'command-identity-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'plan-review': {
     expectedFinalResponse: 'SDK_PLAN_OK',
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./plan-review/capture.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./plan-review/capture.dsh.yml', import.meta.url))],
     modelRequestsFile: 'plan-requests.jsonl',
     replayStandaloneCommands: true,
     planReviews: ['keep', 'approve', 'dismiss'],
   },
   'goal-rounds': {
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./goal-rounds/capture.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./goal-rounds/capture.dsh.yml', import.meta.url))],
     modelRequestsFile: 'goal-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-attachments': {
     environment: { DEEPERSONAL_PERMISSION_MODE: 'workspace-write' },
-    patches: [fileURLToPath(new URL('./command-attachments/capture.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./command-attachments/capture.dsh.yml', import.meta.url))],
     modelRequestsFile: 'command-attachment-requests.jsonl',
     replayStandaloneCommands: true,
     commandAttachments: true,
@@ -223,43 +223,43 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'DONE',
   },
   'tool-scheduler-recovery': {
-    patches: [fileURLToPath(new URL('./tool-scheduler-recovery/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-scheduler-recovery/runtime.dsh.yml', import.meta.url))],
   },
   'tool-error-details': {
-    patches: [fileURLToPath(new URL('./tool-error-details/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-error-details/runtime.dsh.yml', import.meta.url))],
     expectedFinalResponse: 'ERROR_DETAILS_OK',
   },
   'tool-error-details-scoped': {
-    patches: [fileURLToPath(new URL('./tool-error-details-scoped/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./tool-error-details-scoped/runtime.dsh.yml', import.meta.url))],
     expectedFinalResponse: 'ERROR_DETAILS_OK',
   },
   'ptc-cancel': {
-    patches: [fileURLToPath(new URL('./ptc-cancel/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-cancel/runtime.dsh.yml', import.meta.url))],
   },
   'ptc-turn': {
-    patches: [fileURLToPath(new URL('./ptc-turn/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-turn/runtime.dsh.yml', import.meta.url))],
     expectedFinalResponse: 'CODE_ONE+CODE_TWO',
     expectedTools: { run_code: ['code', 'description'] },
   },
   'ptc-cancel-scoped': {
-    patches: [fileURLToPath(new URL('./ptc-cancel-scoped/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-cancel-scoped/runtime.dsh.yml', import.meta.url))],
   },
   'ptc-turn-scoped': {
-    patches: [fileURLToPath(new URL('./ptc-turn-scoped/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./ptc-turn-scoped/runtime.dsh.yml', import.meta.url))],
     expectedFinalResponse: 'CODE_ONE+CODE_TWO',
     expectedTools: { run_code: ['code', 'description'] },
   },
   'subagent-spawn-in-process': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.dsh.yml', import.meta.url))],
   },
   'subagent-fork-in-process': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.dsh.yml', import.meta.url))],
   },
   'subagent-mixed': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.dsh.yml', import.meta.url))],
   },
   'subagent-continuable-inheritance': {
-    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.deepersonal.yml', import.meta.url))],
+    patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.dsh.yml', import.meta.url))],
   },
   'subagent-continuable': {
     environment: { DEEPERSONAL_SNAPSHOT_HUMAN_STEER: '1' },
@@ -769,7 +769,7 @@ function authoredPatches(scenario: CorpusScenario, replaying: boolean): string[]
   return [
     join(base.dir, 'deepersonal.yml'),
     ...owner === base && !replaying ? [] : [join(owner.dir, replaying ? 'deepersonal.snapshot.yml' : 'deepersonal.yml')],
-    join(base.dir, 'model.deepersonal.yml'),
+    join(base.dir, 'model.dsh.yml'),
   ]
 }
 
@@ -809,7 +809,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
     ...legacySdkCompositions.has(scenario.manifest.composition) ? [legacySdkContextPatch] : [],
     ...authoredPatches(scenario, !recording),
     ...assertions.patches ?? [],
-    ...scenario.name === 'session-resume' && !recording ? [join(scenario.dir, 'replay.deepersonal.yml')] : [],
+    ...scenario.name === 'session-resume' && !recording ? [join(scenario.dir, 'replay.dsh.yml')] : [],
   ]
     .map((patch, index) => materializeProfilePatch(patch, cwd, scenario.manifest.profile, patchRoot, index))
   let childSessionsRoot: string | undefined

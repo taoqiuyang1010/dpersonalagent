@@ -398,7 +398,7 @@ describe('child and turn control', () => {
   it('cancels only the child turns of the named share and viewer', () => {
     const h = harness()
     const cancel = vi.fn()
-    h.deepersonal-agents.get.mockImplementation(((id: string) => id === 'session-1' ? h.live : { cancel }) as never)
+    h.agents.get.mockImplementation(((id: string) => id === 'session-1' ? h.live : { cancel }) as never)
     h.forks.listForShare.mockReturnValue([
       { childSessionId: 'mine', shareId: 'share-1', creator: viewer },
       { childSessionId: 'theirs', shareId: 'share-1', creator: { ...viewer, subjectId: 'bob' } },
@@ -444,7 +444,7 @@ describe('preparation', () => {
     const h = harness()
     await expect(h.access.prepareSourceSession('absent', 'prompt')).resolves.toBeUndefined()
     h.ownerShares.set('share-1', share())
-    h.deepersonal-agents.get.mockReturnValue(h.live)
+    h.agents.get.mockReturnValue(h.live)
     await h.access.prepareSourceSession('session-1', 'prompt')
     expect(h.access.confined('share-1', 'session-1')).toBe(true)
   })
@@ -468,7 +468,7 @@ describe('preparation', () => {
     // A prepared share with no live agent installs nothing and stays unconfined.
     const unlive = harness()
     unlive.ownerShares.set('share-1', share())
-    unlive.deepersonal-agents.get.mockReturnValue(undefined)
+    unlive.agents.get.mockReturnValue(undefined)
     unlive.access.prepareSourceForReader('share-1')
     await vi.waitFor(() => { expect(vi.mocked(console.warn).mock.calls.length).toBeGreaterThan(0) })
     expect(unlive.access.confined('share-1', 'session-1')).toBe(false)

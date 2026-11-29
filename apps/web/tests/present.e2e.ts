@@ -99,7 +99,7 @@ fs.appendFileSync(${JSON.stringify(openLog)}, JSON.stringify({ path, action, con
     await input.fill(PROMPT)
     await input.press('Enter')
     sessionId = await settled
-    const workspace = scaffold.ctx.deepersonal-agents.get(sessionId)?.session.header.cwd
+    const workspace = scaffold.ctx.agents.get(sessionId)?.session.header.cwd
     if (workspace === undefined) throw new Error('present Session has no workspace')
     cwd = workspace
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)

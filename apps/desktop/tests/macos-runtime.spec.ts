@@ -39,7 +39,7 @@ it('verifies the notarized Computer Use helper as a bundle and signs other bundl
   machO(join(path, helperBundle, 'Contents/MacOS/dsh-cua-native'))
   writeFileSync(join(path, helperBundle, 'Contents/Info.plist'), '<plist/>')
   // LibreOffice ships an unsigned application bundle whose executables are signed in place.
-  const office = join(path, 'node_modules/@deepersonal/libreoffice-kit-darwin-arm64/program/LibreOfficeDev.app/Contents/MacOS/soffice')
+  const office = join(path, 'node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/program/LibreOfficeDev.app/Contents/MacOS/soffice')
   machO(office)
   machO(join(path, 'addon.node'))
   await expect(signMacOSRuntime(path, 'com.example.app', identity, 'arm64')).resolves.toBe(2)
@@ -118,7 +118,7 @@ it.each(['arm64', 'x64'] as const)('selects %s Node entitlements and keeps helpe
   const node = join(path, 'dependencies/node/bin/node')
   const addon = join(path, 'addon.node')
   const helpers = ['arm64', 'x64'].map(helperArch => join(path, 'node_modules/@deepersonal', `libreoffice-kit-darwin-${helperArch}`, 'bin/dsoffice'))
-  const library = join(path, 'node_modules/@deepersonal/libreoffice-kit-darwin-arm64/lib/libmergedlo.dylib')
+  const library = join(path, 'node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/lib/libmergedlo.dylib')
   for (const file of [...helpers, library]) mkdirSync(join(file, '..'), { recursive: true })
   for (const file of [node, addon, library, ...helpers]) writeFileSync(file, Buffer.from('cffaedfe00000000', 'hex'))
   await signMacOSRuntime(path, 'com.example.app', identity, arch)
@@ -137,8 +137,8 @@ it.each(['arm64', 'x64'] as const)('selects %s Node entitlements and keeps helpe
 
 it('grants JIT to every Mach-O executable directly under a darwin Kit engine bin directory regardless of its name', async () => {
   const path = root()
-  const helpers = ['dsoffice', 'renamed-helper'].map(name => join(path, 'node_modules/@deepersonal/libreoffice-kit-darwin-arm64/bin', name))
-  const nested = join(path, 'node_modules/@deepersonal/libreoffice-kit-darwin-arm64/bin/nested/tool')
+  const helpers = ['dsoffice', 'renamed-helper'].map(name => join(path, 'node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/bin', name))
+  const nested = join(path, 'node_modules/@deepseek-ai/libreoffice-kit-darwin-arm64/bin/nested/tool')
   for (const file of [...helpers, nested]) {
     mkdirSync(join(file, '..'), { recursive: true })
     writeFileSync(file, Buffer.from('cffaedfe00000000', 'hex'))

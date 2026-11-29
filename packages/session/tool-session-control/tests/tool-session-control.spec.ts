@@ -40,7 +40,7 @@ async function setup() {
   const target = await loop.create(brandString<SessionId>('recipient'), options, { cwd: '/elsewhere/recipient' })
   const archivedSessionIds: SessionId[] = []
   const resolveAgent = vi.fn(async (id: SessionId): Promise<ApiSessionAgentResult> => {
-    const agent = ctx.deepersonal-agents.get(id)
+    const agent = ctx.agents.get(id)
     return agent === undefined
       ? { error: new RemoteError('session/not-found', `session "${id}" not found`, { sessionId: id }) }
       : { agent }

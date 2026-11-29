@@ -93,7 +93,7 @@ export function parentAgentOptionsForDelegation(parent: Agent): AgentOptions {
  * @param parent - the delegating parent whose route the child inherits.
  * @param requested - per-child overrides, if any.
  * @param childDepth - the resolved delegation depth to stamp.
- * @returns the resolved options for `ctx.deepersonal-agents.create()`.
+ * @returns the resolved options for `ctx.agents.create()`.
  */
 export function resolveChildAgentOptions(
   parent: Agent,
@@ -130,7 +130,7 @@ export function resolveChildAgentOptions(
  * @param childDepth - the resolved delegation depth to persist.
  * @param isSeeded - whether this child inherits a parent-log prefix, including an explicitly empty one.
  * @param selectedPreset - independent selection, or omission to inherit the parent.
- * @returns the `meta` for `ctx.deepersonal-agents.create()`.
+ * @returns the `meta` for `ctx.agents.create()`.
  */
 export function childSessionMeta(
   parent: Agent,

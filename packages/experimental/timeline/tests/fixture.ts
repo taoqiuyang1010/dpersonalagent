@@ -148,12 +148,12 @@ export async function setup(
   try {
     lifecycle =
       restore === undefined
-        ? await ctx.deepersonal-agents.create({
+        ? await ctx.agents.create({
           sessionId: SessionId(`timeline-${Math.random()}`),
           meta: { cwd: process.cwd() },
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
-        : await ctx.deepersonal-agents.resume({
+        : await ctx.agents.resume({
           resumeSessionId: restore.sessionId,
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
@@ -205,8 +205,8 @@ export async function setup(
     await settle()
   }
   const close = async (options: { preserve?: boolean } = {}) => {
-    for (const current of ctx.deepersonal-agents.list()) current.cancel({ kind: 'disposed' })
-    await Promise.all(ctx.deepersonal-agents.list().map(current => current.whenIdle()))
+    for (const current of ctx.agents.list()) current.cancel({ kind: 'disposed' })
+    await Promise.all(ctx.agents.list().map(current => current.whenIdle()))
     await ctx.fiber.dispose()
     await handle.close()
     if (!options.preserve) await rm(root, { recursive: true, force: true })

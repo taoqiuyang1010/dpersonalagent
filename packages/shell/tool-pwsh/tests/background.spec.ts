@@ -70,7 +70,7 @@ class FakePwsh extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -228,7 +228,7 @@ describe('owned background output (pwsh)', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    ctx.deepersonal-agents.register(owner)
+    ctx.agents.register(owner)
     const scripted = observableProcess()
     pwsh.backgroundHandler = () => scripted.proc
     await executeToolFixture(ctx, {
@@ -479,7 +479,7 @@ describe('foreground commands as jobs (pwsh)', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    ctx.deepersonal-agents.register(owner)
+    ctx.agents.register(owner)
     const scripted = runningExecution('')
     pwsh.backgroundHandler = () => scripted.proc
 

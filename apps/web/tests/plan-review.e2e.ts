@@ -175,7 +175,7 @@ describe('web e2e: plan review takeover round trip', () => {
 
   it.skipIf(MODE === 'record')('previews an unlogged review automatically and reopens it without deciding', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plan-review-temporary'))
-    const agent = scaffold.ctx.deepersonal-agents.get(reviewedSession)
+    const agent = scaffold.ctx.agents.get(reviewedSession)
     if (agent === undefined) throw new Error('The reviewed Session has no active agent')
     const controller = new AbortController()
     // This public question request has no tool invocation; its detail is the only complete document.
@@ -222,7 +222,7 @@ describe('web e2e: plan review takeover round trip', () => {
 
   it.skipIf(MODE === 'record')('opens a review that arrives while a global panel is active', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plan-review-panel-return'))
-    const agent = scaffold.ctx.deepersonal-agents.get(reviewedSession)
+    const agent = scaffold.ctx.agents.get(reviewedSession)
     if (agent === undefined) throw new Error('The reviewed Session has no active agent')
     // The Plugins panel replaces the Conversation and its right Sidebar. The
     // review arrives while neither is mounted; returning mounts both in one
@@ -301,7 +301,7 @@ describe.skipIf(MODE === 'record')('web e2e: pending plan review across Sidebar 
     await page.locator(`[data-sidebar-right-session="${session}"]:not([hidden])`).first().waitFor({ state: 'attached', timeout: 15_000 })
     // `expect.poll` is test-scoped and this also runs from beforeAll, so poll by hand.
     const deadline = Date.now() + 15_000
-    while (scaffold.ctx.deepersonal-agents.get(session) === undefined) {
+    while (scaffold.ctx.agents.get(session) === undefined) {
       if (Date.now() > deadline) throw new Error(`opening Session ${session} published no live Agent`)
       await new Promise(resolve => setTimeout(resolve, 100))
     }
@@ -314,7 +314,7 @@ describe.skipIf(MODE === 'record')('web e2e: pending plan review across Sidebar 
 
   /** Deliver a plan review to one Session, run the scenario, and withdraw the review. */
   async function whileReviewing(session: SessionId, detail: string, scenario: () => Promise<void>): Promise<void> {
-    const agent = scaffold.ctx.deepersonal-agents.get(session)
+    const agent = scaffold.ctx.agents.get(session)
     if (agent === undefined) throw new Error(`Session ${session} has no live Agent`)
     const controller = new AbortController()
     const asked = scaffold.ctx.userQuestions.ask({

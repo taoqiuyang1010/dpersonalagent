@@ -107,7 +107,7 @@ async function fixture(options: {
   await worktrees
   const session = ctx.sessions.create(brandString<SessionId>('archive-owner'), { meta: { cwd: root } })
   const agent = agentFor(ctx, session)
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   const worktree = await ctx.worktrees.create(agent, { name: 'archive-me' })
   return { ctx, root, session, agent, worktree, temporary, worktrees, confine }
 }
@@ -148,7 +148,7 @@ function detachable(
 async function coldCreator(f: Fixture, id: string, options: { mode?: SandboxMode; cache?: boolean } = {}) {
   const owner = detachable(f, id, { cwd: f.root })
   const agent = agentFor(f.ctx, owner.session)
-  const registration = f.ctx.deepersonal-agents.register(agent)
+  const registration = f.ctx.agents.register(agent)
   await registration
   const worktree = await f.ctx.worktrees.create(agent, { name: id })
   if (options.mode !== undefined) owner.session.append('sandbox/mode', { mode: options.mode })
@@ -336,7 +336,7 @@ describe('archive-triggered worktree cleanup', () => {
     expect(observe.mock.calls.map(call => call[0])).toEqual([owner.session.id, ...reads])
     expect(attached).toEqual([])
     expect(f.ctx.sessions.get(owner.session.id)).toBeUndefined()
-    expect(f.ctx.deepersonal-agents.list().some(agent => agent.session.id === owner.session.id)).toBe(false)
+    expect(f.ctx.agents.list().some(agent => agent.session.id === owner.session.id)).toBe(false)
     await expect(access(owner.worktree.path)).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
@@ -371,7 +371,7 @@ describe('archive-triggered worktree cleanup', () => {
       seed, inheritedEventCount: SessionLogOffset(seed.length), meta: { isSeeded: true, cwd: f.root },
     })
     const agent = agentFor(f.ctx, fork)
-    await f.ctx.deepersonal-agents.register(agent)
+    await f.ctx.agents.register(agent)
     await f.ctx.workingDirectory.set(agent, f.root)
     expect(f.ctx.workingDirectory.get(fork)).toBe(f.root)
     await f.ctx.workspaceRegistry.archiveSession(f.session.id)
@@ -460,7 +460,7 @@ describe('archive-triggered worktree cleanup', () => {
     await entered.promise
     const other = f.ctx.sessions.create(brandString<SessionId>('elsewhere'), { meta: { cwd: f.root } })
     const otherAgent = agentFor(f.ctx, other)
-    await f.ctx.deepersonal-agents.register(otherAgent)
+    await f.ctx.agents.register(otherAgent)
     expect(await f.ctx.workingDirectory.ensure(otherAgent)).toBe(f.root)
     let settledEntry = false
     const entering = f.ctx.workingDirectory.set(otherAgent, f.worktree.path)

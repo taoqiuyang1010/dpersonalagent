@@ -30,17 +30,17 @@ function teamTaskItems(value: unknown, t: DetailTranslate): DetailItem[] {
 
 function agentList(text: string, json: unknown, t: DetailTranslate): ToolDetailsModel | null {
   // Capacity is model-facing; the member card keeps its existing presentation.
-  const agents = detailRecord(json) ? json.deepersonal-agents : json
+  const agents = detailRecord(json) ? json.agents : json
   if (Array.isArray(agents)) {
     const items = inspectionItems(agents, t).map((item) => {
       if (item.title === undefined || item.description === undefined) return item
       const { title, description, ...rest } = item
       return { ...rest, title: description, subtitle: title }
     })
-    return { ...detailList(items, t('detail.deepersonal-agents.count', { count: agents.length }), t), compact: true }
+    return { ...detailList(items, t('detail.agents.count', { count: agents.length }), t), compact: true }
   }
   const memberText = text.replace(/^Subagent capacity: running=\d+, limit=\d+\n/u, '')
-  if (memberText === '(no subagents)') return detailList([], t('detail.deepersonal-agents.count', { count: 0 }), t)
+  if (memberText === '(no subagents)') return detailList([], t('detail.agents.count', { count: 0 }), t)
   const items: DetailItem[] = []
   for (const line of memberText.split('\n')) {
     // Historical rows name agents by Session ID and carry parent and depth.
@@ -54,7 +54,7 @@ function agentList(text: string, json: unknown, t: DetailTranslate): ToolDetails
       fields: [],
     })
   }
-  return { ...detailList(items, t('detail.deepersonal-agents.count', { count: items.length }), t), compact: true }
+  return { ...detailList(items, t('detail.agents.count', { count: items.length }), t), compact: true }
 }
 
 function jobList(text: string, t: DetailTranslate): ToolDetailsModel | null {

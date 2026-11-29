@@ -29,14 +29,14 @@ it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed 
   const loop = await ctx.plugin(AgentLoop, { agents: [] })
   const failed = []
   for (let index = 0; index < failures; index++) {
-    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`failed-cleanup-${index}`) })
+    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>(`failed-cleanup-${index}`) })
     const error = new Error(`teardown failure ${index}`)
     vi.spyOn(handle.agent, 'cancel').mockImplementation(() => { throw error })
     failed.push({ handle, error })
   }
   let ownerCtx!: Context
   const owner = await ctx.plugin(Object.assign((inner: Context) => { ownerCtx = inner }, { inject: ['agents'] }))
-  const { agent } = await ownerCtx.deepersonal-agents.create({ sessionId: brandString<SessionId>('pending-cleanup') })
+  const { agent } = await ownerCtx.agents.create({ sessionId: brandString<SessionId>('pending-cleanup') })
   const aborted = Promise.withResolvers<undefined>()
   let workExited = false
   let scopeDisposedBeforeWorkExit = false
@@ -76,7 +76,7 @@ it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed 
   expect(projections.checkpoint(agent.session)).toHaveProperty('inbox')
   expect(projections.checkpoint(ctx.sessions.create())).not.toHaveProperty('inbox')
   expect(projections.checkpoint(agent.session).turnBoundary).toBeDefined()
-  expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
+  expect(ctx.agents.get(agent.id)).toBeUndefined()
   expect(ctx.sessions.get(agent.session.id)).toBeUndefined()
 })
 
@@ -107,7 +107,7 @@ it.each(['loop', 'root'] as const)('unloads %s while a background child is stopp
     })
   })
   ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('unused')]))
-  const { agent: parent } = await ctx.deepersonal-agents.create({
+  const { agent: parent } = await ctx.agents.create({
     sessionId: parentId, agentOptions: { provider: 'mock', model: 'mock' },
   })
   const requestEntered = Promise.withResolvers<Agent>()
@@ -157,7 +157,7 @@ it.each([false, true])('releases the Agent scope after cancel failure with scope
   await ctx.plugin(AgentLoop, { agents: [] })
   let ownerCtx!: Context
   const owner = await ctx.plugin(Object.assign((inner: Context) => { ownerCtx = inner }, { inject: ['agents'] }))
-  const handle = await ownerCtx.deepersonal-agents.create({ sessionId: brandString<SessionId>('failed-owner-cleanup') })
+  const handle = await ownerCtx.agents.create({ sessionId: brandString<SessionId>('failed-owner-cleanup') })
   let scopeDisposed = false
   handle.agent.ctx.effect(() => () => { scopeDisposed = true })
   const failure = new Error('teardown failure')

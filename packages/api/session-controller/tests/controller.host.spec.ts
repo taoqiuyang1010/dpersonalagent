@@ -141,7 +141,7 @@ describe('SessionController facade', () => {
       status: 'idle',
       ctx,
     } as Agent
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const resolveUploadAgent = (id: SessionId): Promise<Agent> => {
       if (uploadResolver === undefined) throw new Error('file upload resolver was not registered')
       return uploadResolver(id)
@@ -149,7 +149,7 @@ describe('SessionController facade', () => {
     await expect(resolveUploadAgent(sessionId)).resolves.toBe(agent)
     const activationError = new RemoteError('session/not-found', 'missing upload session', { sessionId })
     vi.spyOn(
-      (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents,
+      (controller as unknown as { agents: ApiSessionAgentController }).agents,
       'resolveAgent',
     ).mockResolvedValueOnce({ error: activationError })
     await expect(resolveUploadAgent(sessionId)).rejects.toBe(activationError)
@@ -218,7 +218,7 @@ describe('SessionController facade', () => {
         }),
       }) as never)
       const controller = await createSessionTestController(ctx, defaults)
-      const agents = (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents
+      const agents = (controller as unknown as { agents: ApiSessionAgentController }).agents
       const apiError = vi.fn()
       ctx.on('api-session/error', apiError)
       const logError = vi.spyOn(ctx.logger, 'error').mockImplementation(() => {})
@@ -276,7 +276,7 @@ describe('SessionController facade', () => {
       }),
     }) as never)
     const controller = await createSessionTestController(ctx, defaults)
-    const agents = (controller as unknown as { agents: ApiSessionAgentController }).deepersonal-agents
+    const agents = (controller as unknown as { agents: ApiSessionAgentController }).agents
     const started = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     vi.spyOn(agents, 'resolveObservedAgent').mockImplementation(async () => {

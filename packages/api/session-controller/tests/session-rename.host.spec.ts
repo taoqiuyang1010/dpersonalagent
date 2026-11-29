@@ -35,14 +35,14 @@ async function composed(withTitles = true): Promise<Context> {
   // Store-backed structural factory: create builds the session with the
   // forwarded seed/meta (the store validates the balanced prefix) and
   // registers an idle agent stub over it.
-  ctx.deepersonal-agents.setFactory({
+  ctx.agents.setFactory({
     createAgent: async (ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> => {
       const session = ctx.sessions.create(options.sessionId, {
         ...options.seed === undefined ? {} : { seed: [...options.seed] },
         ...options.meta === undefined ? {} : { meta: options.meta },
       })
       const agent = { id: session.id, session, status: 'idle', ctx: ownerCtx } as Agent
-      await ctx.deepersonal-agents.register(agent)
+      await ctx.agents.register(agent)
       return Promise.resolve({ agent, dispose: () => Promise.resolve() })
     },
     resume: () => Promise.reject(new Error('resume must not run: every source is attached')),
@@ -61,7 +61,7 @@ async function liveAgent(ctx: Context, id: string, turns: number): Promise<Sessi
     }), { surfaceOp: 'append' })
     session.append('turn/end', { turn, reason: { kind: 'completed' } })
   }
-  await ctx.deepersonal-agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
+  await ctx.agents.register({ id: session.id, session, status: 'idle', ctx } as Agent)
   return session
 }
 
@@ -105,7 +105,7 @@ describe('sessions.rename', () => {
     // read as the user's fault.
     const foreign = await composed(false)
     const stale = await liveAgent(foreign, 'session-rename-stale', 1)
-    await ctx.deepersonal-agents.register({ id: stale.id, session: stale, status: 'idle', ctx } as Agent)
+    await ctx.agents.register({ id: stale.id, session: stale, status: 'idle', ctx } as Agent)
 
     const response = await (await remote(ctx)).rename(request({ sessionId: stale.id, title: 'name' }))
     expect(response.ok).toBe(false)

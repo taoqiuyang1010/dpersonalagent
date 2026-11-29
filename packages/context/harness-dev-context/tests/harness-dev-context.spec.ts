@@ -84,7 +84,7 @@ async function promptLoop(systemPromptUpdate: SystemPromptUpdate | undefined) {
   await ctx.plugin(HarnessDevContext)
   const harness = await mountAgentLoopTestHarness(ctx)
   /** Resume the Session's complete log under a new Agent, as a restarted process does. */
-  const resume = async (session: Session, id: string): Promise<Agent> => (await ctx.deepersonal-agents.create({
+  const resume = async (session: Session, id: string): Promise<Agent> => (await ctx.agents.create({
     sessionId: brandString<SessionId>(id), agentOptions: ROUTE, seed: [...session.snapshotEvents()],
   })).agent
   /** One turn under an earlier release: the given paragraphs and no value contexts. */

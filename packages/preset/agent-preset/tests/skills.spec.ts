@@ -88,7 +88,7 @@ describe('the shipped dsh-doc skill', () => {
     for (const name of readdirSync(templates)) {
       const dir = join(templates, name)
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-      const patch = parseEntryYaml(readFileSync(join(dir, manifest.deepersonal.bundle.patch), 'utf8'))
+      const patch = parseEntryYaml(readFileSync(join(dir, manifest.dsh.bundle.patch), 'utf8'))
       expect(Array.isArray(patch)).toBe(true)
       for (const file of readdirSync(dir).filter(entry => entry.endsWith('.js'))) {
         execFileSync(process.execPath, ['--check', join(dir, file)])
@@ -106,7 +106,7 @@ describe('the shipped dsh-doc skill', () => {
       }
       expect(manifest).not.toHaveProperty('icon')
       expect(manifest.files).toContain('docs')
-      const runtimeFiles = [manifest.deepersonal.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
+      const runtimeFiles = [manifest.dsh.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
         .filter((file): file is string => file !== undefined).map(file => file.replace(/^\.\//u, ''))
       for (const file of runtimeFiles) expect(manifest.files, file).toContain(file)
       expect(manifest.exports['./locale/*.json']).toBe('./locale/*.json')
@@ -127,7 +127,7 @@ describe('the shipped dsh-doc skill', () => {
         details.push(locale.meta.detail)
       }
       const resources = new Set([...Object.values(manifest.exports).filter(file => !file.includes('*')),
-        ...locales, ...details, manifest.deepersonal.bundle.patch])
+        ...locales, ...details, manifest.dsh.bundle.patch])
       for (const resource of resources) {
         const file = resource.replace(/^\.\//u, '')
         expect(body('dsh-doc'), file).toContain(`\`templates/${name}/${file.startsWith('locale/') ? 'locale' : file}\``)

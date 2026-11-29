@@ -34,7 +34,7 @@ export function apply(ctx, config) {
 }
 
 async function start(ctx, config) {
-  const { agent } = await ctx.deepersonal-agents.create({
+  const { agent } = await ctx.agents.create({
     sessionId: 'shutdown-fixture',
     agentOptions: { provider: 'shutdown-fixture', model: 'shutdown-fixture' },
     meta: { cwd: config.root },

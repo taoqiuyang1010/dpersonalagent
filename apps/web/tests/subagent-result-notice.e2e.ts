@@ -42,7 +42,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagent result notices', () => {
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await (locale === 'en' ? connectFreshWorkspace : connectFreshWorkspaceZh)(page, scaffold.workspaceCwd)
-      const agent = scaffold.ctx.deepersonal-agents.list()[0]
+      const agent = scaffold.ctx.agents.list()[0]
       if (agent === undefined) throw new Error('Notice fixture has no connected Agent')
       const session = agent.session
       const appendTurn = (turn: number, message: ReturnType<typeof createUserMessage>): void => {

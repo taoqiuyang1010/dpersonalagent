@@ -830,7 +830,7 @@ describe('tool-call scheduler: failure quiescence', () => {
       return dispatch(exec)
     }
     const first = await ctx.agentLoop.create(brandString<SessionId>('first-agent'), { provider: 'mock', model: 'mock' })
-    const { agent: second } = await first.ctx.deepersonal-agents.create({
+    const { agent: second } = await first.ctx.agents.create({
       sessionId: brandString<SessionId>('second-agent'),
       agentOptions: { provider: 'mock', model: 'mock' },
 

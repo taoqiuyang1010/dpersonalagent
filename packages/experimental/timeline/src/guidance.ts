@@ -161,7 +161,7 @@ export function installGuidance(ctx: Context, config: Config, storage: TimelineS
         dispose()
         masks.delete(agent)
       }
-      for (const agent of ctx.deepersonal-agents.list()) {
+      for (const agent of ctx.agents.list()) {
         if (!owns(agent) || !storage.available(agent.session)) continue
         if (masks.has(agent) || ctx.tools.get('todo_write', agent) === undefined) continue
         // Restrict inherited capabilities. An explicit agent-local override is guarded below;

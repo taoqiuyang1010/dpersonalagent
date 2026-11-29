@@ -232,7 +232,7 @@ function stubWorker(): {
   })
   check('a logical Host failure retains its structural marker', {
     message: failure?.message,
-    dshRemoteStreamFailure: failure?.deepersonalRemoteStreamFailure,
+    dshRemoteStreamFailure: failure?.dshRemoteStreamFailure,
   }, {
     message: 'fixture Session is absent',
     dshRemoteStreamFailure: {
@@ -270,7 +270,7 @@ function stubWorker(): {
   })
   check('worker failure carries the carrier marker', {
     message: failure?.message,
-    dshRemoteStreamFailure: failure?.deepersonalRemoteStreamFailure,
+    dshRemoteStreamFailure: failure?.dshRemoteStreamFailure,
   }, {
     message: 'web-preview tunnel: worker failed: worker crashed',
     dshRemoteStreamFailure: { kind: 'carrier' },

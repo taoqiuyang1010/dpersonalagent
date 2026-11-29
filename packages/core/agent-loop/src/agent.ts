@@ -250,7 +250,7 @@ export class ReactLoopAgent implements Agent {
       step: 0,
       wakeRequested: false,
     })
-    this.loopCtx.deepersonal-agents.withInitiator(this, () => this.kick()).then(driver.resolve, driver.reject)
+    this.loopCtx.agents.withInitiator(this, () => this.kick()).then(driver.resolve, driver.reject)
   }
 
   async whenIdle(): Promise<void> {

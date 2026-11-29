@@ -46,7 +46,7 @@ export class SessionSkillCatalog extends TypertRemoteService {
         ?? observation.header.cwd
         ?? this.ctx.workingDirectory.defaultDirectory
       agentPreset = observation.projections.values.agentPreset ?? undefined
-      const live = this.ctx.deepersonal-agents.get(sessionId)
+      const live = this.ctx.agents.get(sessionId)
       if (live !== undefined) cwd = await this.ctx.workingDirectory.ensure(live, signal)
     } catch (error: unknown) {
       if (error instanceof SessionQueryError
@@ -60,7 +60,7 @@ export class SessionSkillCatalog extends TypertRemoteService {
       )
     }
 
-    const live = this.ctx.deepersonal-agents.get(sessionId)
+    const live = this.ctx.agents.get(sessionId)
     const presets = this.ctx.get('agentPresets')
     const scoped = live === undefined ? undefined : presets?.serviceFor(live, 'skills')
     const skillRegistry = scoped ?? this.ctx.get('skills')

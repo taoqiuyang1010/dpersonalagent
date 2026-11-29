@@ -32,26 +32,26 @@ interface InsertedRow {
 
 const root = resolve(import.meta.dirname, '../../..')
 const exampleDir = resolve(root, 'apps/cli/config/examples/mcp-memory')
-const baseConfig = resolve(import.meta.dirname, 'fixtures/memory-mcp-base.deepersonal.yml')
+const baseConfig = resolve(import.meta.dirname, 'fixtures/memory-mcp-base.dsh.yml')
 const fixtureServer = resolve(root, 'packages/mcp/mcp-client/tests/fixture-server.ts')
 
 const examples: ExampleContract[] = [
   {
-    file: 'memorix.deepersonal.yml',
+    file: 'memorix.dsh.yml',
     id: 'memory-memorix',
     serverName: 'memorix',
     transport: 'stdio',
     pin: '1.3.0',
   },
   {
-    file: 'mcp-reference-memory.deepersonal.yml',
+    file: 'mcp-reference-memory.dsh.yml',
     id: 'memory-mcp-reference',
     serverName: 'reference_memory',
     transport: 'stdio',
     pin: '2026.7.4',
   },
   {
-    file: 'engram.deepersonal.yml',
+    file: 'engram.dsh.yml',
     id: 'memory-engram',
     serverName: 'engram',
     transport: 'stdio',

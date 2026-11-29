@@ -513,7 +513,7 @@ describe('Cordis provider composition', () => {
     expect(agent.session.snapshotEvents().filter(event => event.type === 'system/message')).toHaveLength(count)
     prompt = ''
     await send(agent, 'clear')
-    const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('prompt-resume'), agentOptions,
+    const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('prompt-resume'), agentOptions,
       seed: [...agent.session.snapshotEvents()] })
     await send(resumed, 'resume cleared')
     prompt = 'restored prompt'
@@ -555,7 +555,7 @@ describe('Cordis provider composition', () => {
     const saved = JSON.stringify(seed)
     await ctx.settings.update(Messages.name, { models: [{ id: MODEL, ...inHistory ? { systemPromptUpdate: 'in-history' } : {} }] })
     await send(agent, 'switch')
-    const { agent: resumed } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('switch-resume'), agentOptions: agentOptions, seed })
+    const { agent: resumed } = await ctx.agents.create({ sessionId: brandString<SessionId>('switch-resume'), agentOptions: agentOptions, seed })
     await send(resumed, 'resume')
     for (const request of http.requests.slice(2)) {
       expect(request.path).toBe('/anthropic/v1/messages')

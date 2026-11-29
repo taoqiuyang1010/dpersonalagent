@@ -82,7 +82,7 @@ export function registerListAgents(ctx: Context): ToolDefinition {
         type: 'text',
         text: [
           `Subagent capacity: running=${value.running}, limit=${value.limit}`,
-          ...value.deepersonal-agents.map(entry =>
+          ...value.agents.map(entry =>
             `${entry.name} [${entry.status}]${entry.description === undefined ? '' : ` — ${entry.description}`}`),
         ].join('\n'),
       }],
@@ -98,9 +98,9 @@ export function registerListAgents(ctx: Context): ToolDefinition {
       return {
         ...ctx.subagents.capacityOf(parent),
         agents: [
-          { name: ROOT_AGENT_NAME, status: statusOf(ctx.deepersonal-agents, root.id), description: 'root agent' },
+          { name: ROOT_AGENT_NAME, status: statusOf(ctx.agents, root.id), description: 'root agent' },
           ...entries
-            .map(entry => project(ctx.deepersonal-agents, entry))
+            .map(entry => project(ctx.agents, entry))
             .filter(entry => entry !== undefined),
         ],
       }

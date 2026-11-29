@@ -437,7 +437,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC mode: real model
     await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)
     await writeFile(join(workdir, 'pkg/deep/task.txt'), 'Touch this file to discover the nested instructions.\n')
     ctx = await workspacePtcModeHarness()
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('e2e-ptc-workspace-session'),
       meta: { cwd: workdir },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },

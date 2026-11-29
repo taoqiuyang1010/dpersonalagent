@@ -42,7 +42,7 @@ export function installAccountTaskCancellation(ctx: Context, provider: string): 
     scope.on('deepseek-account/signed-out', () => { cancelAccountTasks(scope, provider) })
     scope.inject(['deepseekAccount'], (reporting) => {
       reporting.effect(() => reporting.deepseekAccount.registerRunningTaskReport(
-        () => reporting.deepersonal-agents.list().some(agent => isRunningAccountTask(agent, provider)),
+        () => reporting.agents.list().some(agent => isRunningAccountTask(agent, provider)),
       ), 'llm-deepseek-account: running task report')
     })
   })

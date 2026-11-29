@@ -37,7 +37,7 @@ export function apply(ctx: Context, config: { cwd: string }): void {
   ctx.on('agent/error', ({ error }) => { errors.push(error instanceof Error ? error.message : String(error)) }, { global: true })
 
   const run = async (): Promise<void> => {
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>(randomUUID()),
       meta: { cwd: config.cwd },
       agentOptions: { provider: 'cli-mock', model: 'cli-mock' },

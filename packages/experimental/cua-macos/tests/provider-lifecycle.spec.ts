@@ -181,7 +181,7 @@ async function setup(
   } else await ctx.plugin(Subprocess, [])
   const provider = await ctx.plugin(NativeProvider, { ...config, ...overrides })
   await mountAgentLoopTestHarness(ctx)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-lifecycle'), meta: { cwd: process.cwd() }, ...model ? { agentOptions: model } : {} })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('native-lifecycle'), meta: { cwd: process.cwd() }, ...model ? { agentOptions: model } : {} })
   let index = 0
   const execute = (method = 'listApps', params: Record<string, unknown> = {}, signal = new AbortController().signal) => executeToolFixture(ctx, {
     agent: handle.agent, signal, callId: brandString<ToolCallId>(`lifecycle-${++index}`), name: 'cua', arguments: { method, params },
@@ -533,7 +533,7 @@ it('joins helper cleanup already started by Agent disposal when the provider unl
 it('reports failed cleanup after waiting for other owners and releasing their Agent effects', async () => {
   const f = await setup()
   await f.execute()
-  const other = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-lifecycle-other') })
+  const other = await f.ctx.agents.create({ sessionId: brandString<SessionId>('native-lifecycle-other') })
   await executeToolFixture(f.ctx, {
     agent: other.agent, signal: new AbortController().signal, callId: brandString<ToolCallId>('other-owner'),
     name: 'cua', arguments: { method: 'listApps', params: {} },
@@ -1283,7 +1283,7 @@ it.each([true, false])('asks before a system drag and shares the session decisio
 it('keeps refusals and grants separate and forgets a closed session on reopen', async () => {
   const f = await hoverFixture()
   expect((await f.execute('mouseMove', physicalHover)).isError).toBe(false)
-  const { agent } = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('other-mouse-session') })
+  const { agent } = await f.ctx.agents.create({ sessionId: brandString<SessionId>('other-mouse-session') })
   expect(JSON.stringify((await f.call(agent, 'mouseMove', physicalHover)).content)).toContain('APP_ACCESS_REQUIRED')
   await f.select(agent)
   f.ask.mockResolvedValueOnce({ answers: [{ id: 'cua-system-input', selected: ['Deny'] }] })
@@ -1296,7 +1296,7 @@ it('keeps refusals and grants separate and forgets a closed session on reopen', 
   expect(native.request).toHaveBeenLastCalledWith('mouseMove', physicalHover, expect.any(AbortSignal), expect.any(String))
   const sessionId = f.handle.agent.id
   await f.handle.dispose()
-  const reopened = await f.ctx.deepersonal-agents.create({ sessionId })
+  const reopened = await f.ctx.agents.create({ sessionId })
   await thinkingTurn({ ...f, handle: reopened })
   await f.select(reopened.agent)
   expect((await f.call(reopened.agent, 'mouseMove', hoverTarget)).isError).toBe(false)
@@ -1360,7 +1360,7 @@ it('allows only the explicitly requested physical move when approval is disabled
 
 it.each([true, false])('rejects a delegated pointer move before asking or dispatching with approval=%s', async (approval) => {
   const f = await hoverFixture(approval)
-  const { agent } = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('delegated-mouse-session'),
+  const { agent } = await f.ctx.agents.create({ sessionId: brandString<SessionId>('delegated-mouse-session'),
     meta: { origin: 'subagent', parentSession: f.handle.agent.id } })
   // This case starts with application access already granted to the child.
   const selectAnswer = vi.spyOn(f.ctx.userQuestions, 'ask')

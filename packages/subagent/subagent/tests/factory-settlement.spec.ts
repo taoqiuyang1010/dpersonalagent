@@ -38,7 +38,7 @@ it.each([false, true])('settles an activation after factory unload with queue-cl
     const released = vi.spyOn(activation, 'releaseSlot')
     const ended = vi.fn()
     ctx.on('subagent/end', ended)
-    const child = ctx.deepersonal-agents.get(started.childId)!
+    const child = ctx.agents.get(started.childId)!
     if (rejectQueueClear) child.inject(createUserMessage({ content: [{ type: 'text', text: 'pending' }], source: { kind: 'user' } }))
     const rejectClear = ctx.on('internal/dispatch', (_mode, name, args) => {
       if (name !== 'session/event') return
@@ -50,7 +50,7 @@ it.each([false, true])('settles an activation after factory unload with queue-cl
     await loop.dispose()
     expect(child.inbox.nextStep.length + child.inbox.nextTurn.length > 0).toBe(rejectQueueClear)
     rejectClear()
-    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
+    expect(ctx.agents.get(started.childId)).toBeUndefined()
     release.resolve(undefined)
     const stopReason = rejectQueueClear ? 'error' : 'completed'
     expect(await started.result).toMatchObject({

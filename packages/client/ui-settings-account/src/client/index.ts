@@ -155,7 +155,7 @@ export function apply(ctx: Context): void {
       }
     })
   })
-  const nativePlatform = (globalThis as typeof globalThis & { dshPlatform?: PlatformBridge }).deepersonalPlatform
+  const nativePlatform = (globalThis as typeof globalThis & { dshPlatform?: PlatformBridge }).dshPlatform
   // One request channel for the single native Platform view. It always exists
   // so every entry can observe whether a page is showing; only a native bridge
   // lets an entry request one.
@@ -198,7 +198,7 @@ export function apply(ctx: Context): void {
       }
       const readDeviceInfo = (globalThis as typeof globalThis & {
         dshDesktop?: { deviceInfo?: () => Promise<string> }
-      }).deepersonalDesktop?.deviceInfo
+      }).dshDesktop?.deviceInfo
       if (readDeviceInfo === undefined) {
         // A plain browser, or a Desktop bridge without the optional reader, reports the renderer user agent.
         openForm(navigator.userAgent)

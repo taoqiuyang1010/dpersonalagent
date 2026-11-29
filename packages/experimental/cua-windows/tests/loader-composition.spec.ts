@@ -26,7 +26,7 @@ it.skipIf(process.platform !== 'win32')('loads the Windows provider and rejects 
   const entry = [...ctx.loader.entries()].find(entry => entry.options.id === 'windows-provider')
   if (!entry?.fiber) throw new Error('Loader did not activate the Windows provider')
   await entry.fiber.await()
-  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-windows-loader') })
+  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-windows-loader') })
   expect(ctx.tools.get('cua', agent)).toBeDefined()
   const prompt = await ctx.systemPrompt.assemble({ scope: agent })
   expect(prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text).toContain('Windows:')

@@ -134,6 +134,6 @@ export interface WorkflowResultInfo {
   error?: string
   /** The fatal code that ended an `error` run (see {@link WorkflowResult.errorCode}). */
   errorCode?: WorkflowErrorCode
-  /** How many `agent()` calls the run accepted (see {@link WorkflowResult.deepersonal-agentsStarted}). */
+  /** How many `agent()` calls the run accepted (see {@link WorkflowResult.agentsStarted}). */
   agentsStarted: number
 }

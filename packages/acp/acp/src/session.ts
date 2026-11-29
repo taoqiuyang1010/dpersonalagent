@@ -120,7 +120,7 @@ export class AcpSession {
     // The header records the canonical spelling of the workspace; see SessionHeader.cwd.
     const fs = ctx.get('fs')
     const cwd = fs === undefined ? options.cwd : fs.processPath(await fs.resolve(options.cwd, { signal: options.signal }))
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: options.sessionId,
       meta: { cwd },
       agentOptions: options.agentOptions,
@@ -139,7 +139,7 @@ export class AcpSession {
    * @returns the restored per-session module.
    */
   static async resume(ctx: Context, options: ResumeAcpSessionOptions): Promise<AcpSession> {
-    const handle = await ctx.deepersonal-agents.resume({
+    const handle = await ctx.agents.resume({
       resumeSessionId: options.sessionId,
       agentOptions: options.agentOptions,
       signal: options.signal,
@@ -255,7 +255,7 @@ export class AcpSession {
       let admissionFailure: unknown
       const promptSelection = this.agent.model.current()
       try {
-        if (this.ctx.deepersonal-agents.get(this.agent.id) !== this.agent) {
+        if (this.ctx.agents.get(this.agent.id) !== this.agent) {
           throw internalError('prompt was not queued: the agent was disposed outside the bridge')
         }
         const content = await admitAcpPrompt(
@@ -266,7 +266,7 @@ export class AcpSession {
           admissionController.signal,
         )
         admissionController.signal.throwIfAborted()
-        if (this.ctx.deepersonal-agents.get(this.agent.id) !== this.agent) {
+        if (this.ctx.agents.get(this.agent.id) !== this.agent) {
           throw internalError('prompt was not queued: the agent was disposed outside the bridge')
         }
         const message = createUserMessage({

@@ -272,7 +272,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/experimental-browser-use-stagehand-native',
     dir: 'browser-use-stagehand-native',
     source: 'packages/experimental/browser-use-stagehand-native/src/index.ts',
-    requires: ['ctx.browserUse', 'ctx.deepersonal-agents', 'ctx.tools', 'ctx.systemPrompt'],
+    requires: ['ctx.browserUse', 'ctx.agents', 'ctx.tools', 'ctx.systemPrompt'],
     writes: ['tool/call', 'tool/result'],
     async mount(ctx) {
       await ctx.plugin(BrowserUseRegistry)
@@ -315,7 +315,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/plan-mode',
     dir: 'plan-mode',
     source: 'packages/plan/plan-mode/src/index.ts',
-    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.deepersonal-agents', 'ctx.userQuestions (execution time, opportunistic)'],
+    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.agents', 'ctx.userQuestions (execution time, opportunistic)'],
     writes: ['tool/call', 'plan/mode inactive on an approved review', 'tool/result'],
     async mount(ctx) {
       await ctx.plugin(AgentRegistry)
@@ -346,7 +346,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/tool-office',
     dir: 'tool-office',
     source: 'packages/document/tool-office/src/index.ts',
-    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.deepersonal-agents', 'ctx.officeKit', 'ctx.attachments and ctx.llm for office_render'],
+    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents', 'ctx.officeKit', 'ctx.attachments and ctx.llm for office_render'],
     writes: ['tool/call', 'tool/result with rendered image attachments', 'temporary converted files in the Office kit output store'],
     async mount(ctx) {
       // Schema harvest never renders or converts a document.
@@ -360,7 +360,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/tool-present',
     dir: 'tool-present',
     source: 'packages/deliverables/tool-present/src/index.ts',
-    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.deepersonal-agents'],
+    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents'],
     writes: ['tool/call', 'deliverables/presented after a successful final result', 'tool/result'],
     async mount(ctx) {
       await ctx.plugin(AgentRegistry)
@@ -505,7 +505,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/tool-goal',
     dir: 'tool-goal',
     source: 'packages/goal/tool-goal/src/index.ts',
-    requires: ['ctx.tools', 'ctx.deepersonal-agents', 'ctx.goals', 'ctx.systemPrompt', 'a calling Agent in an authorized open turn'],
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.goals', 'ctx.systemPrompt', 'a calling Agent in an authorized open turn'],
     writes: ['tool/call', 'goal/change for mutations', 'tool/result'],
     async mount(ctx) {
       await ctx.plugin(AgentRegistry)
@@ -568,7 +568,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/tool-skill',
     dir: 'tool-skill',
     source: 'packages/skill/tool-skill/src/index.ts',
-    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.deepersonal-agents', 'ctx.skills'],
+    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.agents', 'ctx.skills'],
     writes: ['tool/call', 'tool/result', 'user/message replacement catalogs via agent.inject()'],
     async mount(ctx) {
       await ctx.plugin(AgentRegistry)
@@ -598,7 +598,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepersonal/tool-session-query',
     dir: 'tool-session-query',
     source: 'packages/experimental/tool-session-query/src/index.ts',
-    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.sessionQuery', 'ctx.deepersonal-agents', 'a calling Agent for workspace authority'],
+    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.sessionQuery', 'ctx.agents', 'a calling Agent for workspace authority'],
     writes: ['tool/call', 'tool/result'],
     async mount(ctx) {
       await ctx.plugin(SessionStore)
@@ -651,7 +651,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       send_message: 'packages/subagent/tool-subagent-control/src/index.ts',
       wait_agent: 'packages/subagent/tool-subagent-control/src/wait-agent.ts',
     },
-    requires: ['ctx.tools', 'ctx.subagents', 'ctx.deepersonal-agents'],
+    requires: ['ctx.tools', 'ctx.subagents', 'ctx.agents'],
     writes: ['tool/call', 'tool/result', 'child session events through ctx.subagents'],
     async mount(ctx) {
       await ctx.plugin(SubagentRuntime)
@@ -698,7 +698,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
           status: 'idle',
         } as unknown as Agent
         Object.assign(agent, { ctx: createScope(inner, agent).ctx })
-        await inner.deepersonal-agents.register(agent)
+        await inner.agents.register(agent)
       }, { inject: ['tools', 'systemPrompt', 'agents', 'agentTeams'] }))
       await ctx.agentTeams.setEnabled(agent, true)
       await ctx.plugin(ToolTeam)

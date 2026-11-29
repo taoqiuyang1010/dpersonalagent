@@ -83,7 +83,7 @@ async function compactAndContinue(path: 'sdk' | 'native', cwd: string) {
     const sessionId = brandString<SessionId>('main')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: HISTORY }] })
     await server.wait({ sessionId })
-    const agent = ctx.deepersonal-agents.get(sessionId)
+    const agent = ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('SDK prompt did not create its Agent')
 
     const routed = path === 'sdk'

@@ -98,7 +98,7 @@ async function uploadHarness(
     cancel: vi.fn(),
   } satisfies Agent
   agent.ctx = createScope(ctx, agent).ctx
-  const disposeAgent = await ctx.deepersonal-agents.register(agent)
+  const disposeAgent = await ctx.agents.register(agent)
   const saveFile = vi.fn((input: SaveFileAttachment): Promise<FileAttachmentRef> => Promise.resolve({
     attachmentId: brandString<AttachmentId>(`sha256:${'cd'.repeat(32)}`),
     name: input.name ?? 'file',
@@ -419,7 +419,7 @@ describe('Session file uploads', () => {
     const { ctx, uploads, agent, disposeAgent } = await uploadHarness()
     await disposeAgent()
     const resolveAgent = vi.fn(async () => {
-      await ctx.deepersonal-agents.register(agent)
+      await ctx.agents.register(agent)
       return agent
     })
     const resolverOwner = {

@@ -68,7 +68,7 @@ async function setup(
   await ctx.plugin(SubagentFork, { providerName: 'fork' })
   const adapter = new MockAdapter(script)
   ctx.llm.registerAdapter(['mock'], adapter)
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId: brandString<SessionId>('parent'),
     meta: { agentPreset: 'coding' },
     agentOptions: { provider: 'mock', model: 'mock' },
@@ -122,7 +122,7 @@ describe('child preset start validation', () => {
       code: 'UNSUPPORTED_CAPABILITY',
       message: 'subagent provider "fork" does not support independent agent preset selection',
     })
-    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect(ctx.sessions.list()).toHaveLength(beforeSessions)
     expect(parent.session.snapshotEvents()).toEqual(beforeEvents)
     expect(published).toEqual([])
@@ -135,7 +135,7 @@ describe('child preset start validation', () => {
     vi.spyOn(ctx.agentPresets, 'composeFrom').mockImplementation(() => { throw failure })
 
     await expect(ctx.subagents.startActivation(startSpec(parent))).rejects.toBe(failure)
-    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect(adapter.requests).toEqual([])
   })
 
@@ -144,7 +144,7 @@ describe('child preset start validation', () => {
     const failure: unknown = await ctx.subagents.startActivation(startSpec(parent, 'absent')).catch((error: unknown) => error)
     expect(failure).toBeInstanceOf(HarnessError)
     expect(failure).toMatchObject({ name: 'RemoteError', code: 'agent-preset/not-found', message: 'Unknown agent preset: absent' })
-    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect(adapter.requests).toEqual([])
   })
 
@@ -165,7 +165,7 @@ describe('child preset start validation', () => {
       code: 'PRESET_UNAVAILABLE',
       message: 'selecting a child agent preset requires the agent-presets service',
     })
-    expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
+    expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
     expect(ctx.sessions.list()).toHaveLength(beforeSessions)
     expect(parent.session.snapshotEvents()).toEqual(beforeEvents)
     expect(published).toEqual(['session/created', 'session/disposed'])
@@ -221,7 +221,7 @@ describe('continuable child presets', () => {
     const { ctx, parent, adapter } = await setup(['hang', textResponse('leaf'), textResponse('continued')])
     parkParent(ctx, parent)
     const creator = await ctx.subagents.startActivation(startSpec(parent, 'reviewing'))
-    const branch = ctx.deepersonal-agents.get(creator.childId)!
+    const branch = ctx.agents.get(creator.childId)!
     const leaf = await ctx.subagents.startActivation(startSpec(branch))
     await settled(ctx, leaf.childId)
     await creator.dispose()
@@ -237,7 +237,7 @@ describe('continuable child presets', () => {
     expect(adapter.requests.filter(request => request.sessionId === leaf.childId)
       .map(request => request.tools?.map(tool => tool.name))).toEqual([['reviewing_only'], ['reviewing_only']])
     expect(ctx.tools.schemas(parent).map(tool => tool.name)).toEqual(['preset_only'])
-    expect(ctx.deepersonal-agents.get(creator.childId)).toBeUndefined()
+    expect(ctx.agents.get(creator.childId)).toBeUndefined()
   })
 
   it('restores the latest projected selection when it differs from the creation header', async () => {
@@ -265,7 +265,7 @@ describe('continuable child presets', () => {
     const { ctx, parent, adapter } = await setup(undefined, { personaPrefix: 'Deployment persona.', personaSuffix: 'Keep project policy.' })
     parkParent(ctx, parent)
     const childId = brandString<SessionId>('historical-child')
-    const historical = await ctx.deepersonal-agents.create({
+    const historical = await ctx.agents.create({
       sessionId: childId,
       meta: {
         parentSession: parent.id,
@@ -373,7 +373,7 @@ describe('continuable child presets', () => {
       code: 'NOT_RESUMABLE',
       message: `subagent "${started.childId}" has no agent preset projection for restoration`,
     })
-    expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined()
+    expect(ctx.agents.get(started.childId)).toBeUndefined()
     expect(adapter.requests).toHaveLength(1)
   })
 })

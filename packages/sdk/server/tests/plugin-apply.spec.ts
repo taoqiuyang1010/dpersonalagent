@@ -316,7 +316,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
           && (frame.params as { status?: string } | undefined)?.status === 'idle',
         'idle session status',
       )
-      const main = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const main = ctx.agents.get(brandString<SessionId>('main'))!
       const entered = Promise.withResolvers<undefined>()
       ctx.on('agent/pre-step', async ({ agent }, next) => {
         if (agent.session.header.parentSession !== undefined) {
@@ -339,7 +339,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       await settle()
 
       harness.processEvents.emit('SIGTERM')
-      const agents = ctx.deepersonal-agents
+      const agents = ctx.agents
       const disposing = harness.dispose()
       await vi.waitFor(() => { expect(agents.get(main.id)).toBeUndefined() })
       release.resolve(undefined)

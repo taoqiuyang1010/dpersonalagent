@@ -108,7 +108,7 @@ for (const backend of backends) {
       const before = lead.session.ownEvents().filter(event => event.type === 'team/mode').map(event => event.data)
       await first.dispose()
       const second = await stack(backend, storageRoot, [], { defaultEnabled: enabled !== true })
-      const resumed = await second.ctx.deepersonal-agents.resume({ resumeSessionId: id })
+      const resumed = await second.ctx.agents.resume({ resumeSessionId: id })
       expect(second.ctx.agentTeams.isEnabled(resumed.agent)).toBe(enabled === true)
       expect(resumed.agent.session.ownEvents().filter(event => event.type === 'team/mode').map(event => event.data)).toEqual(before)
       await resumed.dispose()
@@ -128,7 +128,7 @@ for (const backend of backends) {
       await first.ctx.agentTeams.setEnabled(lead, false)
       await first.dispose()
       const second = await stack(backend, storageRoot, [])
-      const resumed = await second.ctx.deepersonal-agents.resume({ resumeSessionId: id, agentOptions: { provider: 'mock', model: 'mock' } })
+      const resumed = await second.ctx.agents.resume({ resumeSessionId: id, agentOptions: { provider: 'mock', model: 'mock' } })
       expect(second.ctx.agentTeams.isEnabled(resumed.agent)).toBe(false)
       expect(second.ctx.sessionProjections.snapshot(resumed.agent.session).values.agentTeam)
         .toMatchObject({ enabled: false, tasks: [claimed] })
@@ -152,14 +152,14 @@ for (const backend of backends) {
         signal: SIGNAL,
         delivery: 'caller',
       })
-      await vi.waitFor(() => { expect(first.ctx.deepersonal-agents.get(started.childId)).toBeUndefined() }, { timeout: 5_000 })
+      await vi.waitFor(() => { expect(first.ctx.agents.get(started.childId)).toBeUndefined() }, { timeout: 5_000 })
       const created = { id: brandString<TeamTaskId>('task-1'), revision: 1, subject: 'carry over', description: 'survives restart', status: 'pending' as const, blockedBy: [], writeScopes: [] }
       firstLead.session.append('team/task', { version: 2, teamId: brandString<TeamId>(rootId), task: created })
       await first.ctx.sessions.flush(firstLead.session)
       await first.dispose()
 
       const second = await stack(backend, storageRoot, [])
-      const rootHandle = await second.ctx.deepersonal-agents.resume({
+      const rootHandle = await second.ctx.agents.resume({
         resumeSessionId: rootId,
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -209,7 +209,7 @@ for (const backend of backends) {
       await first.dispose()
 
       const second = await stack(backend, storageRoot, [])
-      const rootHandle = await second.ctx.deepersonal-agents.resume({
+      const rootHandle = await second.ctx.agents.resume({
         resumeSessionId: rootId,
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -225,7 +225,7 @@ for (const backend of backends) {
       })).resolves.toMatchObject({ revision: 2, status: 'in_progress' })
       const projections = second.ctx.sessionProjections.snapshot(rootHandle.agent.session).values
       expect(projections.agentTeam).toMatchObject({ enabled: true, tasks: [{ id: task.id, revision: 2 }] })
-      expect(second.ctx.deepersonal-agents.get(childId)).toBeUndefined()
+      expect(second.ctx.agents.get(childId)).toBeUndefined()
       expect(second.adapter.requests).toEqual([])
 
       await rootHandle.dispose()

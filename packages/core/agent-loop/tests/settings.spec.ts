@@ -33,7 +33,7 @@ it('updates future scheduler budgets while preserving composed agents and the ru
   await live.update({ maxParallelToolCalls: 1 })
   expect(live.entry.fiber === before).toBe(true)
   expect(ctx.agentLoop.config.maxParallelToolCalls.get()).toBe(1)
-  expect(ctx.agentLoop.config.deepersonal-agents).toEqual([])
+  expect(ctx.agentLoop.config.agents).toEqual([])
   await expect(live.update({ maxParallelToolCalls: 0 })).rejects.toThrow()
   expect(ctx.agentLoop.config.maxParallelToolCalls.get()).toBe(1)
 })

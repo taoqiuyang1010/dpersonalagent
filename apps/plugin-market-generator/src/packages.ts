@@ -59,7 +59,7 @@ export async function readManifest(files: PackageFiles, dir: string): Promise<Ma
  * @returns true when `deepersonal.bundle` is an object whose `patch` is a string or an array of strings.
  */
 export function isBundle(manifest: Manifest | undefined): boolean {
-  const bundle = manifest?.deepersonal?.bundle
+  const bundle = manifest?.dsh?.bundle
   if (!isObject(bundle)) return false
   return typeof bundle.patch === 'string' || (Array.isArray(bundle.patch) && bundle.patch.every(file => typeof file === 'string'))
 }
@@ -81,7 +81,7 @@ const invalidRange = (range: string): Error => new Error(`DSH range ${JSON.strin
 const MAX_RANGE_ALTERNATIVES = 256
 
 /**
- * The `engines.deepersonal` range an index lists for a manifest: its own `engines.deepersonal` string, otherwise the conjunction of
+ * The `engines.dsh` range an index lists for a manifest: its own `engines.dsh` string, otherwise the conjunction of
  * its `@deepersonal/app` and `@deepersonal/*` peer ranges. A peer of exactly `workspace:*`, `workspace:^`, or
  * `workspace:~` means the running DSH version, and a `*` range admits every version; both impose nothing. A single
  * remaining range is listed as written. Several ranges are combined: the conjunction combines one `||` alternative of
@@ -91,7 +91,7 @@ const MAX_RANGE_ALTERNATIVES = 256
  *   with every DSH version: an empty, `workspace:`, or invalid range, or ranges that no version satisfies together.
  */
 export function dshRange(manifest: Manifest): string | undefined | Error {
-  const declared = isObject(manifest.engines) ? manifest.engines.deepersonal : undefined
+  const declared = isObject(manifest.engines) ? manifest.engines.dsh : undefined
   const ranges = typeof declared === 'string' ? [declared]
     : Object.entries(isObject(manifest.peerDependencies) ? manifest.peerDependencies : {})
       .flatMap(([name, range]) => DEEPERSONAL_PEER.test(name) && typeof range === 'string' && !CURRENT_DSH.has(range) ? [range] : [])

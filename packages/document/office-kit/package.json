@@ -61,7 +61,7 @@
     "@deepersonal/session": "workspace:*"
   },
   "dependencies": {
-    "@deepersonal/libreoffice-kit": "0.2.3",
+    "@deepseek-ai/libreoffice-kit": "0.2.3",
     "@deepersonal/schemastery": "workspace:~",
     "@deepersonal/brand": "workspace:*",
     "@deepersonal/typert-protocol": "workspace:*",

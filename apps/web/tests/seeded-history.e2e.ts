@@ -404,10 +404,10 @@ describe('web e2e: seeded history renders through cold resume', () => {
     expect(await page.getByText(PROMPT, { exact: true }).count()).toBe(1)
 
     await expect.poll(
-      () => scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID)) !== undefined,
+      () => scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID)) !== undefined,
       { timeout: 10_000 },
     ).toBe(true)
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const injected = agent.session.append('user/message', createUserMessage({
       content: [{
@@ -616,7 +616,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     await expect.poll(() => access.isEnabled(), { timeout: 10_000 }).toBe(true)
     const row = page.locator('[data-variant="others"]').filter({ hasText: 'preset read-only' })
     expect(await row.count()).toBe(0)
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const events = agent.session.snapshotEvents()
     const run = events.findLast(event => event.type === 'command/run' && event.data.name === 'permission')
@@ -645,7 +645,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
       await disclosure.click()
       await expect.poll(() => disclosure.getAttribute('aria-expanded')).toBe('true')
 
-      const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+      const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
       if (agent === undefined) throw new Error('seeded session did not attach an agent')
       const done = agent.session.snapshotEvents().filter(event => event.type === 'command/done').at(-1)
       if (done?.type !== 'command/done') throw new Error('feedback command did not settle')
@@ -670,7 +670,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
   }, 60_000)
 
   it.skipIf(MODE === 'record')('shows short injected context as a collapsed Context row without dropping the event', async () => {
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const contextRows = page.locator('[data-chat-flow-kind="context"]')
     const before = await contextRows.count()
@@ -745,7 +745,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const terminals = () => scaffold.ctx.terminalController.list(sessionId)
     await expect.poll(() => terminals().length).toBe(1)
     const previous = terminals()[0]!.id
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('Recorded Session did not attach an Agent for its terminal')
     await scaffold.ctx.terminalController.close(agent, previous)
     const warningStart = tripwire.warnings.length

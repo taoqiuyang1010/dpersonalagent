@@ -69,7 +69,7 @@ describe('session/openWorkspacePath', () => {
     await expect(remote.openWorkspacePath({ path: '/workspace/project/src/a.ts' }, signal))
       .resolves.toEqual({ ok: true, value: { opened: true } })
     expect(openPath).toHaveBeenCalledWith(resolve('/workspace/project/src/a.ts'), signal)
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
   })
 
   it('normalizes relative and absolute Host-resolvable paths', async () => {

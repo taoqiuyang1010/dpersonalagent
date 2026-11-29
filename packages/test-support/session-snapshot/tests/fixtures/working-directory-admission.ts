@@ -22,7 +22,7 @@ export function apply(ctx: Context): void {
   ctx.on('llm/stream', (request, next) => {
     if (!first) return next()
     first = false
-    const agent = request.sessionId === undefined ? undefined : ctx.deepersonal-agents.get(request.sessionId)
+    const agent = request.sessionId === undefined ? undefined : ctx.agents.get(request.sessionId)
     assert(agent !== undefined, 'admission request has no live Agent')
     const current = `Current working directory: ${JSON.stringify(ctx.workingDirectory.get(agent.session))}.`
     const old = `Current working directory: ${JSON.stringify(agent.session.header.cwd)}.`

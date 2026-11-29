@@ -244,7 +244,7 @@ describe('JobController', () => {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(),
     }
-    await ctx.deepersonal-agents.register(owner)
+    await ctx.agents.register(owner)
     return owner
   }
 

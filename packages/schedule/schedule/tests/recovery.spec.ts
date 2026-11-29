@@ -83,7 +83,7 @@ it.each([
     backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, facility) => {
       const agent = agentFor(ctx)
-      ctx.effect(() => ctx.deepersonal-agents.enter(agent))
+      ctx.effect(() => ctx.agents.enter(agent))
       ctx.on('schedule/changed', changed)
       const resolve = vi.spyOn(ctx.sessionController, 'resolveAgent')
       observed = { ctx, facility, agent, resolveCalls: () => resolve.mock.calls.length }
@@ -185,7 +185,7 @@ it.each(['create', 'delete'] as const)('returns the durable %s result when an an
   const { root, path } = await rootWith(operation === 'delete' ? { 'a-good': future } : {})
   const test = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   await vi.advanceTimersByTimeAsync(0)
-  const admission = vi.spyOn(test.ctx.deepersonal-agents, 'withoutInitiator')
+  const admission = vi.spyOn(test.ctx.agents, 'withoutInitiator')
   const warning = vi.spyOn(test.ctx.logger, 'warn')
   const stop = vi.spyOn(ScheduleRuntime.prototype, 'dispose')
   let unloading: Promise<void> | undefined
@@ -241,7 +241,7 @@ it('logs startup dispatch admission failure without rejecting initialized storag
     beforeService: async (ctx, storage) => {
       facility = storage
       vi.spyOn(ctx.logger, 'warn')
-      admission = vi.spyOn(ctx.deepersonal-agents, 'withoutInitiator').mockImplementationOnce(() => { throw new Error('startup dispatch failed') })
+      admission = vi.spyOn(ctx.agents, 'withoutInitiator').mockImplementationOnce(() => { throw new Error('startup dispatch failed') })
     },
   })
   expect(test.ctx.logger.warn).toHaveBeenCalledExactlyOnceWith('schedule: dispatch stopped: Error: startup dispatch failed')
@@ -269,7 +269,7 @@ it('does not start dispatch when storage opens after its owner begins unloading'
   const startup = harness({
     backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, facility) => {
-      const launch = vi.spyOn(ctx.deepersonal-agents, 'withoutInitiator')
+      const launch = vi.spyOn(ctx.agents, 'withoutInitiator')
       const install = vi.spyOn(ctx, 'plugin')
       const open = facility.open.bind(facility)
       vi.spyOn(facility, 'open').mockImplementationOnce(async (spec) => {

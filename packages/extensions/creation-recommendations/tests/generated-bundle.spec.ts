@@ -115,6 +115,6 @@ it('requires a built ./client export when the package declares a client entry', 
   await writeFile(join(directory, 'lib', 'client.js'), 'export function apply() {}\n')
   await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, exports: { '.': './index.js', './client': './lib/client.js' } }))
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
-  await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, dsh: { ...manifest.deepersonal, client: 'web' } }))
+  await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, dsh: { ...manifest.dsh, client: 'web' } }))
   await expect(validateGeneratedBundle(directory, name)).rejects.toThrow()
 })

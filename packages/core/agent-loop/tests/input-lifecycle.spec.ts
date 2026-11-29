@@ -48,7 +48,7 @@ async function harness() {
   await ctx.plugin(AgentLoop, { agents: [] })
   const adapter = new MockAdapter(Array.from({ length: 5 }, () => textResponse('ok')))
   ctx.llm.registerAdapter(['mock'], adapter)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('diagnostic'), agentOptions: { provider: 'mock', model: 'mock' } })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('diagnostic'), agentOptions: { provider: 'mock', model: 'mock' } })
   fixture.agent = handle.agent
   return { ctx, root, adapter, handle, agent: handle.agent }
 }
@@ -129,7 +129,7 @@ it('reports a quiescence failure while releasing the Agent and Session', async (
   const idle = vi.spyOn(agent, 'whenIdle').mockRejectedValueOnce(failure)
   try {
     await expect(handle.dispose()).rejects.toThrow('injected quiescence failure')
-    expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
+    expect(ctx.agents.get(agent.id)).toBeUndefined()
     expect(ctx.sessions.get(agent.id)).toBeUndefined()
   } finally {
     idle.mockRestore()
@@ -147,7 +147,7 @@ it('keeps creation resources alive until an interrupted creation listener finish
     entered.resolve(agent)
     await release.promise
   })
-  const creation = ctx.deepersonal-agents.create({ sessionId: id, agentOptions: { provider: 'mock', model: 'mock' }, signal: signal.signal })
+  const creation = ctx.agents.create({ sessionId: id, agentOptions: { provider: 'mock', model: 'mock' }, signal: signal.signal })
     .then(handle => handle.dispose(), (error: unknown) => error)
   try {
     const agent = await entered.promise

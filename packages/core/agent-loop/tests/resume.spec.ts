@@ -132,11 +132,11 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const failure = { source: 'resume' }
     ctx.on('session/created', () => throwUnknown(failure))
 
-    await expect(ctx.deepersonal-agents.resume({
+    await expect(ctx.agents.resume({
       resumeSessionId: sessionId,
     })).rejects.toBe(failure)
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('unknown-resume-failure'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('unknown-resume-failure'))).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     // Rollback closed the write handle: write ownership is claimable again.
     const reopened = await ctx.sessionPersistence.open(sessionId, 'write')
@@ -147,7 +147,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('createAgent uses the caller-supplied sessionId (not ${id}-session)', async () => {
     const adapter = new MockAdapter([textResponse('hi')])
     const { ctx } = await persistentHarness(adapter)
-    const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('custom-session'), meta: { cwd: '/w' } })
+    const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('custom-session'), meta: { cwd: '/w' } })
     expect(agent.session.id).toBe('custom-session')
     expect(agent.session.header.cwd).toBe('/w')
     await ctx.fiber.dispose()
@@ -157,8 +157,8 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const adapter = new MockAdapter([textResponse('hi')])
     const { ctx } = await persistentHarness(adapter)
     const sessionId = brandString<SessionId>('sess-a')
-    await ctx.deepersonal-agents.create({ sessionId })
-    await expect(ctx.deepersonal-agents.create({ sessionId })).rejects.toThrow(/already exists/)
+    await ctx.agents.create({ sessionId })
+    await expect(ctx.agents.create({ sessionId })).rejects.toThrow(/already exists/)
     expect(ctx.sessions.list()).toHaveLength(1)
     await ctx.fiber.dispose()
   })
@@ -170,7 +170,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ]
     const { ctx } = await persistentHarness(new MockAdapter([textResponse('stored')]))
     const sessionId = brandString<SessionId>('durable-create')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId,
       seed,
       meta: { cwd: '/w' },
@@ -196,7 +196,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('a rejecting final writer close releases the registries, then rejects disposal', async () => {
     const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('drain-close-fails')
-    const handle = await ctx.deepersonal-agents.create({ sessionId })
+    const handle = await ctx.agents.create({ sessionId })
     const persisted = await ctx.sessionPersistence.open(sessionId, 'read')
     await persisted.close()
     const stored = [...(ctx.sessionPersistence as unknown as {
@@ -215,7 +215,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // Teardown reached quiescence before the rejection: the agent and session
     // are unregistered, and write ownership is released — the never-flushed
     // session reports absence, not an ownership conflict.
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     await expect(ctx.sessionPersistence.open(sessionId, 'write')).rejects.toThrow('not found')
     await ctx.fiber.dispose()
@@ -224,7 +224,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('combines a machine-teardown failure with a close failure into one rejection', async () => {
     const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('drain-both-fail')
-    const handle = await ctx.deepersonal-agents.create({ sessionId })
+    const handle = await ctx.agents.create({ sessionId })
     const stored = [...(ctx.sessionPersistence as unknown as {
       tracker: { openHandles: Set<SessionHandle> }
     }).tracker.openHandles].find(open => open.id === sessionId && open.access === 'write')
@@ -237,14 +237,14 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     if (!(failure instanceof AggregateError)) throw new Error('expected an AggregateError rejection')
     expect(failure.message).toContain(`agent "${sessionId}" disposal failed`)
     expect(failure.errors.map(error => (error as Error).message)).toEqual(['scope exploded', 'close exploded'])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
   it('agent dispose releases write ownership of its stored session', async () => {
     const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('ownership-release')
-    const handle = await ctx.deepersonal-agents.create({ sessionId })
+    const handle = await ctx.agents.create({ sessionId })
 
     await expect(ctx.sessionPersistence.open(sessionId, 'write'))
       .rejects.toThrow(/already owned by an active write handle/)
@@ -264,12 +264,12 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const sessionId = brandString<SessionId>('create-backend-fail')
     vi.spyOn(ctx.sessionPersistence, 'create').mockRejectedValueOnce(new Error('backend create failed'))
 
-    await expect(ctx.deepersonal-agents.create({ sessionId })).rejects.toThrow('backend create failed')
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    await expect(ctx.agents.create({ sessionId })).rejects.toThrow('backend create failed')
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
 
     // The identity was fully released: the same id creates cleanly afterwards.
-    const retry = await ctx.deepersonal-agents.create({ sessionId })
+    const retry = await ctx.agents.create({ sessionId })
     await retry.dispose()
     await ctx.fiber.dispose()
   })
@@ -290,9 +290,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       return handle
     }
 
-    await expect(ctx.deepersonal-agents.create({ sessionId, seed })).rejects.toThrow('seed append failed')
+    await expect(ctx.agents.create({ sessionId, seed })).rejects.toThrow('seed append failed')
     expect(closeSpy).toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     // The closed never-materialized creation left no stored session behind.
     await expect(ctx.sessionPersistence.open(sessionId, 'write'))
@@ -313,7 +313,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/created', () => {
       expect(seen).toEqual([])
     })
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId,
       setup: (_agentCtx, agent) => {
         agent.inbox.append('next-step', pending)
@@ -337,18 +337,18 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
       { type: 'turn/end', seq: SessionSeq(1), time: 2, data: { turn: 1, reason: { kind: 'completed' } } },
     ]
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId,
       seed,
       setup: () => { throw new Error('setup refused') },
     })).rejects.toThrow('setup refused')
 
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     const stored = await readStoredEvents(ctx, sessionId)
     expect(stored.map(event => event.type)).toEqual(['turn/start', 'turn/end', 'session/end-seed'])
-    await expect(ctx.deepersonal-agents.create({ sessionId })).rejects.toBeInstanceOf(SessionAlreadyExistsError)
-    const retry = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    await expect(ctx.agents.create({ sessionId })).rejects.toBeInstanceOf(SessionAlreadyExistsError)
+    const retry = await ctx.agents.resume({ resumeSessionId: sessionId })
     expect(retry.agent.session.snapshotEvents()).toEqual(stored)
     await retry.dispose()
     await ctx.fiber.dispose()
@@ -366,13 +366,13 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     await expect(ctx.agentLoop.create(brandString<SessionId>('close-reject-config'), { maxTokens: -1 }))
       .rejects.toThrow('agent maxTokens must be a positive safe integer')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('close-reject-config'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('close-reject-config'))).toBeUndefined()
 
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('close-reject-owned'),
       agentOptions: { maxTokens: -1 },
     })).rejects.toThrow('agent maxTokens must be a positive safe integer')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('close-reject-owned'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('close-reject-owned'))).toBeUndefined()
 
     for (const spy of closeSpies.splice(0)) spy.mockRestore()
     await ctx.fiber.dispose()
@@ -406,9 +406,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     })
 
     try {
-      await expect(ctx.deepersonal-agents.create({ sessionId, signal: controller.signal })).rejects.toBe(reason)
+      await expect(ctx.agents.create({ sessionId, signal: controller.signal })).rejects.toBe(reason)
       expect(closeCompleted).toBe(true)
-      expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+      expect(ctx.agents.get(sessionId)).toBeUndefined()
     } finally {
       await closed
       for (const spy of spies.splice(0)) spy.mockRestore()
@@ -432,7 +432,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       }))
       return handle
     }
-    const announce = vi.spyOn(ctx.deepersonal-agents, 'announce').mockImplementation(() => {
+    const announce = vi.spyOn(ctx.agents, 'announce').mockImplementation(() => {
       throw new Error('announce failed')
     })
 
@@ -440,7 +440,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     announce.mockRestore()
     await vi.waitFor(() => { if (closed === undefined) throw new Error('close not reached') })
     await closed
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     for (const spy of spies.splice(0)) spy.mockRestore()
     await ctx.fiber.dispose()
   })
@@ -461,8 +461,8 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       return handle
     }
 
-    await expect(ctx.deepersonal-agents.create({ sessionId, seed })).rejects.toThrow('seed append failed')
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    await expect(ctx.agents.create({ sessionId, seed })).rejects.toThrow('seed append failed')
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
 
     for (const spy of spies.splice(0)) spy.mockRestore()
@@ -482,9 +482,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       return handle
     }
 
-    await expect(ctx.deepersonal-agents.resume({ resumeSessionId: sessionId }))
+    await expect(ctx.agents.resume({ resumeSessionId: sessionId }))
       .rejects.toThrow('stored read failed')
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
 
     for (const spy of spies.splice(0)) spy.mockRestore()
@@ -494,11 +494,11 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume cannot crash-repair a turn owned by a live agent', async () => {
     const { ctx } = await persistentHarness(new MockAdapter([textResponse('unused')]))
     const sessionId = brandString<SessionId>('live-resume-race')
-    const first = (await ctx.deepersonal-agents.create({ sessionId })).agent
+    const first = (await ctx.agents.create({ sessionId })).agent
     first.session.append('turn/start', { turn: 1 })
     await ctx.sessions.flush(first.session)
 
-    await expect(ctx.deepersonal-agents.resume({ resumeSessionId: sessionId }))
+    await expect(ctx.agents.resume({ resumeSessionId: sessionId }))
       .rejects.toThrow(/already owned by an active write handle/)
 
     first.session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -526,7 +526,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     // Lifecycle 2: resume repairs the tail and stores the repair durably.
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([]))
-    const handle = await ctx2.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     expect(handle.agent.session.snapshotEvents().map(event => event.type))
       .toEqual(['turn/start', 'turn/end', 'session/end-seed'])
     await handle.dispose()
@@ -557,7 +557,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([]))
-    const handle = await ctx2.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     await handle.dispose()
 
     // The multi-closer set lands durably in one contiguous batch, and the
@@ -594,7 +594,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // Resume truncates the torn tail under its write open, then appends the
     // closers immediately after the committed prefix — no gap, no fragment.
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([]), 'none')
-    const handle = await ctx2.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     expect(handle.agent.session.snapshotEvents().map(event => event.type))
       .toEqual(['turn/start', 'turn/end', 'session/end-seed'])
     await handle.dispose()
@@ -608,7 +608,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('createAgent works without meta (no cwd)', async () => {
     const adapter = new MockAdapter([textResponse('hi')])
     const { ctx } = await persistentHarness(adapter)
-    const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('nometa-session') })
+    const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('nometa-session') })
     expect(agent.session.id).toBe('nometa-session')
     expect(agent.session.header.cwd).toBeUndefined()
     await ctx.fiber.dispose()
@@ -618,7 +618,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // Lifecycle 1: create a no-cwd session and run a turn.
     const adapter1 = new MockAdapter([textResponse('a')])
     const { ctx: ctx1, root } = await persistentHarness(adapter1)
-    const h1 = await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('nocwd-sess') })
+    const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('nocwd-sess') })
     h1.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, h1.agent)
     // Agent disposal drains the writer through the still-open handle.
@@ -627,7 +627,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     // Lifecycle 2: resume it; the header cwd stays undefined (no-cwd branch).
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
-    const a2 = (await ctx2.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('nocwd-sess') })).agent
+    const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('nocwd-sess') })).agent
     expect(a2.session.header.cwd).toBeUndefined()
     await ctx2.fiber.dispose()
   })
@@ -638,7 +638,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const { ctx: ctx1, root } = await persistentHarness(adapter1)
     const sources1: string[] = []
     ctx1.on('agent/created', ({ source }) => void sources1.push(source))
-    const h1 = await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('start-sess') })
+    const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('start-sess') })
     expect(sources1).toEqual(['startup'])
     h1.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, h1.agent)
@@ -649,7 +649,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
     const sources2: string[] = []
     ctx2.on('agent/created', ({ source }) => void sources2.push(source))
-    await ctx2.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('start-sess') })
+    await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('start-sess') })
     expect(sources2).toEqual(['resume'])
     await ctx2.fiber.dispose()
   })
@@ -664,7 +664,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     ctx.on('session/created', (session) => {
       expect(ctx.sessions.get(session.id)).toBe(session)
-      expect(ctx.deepersonal-agents.get(sessionId)?.session).toBeUndefined()
+      expect(ctx.agents.get(sessionId)?.session).toBeUndefined()
       order.push('session/created')
     })
     ctx.on('agent/created', ({ agent }) => {
@@ -673,7 +673,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       order.push('agent/created')
     })
 
-    const resuming = ctx.deepersonal-agents.resume({
+    const resuming = ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async (agentCtx, agent) => {
@@ -687,7 +687,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
         order.push('setup:end')
         return {
           commit: () => {
-            expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+            expect(ctx.agents.get(sessionId)).toBeUndefined()
             expect(ctx.sessions.get(sessionId)?.id).toBe(sessionId)
             order.push('setup:commit')
           },
@@ -696,7 +696,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     })
 
     await setupStarted.promise
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)?.id).toBe(sessionId)
     expect(order).toEqual(['session/created', 'setup:start'])
 
@@ -721,13 +721,13 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const sessionId = brandString<SessionId>('resume-suffix-durable')
     const root = await persistSession(sessionId)
     const ctx = await mountPersistentHarness(root, new MockAdapter([]))
-    const first = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const first = await ctx.agents.resume({ resumeSessionId: sessionId })
     await first.dispose()
 
     const stored = await readStoredEvents(ctx, sessionId)
     expect(stored.map(event => event.type)).toEqual(['turn/start', 'turn/end', 'session/end-seed'])
 
-    const second = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const second = await ctx.agents.resume({ resumeSessionId: sessionId })
     expect(second.agent.session.snapshotEvents().map(event => event.type))
       .toEqual(['turn/start', 'turn/end', 'session/end-seed'])
     await second.dispose()
@@ -740,7 +740,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const sessionId = brandString<SessionId>('resume-retired-effects-s')
     const root = await persistSession(sessionId)
     const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
-    const handle = await ctx.deepersonal-agents.resume({
+    const handle = await ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -761,7 +761,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       data: { target: 'next-step', start: 0, inserted: [pending] },
     }])
     const controller = new AbortController()
-    await expect(ctx.deepersonal-agents.resume({
+    await expect(ctx.agents.resume({
       resumeSessionId: sessionId,
       signal: controller.signal,
       setup: (_agentCtx, agent) => {
@@ -773,7 +773,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     const stored = await readStoredEvents(ctx, sessionId)
     expect(stored.filter(event => event.type === 'agent/inbox/spliced')).toHaveLength(1)
-    const retry = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })
+    const retry = await ctx.agents.resume({ resumeSessionId: sessionId })
     expect(retry.agent.inbox.nextStep).toEqual([pending])
     await retry.dispose()
     const disposed = await readStoredEvents(ctx, sessionId)
@@ -791,7 +791,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    await expect(ctx.deepersonal-agents.resume({
+    await expect(ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async () => {
@@ -801,9 +801,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     })).rejects.toThrow('resume setup failed')
 
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
-    const retry = await ctx.deepersonal-agents.resume({
+    const retry = await ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -820,7 +820,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    await expect(ctx.deepersonal-agents.resume({
+    await expect(ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: () => ({
@@ -829,9 +829,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     })).rejects.toThrow('resume setup commit failed')
 
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
-    const retry = await ctx.deepersonal-agents.resume({
+    const retry = await ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -850,9 +850,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    let resuming!: ReturnType<typeof ctx.deepersonal-agents.resume>
+    let resuming!: ReturnType<typeof ctx.agents.resume>
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
-      resuming = inner.deepersonal-agents.resume({
+      resuming = inner.agents.resume({
         resumeSessionId: sessionId,
         agentOptions: { provider: 'mock', model: 'mock' },
         setup: async () => {
@@ -866,7 +866,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await owner.dispose()
     await expect(resuming).rejects.toThrow(/owner disposed during setup/)
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
 
     gate.resolve(undefined)
@@ -897,21 +897,21 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    let resuming!: ReturnType<typeof ctx.deepersonal-agents.resume>
+    let resuming!: ReturnType<typeof ctx.agents.resume>
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
-      resuming = inner.deepersonal-agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+      resuming = inner.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
     }, { inject: ['agents'] }))
     await openStarted.promise
 
     const rejection = expect(promptly(resuming)).rejects.toThrow(/owner disposed during setup/)
     await promptly(owner.dispose())
     expect(published).toEqual([])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
 
     // owner.dispose() awaited transaction settlement, so the same identities
     // can be reused before awaiting the public rejection.
-    const retry = await promptly(ctx.deepersonal-agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } }))
+    const retry = await promptly(ctx.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } }))
     await rejection
     expect(opens).toBe(2)
     expect(published).toEqual(['session/created', 'agent/created'])
@@ -922,7 +922,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const abandoned = abandonedHandleStub()
     lateOpen.resolve(abandoned.handle)
     await expect.poll(() => abandoned.close.mock.calls.length).toBe(1)
-    expect(ctx.deepersonal-agents.get(sessionId)).toBe(retry.agent)
+    expect(ctx.agents.get(sessionId)).toBe(retry.agent)
     expect(ctx.sessions.get(sessionId)).toBe(retry.agent.session)
     expect(published).toEqual(['session/created', 'agent/created'])
 
@@ -956,14 +956,14 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    const resuming = ctx.deepersonal-agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    const resuming = ctx.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
     await openStarted.promise
     const rejection = expect(promptly(resuming)).rejects.toThrow(/agent loop is not active/)
     await promptly(loopFiber.dispose())
     await rejection
 
     expect(published).toEqual([])
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     // The abandoned handle is closed once the hung open finally settles.
     const abandoned = abandonedHandleStub()
@@ -982,7 +982,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       { type: 'turn/end', seq: SessionSeq(1), time: 2, data: { turn: 1, reason: { kind: 'completed' } } },
     ]
     const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
-    const forked = await ctx1.deepersonal-agents.create({
+    const forked = await ctx1.agents.create({
       sessionId: brandString<SessionId>('forked-sess'),
       seed,
       meta: { cwd: '/w', parentSession: brandString<SessionId>('parent-sess'), isSeeded: true, delegationDepth: 1 },
@@ -997,7 +997,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // resume seed length (which is the whole stored log, not the original
     // boundary).
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
-    const a2 = (await ctx2.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('forked-sess') })).agent
+    const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('forked-sess') })).agent
     expect(a2.session.header.parentSession).toBe('parent-sess')
     expect(a2.session.header.cwd).toBe('/w')
     expect(a2.session.header.isSeeded).toBe(true)
@@ -1015,7 +1015,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it.skipIf(process.platform === 'win32')('a pending idle inject() survives persist + resume without a synthetic turn', async () => {
     const adapter1 = new MockAdapter([textResponse('answer')])
     const { ctx: ctx1, root } = await persistentHarness(adapter1)
-    const a1 = (await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('inject-sess'), meta: { cwd: '/w' }, agentOptions: { provider: 'mock', model: 'mock' } })).agent
+    const a1 = (await ctx1.agents.create({ sessionId: brandString<SessionId>('inject-sess'), meta: { cwd: '/w' }, agentOptions: { provider: 'mock', model: 'mock' } })).agent
     a1.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, a1)
     a1.inject(createUserMessage({ content: [{ type: 'text', text: 'background job 42 finished' }], source: { kind: 'tool-bash' } }))
@@ -1034,7 +1034,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     const stored = await readStoredEvents(ctx2, brandString<SessionId>('inject-sess'))
     expect(stored.some(event => event.type === 'agent/inbox/spliced')).toBe(true)
     expect(JSON.stringify(stored)).toContain('background job 42 finished')
-    const a2 = (await ctx2.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('inject-sess'), agentOptions: { provider: 'mock', model: 'mock' } })).agent
+    const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('inject-sess'), agentOptions: { provider: 'mock', model: 'mock' } })).agent
     expect(JSON.stringify(a2.inbox.nextStep)).toContain('background job 42 finished')
     a2.followup(createUserMessage({ content: [{ type: 'text', text: 'continue' }], source: { kind: 'user' } }))
     await waitForIdle(ctx2, a2)
@@ -1060,7 +1060,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
         async execute() { return [{ type: 'text', text: 'unexpected execution' }] },
       }))
       const sessionId = brandString<SessionId>('failed-tool-history')
-      const initial = await first.deepersonal-agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+      const initial = await first.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
       const executor = new NativeToolExecutor.NativeToolExecutor(initial.agent.ctx)
       executor.execute = async (input) => {
         if (input.log === undefined || input.agent === undefined) throw new Error('test expects a logged Agent step')
@@ -1087,8 +1087,8 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       })
 
       const continued = mode === 'resume'
-        ? await next.deepersonal-agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
-        : await next.deepersonal-agents.create({
+        ? await next.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+        : await next.agents.create({
           sessionId: brandString<SessionId>('failed-tool-history-fork'), seed: stored,
           meta: { parentSession: sessionId, isSeeded: true },
           inheritedEventCount: SessionLogOffset(stored.length),
@@ -1121,7 +1121,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // Lifecycle 1: run one full turn, persisting it.
     const adapter1 = new MockAdapter([textResponse('first answer')])
     const { ctx: ctx1, root } = await persistentHarness(adapter1)
-    const h1 = await ctx1.deepersonal-agents.create({ sessionId: brandString<SessionId>('sess-resume'), meta: { cwd: '/w' } })
+    const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('sess-resume'), meta: { cwd: '/w' } })
     const a1 = h1.agent
     a1.followup(createUserMessage({ content: [{ type: 'text', text: 'first question' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, a1)
@@ -1134,7 +1134,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // Lifecycle 2: a brand-new context over the SAME root; resume the session.
     const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('second answer')]))
 
-    const a2 = (await ctx2.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('sess-resume') })).agent
+    const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('sess-resume') })).agent
     // The resumed session carries the prior history…
     expect(a2.session.id).toBe('sess-resume')
     // …followed by one end-seed event marking the constructor seed.
@@ -1167,7 +1167,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(AgentLoop, { agents: [] })
     ctx.llm.registerAdapter(['mock'], adapter)
-    await expect(ctx.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('nope') }))
+    await expect(ctx.agents.resume({ resumeSessionId: brandString<SessionId>('nope') }))
       .rejects.toThrow(/session persistence is not configured/)
     await ctx.fiber.dispose()
   })
@@ -1179,7 +1179,7 @@ describe('creation and resume cancellation edges', () => {
 
     const errorReason = new AbortController()
     errorReason.abort(new Error('caller gave up'))
-    await expect(promptly(ctx.deepersonal-agents.create({
+    await expect(promptly(ctx.agents.create({
       sessionId: brandString<SessionId>('pre-aborted-error'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: errorReason.signal,
@@ -1188,14 +1188,14 @@ describe('creation and resume cancellation edges', () => {
     // A non-Error reason is wrapped into the creation-aborted error.
     const stringReason = new AbortController()
     stringReason.abort('operator string reason')
-    await expect(promptly(ctx.deepersonal-agents.create({
+    await expect(promptly(ctx.agents.create({
       sessionId: brandString<SessionId>('pre-aborted-string'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: stringReason.signal,
     }))).rejects.toThrow(/creation aborted/)
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('pre-aborted-error'))).toBeUndefined()
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('pre-aborted-string'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('pre-aborted-error'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('pre-aborted-string'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -1205,7 +1205,7 @@ describe('creation and resume cancellation edges', () => {
     const setupEntered = Promise.withResolvers<undefined>()
     const setupGate = Promise.withResolvers<undefined>()
 
-    const creating = ctx.deepersonal-agents.create({
+    const creating = ctx.agents.create({
       sessionId: brandString<SessionId>('setup-string-abort'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: controller.signal,
@@ -1219,7 +1219,7 @@ describe('creation and resume cancellation edges', () => {
     setupGate.resolve(undefined)
 
     await expect(promptly(creating)).rejects.toThrow(/creation aborted/)
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('setup-string-abort'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('setup-string-abort'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -1233,7 +1233,7 @@ describe('creation and resume cancellation edges', () => {
     ctx.on('session/created', created)
     ctx.on('session/disposed', disposed)
     ctx.on('agent/created', agentCreated)
-    const creating = ctx.deepersonal-agents.create({
+    const creating = ctx.agents.create({
       sessionId: brandString<SessionId>('setup-synchronous-abort'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: controller.signal,
@@ -1245,7 +1245,7 @@ describe('creation and resume cancellation edges', () => {
     })
 
     await expect(promptly(creating)).rejects.toThrow('setup synchronously cancelled')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('setup-synchronous-abort'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('setup-synchronous-abort'))).toBeUndefined()
     expect(created).toHaveBeenCalledTimes(1)
     expect(disposed).toHaveBeenCalledExactlyOnceWith(created.mock.calls[0]![0])
     expect(agentCreated).not.toHaveBeenCalled()
@@ -1259,7 +1259,7 @@ describe('creation and resume cancellation edges', () => {
     const controller = new AbortController()
     controller.abort(new Error('resume abandoned'))
 
-    await expect(promptly(ctx.deepersonal-agents.resume({
+    await expect(promptly(ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: controller.signal,
@@ -1267,13 +1267,13 @@ describe('creation and resume cancellation edges', () => {
 
     const stringReason = new AbortController()
     stringReason.abort('resume string reason')
-    await expect(promptly(ctx.deepersonal-agents.resume({
+    await expect(promptly(ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: stringReason.signal,
     }))).rejects.toThrow(/creation aborted/)
 
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -1303,12 +1303,12 @@ describe('creation and resume cancellation edges', () => {
         })
         return handle
       }
-      const rejection = await ctx.deepersonal-agents.resume({
+      const rejection = await ctx.agents.resume({
         resumeSessionId: sessionId,
         agentOptions: { provider: 'mock', model: 'mock' },
         signal: controller.signal,
       }).then(() => undefined, (error: unknown) => error)
-      expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+      expect(ctx.agents.get(sessionId)).toBeUndefined()
       await ctx.fiber.dispose()
       return rejection
     }
@@ -1328,7 +1328,7 @@ describe('creation and resume cancellation edges', () => {
     }
 
     const controller = new AbortController()
-    const creating = ctx.deepersonal-agents.create({ sessionId, signal: controller.signal })
+    const creating = ctx.agents.create({ sessionId, signal: controller.signal })
     await createStarted.promise
     controller.abort(new Error('caller aborted create'))
     await expect(creating).rejects.toThrow('caller aborted create')
@@ -1352,15 +1352,15 @@ describe('creation and resume cancellation edges', () => {
     }
     vi.spyOn(loop.ownership, 'isActive').mockReturnValueOnce(false)
 
-    await expect(ctx.deepersonal-agents.resume({
+    await expect(ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })).rejects.toThrow('agent loop is not active')
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
 
     // The already-open handle was closed on the inactive path: a retry can
     // claim write ownership again.
-    const retry = await ctx.deepersonal-agents.resume({
+    const retry = await ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1379,7 +1379,7 @@ describe('creation and resume cancellation edges', () => {
       return gate.promise
     }
 
-    const resuming = ctx.deepersonal-agents.resume({
+    const resuming = ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1410,7 +1410,7 @@ describe('configured-start failure edges', () => {
     }
     const controller = new AbortController()
 
-    const resuming = ctx.deepersonal-agents.resume({
+    const resuming = ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: controller.signal,
@@ -1419,7 +1419,7 @@ describe('configured-start failure edges', () => {
     controller.abort('operator string reason')
 
     await expect(promptly(resuming)).rejects.toThrow(/creation aborted/)
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -1451,7 +1451,7 @@ describe('configured-start failure edges', () => {
     expect(configFailures[0]).toBeInstanceOf(Error)
     expect((configFailures[0] as Error).message).toBe('artifact corrupt')
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('config-driven restore'))
-    expect(configured.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(configured.agents.get(sessionId)).toBeUndefined()
     warn.mockRestore()
 
     await loop.dispose()

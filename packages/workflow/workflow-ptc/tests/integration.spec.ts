@@ -56,7 +56,7 @@ return { prose, verdict: judged.verdict, confidence: judged.confidence }`,
     const result = await run.result
     expect(result.stopReason, result.error?.split('\n')[0]).toBe('completed')
     expect(result.value).toEqual({ prose: 'the file list is a.ts', verdict: 'real', confidence: 0.9 })
-    expect(result.deepersonal-agentsStarted).toBe(2)
+    expect(result.agentsStarted).toBe(2)
     await run.dispose()
     expect(parentFollowup).not.toHaveBeenCalled()
     expect(parentSteer).not.toHaveBeenCalled()
@@ -67,7 +67,7 @@ return { prose, verdict: judged.verdict, confidence: judged.confidence }`,
     // Both children were disposed to quiescence — no live child agents remain.
     expect(childIds.length).toBe(2)
     for (const childId of childIds) {
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>(childId))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>(childId))).toBeUndefined()
     }
   })
 
@@ -108,7 +108,7 @@ return { got: judged === null ? 'null' : 'value' }`,
       await expect(run.result).resolves.toMatchObject({ value: 'child complete', stopReason: 'completed', agentsStarted: 1 })
       expect(logs).toEqual(Array.from({ length: 200 }, (_, index) => String(index)))
       expect(starts).toHaveLength(1)
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>(starts[0]!))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>(starts[0]!))).toBeUndefined()
     } finally {
       await run.dispose()
     }

@@ -37,7 +37,7 @@ async function scenario(path: 'sdk' | 'native', cwd: string) {
     const sessionId = brandString<SessionId>('goal-parity')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Begin the same task.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.deepersonal-agents.get(sessionId)
+    const agent = ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const blocked = new Promise<void>((resolve) => {
       ctx.on('session/event', (session, event) => {

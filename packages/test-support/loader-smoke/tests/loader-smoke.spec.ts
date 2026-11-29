@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepersonal/loader-smoke'
 
-const configPath = '/tmp/fixture.deepersonal.yml'
+const configPath = '/tmp/fixture.dsh.yml'
 const tsconfigPath = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 const fixture = (name: string): string => fileURLToPath(new URL(`./fixtures/${name}.ts`, import.meta.url))
 // macOS realpaths temp dirs into /private; TMPDIR may live under /var or /tmp.
@@ -41,8 +41,8 @@ describe('runLoaderSmoke', () => {
       marker: 'present',
       input: '',
     })
-    expect(canonicalTempPath(output.deepersonalHome)).toBe(canonicalTempPath(join(output.cwd, '.deepersonal')))
-    expect(canonicalTempPath(output.deepersonal-agentsHome)).toBe(canonicalTempPath(join(output.cwd, '.deepersonal-agents')))
+    expect(canonicalTempPath(output.dshHome)).toBe(canonicalTempPath(join(output.cwd, '.deepersonal')))
+    expect(canonicalTempPath(output.agentsHome)).toBe(canonicalTempPath(join(output.cwd, '.deepersonal-agents')))
     expect(result.stderr).toContain('fixture stderr')
     expect(existsSync(output.cwd)).toBe(false)
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)

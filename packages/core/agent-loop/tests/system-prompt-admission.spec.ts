@@ -54,7 +54,7 @@ async function harness(capable = new MockAdapter(Array.from({ length: 8 }, () =>
   installModelSelection(agent.ctx)
   ctx.on('llm/stream', (request, next) => {
     // Rebuild from copied source events, not the live projection's cached state.
-    const subject = ctx.deepersonal-agents.get(request.sessionId!)!
+    const subject = ctx.agents.get(request.sessionId!)!
     const replay = Session.create(subject.id, subject.session.snapshotEvents())
     expect(request.messages).toEqual(replay.deriveMessages())
     expect(request.system).toBeUndefined()
@@ -223,7 +223,7 @@ describe('prepared-route prompt admission', () => {
     expect(systemTexts(h.capable.requests.at(-1)!).at(-1)).toEqual([{ type: 'text', text: 'These instructions no longer apply.' }])
     const count = h.agent.session.snapshotEvents().filter(event => event.type === 'system/message').length
     await send(h.agent, 'still retired')
-    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
+    const { agent: resumed } = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('retired-resume'), agentOptions: { provider: 'capable', model: 'model' },
       seed: [...h.agent.session.snapshotEvents()],
     })
@@ -443,7 +443,7 @@ describe('prepared-route prompt admission', () => {
     compact(h.agent, seq, seq, null)
     const seed = h.agent.session.snapshotEvents()
     expect(seed.filter(event => event.type === 'system/message')).toHaveLength(2)
-    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
+    const { agent: resumed } = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('compacted-resume'), agentOptions: { provider: 'capable', model: 'model' }, seed: [...seed],
     })
     h.setPrompt('uncommitted current text')
@@ -526,7 +526,7 @@ describe('prepared-route prompt admission', () => {
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
-    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
+    const { agent: resumed } = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('resumed-capable'), agentOptions: { provider: 'capable', model: 'model' },
       seed: [...h.agent.session.snapshotEvents()],
     })
@@ -559,7 +559,7 @@ describe('prepared-route prompt admission', () => {
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
     const seed = h.agent.session.snapshotEvents()
-    const { agent: resumed } = await h.ctx.deepersonal-agents.create({
+    const { agent: resumed } = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('resumed'),
       agentOptions: { provider: 'plain', model: 'model' },
       seed: [...seed],

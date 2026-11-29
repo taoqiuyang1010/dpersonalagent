@@ -122,7 +122,7 @@ describe('session format catalog generator', () => {
   it('refuses a later edge whose declared source codec does not continue the prior target', () => {
     const root = fixture([[0, 1], [1, 2]])
     const manifest = edgeManifest(root, 1, 2)
-    manifest.value.deepersonal.sessionFormatMigration['sourceCodec'] = 'UnrelatedV1Codec'
+    manifest.value.dsh.sessionFormatMigration['sourceCodec'] = 'UnrelatedV1Codec'
     writeFileSync(manifest.path, JSON.stringify(manifest.value))
 
     expect(() => collectSessionFormatMigrations(root, 2))

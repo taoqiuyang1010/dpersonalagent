@@ -74,7 +74,7 @@ describe('web e2e: Statistics view', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const agent = scaffold.ctx.deepersonal-agents.list()[0]
+    const agent = scaffold.ctx.agents.list()[0]
     if (agent === undefined) throw new Error('connected workspace did not create an Agent')
     agent.session.append('turn/start', { turn: 1 })
     agent.session.append('user/message', createUserMessage({

@@ -691,7 +691,7 @@ describe('Schedule dispatch failures and concurrent changes', () => {
     runtimes.push(runtime)
     test.ctx.effect(() => () => runtime.dispose())
     const stop = vi.spyOn(runtime, 'dispose')
-    const admission = vi.spyOn(test.ctx.deepersonal-agents, 'withoutInitiator')
+    const admission = vi.spyOn(test.ctx.agents, 'withoutInitiator')
     const warning = vi.spyOn(test.ctx.logger, 'warn')
     let unloading: Promise<void> | undefined
     try {

@@ -193,7 +193,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
       },
     }
     await createOptions.setup?.(ownerCtx, agent)
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     return agent
   }
 
@@ -201,7 +201,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(AgentDefaultModelConfig, { provider: 'test-provider', model: 'test-model' })
-  ctx.deepersonal-agents.setFactory({
+  ctx.agents.setFactory({
     async createAgent(ownerCtx: Context, createOptions: CreateAgentOptions): Promise<AgentHandle> {
       const session = ctx.sessions.create(createOptions.sessionId, {
         ...createOptions.meta === undefined ? {} : { meta: createOptions.meta },
@@ -236,7 +236,7 @@ async function bench(script: Script, options: BenchOptions = {}): Promise<{
         ctx.provide('appExit', (code: number) => { order.push('exit'); resolve(code) })
       })
       if (options.prelive === true || options.preliveMeta !== undefined) {
-        await ctx.deepersonal-agents.create({
+        await ctx.agents.create({
           sessionId: brandString<SessionId>(options.sessionId ?? 'session-exact'),
           meta: { cwd: process.cwd(), ...options.preliveMeta },
         })
@@ -430,7 +430,7 @@ describe('headless runner', () => {
     })
     test.ctx.provide('subagents', {
       async waitForTreeWork(parent: Agent) {
-        expect(test.ctx.deepersonal-agents.get(parent.id)).toBe(parent)
+        expect(test.ctx.agents.get(parent.id)).toBe(parent)
         const batch = checks++
         if (batch === 2) return false
         waiting[batch]!.resolve(undefined)

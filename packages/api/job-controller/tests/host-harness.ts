@@ -40,7 +40,7 @@ export async function registerAgent(ctx: Context, rawId: string): Promise<Agent 
     whenIdle: () => Promise.resolve(),
     disposeScope: () => scopeFiber.dispose(),
   }
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 

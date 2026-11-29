@@ -280,7 +280,7 @@ class SessionBenchmarkHost {
   }
 
   private async measureAgentResume(): Promise<{ readonly events: number }> {
-    const handle = await this.ctx.deepersonal-agents.resume({
+    const handle = await this.ctx.agents.resume({
       resumeSessionId: brandString<SessionId>(SYNTHETIC_SESSION_ID),
       agentOptions: { provider: 'bench', model: 'bench' },
     })

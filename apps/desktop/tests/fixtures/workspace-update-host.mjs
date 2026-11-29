@@ -27,7 +27,7 @@ export async function apply(ctx) {
     if (request.method !== 'POST' || request.headers['x-qualification-token'] !== token) { response.writeHead(403).end(); return }
     void (async () => {
       if (request.url === '/queue') {
-        owned ??= await ctx.deepersonal-agents.create({ sessionId: `update-confirmation-race-${randomUUID()}`, meta: { cwd: root },
+        owned ??= await ctx.agents.create({ sessionId: `update-confirmation-race-${randomUUID()}`, meta: { cwd: root },
           setup: async agentCtx => { await ctx.agentPresets.mount(agentCtx, 'standard') } })
         owned.agent.send(createUserMessage({ content: [{ type: 'text', text: 'Keep this queued task until explicitly approved' }], source: { kind: 'user' } }), 'next-turn', false)
       } else if (request.url === '/clear') owned?.agent.inbox.clear()
@@ -35,7 +35,7 @@ export async function apply(ctx) {
       else if (request.url !== '/status') throw new Error('Unknown qualification operation')
       response.setHeader('Content-Type', 'application/json')
       response.end(JSON.stringify({ queued: owned?.agent.inbox.nextTurn.length ?? 0, holdShutdown,
-        requests: [...requests], requestHistory, agents: ctx.deepersonal-agents.list().map(agent => ({ status: agent.status,
+        requests: [...requests], requestHistory, agents: ctx.agents.list().map(agent => ({ status: agent.status,
           nextTurn: agent.inbox.nextTurn.length, nextStep: agent.inbox.nextStep.length })),
       }))
     })().catch(error => { response.writeHead(500).end(String(error)) })

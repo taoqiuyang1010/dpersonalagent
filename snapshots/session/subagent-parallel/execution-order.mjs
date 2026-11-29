@@ -40,7 +40,7 @@ export function apply(ctx) {
     if (event.type !== 'subagent/catalog') return
     children.push(event.data.childId)
     if (children.length === 2) {
-      overlapping = children.every(id => ctx.deepersonal-agents.get(id) !== undefined)
+      overlapping = children.every(id => ctx.agents.get(id) !== undefined)
       bothAccepted.resolve()
     }
   })

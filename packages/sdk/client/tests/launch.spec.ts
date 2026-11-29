@@ -43,7 +43,7 @@ describe('SDK dsh launch resolution', () => {
       : [
         '--import', import.meta.resolve('tsx/esm'), resolve(bin, '..', '..', 'src/bin.ts'),
         '--profile', 'sdk',
-        '--patch', resolve(bin, '..', '..', 'src/sdk-source.deepersonal.patch.yml'),
+        '--patch', resolve(bin, '..', '..', 'src/sdk-source.dsh.patch.yml'),
       ])
     expect(launch.initializeTimeoutMs).toBe(DEFAULT_INITIALIZE_TIMEOUT_MS)
     expect(launch.description).toBe('dsh profile "sdk"')
@@ -86,20 +86,20 @@ describe('SDK dsh launch resolution', () => {
   it('falls back to the same package source entry through an absolute tsx loader', () => {
     const pair = manifestPair({ version: '1.0.0', bin: 'lib/bin.js' }, { version: '1.0.0' })
     const sourceBin = join(pair.root, 'src/bin.ts')
-    const sourcePatch = join(pair.root, 'src/sdk-source.deepersonal.patch.yml')
+    const sourcePatch = join(pair.root, 'src/sdk-source.dsh.patch.yml')
     const sourceTsconfig = join(pair.root, 'tsconfig.json')
     mkdirSync(join(pair.root, 'src'))
     writeFileSync(sourceBin, '')
     writeFileSync(sourcePatch, '[]\n')
     writeFileSync(sourceTsconfig, '{}\n')
 
-    expect(resolveDshNodeLaunchFromManifests(pair.deepersonalUrl, pair.clientUrl, 'file:///tsx-loader.mjs'))
+    expect(resolveDshNodeLaunchFromManifests(pair.dshUrl, pair.clientUrl, 'file:///tsx-loader.mjs'))
       .toEqual({
         nodeArgs: ['--import', 'file:///tsx-loader.mjs', sourceBin],
         patches: [sourcePatch],
         environment: { TSX_TSCONFIG_PATH: sourceTsconfig },
       })
-    expect(resolveDshNodeLaunchFromManifests(pair.deepersonalUrl, pair.clientUrl))
+    expect(resolveDshNodeLaunchFromManifests(pair.dshUrl, pair.clientUrl))
       .toEqual({
         nodeArgs: ['--import', import.meta.resolve('tsx/esm'), sourceBin],
         patches: [sourcePatch],
@@ -113,7 +113,7 @@ describe('SDK dsh launch resolution', () => {
     mkdirSync(join(pair.root, 'lib'))
     writeFileSync(bin, '')
 
-    expect(resolveDshNodeLaunchFromManifests(pair.deepersonalUrl, pair.clientUrl)).toEqual({
+    expect(resolveDshNodeLaunchFromManifests(pair.dshUrl, pair.clientUrl)).toEqual({
       nodeArgs: [bin],
       patches: [],
       environment: {},
@@ -123,9 +123,9 @@ describe('SDK dsh launch resolution', () => {
   it.each([0, 1, 2])('fails loud when a source launch is missing required file set %s', (presentCount) => {
     const pair = manifestPair({ version: '1.0.0', bin: 'lib/bin.js' }, { version: '1.0.0' })
     mkdirSync(join(pair.root, 'src'))
-    const sourceFiles = ['src/bin.ts', 'src/sdk-source.deepersonal.patch.yml', 'tsconfig.json']
+    const sourceFiles = ['src/bin.ts', 'src/sdk-source.dsh.patch.yml', 'tsconfig.json']
     for (const source of sourceFiles.slice(0, presentCount)) writeFileSync(join(pair.root, source), '')
-    expect(() => resolveDshNodeLaunchFromManifests(pair.deepersonalUrl, pair.clientUrl, 'file:///tsx-loader.mjs'))
+    expect(() => resolveDshNodeLaunchFromManifests(pair.dshUrl, pair.clientUrl, 'file:///tsx-loader.mjs'))
       .toThrow('is missing its built executable')
   })
 
@@ -148,21 +148,21 @@ describe('SDK dsh launch resolution', () => {
     'rejects a dsh version that differs from the client (%j)',
     (version) => {
       const pair = manifestPair({ version, bin: 'bin.js' }, { version: '1.0.0' })
-      expect(() => resolveDshBinFromManifests(pair.deepersonalUrl, pair.clientUrl))
+      expect(() => resolveDshBinFromManifests(pair.dshUrl, pair.clientUrl))
         .toThrow(`requires the same dsh version, got ${String(version)}`)
     },
   )
 
   it('accepts the string npm bin form', () => {
     const pair = manifestPair({ version: '1.0.0', bin: './bin.js' }, { version: '1.0.0' })
-    expect(resolveDshBinFromManifests(pair.deepersonalUrl, pair.clientUrl)).toBe(join(pair.root, 'bin.js'))
+    expect(resolveDshBinFromManifests(pair.dshUrl, pair.clientUrl)).toBe(join(pair.root, 'bin.js'))
   })
 
   it.each([null, {}, ''])(
     'rejects a manifest without a usable dsh executable (%j)',
     (bin) => {
       const pair = manifestPair({ version: '1.0.0', bin }, { version: '1.0.0' })
-      expect(() => resolveDshBinFromManifests(pair.deepersonalUrl, pair.clientUrl))
+      expect(() => resolveDshBinFromManifests(pair.dshUrl, pair.clientUrl))
         .toThrow('declares no dsh executable')
     },
   )

@@ -38,7 +38,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
-  const agent = scaffold.ctx.deepersonal-agents.list()[0]
+  const agent = scaffold.ctx.agents.list()[0]
   if (agent === undefined) throw new Error('connected workspace did not create an Agent')
   const repository = agent.session.header.cwd
   if (repository === undefined) throw new Error('connected workspace has no directory')
@@ -63,7 +63,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
     const manifest = JSON.parse(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/package.json'), 'utf8')) as {
       dsh: { profile: { bundles: string[] } }
     }
-    return manifest.deepersonal.profile.bundles
+    return manifest.dsh.profile.bundles
   }
   const openPlugins = async () => {
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()

@@ -317,10 +317,10 @@ export class AgentLoop extends Service implements AgentFactory {
     super(ctx, 'agentLoop')
 
     this.config = {
-      agents: applyLauncherIdentities(config.deepersonal-agents, ctx.get(CONFIGURED_AGENT_IDENTITIES_KEY)),
+      agents: applyLauncherIdentities(config.agents, ctx.get(CONFIGURED_AGENT_IDENTITIES_KEY)),
       maxParallelToolCalls: config.maxParallelToolCalls,
     }
-    validateConfiguredAgents(this.config.deepersonal-agents)
+    validateConfiguredAgents(this.config.agents)
     this.ownership = new FactoryOwnership(ctx.fiber)
     this.runtime = { ctx }
   }
@@ -332,11 +332,11 @@ export class AgentLoop extends Service implements AgentFactory {
     ctx.effect(() => () => ownership.dispose(), 'agentLoop.transactions()')
     this.modelProjectionHandle = await ctx.sessionProjections.register(modelSelectionProjectionDefinition)
     this.inboxProjectionHandle = await ctx.sessionProjections.register(inboxProjectionDefinition)
-    ctx.effect(() => ctx.deepersonal-agents.setFactory(this), 'agentLoop.setFactory()')
+    ctx.effect(() => ctx.agents.setFactory(this), 'agentLoop.setFactory()')
     ctx.systemPrompt.variable('provider', context => context.modelSelection?.provider ?? context.agent?.options.provider)
     ctx.systemPrompt.variable('model', context => context.modelSelection?.model ?? context.agent?.options.model)
 
-    for (const { id, sessionId, cwd, resumeSessionId, ...options } of this.config.deepersonal-agents) {
+    for (const { id, sessionId, cwd, resumeSessionId, ...options } of this.config.agents) {
       const meta = cwd === undefined ? {} : { cwd }
       if (resumeSessionId === undefined || resumeSessionId === '') {
         const configuredId = sessionId ?? brandString<SessionId>(`${id}-session-${randomUUID()}`)
@@ -434,11 +434,11 @@ export class AgentLoop extends Service implements AgentFactory {
   private async waitForDrainingConfiguredIdentity(ownerCtx: Context, sessionId: SessionId): Promise<void> {
     // Only an id still occupying a registry needs waiting for; a live healthy
     // occupant is a collision the create/resume below will surface itself.
-    if (ownerCtx.deepersonal-agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) return
+    if (ownerCtx.agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) return
 
     const released = Promise.withResolvers<void>()
     const checkReleased = (): void => {
-      if (ownerCtx.deepersonal-agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) {
+      if (ownerCtx.agents.get(sessionId) === undefined && ownerCtx.sessions.get(sessionId) === undefined) {
         released.resolve()
       }
     }
@@ -565,7 +565,7 @@ export class AgentLoop extends Service implements AgentFactory {
           ? callerSignal.reason
           : new Error(`agent "${id}" creation aborted`, { cause: callerSignal.reason })
       }
-      const lastTurn = loopCtx.deepersonal-agents.turnBoundaryOf(session).lastTurn
+      const lastTurn = loopCtx.agents.turnBoundaryOf(session).lastTurn
       const projections = {
         modelSelection: this.modelProjectionHandle.readerFor(session),
         inbox: this.inboxProjectionHandle.readerFor(session),
@@ -634,8 +634,8 @@ export class AgentLoop extends Service implements AgentFactory {
           assertLive()
           // The mounted backend routes announced live events into the active
           // write handle by session id; the loop only owns the handle itself.
-          detachAgent = loopCtx.deepersonal-agents.enter(agent)
-          await loopCtx.deepersonal-agents.announce(agent, source, abort.signal)
+          detachAgent = loopCtx.agents.enter(agent)
+          await loopCtx.agents.announce(agent, source, abort.signal)
           assertLive()
           ready = true
           callerSignal?.removeEventListener('abort', onCallerAbort)

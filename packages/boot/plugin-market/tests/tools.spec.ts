@@ -126,7 +126,7 @@ it('pages one plugin\'s versions with their compatibility and install targets', 
   const first = await call({ action: 'list_versions', target: URL_A, name: 'dsh-a', limit: 1 })
   expect(first.json).toMatchObject({
     name: 'dsh-a', defaultVersion: '1.0.0', total: 2, nextOffset: 1,
-    versions: [{ version: '2.0.0', compatibility: { compatible: false, requirements: { 'engines.deepersonal': '0.0.1' } }, install: { target: 'dsh-a@2.0.0' } }],
+    versions: [{ version: '2.0.0', compatibility: { compatible: false, requirements: { 'engines.dsh': '0.0.1' } }, install: { target: 'dsh-a@2.0.0' } }],
   })
   const git = await call({ action: 'list_versions', target: URL_A, name: 'dsh-b' })
   expect(git.json).toMatchObject({ defaultVersion: null, nextOffset: null, versions: [{ install: { target: `git+https://github.com/o/r.git#${'a'.repeat(40)}` } }] })

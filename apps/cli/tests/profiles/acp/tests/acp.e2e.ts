@@ -69,7 +69,7 @@ describe('acp-agent over real stdio (no key required)', () => {
   it('session/new succeeds over real stdio (no model call)', async () => {
     // REGRESSION GUARD (this exact RPC exposed the missing-inject Loader bug):
     // `session/new` drives the
-    // full bridge → `ctx.deepersonal-agents.create({sessionId, meta:{cwd}})` → AgentLoop →
+    // full bridge → `ctx.agents.create({sessionId, meta:{cwd}})` → AgentLoop →
     // registry/persistence path, ALL of which run from the JSON-RPC read loop
     // OUTSIDE the bridge plugin's injection scope. A lazy `ctx.<service>` read
     // on that path throws and the RPC fails with an Internal error — yet the

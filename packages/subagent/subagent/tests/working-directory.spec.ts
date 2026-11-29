@@ -39,7 +39,7 @@ async function fixture() {
   await ctx.plugin(Fork, { providerName: 'fork' })
   const adapter = new MockAdapter([textResponse('parent'), textResponse('child'), textResponse('continued')])
   ctx.llm.registerAdapter(['mock'], adapter)
-  const { agent: parent } = await ctx.deepersonal-agents.create({
+  const { agent: parent } = await ctx.agents.create({
     sessionId: brandString<SessionId>('directory-parent'),
     meta: { cwd: origin },
     agentOptions: { provider: 'mock', model: 'mock' },
@@ -75,12 +75,12 @@ describe('subagent working directories', () => {
       parent, cwd: form === 'absolute' ? second : 'second', prompt: [{ type: 'text', text: 'child' }],
       signal: new AbortController().signal,
     })
-    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeUndefined() })
     await ctx.workingDirectory.set(parent, first)
     await ctx.subagents.sendMessage(parent, started.childId, [{ type: 'text', text: 'continue' }], {
       signal: new AbortController().signal,
     })
-    await vi.waitFor(() => { expect(ctx.deepersonal-agents.get(started.childId)).toBeUndefined() })
+    await vi.waitFor(() => { expect(ctx.agents.get(started.childId)).toBeUndefined() })
     using observed = await ctx.sessionQuery.observeSession(started.childId)
     expect(observed.header.cwd).toBe(origin)
     const last = observed.events.findLast(event => event.type === 'workspace-root/change')
@@ -91,8 +91,8 @@ describe('subagent working directories', () => {
     const { ctx, parent, second, adapter } = await fixture()
     const beforeSessions = ctx.sessions.list().length
     const childId = brandString<SessionId>('missing-directory-service')
-    const create = ctx.deepersonal-agents.create.bind(ctx.deepersonal-agents)
-    const creation = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(options => create({
+    const create = ctx.agents.create.bind(ctx.agents)
+    const creation = vi.spyOn(ctx.agents, 'create').mockImplementation(options => create({
       ...options,
       setup: (childCtx, child) => options.setup?.(childCtx.isolate('workingDirectory'), child),
     }))
@@ -108,7 +108,7 @@ describe('subagent working directories', () => {
         message: expect.stringMatching(/subagents require the working-directory service/) as string,
       })
 
-      expect(ctx.deepersonal-agents.list().map(agent => agent.id)).toEqual([parent.id])
+      expect(ctx.agents.list().map(agent => agent.id)).toEqual([parent.id])
       expect(parent.session.snapshotEvents().filter(event => event.type === 'subagent/catalog')).toEqual([])
       expect(ctx.sessions.list()).toHaveLength(beforeSessions)
       expect(adapter.requests).toEqual([])

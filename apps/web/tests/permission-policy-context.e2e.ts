@@ -110,7 +110,7 @@ describe('web e2e: current sandbox policy reaches the model before tools', () =>
       await page.locator('[data-sidebar-right-guide-entry="terminal"]').getByRole('button', { name: /^New terminal/u }).click()
       await expect.poll(() => page.locator('.xterm-rows:visible').innerText()).toContain('bash-')
     }
-    const agent = scaffold.ctx.deepersonal-agents.list()[0]
+    const agent = scaffold.ctx.agents.list()[0]
     if (agent === undefined || sessionWorkspace === undefined || outsideWorkspace === undefined) throw new Error('Terminal test has no Session workspace')
     const terminals = scaffold.ctx.terminalController.list(agent.id)
     expect(terminals).toHaveLength(1)

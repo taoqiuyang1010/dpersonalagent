@@ -40,7 +40,7 @@ async function registerAgent(ctx: Context, session: Session): Promise<Agent> {
     status: 'idle',
     ctx,
   } as Agent
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 

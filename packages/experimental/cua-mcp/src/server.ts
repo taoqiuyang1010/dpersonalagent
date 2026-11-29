@@ -153,7 +153,7 @@ function projectProgramTool(definition: ToolDefinition): Tool {
  */
 export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOptions): Promise<CuaMcpServer> {
   const manifest = createRequire(import.meta.url)('../package.json') as { version: string }
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId: brandString<SessionId>(`cua-mcp-${randomUUID()}`),
     meta: { cwd: options.cwd, agentPreset: ctx.agentPresets.defaultId },
     setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx) },
@@ -216,7 +216,7 @@ export async function createCuaMcpServer(ctx: Context, options: CuaMcpServerOpti
       // calls, to settle before the Agent's scope and Session close.
       const response = await agent.runMaintenance(async (maintenance) => {
         const operation = AbortSignal.any([signal, maintenance])
-        const batch = await ctx.deepersonal-agents.withInitiator(agent, () => ctx.tools.execute({
+        const batch = await ctx.agents.withInitiator(agent, () => ctx.tools.execute({
           calls: [{
             type: 'tool-call', id: brandString<ToolCallId>(`cua-mcp-${String(++calls)}`), name: PROGRAM_TOOL, arguments: JSON.stringify(args),
           }],

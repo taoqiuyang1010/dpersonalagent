@@ -137,7 +137,7 @@ export function discoverPluginDirs(root = repoRoot): string[] {
     const manifest = JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as {
       dsh?: { client?: { platform?: unknown } }
     }
-    if (manifest.deepersonal?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
+    if (manifest.dsh?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
   }
   return dirs
 }
@@ -163,7 +163,7 @@ export function discoverLibraryDirs(root = repoRoot): string[] {
     const manifest = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')) as {
       dsh?: { client?: unknown }
     }
-    if (manifest.deepersonal?.client === undefined) dirs.push(dir)
+    if (manifest.dsh?.client === undefined) dirs.push(dir)
   }
   return dirs
 }

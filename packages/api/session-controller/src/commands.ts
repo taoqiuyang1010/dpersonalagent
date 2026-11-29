@@ -133,7 +133,7 @@ export class SessionCommandController {
     const cwd = workspace?.path ?? request.cwd ?? this.defaultCwd
     let created: ApiSessionCreated
     try {
-      created = await this.deepersonal-agents.createSession({
+      created = await this.agents.createSession({
         ...(request.sessionId === undefined ? {} : { sessionId: request.sessionId }),
         cwd,
         ...(request.agentPreset === undefined ? {} : { agentPreset: request.agentPreset }),
@@ -165,7 +165,7 @@ export class SessionCommandController {
    */
   async selectModel(request: SessionSelectModelRequest): Promise<SessionSelectModelValue> {
     const agent = await this.resolveAgent(request.sessionId)
-    return this.deepersonal-agents.serializeImageAdmission(agent, async () => {
+    return this.agents.serializeImageAdmission(agent, async () => {
       try {
         await this.requireModel(request)
         const selected: AgentModelSelection = {
@@ -274,10 +274,10 @@ export class SessionCommandController {
       )
     }
     const childId = brandString<SessionId>(`session-${randomUUID()}`)
-    const composition = await this.deepersonal-agents.composeAgent(this.deepersonal-agents.presetForObservation(source))
+    const composition = await this.agents.composeAgent(this.agents.presetForObservation(source))
     try {
       const { provider, model } = this.ctx.agentDefaultModel.currentSelection()
-      await this.ctx.deepersonal-agents.create({
+      await this.ctx.agents.create({
         sessionId: childId,
         seed,
         parentSource: { sessionId: request.sessionId, endSeq },
@@ -364,7 +364,7 @@ export class SessionCommandController {
         const content = await this.ctx.attachments.admitPromptContent(admission.content)
         if (this.hasPromptRequest(agent.session, request.requestId)) return { accepted: true }
         const message: UserMessage = createUserMessage({ content, source })
-        if (this.ctx.deepersonal-agents.get(agent.id) !== agent) {
+        if (this.ctx.agents.get(agent.id) !== agent) {
           throw new RemoteError(
             'session/not-found',
             `session "${agent.id}" was disposed during prompt admission`,
@@ -385,7 +385,7 @@ export class SessionCommandController {
       }
       return { accepted: true }
     }
-    return hasImage ? this.deepersonal-agents.serializeImageAdmission(agent, admit) : admit()
+    return hasImage ? this.agents.serializeImageAdmission(agent, admit) : admit()
   }
 
   /** Recover first input acceptance, including claimed or removed messages, from unseen log entries. */
@@ -464,9 +464,9 @@ export class SessionCommandController {
         )
       }
     }
-    let agent = this.ctx.deepersonal-agents.get(request.sessionId)
+    let agent = this.ctx.agents.get(request.sessionId)
     if (agent === undefined) {
-      const found = await this.deepersonal-agents.resolveAgent(request.sessionId)
+      const found = await this.agents.resolveAgent(request.sessionId)
       if ('error' in found) {
         if (found.error.code !== 'session/not-found') throw found.error
         throw new RemoteError('session/queue-item-not-found', 'queued item is no longer pending', { itemId: request.itemId })
@@ -526,7 +526,7 @@ export class SessionCommandController {
    * @returns acknowledgement that cancellation was requested.
    */
   cancel(request: SessionCancelRequest): SessionCancelValue {
-    const agent = this.ctx.deepersonal-agents.get(request.sessionId)
+    const agent = this.ctx.agents.get(request.sessionId)
     if (agent === undefined) {
       throw new RemoteError(
         'session/not-found',
@@ -542,7 +542,7 @@ export class SessionCommandController {
   }
 
   private async resolveAgent(sessionId: SessionId): Promise<Agent> {
-    const found = await this.deepersonal-agents.resolveAgent(sessionId)
+    const found = await this.agents.resolveAgent(sessionId)
     if ('error' in found) throw found.error
     return found.agent
   }

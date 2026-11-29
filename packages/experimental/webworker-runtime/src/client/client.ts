@@ -64,7 +64,7 @@ class TunnelLogicalStreamError extends Error {
   constructor(failure: TunnelStreamErrorFrame['failure'], options?: ErrorOptions) {
     super(failure.message, options)
     this.name = 'TunnelLogicalStreamError'
-    this.deepersonalRemoteStreamFailure = failure.kind === 'remote'
+    this.dshRemoteStreamFailure = failure.kind === 'remote'
       ? { kind: 'remote', code: failure.code, details: failure.details }
       : { kind: 'carrier' }
   }

@@ -202,7 +202,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('DeepSeek Messages re
       if (url !== `${Protocol.PUBLIC_BASE_URL}/v1/messages`) return fetchImpl(input, init)
       if (typeof init?.body !== 'string') throw new Error('expected a JSON Messages request')
       const body = JSON.parse(init.body) as Record<string, unknown>
-      expect(body.deepersonal_plugin_packages).toStrictEqual({
+      expect(body.dsh_plugin_packages).toStrictEqual({
         version: 1, packages: [
           { name: packageIdentity.name, version: packageIdentity.version },
           { name: unversionedName },

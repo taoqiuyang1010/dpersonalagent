@@ -26,7 +26,7 @@ async function setup() {
   const harness = await mountAgentLoopTestHarness(ctx)
   await ctx.plugin(SubagentRuntime)
   const fiber = await ctx.plugin(control)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('waiting') })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('waiting') })
   const other = await harness.create(brandString<SessionId>('other'))
   return { ctx, harness, fiber, handle, agent: handle.agent, other }
 }
@@ -270,7 +270,7 @@ describe('wait_agent', () => {
 
   it('reports agent disposal without claiming an inbox update', async () => {
     const { ctx, agent, handle } = await setup()
-    const unrelated = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unrelated') })
+    const unrelated = await ctx.agents.create({ sessionId: brandString<SessionId>('unrelated') })
     vi.useFakeTimers()
     const { result } = await startWait(ctx, agent)
     await unrelated.dispose()

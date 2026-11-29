@@ -66,7 +66,7 @@ async function openWorkspace(
   await input.fill('Reply with the single word LIGHTHOUSE and stop.')
   await input.press('Enter')
   const session = await settled
-  const cwd = scaffold.ctx.deepersonal-agents.get(session)?.session.header.cwd
+  const cwd = scaffold.ctx.agents.get(session)?.session.header.cwd
   if (cwd === undefined) throw new Error('Session has no workspace')
   await mkdir(join(cwd, 'src'))
   const lines = (name: string): string => Array.from({ length: 300 }, (_, index) => `${name} line ${index}\n`).join('')

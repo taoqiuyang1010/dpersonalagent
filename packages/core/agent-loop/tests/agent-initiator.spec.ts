@@ -62,12 +62,12 @@ class OverlapAdapter extends LlmAdapter {
   }
 
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
-    const before = this.ctx.deepersonal-agents.requireInitiator()
+    const before = this.ctx.agents.requireInitiator()
     this.starts += 1
     if (this.starts === 2) this.bothStarted.resolve(true)
     await this.bothStarted.promise
     await Promise.resolve()
-    const after = this.ctx.deepersonal-agents.requireInitiator()
+    const after = this.ctx.agents.requireInitiator()
     this.observations.push({ sessionId: options.sessionId, before, after })
     yield* textResponse('done')
   }
@@ -82,7 +82,7 @@ class TestCapabilityTransport {
   async request(path: string): Promise<Record<string, string>> {
     await Promise.resolve()
     const headers = {
-      'X-Harness-Session-Id': this.deepersonal-agents.requireInitiator().session.id,
+      'X-Harness-Session-Id': this.agents.requireInitiator().session.id,
     }
     this.requests.push({ path, headers })
     return headers
@@ -98,7 +98,7 @@ class ReloadAdapter extends LlmAdapter {
   agents: AgentRegistry | undefined
 
   async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
-    const agents = this.deepersonal-agents
+    const agents = this.agents
     if (agents === undefined) throw new Error('agent service missing')
     this.calls += 1
     if (this.calls === 1) {
@@ -149,7 +149,7 @@ describe('AgentLoop initiator scope', () => {
       { sessionId: a.session.id, before: a, after: a },
       { sessionId: b.session.id, before: b, after: b },
     ]))
-    expect(ctx.deepersonal-agents.currentInitiator()).toBeUndefined()
+    expect(ctx.agents.currentInitiator()).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -165,7 +165,7 @@ describe('AgentLoop initiator scope', () => {
     let preStepSignals: AbortSignal[] = []
     const capture = (signal: AbortSignal | undefined): void => {
       if (signal === undefined) throw new Error('turn seam omitted its explicit signal')
-      expect(ctx.deepersonal-agents.requireInitiator()).toBe(agent)
+      expect(ctx.agents.requireInitiator()).toBe(agent)
       signals.push(signal)
     }
 
@@ -175,7 +175,7 @@ describe('AgentLoop initiator scope', () => {
     })
     ctx.on('agent/pre-step', async ({ agent: subject, signal }, next) => {
       if (subject === agent) {
-        expect(ctx.deepersonal-agents.requireInitiator()).toBe(agent)
+        expect(ctx.agents.requireInitiator()).toBe(agent)
         preStepSignals.push(signal)
       }
       return next()
@@ -217,7 +217,7 @@ describe('AgentLoop initiator scope', () => {
     expect(preStepSignals).toHaveLength(1)
     expect(preStepSignals[0]).toBe(secondSignal)
     expect(secondSignal).not.toBe(firstSignal)
-    expect(ctx.deepersonal-agents.currentInitiator()).toBeUndefined()
+    expect(ctx.agents.currentInitiator()).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -241,12 +241,12 @@ describe('AgentLoop initiator scope', () => {
       parameters: {},
       execute: async (_args, exec) => {
         if (exec.agent === undefined) throw new Error('parent agent missing')
-        const handle = await exec.agent.ctx.deepersonal-agents.create({
+        const handle = await exec.agent.ctx.agents.create({
           sessionId: brandString<SessionId>('child-session'),
           agentOptions: { provider: 'mock', model: 'mock' },
 
           setup: (agentCtx, childAgent) => {
-            parentDuringSetup = ctx.deepersonal-agents.requireInitiator()
+            parentDuringSetup = ctx.agents.requireInitiator()
             explicitChild = childAgent
             agentCtx.tools.register(defineContentToolFixture({
               name: 'observe-child',
@@ -254,14 +254,14 @@ describe('AgentLoop initiator scope', () => {
               parameters: {},
               execute: async () => {
                 await Promise.resolve()
-                childDuringDriver = ctx.deepersonal-agents.requireInitiator()
+                childDuringDriver = ctx.agents.requireInitiator()
                 return [{ type: 'text', text: 'observed' }]
               },
             }))
           },
         })
         child = handle.agent
-        parentWhileChildDriverActive = ctx.deepersonal-agents.requireInitiator()
+        parentWhileChildDriverActive = ctx.agents.requireInitiator()
         send(handle.agent, 'run child')
         await handle.agent.whenIdle()
         await handle.dispose()
@@ -269,7 +269,7 @@ describe('AgentLoop initiator scope', () => {
       },
     }))
 
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('parent-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -281,7 +281,7 @@ describe('AgentLoop initiator scope', () => {
     expect(explicitChild).toBe(child)
     expect(childDuringDriver).toBe(child)
     expect(parentWhileChildDriverActive).toBe(parentHandle.agent)
-    expect(ctx.deepersonal-agents.currentInitiator()).toBeUndefined()
+    expect(ctx.agents.currentInitiator()).toBeUndefined()
     await parentHandle.dispose()
     await ctx.fiber.dispose()
   })
@@ -292,7 +292,7 @@ describe('AgentLoop initiator scope', () => {
       textResponse('done'),
     ])
     const { ctx } = await harness(adapter)
-    const transport = new TestCapabilityTransport(ctx.deepersonal-agents)
+    const transport = new TestCapabilityTransport(ctx.agents)
     let directAmbient: Agent | undefined
     let captured: Agent | undefined
 
@@ -302,7 +302,7 @@ describe('AgentLoop initiator scope', () => {
       parameters: {},
       execute: async () => {
         await Promise.resolve()
-        directAmbient = ctx.deepersonal-agents.currentInitiator()
+        directAmbient = ctx.agents.currentInitiator()
         return [{ type: 'text', text: 'ok' }]
       },
     }))
@@ -311,7 +311,7 @@ describe('AgentLoop initiator scope', () => {
       description: 'call the test capability transport',
       parameters: { path: { type: 'string' } },
       execute: async (args) => {
-        captured = ctx.deepersonal-agents.requireInitiator()
+        captured = ctx.agents.requireInitiator()
         const path = (args as { path: string }).path
         const headers = await transport.request(path)
         return [{ type: 'text', text: JSON.stringify(headers) }]
@@ -327,7 +327,7 @@ describe('AgentLoop initiator scope', () => {
     expect(direct.isError).toBe(false)
     expect(directAmbient).toBeUndefined()
 
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('transport-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -347,16 +347,16 @@ describe('AgentLoop initiator scope', () => {
     expect(captured).toBe(handle.agent)
 
     await handle.dispose()
-    expect(ctx.deepersonal-agents.currentInitiator()).toBeUndefined()
+    expect(ctx.agents.currentInitiator()).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
   it('drains the old driver before disabling ALS during agent-service restart', async () => {
     const adapter = new ReloadAdapter()
     const { ctx, agentsFiber, loopFiber } = await harness(adapter)
-    const oldService = ctx.deepersonal-agents
-    adapter.deepersonal-agents = oldService
-    const oldHandle = await ctx.deepersonal-agents.create({
+    const oldService = ctx.agents
+    adapter.agents = oldService
+    const oldHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('before-restart-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -369,10 +369,10 @@ describe('AgentLoop initiator scope', () => {
     expect(adapter.firstAgentDuringAbort?.id).toBe(oldAgent.id)
     expect(adapter.firstAgentDuringAbort?.session).toBe(oldAgent.session)
     expect(() => oldService.currentInitiator()).toThrow('agent initiator scope is disposed')
-    expect(ctx.deepersonal-agents).not.toBe(oldService)
-    adapter.deepersonal-agents = ctx.deepersonal-agents
+    expect(ctx.agents).not.toBe(oldService)
+    adapter.agents = ctx.agents
 
-    const newHandle = await ctx.deepersonal-agents.create({
+    const newHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('after-restart-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -397,9 +397,9 @@ describe('AgentLoop initiator scope', () => {
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(AgentLoop, { agents: [] })
     ctx.llm.registerAdapter(['mock'], adapter)
-    const service = ctx.deepersonal-agents
-    adapter.deepersonal-agents = service
-    const handle = await ctx.deepersonal-agents.create({
+    const service = ctx.agents
+    adapter.agents = service
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('root-dispose-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

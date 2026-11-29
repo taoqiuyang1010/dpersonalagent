@@ -62,8 +62,8 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(listed).toMatchObject({ availability: 'installation', optional: true, enabled: false, installed: false })
     expect(listed).not.toHaveProperty('listedByDefault')
     let toggle = card.getByRole('switch', { name: '启用 Computer Use', exact: true })
-    const originalAgent = scaffold.ctx.deepersonal-agents.list()[0]!
-    const ptcAgent = (await scaffold.ctx.deepersonal-agents.create({
+    const originalAgent = scaffold.ctx.agents.list()[0]!
+    const ptcAgent = (await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-existing-ptc'),
       setup: async (ctx) => { await scaffold.ctx.agentPresets.mount(ctx, 'ptc') },
     })).agent
@@ -76,7 +76,7 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(originalRuntime.programFormat).toBe(script ? 'script' : 'function-body')
     expect(scaffold.ctx.get('computerUse')).toBeUndefined()
     const profileManifest = () => readProfileManifest('scaffold', join(scaffold.harnessHome, 'profiles/scaffold'))
-    const selected = () => profileManifest().deepersonal?.profile?.bundles
+    const selected = () => profileManifest().dsh?.profile?.bundles
     const dependencies = profileManifest().dependencies
     expect(selected()).not.toContain('@deepersonal/cua-bundle')
 
@@ -125,8 +125,8 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(description.lines).toBe('1')
     expect(description.height).toBeLessThanOrEqual(description.lineHeight + 1)
     expect(scaffold.ctx.get('computerUse')).toBeDefined()
-    expect(scaffold.ctx.deepersonal-agents.get(originalAgent.id) === originalAgent).toBe(true)
-    expect(scaffold.ctx.deepersonal-agents.get(ptcAgent.id) === ptcAgent).toBe(true)
+    expect(scaffold.ctx.agents.get(originalAgent.id) === originalAgent).toBe(true)
+    expect(scaffold.ctx.agents.get(ptcAgent.id) === ptcAgent).toBe(true)
     expect(scaffold.ctx.agentPresets.composedPreset(originalAgent.ctx)).toBe(initialDefault)
     expect(scaffold.ctx.tools.schemas(originalAgent).some(tool => tool.name === 'cua')).toBe(false)
     expect(scaffold.ctx.tools.schemas(originalAgent).some(tool => tool.name === 'cua_run_code')).toBe(true)
@@ -138,7 +138,7 @@ it.skipIf(process.platform !== 'darwin').each([
       expect(scaffold.ctx.tools.schemas(originalAgent).some(tool => tool.name === 'cua')).toBe(preset === 'ptc')
       expect(scaffold.ctx.tools.schemas(originalAgent).some(tool => tool.name === 'cua_run_code')).toBe(preset !== 'ptc')
     }
-    const child = await scaffold.ctx.deepersonal-agents.create({
+    const child = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-child'),
       setup: (ctx) => { scaffold.ctx.agentPresets.composeFrom(ctx, ptcAgent.ctx) },
     })
@@ -163,14 +163,14 @@ it.skipIf(process.platform !== 'darwin').each([
         expect.objectContaining({ id: 'agent-preset-registry', config: { default: 'standard', selectedDefault } }),
       ]))
     }
-    const freshDefault = (await scaffold.ctx.deepersonal-agents.create({
+    const freshDefault = (await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-new-default'),
       setup: async (ctx) => { await scaffold.ctx.agentPresets.mount(ctx) },
     })).agent
     expect(scaffold.ctx.agentPresets.composedPreset(freshDefault.ctx)).toBe(initialDefault)
     expect(scaffold.ctx.tools.schemas(freshDefault).some(tool => tool.name === 'cua')).toBe(false)
     expect(scaffold.ctx.tools.schemas(freshDefault).some(tool => tool.name === 'cua_run_code')).toBe(true)
-    const fresh = (await scaffold.ctx.deepersonal-agents.create({
+    const fresh = (await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-new-ptc'),
       setup: async (ctx) => { await scaffold.ctx.agentPresets.mount(ctx, 'ptc') },
     })).agent
@@ -226,7 +226,7 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(scaffold.ctx.get('computerUse')).toBeUndefined()
     expect(runtimeFiber() === persistentRuntimeFiber).toBe(true)
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)
-    expect(scaffold.ctx.deepersonal-agents.get(ptcAgent.id) === ptcAgent).toBe(true)
+    expect(scaffold.ctx.agents.get(ptcAgent.id) === ptcAgent).toBe(true)
     for (const agent of [originalAgent, freshDefault, ptcAgent, fresh]) {
       expect(scaffold.ctx.tools.schemas(agent).some(tool => tool.name === 'cua_run_code')).toBe(false)
     }
@@ -260,7 +260,7 @@ it.skipIf(process.platform !== 'darwin').each([
     await expect.poll(() => scaffold.ctx.agentPresets.defaultId).toBe('ptc')
     expect(scaffold.ctx.agentPresets.composedPreset(originalAgent.ctx)).toBe(initialDefault)
     expect(scaffold.ctx.agentPresets.composedPreset(freshDefault.ctx)).toBe(initialDefault)
-    const confirmed = (await scaffold.ctx.deepersonal-agents.create({
+    const confirmed = (await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('cua-confirmed-default'),
       setup: async (ctx) => { await scaffold.ctx.agentPresets.mount(ctx) },
     })).agent

@@ -139,7 +139,7 @@ it.skipIf(process.platform === 'win32')('delivers a valid PNG larger than 4 MiB 
   const saveImages = vi.spyOn(context.attachments, 'saveImages')
   const model = new VisionModel()
   context.llm.registerAdapter(['large-image-fixture'], model)
-  const handle = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('large-image-ptc'), meta: { cwd: root },
+  const handle = await context.agents.create({ sessionId: brandString<SessionId>('large-image-ptc'), meta: { cwd: root },
     agentOptions: { provider: 'large-image-fixture', model: MODEL },
   })
   const idle: PromiseWithResolvers<void> = Promise.withResolvers()

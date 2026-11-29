@@ -8,7 +8,7 @@ interface DesktopBootGlobal {
     ready(): Promise<{ injections: Parameters<typeof applyIndexInjections>[0]; streamBaseUrl: string }>
   }
 }
-const desktop = (globalThis as DesktopBootGlobal).deepersonalDesktopBoot
+const desktop = (globalThis as DesktopBootGlobal).dshDesktopBoot
 const reportFailure = (reason: unknown): void => {
   if (desktop === undefined) throw reason
   void desktop.failed(reason instanceof Error ? reason.message : String(reason)).catch(console.error)

@@ -184,7 +184,7 @@ it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1' || process.platform === 
     await ctx.plugin(BrowserUseRegistry)
     await mountAgentLoopTestHarness(ctx)
     await ctx.plugin(Provider, { model: nativeModel, mode: 'launch', executablePath: wrapper })
-    const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('stagehand-stalled-init') })
+    const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('stagehand-stalled-init') })
     const operation = owner.agent.runMaintenance(signal => executeToolFixture(ctx, {
       agent: owner.agent, name: 'stagehand_tabs', arguments: { action: 'list' }, callId: brandString<ToolCallId>('stalled-init'), signal,
     }))
@@ -233,7 +233,7 @@ it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1')('drains canceled naviga
     await ctx.plugin(BrowserUseRegistry)
     await mountAgentLoopTestHarness(ctx)
     await ctx.plugin(Provider, { model: nativeModel, mode: 'launch', executablePath: executable })
-    const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('stagehand-cancel-reconnect') })
+    const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('stagehand-cancel-reconnect') })
     const call = (method: string, args: unknown) => owner.agent.runMaintenance(signal => executeToolFixture(ctx, {
       agent: owner.agent, name: `stagehand_${method}`, arguments: args, callId: brandString<ToolCallId>(`reconnect-${method}`), signal,
     }))

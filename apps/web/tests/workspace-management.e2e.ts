@@ -93,7 +93,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
    * browser's Session switch and composer focus before starting another flow.
    */
   async function adoptDirectory(path: string, options: { waitForAgent?: boolean } = {}): Promise<void> {
-    const agentsBefore = scaffold.ctx.deepersonal-agents.list().length
+    const agentsBefore = scaffold.ctx.agents.list().length
     const dialog = await browseTo(path)
     await dialog.getByRole('button', { name: 'Open', exact: true }).click()
     await dialog.waitFor({ state: 'hidden', timeout: 10_000 })
@@ -106,7 +106,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     // a delete mints a fresh blank Session+Agent too (no cwd-based reuse
     // exists), so callers opt in only where a fresh attach is possible.
     if (options.waitForAgent === true) {
-      await expect.poll(() => scaffold.ctx.deepersonal-agents.list().length, { timeout: 10_000 })
+      await expect.poll(() => scaffold.ctx.agents.list().length, { timeout: 10_000 })
         .toBeGreaterThan(agentsBefore)
       // Host publication precedes the create RPC response. A late Session
       // switch focuses the composer and cancels an open path editor on blur.
@@ -941,11 +941,11 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     const childWorkspace = (await scaffold.ctx.workspaceRegistry.resolveByPath(join(parentPath, 'project-one')))!
     const childSessionIds = [...childWorkspace.sessionIds]
     const workspaceCount = scaffold.ctx.workspaceRegistry.list().length
-    const agentCount = scaffold.ctx.deepersonal-agents.list().length
+    const agentCount = scaffold.ctx.agents.list().length
     await adoptDirectory(parentPath, { waitForAgent: true })
     expect(await page.getByRole('dialog', { name: 'Add workspace', exact: true }).count()).toBe(0)
     expect(scaffold.ctx.workspaceRegistry.list()).toHaveLength(workspaceCount + 1)
-    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(agentCount + 1)
+    expect(scaffold.ctx.agents.list()).toHaveLength(agentCount + 1)
     expect([...childWorkspace.sessionIds]).toEqual(childSessionIds)
     const parentWorkspace = (await scaffold.ctx.workspaceRegistry.resolveByPath(parentPath))!
     expect(parentWorkspace.sessionIds).toHaveLength(1)

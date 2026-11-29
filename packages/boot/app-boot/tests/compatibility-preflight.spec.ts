@@ -149,8 +149,8 @@ it('omits a native Include that reaches an incompatible plugin and keeps an unre
   const f = fixture()
   f.plugin('denied-plugin', { peer: '^9.0.0' })
   f.plugin('allowed-plugin')
-  const deniedList = join(f.dir, 'denied.deepersonal.yml')
-  const allowedList = join(f.dir, 'allowed.deepersonal.yml')
+  const deniedList = join(f.dir, 'denied.dsh.yml')
+  const allowedList = join(f.dir, 'allowed.dsh.yml')
   writeFileSync(deniedList, JSON.stringify([{ id: 'denied', name: 'denied-plugin' }]))
   writeFileSync(allowedList, JSON.stringify([{ id: 'allowed', name: 'allowed-plugin' }]))
   const effects = await f.run([{ insert: [
@@ -237,8 +237,8 @@ describe('manifest resolution', () => {
 
   it('stops at a recursive Include instead of recursing forever', () => {
     const f = fixture()
-    const inner = join(f.dir, 'inner.deepersonal.yml')
-    const outer = join(f.dir, 'outer.deepersonal.yml')
+    const inner = join(f.dir, 'inner.dsh.yml')
+    const outer = join(f.dir, 'outer.dsh.yml')
     writeFileSync(inner, `- id: nested\n  name: cordis:include\n  config: { path: ${JSON.stringify(outer)} }\n`)
     writeFileSync(outer, `- id: outer\n  name: cordis:include\n  config: { path: ${JSON.stringify(inner)} }\n`)
     const rows = prepareProfileEntries(context(f), [{ id: 'cycle', name: 'cordis:include', config: { path: inner } }],
@@ -248,7 +248,7 @@ describe('manifest resolution', () => {
 
   it('leaves an Include whose file is not an entry list undecided', () => {
     const f = fixture()
-    const mapping = join(f.dir, 'mapping.deepersonal.yml')
+    const mapping = join(f.dir, 'mapping.dsh.yml')
     writeFileSync(mapping, 'id: nested\nname: denied-plugin\n')
     const rows = prepareProfileEntries(context(f), [{ id: 'row', name: 'cordis:include', config: { path: mapping } }],
       pathToFileURL(f.dir).href + '/')
@@ -258,7 +258,7 @@ describe('manifest resolution', () => {
   it('warns about ignored patches while the included rows still decide', () => {
     const f = fixture()
     f.plugin('allowed-plugin')
-    const list = join(f.dir, 'patched.deepersonal.yml')
+    const list = join(f.dir, 'patched.dsh.yml')
     writeFileSync(list, '- id: nested\n  name: allowed-plugin\n')
     const ctx = context(f)
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -324,7 +324,7 @@ describe('manifest resolution', () => {
     f.plugin('denied-plugin', { peer: '^9.0.0' })
     const ctx = context(f)
     const base = pathToFileURL(f.dir).href + '/'
-    const missing = join(f.dir, 'missing.deepersonal.yml')
+    const missing = join(f.dir, 'missing.dsh.yml')
     expect(prepareProfileEntries(ctx, [{ id: 'row', name: 'cordis:include', config: { path: missing } }], base))
       .toEqual([{ id: 'row', name: 'cordis:include', config: { path: missing } }])
     const rows = prepareProfileEntries(ctx, [{ id: 'row', name: 'cordis:include',
@@ -355,7 +355,7 @@ describe('manifest resolution', () => {
 it('reuses the documented literal Include dialect when reading included entries', async () => {
   const f = fixture()
   f.plugin('allowed-plugin')
-  const list = join(f.dir, 'nested.deepersonal.yml')
+  const list = join(f.dir, 'nested.dsh.yml')
   writeFileSync(list, '- id: nested\n  name: allowed-plugin\n')
   expect(parseEntryYaml(readFileSync(list, 'utf8'))).toEqual([{ id: 'nested', name: 'allowed-plugin' }])
   // The launcher mounts an Include with a file URL, which a Windows path cannot stand in for: `C:` reads as a scheme.

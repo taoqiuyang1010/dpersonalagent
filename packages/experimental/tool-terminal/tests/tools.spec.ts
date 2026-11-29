@@ -34,7 +34,7 @@ async function fakeAgent(ctx: Context, rawId: string): Promise<Agent> {
     runMaintenance: job => job(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 

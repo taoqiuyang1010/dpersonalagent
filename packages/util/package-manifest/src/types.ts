@@ -28,7 +28,7 @@ export interface DshPackageManifest {
   dsh?: DshManifest
 }
 
-/** Public author fields under `package.json.deepersonal`; a package may declare several roles. */
+/** Public author fields under `package.json.dsh`; a package may declare several roles. */
 export interface DshManifest {
   /** Manifest format version, independent of the npm package and Session format versions. */
   manifestVersion?: 1

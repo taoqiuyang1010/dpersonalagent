@@ -165,7 +165,7 @@ describe('dsh-tool-subagent', () => {
     const names = ctx.tools.schemas().map(s => s.name).filter(n => n.startsWith('subagent')).sort()
     expect(names).toEqual(['subagent', 'subagent_acp'])
 
-    const parent = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('multi-provider-parent') })).agent
+    const parent = (await ctx.agents.create({ sessionId: brandString<SessionId>('multi-provider-parent') })).agent
     const viaSpawn = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c-spawn'), name: 'subagent', arguments: { description: 'd', prompt: 'p' }, agent: parent })
     const viaAcp = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c-acp'), name: 'subagent_acp', arguments: { description: 'd', prompt: 'p' }, agent: parent })
     expect(text(viaSpawn)).toMatch(/^started subagent /)
@@ -424,8 +424,8 @@ describe('dsh-tool-subagent', () => {
     const ctx = await setup({ provider: 'mock' })
     await ctx.plugin(tool, { provider: 'mock', toolName: 'subagent_fork' })
     const unrelated = await setup({ provider: 'mock', toolName: 'other_delegate' })
-    const parent = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('guidance-parent') })).agent
-    const peer = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('guidance-peer') })).agent
+    const parent = (await ctx.agents.create({ sessionId: brandString<SessionId>('guidance-parent') })).agent
+    const peer = (await ctx.agents.create({ sessionId: brandString<SessionId>('guidance-peer') })).agent
     const showSpawn = parent.ctx.tools.restrict({ deny: ['subagent'] })
     expect(await delegationGuidance(ctx, parent)).toEqual([
       'Start independent delegations with `subagent_fork` together in one assistant message and continue useful work while they run. The concurrency limit of all the subagents is 8. When only waiting for their results remains, end your turn instead of sleeping or polling; the next result starts a new turn. Collect the subagent results required to complete the task before giving the user a final answer.\n\nBash, formatters, code generators, and scripts can overwrite concurrent edits without conflict detection; coordinate their changes explicitly. The agent integrating the work must review the final diff and run relevant tests.',
@@ -739,7 +739,7 @@ describe('dsh-tool-subagent local activation', () => {
     const { ctx, parent } = await continuableSetup(true)
     parent.options.reasoningEffort = brandString<ReasoningEffortId>('high')
     let child: Agent | undefined
-    ctx.on('subagent/start', (info) => { child = ctx.deepersonal-agents.get(info.id) })
+    ctx.on('subagent/start', (info) => { child = ctx.agents.get(info.id) })
     const result = await callSubagent(ctx, {
       description: 'selected model', prompt: 'work', provider: 'mock', model: 'mock',
       ...effort === undefined ? {} : { reasoning_effort: effort },
@@ -793,7 +793,7 @@ describe('dsh-tool-subagent local activation', () => {
     // No Task was created for the continuable child.
 
     await vi.waitFor(() => {
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>(childId!))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>(childId!))).toBeUndefined()
     }, { timeout: 5_000 })
     // The child id names a durable session carrying its continuation descriptor.
     const loaded = await loadStoredSession(ctx.sessionPersistence, brandString<SessionId>(childId!))
@@ -814,7 +814,7 @@ describe('dsh-tool-subagent local activation', () => {
     expect(duplicate.isError).toBe(true)
     expect(text(duplicate)).toContain('agent name "reviewer" is already used by another subagent you created')
     await vi.waitFor(() => {
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>(childId!))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>(childId!))).toBeUndefined()
     }, { timeout: 5_000 })
   })
 
@@ -874,7 +874,7 @@ describe('dsh-tool-subagent local activation', () => {
     expect(succeeded.isError, text(succeeded)).toBe(false)
     expect(cancelledChildId).toBeDefined()
     expect(survivingChildId).toBeDefined()
-    expect(ctx.deepersonal-agents.get(cancelledChildId!)).toBeUndefined()
+    expect(ctx.agents.get(cancelledChildId!)).toBeUndefined()
     await expect(loadStoredSession(ctx.sessionPersistence, cancelledChildId!)).rejects.toThrow(/not found/)
 
     expect(succeeded.isError ? undefined : succeeded.value).toEqual({
@@ -882,7 +882,7 @@ describe('dsh-tool-subagent local activation', () => {
       name: 'agent-2',
     })
     await vi.waitFor(() => {
-      expect(ctx.deepersonal-agents.get(survivingChildId!)).toBeUndefined()
+      expect(ctx.agents.get(survivingChildId!)).toBeUndefined()
     }, { timeout: 5_000 })
     const loaded = await loadStoredSession(ctx.sessionPersistence, survivingChildId!)
     expect(loaded.events.some(event => event.type === 'subagent/descriptor')).toBe(true)

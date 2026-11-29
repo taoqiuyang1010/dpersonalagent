@@ -235,10 +235,10 @@ export async function startSdkRun(request: SubagentStartRequest, spec: SdkRunSpe
   const id = brandString<SessionId>(randomUUID())
 
   const harness = internals.createHarness({
-    ...spec.deepersonalBin === undefined ? {} : { dshBin: spec.deepersonalBin },
+    ...spec.dshBin === undefined ? {} : { dshBin: spec.dshBin },
     profile: spec.profile,
     patches: spec.patches,
-    dshHome: spec.deepersonalHome,
+    dshHome: spec.dshHome,
     processCwd: spec.cwd,
     env: { ...scrubbedParentEnv(), ...spec.env },
     shutdownTimeoutMs: spec.shutdownTimeoutMs,

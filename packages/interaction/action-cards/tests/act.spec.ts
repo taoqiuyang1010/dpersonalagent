@@ -19,7 +19,7 @@ it('refuses unknown cards, closed owners, verbs of removed kinds and undeclared 
   for (const verb of ['toString', 'missing']) {
     expect(await f.ctx.actionCards.act(f.agent, cardId, verb)).toEqual({ status: 'refused', reason: 'unavailable' })
   }
-  const liveAgent = vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValue(undefined)
+  const liveAgent = vi.spyOn(f.ctx.agents, 'get').mockReturnValue(undefined)
   expect(await f.ctx.actionCards.act(f.agent, cardId, 'start')).toEqual({ status: 'refused', reason: 'not-live-root' })
   liveAgent.mockRestore()
   await f.kindFiber.dispose()

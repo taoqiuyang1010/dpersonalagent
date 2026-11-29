@@ -91,9 +91,9 @@ function userGlobalRoots(config: ResolvedDiscoveryConfig): UserGlobalRoot[] {
   return USER_GLOBAL_DIRECTORIES.map((directory) => {
     switch (directory) {
       case USER_GLOBAL_DIRECTORY:
-        return { directory, home: config.deepersonalHome, display: dshHomeDisplay(config.deepersonalHome) }
+        return { directory, home: config.dshHome, display: dshHomeDisplay(config.dshHome) }
       case AGENTS_GLOBAL_DIRECTORY:
-        return { directory, home: config.deepersonal-agentsHome, display: agentsHomeDisplay(config.deepersonal-agentsHome) }
+        return { directory, home: config.agentsHome, display: agentsHomeDisplay(config.agentsHome) }
       /* v8 ignore next -- USER_GLOBAL_DIRECTORIES is closed; this arm only makes adding a label a compile error. */
       default:
         return assertNever(directory, 'user-global directory')

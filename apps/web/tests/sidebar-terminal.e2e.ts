@@ -86,7 +86,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const agent = scaffold.ctx.deepersonal-agents.list()[0]
+    const agent = scaffold.ctx.agents.list()[0]
     if (agent === undefined) throw new Error('Workspace did not create a Session')
     handles = []
     const subprocess = agent.ctx.get('subprocess')
@@ -249,7 +249,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
 
   it('starts in the current directory while earlier terminals keep theirs and the sandbox root follows the directory', async () => {
     onTestFailed(() => saveFailureShot(page, 'sidebar-terminal-directory'))
-    const agent = scaffold.ctx.deepersonal-agents.list()[0]!
+    const agent = scaffold.ctx.agents.list()[0]!
     const directories = agent.ctx.get('workingDirectory')
     if (directories === undefined) throw new Error('Session working-directory provider is missing')
     const original = directories.get(agent.session)
@@ -330,7 +330,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.getByRole('button', { name: 'Collapse right sidebar', exact: true }).click()
     expect(alive(firstProcess)).toBe(true)
     await page.locator('[data-sidebar-right-expand]').click()
-    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id)
+    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id)
     const dockedCols = terminals()[0]!.cols
     await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
     await expect.poll(() => terminals()[0]!.cols).toBeGreaterThan(dockedCols)
@@ -379,7 +379,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await tab.locator('[data-dockkit-tab-close]').click()
     await expect.poll(() => alive(firstProcess), { timeout: 10_000 }).toBe(false)
     await expect.poll(() => descendants.some(alive), { timeout: 10_000 }).toBe(false)
-    await expect.poll(() => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id).length).toBe(0)
+    await expect.poll(() => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id).length).toBe(0)
     expect(unaryInput).toEqual([])
     expect(tripwire.pageErrors).toEqual([])
   })
@@ -423,13 +423,13 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     await page.keyboard.press('Escape')
     await entry.getByRole('button', { name: /^New terminal/u }).click()
     await expect.poll(() => handles.length).toBe(2)
-    expect(scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id).map(info => info.shell.path)).toEqual(['/bin/sh', '/bin/sh'])
+    expect(scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id).map(info => info.shell.path)).toEqual(['/bin/sh', '/bin/sh'])
     expect(tripwire.pageErrors).toEqual([])
   })
 
   it('explains that exited terminals count toward the quota and permits creation after closing one', async () => {
     onTestFailed(() => saveFailureShot(page, 'sidebar-terminal-quota'))
-    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.deepersonal-agents.list()[0]!.id)
+    const terminals = () => scaffold.ctx.terminalController.list(scaffold.ctx.agents.list()[0]!.id)
     for (let count = 1; count <= 2; count++) {
       await openTerminal(page)
       await command(page, 'exit')
@@ -509,7 +509,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     const retains = vi.spyOn(scaffold.ctx.terminalController, 'retain')
     await openTerminal(page)
     const original = processIdentity(0)
-    const sessionId = scaffold.ctx.deepersonal-agents.list()[0]!.id
+    const sessionId = scaffold.ctx.agents.list()[0]!.id
     // Shell activity is exercised with real PTYs in the provider tests; this scenario isolates window ownership.
     vi.spyOn(handles[0]!, 'inspectActivity').mockResolvedValue({ state: 'idle', revision: 1 })
     await page.getByRole('button', { name: 'Collapse right sidebar', exact: true }).click()
@@ -575,7 +575,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
 
   it('validates terminal uplink frames and keeps a read-only attachment following output', async () => {
     await openTerminal(page)
-    const sessionId = scaffold.ctx.deepersonal-agents.list()[0]!.id
+    const sessionId = scaffold.ctx.agents.list()[0]!.id
     const terminalId = scaffold.ctx.terminalController.list(sessionId)[0]!.id
     const result = await page.evaluate(async ({ sessionId, terminalId }) => {
       const socket = new WebSocket(new URL('/api/remote.mux', location.href).href.replace(/^http/u, 'ws'))

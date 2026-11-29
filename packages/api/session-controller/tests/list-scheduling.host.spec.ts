@@ -71,7 +71,7 @@ async function harness(rows: readonly Row[], summaryMs = 8, workSliceMs = 8) {
     ctx.sessions.announce(session)
     const agent = { id: session.id, session, ctx, status: 'idle' as Agent['status'] }
     // Only registry lookup and status are consumed; no Agent execution occurs in this fixture.
-    const detachAgent = ctx.deepersonal-agents.enter(agent as Agent)
+    const detachAgent = ctx.agents.enter(agent as Agent)
     ctx.effect(() => detachAgent, 'list-scheduling.agent')
     agents.set(id, agent)
     detach.set(id, () => { detachAgent(); detachSession() })
@@ -328,9 +328,9 @@ describe('Session-list work slices', () => {
         h.detach.get('removed')!()
         h.attach('queued')
         h.attach('promoted')
-        h.deepersonal-agents.get('first')!.status = 'running'
-        h.deepersonal-agents.get('promoted')!.status = 'running'
-        h.deepersonal-agents.get('status')!.status = 'running'
+        h.agents.get('first')!.status = 'running'
+        h.agents.get('promoted')!.status = 'running'
+        h.agents.get('status')!.status = 'running'
       })
     }
 
@@ -344,7 +344,7 @@ describe('Session-list work slices', () => {
       { sessionId: 'queued', agentAvailable: false, running: false },
       { sessionId: 'removed', agentAvailable: false, running: false },
     ])
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('queued'))).toBeDefined()
+    expect(h.ctx.agents.get(brandString<SessionId>('queued'))).toBeDefined()
     expect(h.ctx.sessions.get(brandString<SessionId>('removed'))).toBeUndefined()
   })
 })

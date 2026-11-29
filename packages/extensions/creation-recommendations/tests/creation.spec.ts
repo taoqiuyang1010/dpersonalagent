@@ -107,7 +107,7 @@ describe('interface creation', () => {
   it('leaves existing subagent receipts unchanged when the recommendation plugin loads', async () => {
     const f = await fixture()
     await f.fiber.dispose()
-    const child = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('existing-creator-child'),
+    const child = await f.ctx.agents.create({ sessionId: brandString<SessionId>('existing-creator-child'),
       meta: { parentSession: f.agent.id, origin: 'subagent' } })
     await f.propose('card-creation-1', proposal, child.agent)
     const receipt = { cardId, phase: 'interrupted', slot: 'page' as const, bundleName: '@dsh-local/view-existing' }
@@ -156,7 +156,7 @@ describe('interface creation', () => {
 
   it('uses the profile workspace when an accepted Session has no recorded working directory', async () => {
     const f = await fixture()
-    const handle = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('without-cwd') })
+    const handle = await f.ctx.agents.create({ sessionId: brandString<SessionId>('without-cwd') })
     await f.propose('card-creation-1', proposal, handle.agent)
     await f.act('create', 'sidebar-right', undefined, handle.agent)
     const spec = await f.entered.promise
@@ -271,7 +271,7 @@ describe('interface creation', () => {
   it('refuses clicks from non-root or unauthorized connections', async () => {
     const f = await fixture()
     await f.propose()
-    const liveAgent = vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValue(undefined)
+    const liveAgent = vi.spyOn(f.ctx.agents, 'get').mockReturnValue(undefined)
     expect(await f.act('create')).toEqual({ status: 'refused', reason: 'not-live-root' })
     liveAgent.mockRestore()
     vi.spyOn(f.ctx.remoteAccess, 'allows').mockReturnValue(false)
@@ -426,7 +426,7 @@ describe('interface creation', () => {
     await f.propose()
     await f.act('create')
     const spec = await f.entered.promise
-    const childHandle = await f.ctx.deepersonal-agents.create({ sessionId: spec.childId!,
+    const childHandle = await f.ctx.agents.create({ sessionId: spec.childId!,
       meta: { parentSession: f.agent.id, origin: 'subagent' } })
     const child = childHandle.agent
     f.ctx.tools.register(defineTool({ name: 'plugin_manager', description: 'fixture', parameters: { action: { type: 'string', required: true } },
@@ -438,9 +438,9 @@ describe('interface creation', () => {
     expect((await run('install', f.agent)).isError).toBe(false)
     const unrelated = await f.harness.create(brandString<SessionId>('other-root'))
     expect((await run('install', unrelated)).isError).toBe(false)
-    const helper = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-helper'),
+    const helper = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-helper'),
       meta: { parentSession: child.id, origin: 'subagent' } })
-    const nested = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-nested'),
+    const nested = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-nested'),
       meta: { parentSession: helper.agent.id, origin: 'subagent' } })
     await childHandle.dispose()
     expect((await run('install', child)).isError).toBe(false)
@@ -449,13 +449,13 @@ describe('interface creation', () => {
       expect((await run('list_bundles', owned)).isError).toBe(false)
     }
     // Historical ordinary forks do not acquire subagent restrictions.
-    const lineage = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creator-lineage'), meta: { parentSession: child.id } })
+    const lineage = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-lineage'), meta: { parentSession: child.id } })
     expect((await run('install', lineage.agent)).isError).toBe(false)
-    const unlinked = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unlinked-subagent'), meta: { origin: 'subagent' } })
+    const unlinked = await f.ctx.agents.create({ sessionId: brandString<SessionId>('unlinked-subagent'), meta: { origin: 'subagent' } })
     expect((await run('install', unlinked.agent)).isError).toBe(false)
-    const cycle = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cycle-first'),
+    const cycle = await f.ctx.agents.create({ sessionId: brandString<SessionId>('cycle-first'),
       meta: { origin: 'subagent', parentSession: brandString<SessionId>('cycle-second') } })
-    await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cycle-second'),
+    await f.ctx.agents.create({ sessionId: brandString<SessionId>('cycle-second'),
       meta: { origin: 'subagent', parentSession: cycle.agent.id } })
     expect((await run('install', cycle.agent)).isError).toBe(false)
     await helper.dispose()
@@ -523,7 +523,7 @@ describe('interface creation', () => {
     f.startActivation.mockImplementation(async (spec) => { const value = await original(spec); await gate.promise; return value })
     await f.act('create')
     const spec = await f.entered.promise
-    const unrelated = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('unrelated') })
+    const unrelated = await f.ctx.agents.create({ sessionId: brandString<SessionId>('unrelated') })
     await unrelated.dispose()
     expect(spec.signal.aborted).toBe(false)
     await f.agentHandle.dispose()
@@ -575,7 +575,7 @@ describe('interface creation', () => {
     f.result.resolve({ output: [], stopReason: 'completed', structured: { ready: true } })
     await installing.promise
     await f.agentHandle.dispose()
-    const replacement = state === 'closed' ? undefined : await f.ctx.deepersonal-agents.create({
+    const replacement = state === 'closed' ? undefined : await f.ctx.agents.create({
       sessionId: f.agent.id, meta: { origin: 'subagent' },
     })
     f.bundles.push(installedBundle(name))
@@ -603,7 +603,7 @@ describe('interface creation', () => {
     await installing.promise
     const seed = [...f.events]
     await f.agentHandle.dispose()
-    const reopened = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id, seed })
+    const reopened = await f.ctx.agents.create({ sessionId: f.agent.id, seed })
     const current = () => f.cardOf(cardId, reopened.agent)
     expect(current()?.phase).toBe('installing')
     expect(await f.act('create', 'page', undefined, reopened.agent)).toEqual({ status: 'accepted' })
@@ -622,7 +622,7 @@ describe('interface creation', () => {
     await f.act('create')
     await f.entered.promise
     await f.agentHandle.dispose()
-    const reopened = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id, seed: [...f.events] })
+    const reopened = await f.ctx.agents.create({ sessionId: f.agent.id, seed: [...f.events] })
     expect(await f.act('create', 'page', undefined, reopened.agent)).toEqual({ status: 'accepted' })
     expect(f.startActivation).toHaveBeenCalledOnce()
     cleanup.resolve(undefined)

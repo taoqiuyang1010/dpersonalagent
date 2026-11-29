@@ -57,7 +57,7 @@ it.each([true, false])('reports an unversioned package by name alongside a versi
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
   ctx.loader.builtins['session-projections'] = SessionProjectionRegistry
-  ctx.loader.builtins.deepersonal-agents = AgentRegistry
+  ctx.loader.builtins.agents = AgentRegistry
   ctx.loader.builtins.projections = SessionProjectionRegistry
   ctx.loader.builtins['deepseek-extensions'] = DeepSeekLlmApiExtensionRegistry
   ctx.loader.builtins['plugin-inventory'] = PluginInventory

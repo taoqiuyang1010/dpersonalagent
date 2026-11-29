@@ -56,7 +56,7 @@ async function scenario(path: 'sdk' | 'native', outcome: 'approve' | 'dismiss', 
     const sessionId = brandString<SessionId>('plan-parity')
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Begin the same task.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.deepersonal-agents.get(sessionId)
+    const agent = ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const line = '/plan Design the change.'
     const result = path === 'sdk'

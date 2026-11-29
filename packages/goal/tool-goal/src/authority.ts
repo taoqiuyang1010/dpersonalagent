@@ -31,7 +31,7 @@ function openTurnEvents(
 ): Pick<GoalToolExecution, 'events' | 'openTurnStartSeq'> {
   // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
   const events = agent.session.snapshotEvents()
-  const boundary = ctx.deepersonal-agents.turnBoundaryOf(agent.session)
+  const boundary = ctx.agents.turnBoundaryOf(agent.session)
   if (boundary.openTurnStartSeq === null) {
     reject('goal tools require an open model turn', 'GOAL_TOOL_DRIVER_REQUIRED')
   }
@@ -49,8 +49,8 @@ export function goalToolExecution(ctx: Context, exec: ToolRunContext): GoalToolE
   if (agent === undefined) {
     return reject('goal tools require a calling agent', 'GOAL_TOOL_AGENT_REQUIRED')
   }
-  if (ctx.deepersonal-agents.get(agent.id) !== agent || agent.status !== 'running'
-    || ctx.deepersonal-agents.currentInitiator() !== agent) {
+  if (ctx.agents.get(agent.id) !== agent || agent.status !== 'running'
+    || ctx.agents.currentInitiator() !== agent) {
     return reject(
       'goal tools require the exact live calling agent inside its active driver',
       'GOAL_TOOL_DRIVER_REQUIRED',
@@ -77,7 +77,7 @@ function someOpenTurnEvent(
  * producers must supply their own source rather than inheriting this authority.
  */
 function hasDirectHumanInput(ctx: Context, execution: GoalToolExecution): boolean {
-  if (ctx.deepersonal-agents.get(execution.agent.id) !== execution.agent || execution.agent.session.header.origin === 'subagent') return false
+  if (ctx.agents.get(execution.agent.id) !== execution.agent || execution.agent.session.header.origin === 'subagent') return false
   return someOpenTurnEvent(execution, event =>
     event.type === 'user/message' && event.data.source.kind === 'user')
 }

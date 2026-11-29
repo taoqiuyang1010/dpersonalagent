@@ -220,9 +220,9 @@ describe('web e2e: macOS window drag coverage', () => {
   async function connectWorkspaceSession(page: Page, name: string): Promise<Session> {
     await connectFreshWorkspace(page, scaffold.workspaceCwd, name)
     const cwd = join(scaffold.workspaceCwd, name)
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.header.cwd === cwd),
+    await expect.poll(() => scaffold.ctx.agents.list().find(candidate => candidate.session.header.cwd === cwd),
       { timeout: 15_000 }).toBeDefined()
-    const agent = scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.header.cwd === cwd)
+    const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.header.cwd === cwd)
     if (agent === undefined) throw new Error('The workspace did not create a Session')
     await expect.poll(() => page.locator('[data-conversation-session]').getAttribute('data-conversation-session'), { timeout: 15_000 })
       .toBe(agent.session.id)

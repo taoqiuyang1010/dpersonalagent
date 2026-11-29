@@ -592,7 +592,7 @@ async function launchPanel(failureShot: string, scenario: 'normal' | 'follow-up'
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
   if (scenario === 'ptc-reference') {
-    const [agent] = scaffold.ctx.deepersonal-agents.list()
+    const [agent] = scaffold.ctx.agents.list()
     if (agent === undefined) throw new Error('The connected workspace has no blank Session')
     await scaffold.ctx.agentPresets.select(agent, 'ptc')
   }
@@ -972,7 +972,7 @@ it.skipIf(MODE === 'record')('creates the requested worktree for the first messa
   await page.locator('button[aria-label="访问模式，当前：完全权限"]').waitFor()
   // The switch queues its approval notice for the next step, which opens no turn. A hold would run as maintenance of
   // the Agent until the worktree exists, and the Session would then work in it.
-  const noticed = () => scaffold.ctx.deepersonal-agents.list()
+  const noticed = () => scaffold.ctx.agents.list()
     .find(candidate => candidate.inbox.nextStep.some(message => message.source.kind === 'user-approval'))
   await expect.poll(() => noticed() !== undefined).toBe(true)
   const agent = noticed()

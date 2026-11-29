@@ -284,7 +284,7 @@ describe('agent loop', () => {
         brandString<SessionId>('invalid-max-tokens'),
         { provider: 'mock', model: 'mock', maxTokens },
       )).rejects.toThrow('agent maxTokens must be a positive safe integer')
-      expect(ctx.deepersonal-agents.list()).toEqual([])
+      expect(ctx.agents.list()).toEqual([])
       expect(ctx.sessions.list()).toEqual([])
     },
   )
@@ -325,7 +325,7 @@ describe('agent loop', () => {
     const effort = brandString<ReasoningEffortId>('high')
     expect(AgentLoop.Config({
       agents: [{ id: 'configured-agent', reasoningEffort: effort }],
-    }).deepersonal-agents[0]?.reasoningEffort).toBe(effort)
+    }).agents[0]?.reasoningEffort).toBe(effort)
     expect(() => AgentLoop.Config({
       agents: [{ id: 'configured-agent', reasoningEffort: brandString<ReasoningEffortId>('') }],
     })).toThrow()
@@ -552,7 +552,7 @@ describe('agent loop', () => {
   it('keeps the Session directory out of system-prompt variables', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
     const ctx = await harness(adapter, 'A coding agent.')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('s-cwd'),
       meta: { cwd: '/work/space' },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1881,7 +1881,7 @@ describe('agent loop', () => {
       agent = await inner.agentLoop.create(brandString<SessionId>('scoped'), { provider: 'mock', model: 'mock' })
     }, { inject: ['agentLoop'] }))
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBe(agent)
+    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBe(agent)
     send(agent, 'go')
     await new Promise(r => setTimeout(r, 30))
     expect(agent.status).toBe('running')
@@ -1889,7 +1889,7 @@ describe('agent loop', () => {
     await fiber.dispose()
     await driverDone(agent)
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('scoped'))).toBeUndefined()
   })
 
   it('creates agents from config on startup', async () => {
@@ -1912,8 +1912,8 @@ describe('agent loop', () => {
     })
     ctx.llm.registerAdapter(['mock'], adapter)
 
-    await vi.waitFor(() => { expect(ctx.deepersonal-agents.list()).toHaveLength(1) })
-    const agent = ctx.deepersonal-agents.list()[0]!
+    await vi.waitFor(() => { expect(ctx.agents.list()).toHaveLength(1) })
+    const agent = ctx.agents.list()[0]!
     expect(agent).toBeDefined()
     expect(agent.id).toBe(agent.session.id)
     expect(agent.id).toMatch(/^config-agent-session-/)
@@ -1942,8 +1942,8 @@ describe('agent loop', () => {
       agents: [{ id: brandString<SessionId>('config-agent'), provider: 'mock', model: 'mock', cwd: '/work/project' }],
     })
 
-    await vi.waitFor(() => { expect(ctx.deepersonal-agents.list()).toHaveLength(1) })
-    const agent = ctx.deepersonal-agents.list()[0]!
+    await vi.waitFor(() => { expect(ctx.agents.list()).toHaveLength(1) })
+    const agent = ctx.agents.list()[0]!
     expect(agent.session.header.cwd).toBe('/work/project')
   })
 

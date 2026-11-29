@@ -475,7 +475,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await setGutter(DOCK_GUTTER + 100)
     await shows(page, 'docked')
     // Give the Session a subagent and a running background job, so the panel shows three sections.
-    const agent = scaffold.ctx.deepersonal-agents.get(SEED_ID)
+    const agent = scaffold.ctx.agents.get(SEED_ID)
     if (agent === undefined) throw new Error('the seeded Session has no live Agent')
     const release = Promise.withResolvers<{ status: 'completed' }>()
     onTestFinished(() => { release.resolve({ status: 'completed' }) })

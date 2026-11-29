@@ -102,7 +102,7 @@ async function switchAndContinue(path: 'sdk' | 'native', cwd: string) {
     await server.initialize(initialConfig)
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Keep the original task in context.' }] })
     await server.wait({ sessionId })
-    const agent = ctx.deepersonal-agents.get(sessionId)
+    const agent = ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('The initial prompt did not create its Agent')
     const dispatch = async (line: string) => {
       if (path === 'native') return ctx.commands.execute(agent, line, [], new AbortController().signal)
@@ -135,7 +135,7 @@ async function switchAndContinue(path: 'sdk' | 'native', cwd: string) {
     await server.prompt({ sessionId, contentBlocks: [{ type: 'text', text: 'Continue the original task without tools.' }] })
     await server.wait({ sessionId })
     await server.getWorkingDirectory({ sessionId: 'permission-fresh' })
-    const fresh = ctx.deepersonal-agents.get(brandString<SessionId>('permission-fresh'))
+    const fresh = ctx.agents.get(brandString<SessionId>('permission-fresh'))
     if (fresh === undefined) throw new Error('The second Session was not created')
     expect(ctx.permissionPresets.current(fresh.session)).toBe('danger-full-access')
     const defaults = {

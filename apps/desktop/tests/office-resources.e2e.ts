@@ -49,7 +49,7 @@ export function apply(ctx) {
     dsh: { profile: { bundles: string[] } }
   }
   manifest.dependencies = { ...manifest.dependencies, [SKILL_PROBE]: `file:${plugin}` }
-  manifest.deepersonal.profile.bundles.push(SKILL_PROBE)
+  manifest.dsh.profile.bundles.push(SKILL_PROBE)
   writeFileSync(join(profile, 'package.json'), JSON.stringify(manifest))
 }
 

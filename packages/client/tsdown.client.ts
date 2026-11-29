@@ -629,7 +629,7 @@ function clientExternals(manifest: PackageManifest): ReadonlySet<string> {
   return new Set([
     ...PLATFORM_MODULES,
     ...PRELOADED_CLIENT_EXTERNALS,
-    ...requestedExternals(manifest.name, manifest.deepersonal?.client ?? {}),
+    ...requestedExternals(manifest.name, manifest.dsh?.client ?? {}),
   ])
 }
 

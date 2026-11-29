@@ -315,7 +315,7 @@ it.each([false, true])('disposes a real AgentHandle while its screenshot waits, 
   }
   ctx.llm.registerAdapter(['screenshot'], new ScreenshotModel())
   await ctx.plugin(Provider, { model: nativeModel, mode: 'launch' })
-  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('screenshot-disposal'), agentOptions: { provider: 'screenshot', model: 'fixture' } })
+  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('screenshot-disposal'), agentOptions: { provider: 'screenshot', model: 'fixture' } })
   try {
     owner.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Take a screenshot.' }], source: { kind: 'user' } }))
     await entered.promise
@@ -325,7 +325,7 @@ it.each([false, true])('disposes a real AgentHandle while its screenshot waits, 
     }
     await owner.dispose()
     expect(fixture.browsers[0]?.closed).toBe(true)
-    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBeUndefined()
+    expect(ctx.agents.get(owner.agent.id)).toBeUndefined()
   } finally {
     stopped.resolve()
     await owner.dispose()

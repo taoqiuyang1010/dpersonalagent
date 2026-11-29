@@ -261,7 +261,7 @@ describe('session.history projections block', () => {
       'next-turn': [message],
       'next-step': [],
     })
-    expect(ctx.deepersonal-agents.get(coldId)).toBeUndefined()
+    expect(ctx.agents.get(coldId)).toBeUndefined()
     expect(ctx.sessions.get(coldId)).toBeUndefined()
   })
 
@@ -272,7 +272,7 @@ describe('session.history projections block', () => {
       content: [{ type: 'text', text: 'apply this now' }],
       source: { kind: 'user' },
     })
-    const agent = ctx.deepersonal-agents.get(session.id)
+    const agent = ctx.agents.get(session.id)
     if (agent === undefined) throw new Error('missing Agent')
     agent.inbox.append('next-step', message)
     claim('next-step')

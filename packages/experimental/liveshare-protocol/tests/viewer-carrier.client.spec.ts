@@ -96,7 +96,7 @@ async function readStream(answers: readonly { readonly status: number; readonly 
 }
 
 function markerOf(error: unknown): MarkedFailure['dshRemoteStreamFailure'] {
-  return (error as MarkedFailure | undefined)?.deepersonalRemoteStreamFailure
+  return (error as MarkedFailure | undefined)?.dshRemoteStreamFailure
 }
 
 const OPENED = { status: 200, body: { opened: true } }

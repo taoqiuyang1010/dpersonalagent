@@ -39,7 +39,7 @@ describe('web e2e: cold Inbox recovery', () => {
     } finally {
       await handle.close()
     }
-    expect(scaffold.ctx.deepersonal-agents.get(SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(SESSION_ID)).toBeUndefined()
     expect(scaffold.ctx.sessions.get(SESSION_ID)).toBeUndefined()
     browser = await chromium.launch()
     page = await newEnglishPage(browser)

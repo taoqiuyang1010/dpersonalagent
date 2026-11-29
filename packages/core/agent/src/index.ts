@@ -163,7 +163,7 @@ export interface ResumeAgentOptions {
  * `dispose()` stops the loop, awaits its exit, unregisters the agent, removes
  * its session from the store, and finally unwinds its scoped world.
  *
- * `ctx.deepersonal-agents.get(id)` still returns a bare {@link Agent} — the handle is
+ * `ctx.agents.get(id)` still returns a bare {@link Agent} — the handle is
  * exposed only to the consumer owner that created it; the structural provider
  * reaches the same teardown internally. Config-created agents (the loop's own
  * startup) are owned by the loop fiber and never need a handle.
@@ -176,7 +176,7 @@ export interface AgentHandle {
 /**
  * The agent-creation factory the loop implementation provides to the registry
  * via {@link AgentRegistry.setFactory}. Kept on the `dsh-agent` interface so
- * consumers (e.g. the ACP bridge) program against `ctx.deepersonal-agents` without
+ * consumers (e.g. the ACP bridge) program against `ctx.agents` without
  * depending on the concrete `dsh-agent-loop` package.
  */
 export interface AgentFactory {
@@ -243,7 +243,7 @@ interface FactorySlot {
 }
 
 /**
- * Agent service (`ctx.deepersonal-agents`): tracks live agents and carries the initiating
+ * Agent service (`ctx.agents`): tracks live agents and carries the initiating
  * Agent through one process-local asynchronous driver chain. Agent *creation*
  * is provided by whichever plugin implements the {@link AgentFactory}
  * (`@deepersonal/agent-loop`), registered via {@link setFactory}.

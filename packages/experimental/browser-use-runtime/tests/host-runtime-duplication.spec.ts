@@ -78,9 +78,9 @@ it('reproduces the second-Agent failure a profile install causes', async () => {
     }))
   }, { prepend: true })
 
-  await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root } })
+  await ctx.agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root } })
   expect(toolNames(ctx)).toContain(TOOL)
-  await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), meta: { cwd: root } }))
+  await expect(ctx.agents.create({ sessionId: brandString<SessionId>('second'), meta: { cwd: root } }))
     .rejects.toThrow('mcp-client(browser-fixture): initial connection or tool synchronization failed')
 })
 
@@ -95,8 +95,8 @@ it('keeps every Agent browser tool in that Agent scope under the shipped layout'
     },
   })
 
-  const first = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root } })
-  const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), meta: { cwd: root } })
+  const first = await ctx.agents.create({ sessionId: brandString<SessionId>('first'), meta: { cwd: root } })
+  const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second'), meta: { cwd: root } })
   expect(toolNames(ctx)).toEqual([])
   for (const agent of [first.agent, second.agent]) {
     expect(toolNames(ctx, agent)).toContain(TOOL)

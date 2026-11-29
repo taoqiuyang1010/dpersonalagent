@@ -45,7 +45,7 @@ async function mountRalph(script: MockScript, config: toolRalph.Config) {
   await ctx.plugin(PtcWorkflowEngine, {})
   await ctx.plugin(toolRalph, config)
   ctx.llm.registerAdapter(['mock'], adapter)
-  const parentHandle = await ctx.deepersonal-agents.create({
+  const parentHandle = await ctx.agents.create({
     sessionId: brandString<SessionId>('ralph-parent'),
     meta: { cwd },
     agentOptions: { provider: 'mock', model: 'mock' },
@@ -84,7 +84,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
     await ctx.plugin(toolRalph, { maxRounds: 2 })
     ctx.llm.registerAdapter(['mock'], adapter)
 
-    const parentHandle = await ctx.deepersonal-agents.create({
+    const parentHandle = await ctx.agents.create({
       sessionId: brandString<SessionId>('ralph-parent'),
       meta: { cwd },
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -97,7 +97,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
     const phases: string[] = []
     ctx.on('workflow/phase', (_run, title) => { phases.push(title) })
     ctx.on('subagent/start', (child) => {
-      const agent = ctx.deepersonal-agents.get(child.id)
+      const agent = ctx.agents.get(child.id)
       expect(agent).toBeDefined()
       children.push(agent!)
     })
@@ -120,7 +120,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
       expect(child.session.header.parentSession).toBe(parent.session.header.id)
       expect(child.session.header.isSeeded).toBe(false)
       expect(child.session.inheritedEventCount).toBe(0)
-      expect(ctx.deepersonal-agents.get(child.id)).toBeUndefined()
+      expect(ctx.agents.get(child.id)).toBeUndefined()
     }
 
     expect(adapter.requests).toHaveLength(3)
@@ -165,7 +165,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
     expect(text).toContain('Last successful handoff:')
     expect(text).toContain('ROUND_ONE_HANDOFF')
     expect(childIds).toHaveLength(2)
-    for (const childId of childIds) expect(ctx.deepersonal-agents.get(childId)).toBeUndefined()
+    for (const childId of childIds) expect(ctx.agents.get(childId)).toBeUndefined()
     await parentHandle.dispose()
   })
 
@@ -260,7 +260,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
     let resolveChildStarted!: (child: Agent) => void
     const childStarted = new Promise<Agent>((resolve) => { resolveChildStarted = resolve })
     ctx.on('workflow/agent-start', (_run, child) => {
-      const agent = ctx.deepersonal-agents.get(child.childId)
+      const agent = ctx.agents.get(child.childId)
       if (agent !== undefined) {
         children.push(agent)
         resolveChildStarted(agent)
@@ -286,7 +286,7 @@ describe('dsh-tool-ralph over the real spawn and sandboxed PTC stack', () => {
       expect((result.content[0] as { text: string }).text).toContain('Ralph workflow was cancelled')
       expect(result.isError && result.error.info).toEqual({ name: 'AbortError', code: 'ABORTED' })
       expect(outcomes).toEqual(['cancelled'])
-      expect(ctx.deepersonal-agents.get(children[0]!.id)).toBeUndefined()
+      expect(ctx.agents.get(children[0]!.id)).toBeUndefined()
     } finally {
       controller.abort()
       await pending

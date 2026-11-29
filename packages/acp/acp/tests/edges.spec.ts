@@ -91,7 +91,7 @@ describe('ACP automation output boundary', () => {
     harness = await makeBridgeHarness({ script: [textResponse('foreign')] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const { agent } = await harness.ctx.deepersonal-agents.create({
+    const { agent } = await harness.ctx.agents.create({
       sessionId: brandString<SessionId>('foreign'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -104,7 +104,7 @@ describe('ACP automation output boundary', () => {
     harness = await makeBridgeHarness({ script: [textResponse('external')] })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'test' } }))
     await agent.whenIdle()
@@ -139,7 +139,7 @@ describe('ACP automation output boundary', () => {
     const warn = vi.spyOn(harness.ctx.logger, 'warn')
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'test' } }))
     await agent.whenIdle()

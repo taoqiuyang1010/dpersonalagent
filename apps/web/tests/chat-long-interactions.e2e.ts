@@ -175,10 +175,10 @@ describe('web e2e: long Chat interaction contract', () => {
   it.skipIf(MODE === 'record')('keeps heterogeneous rows and their actions bound to exact semantic identities', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-chat-long-interactions'))
     await expect.poll(
-      () => scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SESSION_ID)) !== undefined,
+      () => scaffold.ctx.agents.get(brandString<SessionId>(SESSION_ID)) !== undefined,
       { timeout: 10_000 },
     ).toBe(true)
-    const source = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SESSION_ID))
+    const source = scaffold.ctx.agents.get(brandString<SessionId>(SESSION_ID))
     if (source === undefined) throw new Error('seeded long-history agent is not attached')
 
     const toolUserMarker = FIXTURE.markers.user(TOOL_TURN)
@@ -307,14 +307,14 @@ describe('web e2e: long Chat interaction contract', () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 5_000 })
       .toBe(expectedUserText)
 
-    const existing = new Set(scaffold.ctx.deepersonal-agents.list().map(agent => agent.id))
+    const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
     await turnTailRow.hover()
     await turnTailRow.getByRole('button', { name: 'Branch into a new conversation', exact: true }).click()
     await expect.poll(
-      () => scaffold.ctx.deepersonal-agents.list().find(agent => !existing.has(agent.id)),
+      () => scaffold.ctx.agents.list().find(agent => !existing.has(agent.id)),
       { timeout: 15_000 },
     ).toBeDefined()
-    const child = scaffold.ctx.deepersonal-agents.list()
+    const child = scaffold.ctx.agents.list()
       .find(agent => !existing.has(agent.id))
     if (child === undefined) throw new Error('message branch did not create a child session')
     expect(child.session.header.parentSession).toBeUndefined()

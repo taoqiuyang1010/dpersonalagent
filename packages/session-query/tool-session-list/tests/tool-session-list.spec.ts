@@ -204,7 +204,7 @@ describe('read-only Session list tools', () => {
     expect(value(await mounted.call('list_session'))).toEqual([
       item('live', 20, human.time, 'Live title'), item('cold', 10, 100, 'Cold title'), item('missing', 30),
     ])
-    expect(mounted.ctx.deepersonal-agents.list()).toEqual([])
+    expect(mounted.ctx.agents.list()).toEqual([])
     expect(mounted.ctx.sessions.list()).toEqual([session])
     expect(mounted.read).not.toHaveBeenCalled()
     expect(mounted.titles).not.toHaveBeenCalled()
@@ -315,7 +315,7 @@ describe('read-only Session list tools', () => {
     expect(result.error?.info).toMatchObject({ name: 'AbortError', code: 'ABORTED' })
     expect(list).toHaveBeenCalledOnce()
     expect(mounted.open).not.toHaveBeenCalled()
-    expect(mounted.ctx.deepersonal-agents.list()).toEqual([])
+    expect(mounted.ctx.agents.list()).toEqual([])
   })
 
   it('registers concurrency-safe generic presentation and releases both tools on disposal', async () => {

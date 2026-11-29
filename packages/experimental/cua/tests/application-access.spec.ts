@@ -51,7 +51,7 @@ async function setup(choice = 'Allow for this session', options: { writable?: bo
   await mountAgentLoopTestDependencies(ctx)
   await mountAgentLoopTestHarness(ctx)
   if (options.questions !== false) await ctx.plugin(UserQuestions)
-  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-access-test') })
+  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-access-test') })
   const answer = vi.fn<(request: AskUserQuestionRequest) => Promise<AskUserQuestionAnswer>>(async () => ({ answers: [{ id: 'cua-app-access', selected: [choice] }] }))
   ctx.on('user-questions/request', answer)
   const permissions = permissionFixture(ctx, options.initial, options.writable)
@@ -310,7 +310,7 @@ it('reports delegated approval as a main-task action without granting access', a
 it('keeps another task allowed when the same application is denied in a new task', async () => {
   const f = await setup()
   await f.access.select(f.agent, f.client, handle, identity, signal)
-  const owner = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-task-denial') })
+  const owner = await f.ctx.agents.create({ sessionId: brandString<SessionId>('cua-task-denial') })
   const client = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Deny'] }] })
   await expect(f.access.select(owner.agent, client, handle, identity, signal)).rejects.toThrow('APP_ACCESS_DENIED')
@@ -378,7 +378,7 @@ it('rejects an answer for a helper that exits while the human question is pendin
 it('refuses closed helpers and forgets one task without removing another task', async () => {
   const f = await setup()
   await f.access.select(f.agent, f.client, handle, identity, signal)
-  const owner = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('other-consented-task') })
+  const owner = await f.ctx.agents.create({ sessionId: brandString<SessionId>('other-consented-task') })
   const other = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   await f.access.select(owner.agent, other, handle, identity, signal)
   f.access.forget(f.agent)
@@ -399,7 +399,7 @@ it('keeps an active task operation running when a different task denies the same
   })
   try {
     const operationSignal = await entered.promise
-    const owner = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('denying-task') })
+    const owner = await f.ctx.agents.create({ sessionId: brandString<SessionId>('denying-task') })
     const other = new NativeClient(f.ctx, nativeConfig, unusedConnector)
     f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Deny'] }] })
     await expect(f.access.select(owner.agent, other, handle, identity, signal)).rejects.toThrow('APP_ACCESS_DENIED')
@@ -417,7 +417,7 @@ it.each(['Allow for this session', 'Deny'])('retains %s when the same session ge
   else await select
   await f.owner.dispose()
   f.access.forget(f.agent)
-  const owner = await f.ctx.deepersonal-agents.create({ sessionId: f.agent.id })
+  const owner = await f.ctx.agents.create({ sessionId: f.agent.id })
   const client = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   const resumed = f.access.select(owner.agent, client, handle, identity, signal)
   if (choice === 'Deny') await expect(resumed).rejects.toThrow('APP_ACCESS_DENIED')
@@ -431,7 +431,7 @@ it.each(['Allow for this session', 'Deny'])('retains %s when the same session ge
 it('asks separately for another session and a changed application identity', async () => {
   const f = await setup()
   await f.access.select(f.agent, f.client, handle, identity, signal)
-  const owner = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('separate-session') })
+  const owner = await f.ctx.agents.create({ sessionId: brandString<SessionId>('separate-session') })
   const client = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   await f.access.select(owner.agent, client, handle, identity, signal)
   expect(f.answer).toHaveBeenCalledTimes(2)
@@ -490,7 +490,7 @@ it('restores consent after a complete context restart only for the original conv
   await restored.access.select(restored.agent, restored.client, handle, identity, signal)
   expect(restored.answer).not.toHaveBeenCalled()
   await expect(restored.access.run(restored.client, handle, signal, async () => 'read')).resolves.toBe('read')
-  const other = await restored.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('another-conversation') })
+  const other = await restored.ctx.agents.create({ sessionId: brandString<SessionId>('another-conversation') })
   const client = new NativeClient(restored.ctx, nativeConfig, unusedConnector)
   await restored.access.select(other.agent, client, handle, identity, signal)
   expect(restored.answer).toHaveBeenCalledOnce()
@@ -503,7 +503,7 @@ it('revokes an unselected application and clears only refused conversations', as
   await f.access.revoke(identity.id)
   await f.access.retryApproval(identity.id)
   await f.access.select(f.agent, f.client, handle, identity, signal)
-  const owner = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('refused-conversation') })
+  const owner = await f.ctx.agents.create({ sessionId: brandString<SessionId>('refused-conversation') })
   const client = new NativeClient(f.ctx, nativeConfig, unusedConnector)
   f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Deny'] }] })
   await expect(f.access.select(owner.agent, client, handle, identity, signal)).rejects.toThrow('APP_ACCESS_DENIED')

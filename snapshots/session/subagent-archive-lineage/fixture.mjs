@@ -34,8 +34,8 @@ export function apply(ctx) {
       prompt: [{ type: 'text', text: 'Reply with DONE.' }],
     })
     const owner = await start(root, 'archive-owner')
-    const creator = await start(ctx.deepersonal-agents.get(owner.childId), 'archive-creator')
-    const leaf = await start(ctx.deepersonal-agents.get(creator.childId), 'archive-leaf')
+    const creator = await start(ctx.agents.get(owner.childId), 'archive-creator')
+    const leaf = await start(ctx.agents.get(creator.childId), 'archive-leaf')
     try {
       await leafEntered.promise
       creators.resolve()
@@ -52,7 +52,7 @@ export function apply(ctx) {
       assert.equal((await leaf.result).stopReason, 'aborted')
       await ctx.subagents.sendMessage(root, leaf.childId, [{ type: 'text', text: 'Continue.' }], { signal })
       await ctx.subagents.waitForTreeWork(root)
-      assert.equal(ctx.deepersonal-agents.get(leaf.childId), undefined)
+      assert.equal(ctx.agents.get(leaf.childId), undefined)
       const stored = await ctx.sessionPersistence.open(leaf.childId, 'read')
       try {
         const log = await stored.read()

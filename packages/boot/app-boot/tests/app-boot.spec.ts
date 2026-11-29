@@ -1052,9 +1052,9 @@ describe('boot', () => {
       '- id: relative',
       "  name: './relative.mjs'",
     ]
-    const configOwnedPath = join(dir, 'config-owned.deepersonal.yml')
+    const configOwnedPath = join(dir, 'config-owned.dsh.yml')
     writeFileSync(configOwnedPath, [...entries, ''].join('\n'))
-    const hostOwnedPath = join(dir, 'host-owned.deepersonal.yml')
+    const hostOwnedPath = join(dir, 'host-owned.dsh.yml')
     writeFileSync(hostOwnedPath, [
       ...entries,
       '- id: absolute',

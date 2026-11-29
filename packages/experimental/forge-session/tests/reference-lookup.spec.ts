@@ -66,7 +66,7 @@ async function fixture() {
   await ctx.plugin(AgentLoop, { agents: [] })
   await ctx.plugin(ShellEnv, { dshHome: process.cwd() })
   await ctx.plugin(LookupShell)
-  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('reference-observer') })
+  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('reference-observer') })
   const controller = new AbortController()
   const exec: ToolExecution = {
     name: 'bash', agent,
@@ -233,7 +233,7 @@ describe('PR reference lookup', () => {
 
       p.settle({ isError: true, error: { message: 'code run failed' }, content: [] })
       await vi.waitFor(() => { expect(f.execute).toHaveBeenCalledTimes(2) })
-      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.deepersonalEnv])).toEqual([
+      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.dshEnv])).toEqual([
         ['env gh pr view 9 --repo octo/demo --json url --jq .url', '/tmp/first', f.ctx.shellEnv.collect(first)],
         ['env gh pr view 7 --repo octo/other --json url --jq .url', '/tmp/second', f.ctx.shellEnv.collect(second)],
       ])

@@ -23,7 +23,7 @@ it('answers Client queries for subagents without adopting their Session as an or
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await expect.poll(() => scaffold.ctx.cordisInspect.list().some(provider => provider.platform === 'client')).toBe(true)
-      const child = await scaffold.ctx.deepersonal-agents.create({
+      const child = await scaffold.ctx.agents.create({
         sessionId: brandString<SessionId>('inspect-child'),
         meta: { origin: 'subagent', parentSession: brandString<SessionId>('inspect-parent') },
       })
@@ -47,7 +47,7 @@ it('answers Client queries for subagents without adopting their Session as an or
           await peer.dispose()
         }
         expect(child.agent.session.header.origin).toBe('subagent')
-        expect(scaffold.ctx.deepersonal-agents.get(child.agent.id)).toBe(child.agent)
+        expect(scaffold.ctx.agents.get(child.agent.id)).toBe(child.agent)
       } finally {
         await child.dispose()
       }

@@ -95,7 +95,7 @@ describe('official recommendations', () => {
     expect(await f.ctx.pluginRecommendations.describe(f.agent, unnamed)).toEqual({ status: 'refused', reason: 'unknown' })
     expect(await f.ctx.actionCards.act(f.agent, unnamed, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(await f.ctx.pluginRecommendations.describe(f.agent, brandString<ActionCardId>('toString'))).toEqual({ status: 'refused', reason: 'unknown' })
-    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(undefined)
+    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(undefined)
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual({ status: 'refused', reason: 'not-live-root' })
     const service = f.ctx.pluginRecommendations
     await f.fiber.dispose()
@@ -213,7 +213,7 @@ describe('official recommendations', () => {
   it('refuses a click whose root leaves while the catalog is read', async () => {
     const f = await fixture()
     f.propose()
-    vi.spyOn(f.ctx.deepersonal-agents, 'get').mockReturnValueOnce(f.agent).mockReturnValue(undefined)
+    vi.spyOn(f.ctx.agents, 'get').mockReturnValueOnce(f.agent).mockReturnValue(undefined)
     expect(await f.ctx.actionCards.act(f.agent, cardId, 'enable')).toEqual({ status: 'refused', reason: 'not-live-root' })
     expect(f.manager.setBundleEnabled).not.toHaveBeenCalled()
   })

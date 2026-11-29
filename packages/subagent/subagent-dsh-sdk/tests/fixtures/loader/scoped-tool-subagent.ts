@@ -27,5 +27,5 @@ export function apply(ctx: Context, config: Config): void {
     })
   }
   ctx.on('agent/created', ({ agent }) => { install(agent) })
-  for (const agent of ctx.deepersonal-agents.list()) install(agent)
+  for (const agent of ctx.agents.list()) install(agent)
 }

@@ -119,8 +119,8 @@ describe.skipIf(!requiredArtifacts)('Goal Remote built LIB chain', () => {
       }
       const rootAgent = makeAgent('built-root-agent')
       const scopedAgent = makeAgent('built-scoped-agent')
-      host.deepersonal-agents.register(rootAgent)
-      host.deepersonal-agents.register(scopedAgent)
+      host.agents.register(rootAgent)
+      host.agents.register(scopedAgent)
 
       const apiRoutes = routes.filter(route => route.path === '/api')
       if (apiRoutes.length !== 1) {

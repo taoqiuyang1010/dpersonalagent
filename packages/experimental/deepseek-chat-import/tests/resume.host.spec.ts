@@ -87,7 +87,7 @@ it('continues an imported conversation with its finished history and without exc
   expect(result.workspacePath).toBe(workspace)
 
   const sessionId = SessionId(result.sessionIds[0]!)
-  const handle = await ctx.deepersonal-agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+  const handle = await ctx.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
   cleanups.push(async () => { await handle.dispose() })
   handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Thanks' }], source: { kind: 'user' } }))
   await waitForIdle(ctx, handle.agent)

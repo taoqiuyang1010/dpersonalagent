@@ -139,7 +139,7 @@ async function setup(programs: readonly string[], platform = 'macos', selectorPi
   for (const entry of ctx.loader.entries()) await entry.fiber?.await()
   const model = new ProgramModel(programs)
   ctx.llm.registerAdapter(['cua-fixture'], model)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cua-standard-composition'), meta: { cwd: directory },
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-standard-composition'), meta: { cwd: directory },
     agentOptions: { provider: 'cua-fixture', model: 'vision' },
     ...presetFree ? {} : { setup: async (owner: Context) => { await ctx.agentPresets.mount(owner, 'standard') } },
   })
@@ -496,7 +496,7 @@ it('a late policy refusal closes only the owner captured by that execution', asy
   const running = f.run()
   await entered.promise
   const openedChannels = f.native.state.openedChannels
-  const execute = (id: string, code: string) => f.ctx.deepersonal-agents.withInitiator(f.agent, () => f.ctx.tools.execute({
+  const execute = (id: string, code: string) => f.ctx.agents.withInitiator(f.agent, () => f.ctx.tools.execute({
     agent: f.agent, signal: new AbortController().signal,
     calls: [{ type: 'tool-call', id: brandString<ToolCallId>(id), name: 'cua_run_code', arguments: JSON.stringify({ code, description: id }) }],
   }))
@@ -760,7 +760,7 @@ it('reports and releases only the owning task inputs', async () => {
   const f = await setup([holdProgram], 'macos', undefined, true, true)
   const peerModel = new ProgramModel([holdProgram.replace('"w"', '"d"')])
   f.ctx.llm.registerAdapter(['peer-fixture'], peerModel)
-  const peer = await f.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('peer-held-input'), meta: { cwd: process.cwd() },
+  const peer = await f.ctx.agents.create({ sessionId: brandString<SessionId>('peer-held-input'), meta: { cwd: process.cwd() },
     agentOptions: { provider: 'peer-fixture', model: 'vision' } })
   await f.run()
   peer.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Hold D' }], source: { kind: 'user' } }))

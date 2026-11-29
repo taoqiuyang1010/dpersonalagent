@@ -129,7 +129,7 @@ async function harness(config: toolGoal.Config = {}) {
   await ctx.plugin(GoalService)
   const fiber = await ctx.plugin(toolGoal, config)
   const root = stubAgent(`goal-tool-root-${Math.random()}`, undefined, ctx)
-  await ctx.deepersonal-agents.register(root.agent)
+  await ctx.agents.register(root.agent)
   return { ctx, fiber, root }
 }
 
@@ -148,7 +148,7 @@ async function execute(
     arguments: args,
     ...agent === undefined ? {} : { agent },
   })
-  return initiator === undefined ? run() : ctx.deepersonal-agents.withInitiator(initiator, run)
+  return initiator === undefined ? run() : ctx.agents.withInitiator(initiator, run)
 }
 
 /** Parse the compact JSON returned by a successful goal tool. */
@@ -301,8 +301,8 @@ describe('goal tool execution authority', () => {
     closeTurn(root, 2)
 
     const child = stubAgent('goal-tool-child', ctx.sessions.create(brandString<SessionId>('goal-tool-child'), { meta: { origin: 'subagent' } }), ctx)
-    ctx.deepersonal-agents.enter(child.agent)
-    await ctx.deepersonal-agents.announce(child.agent, 'startup')
+    ctx.agents.enter(child.agent)
+    await ctx.agents.announce(child.agent, 'startup')
     openTurn(child, { kind: 'user' })
     const childResult = await execute(ctx, 'create_goal', { objective: 'child goal' }, child.agent)
     expect(childResult.error?.info?.code).toBe('GOAL_TOOL_AUTHORITY_REQUIRED')
@@ -336,7 +336,7 @@ describe('goal tool execution authority', () => {
       isSeeded: true,
     }, SessionLogOffset(root.session.seq))
     const fork = stubAgent(forkId, forkSession)
-    await ctx.deepersonal-agents.register(fork.agent)
+    await ctx.agents.register(fork.agent)
     expect(ctx.goals.get(fork.agent)).toMatchObject({ id: created.id, activation: 'disarmed' })
 
     openTurn(fork, { kind: 'user' }, '继续这个目标')
@@ -411,7 +411,7 @@ describe('goal tool execution authority', () => {
   it('rejects an initiator different from exec.agent', async () => {
     const { ctx, root } = await harness()
     const other = stubAgent('goal-tool-other')
-    await ctx.deepersonal-agents.register(other.agent)
+    await ctx.agents.register(other.agent)
     openTurn(other, { kind: 'user' })
     const result = await execute(ctx, 'get_goal', {}, other.agent, root.agent)
     expect(result.error?.info?.code).toBe('GOAL_TOOL_DRIVER_REQUIRED')

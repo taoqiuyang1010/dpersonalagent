@@ -77,7 +77,7 @@ export async function fixture(initial?: PageCardState) {
   const workspace = join(directory, 'workspace')
   await mkdir(workspace)
   ctx.provide('profileContext', { dir: directory, cwd: workspace })
-  const agentHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('creation-root'), meta: { cwd: workspace } })
+  const agentHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('creation-root'), meta: { cwd: workspace } })
   const agent = agentHandle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })
@@ -91,7 +91,7 @@ export async function fixture(initial?: PageCardState) {
   /** Log an answer that ends with a card block, named by the answer message id, as the loop does after the model responds. */
   let step = 0
   const propose = async (id = 'card-creation-1', args: object = proposal, caller = agent) => {
-    const turn = Math.max(1, ctx.deepersonal-agents.turnBoundaryOf(caller.session).lastTurn)
+    const turn = Math.max(1, ctx.agents.turnBoundaryOf(caller.session).lastTurn)
     const text = `I can build it.\n\n\`\`\`action-card\n${JSON.stringify({ action: ACTION, ...args })}\n\`\`\`\n`
     caller.session.append('assistant/message', { turn, step: ++step, stream: [], message: { id: brandString<MessageId>(id), role: 'assistant',
       content: [{ type: 'text', text }], source: { kind: 'model', provider: 'test', model: 'test' } } }, { surfaceOp: 'append' })

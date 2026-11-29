@@ -157,8 +157,8 @@ describe('Office skill admission', () => {
 
   it('ignores a skill invocation on a Session that the registered Agent no longer owns', async () => {
     const { ctx, agent } = await harness()
-    const other = (await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>(`office-other-${randomUUID()}`) })).agent
-    const get = vi.spyOn(ctx.deepersonal-agents, 'get').mockReturnValue(other)
+    const other = (await ctx.agents.create({ sessionId: brandString<SessionId>(`office-other-${randomUUID()}`) })).agent
+    const get = vi.spyOn(ctx.agents, 'get').mockReturnValue(other)
     agent.session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'office instructions' }], source: { kind: 'skill-invocation', name: 'office', form: 'instructions' },
     }), { surfaceOp: 'append' })
@@ -216,10 +216,10 @@ describe('Office skill admission', () => {
     await first.ctx.fiber.dispose()
 
     const next = await harness([response(), response()], { root, ptc })
-    const resumed = (await next.ctx.deepersonal-agents.resume({ resumeSessionId: sessionId })).agent
+    const resumed = (await next.ctx.agents.resume({ resumeSessionId: sessionId })).agent
     expect(await admitted(next.ctx, resumed)).toEqual(ptc ? [] : NAMES)
     await turn(resumed)
-    const forked = await next.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('office-fork'), seed,
+    const forked = await next.ctx.agents.create({ sessionId: brandString<SessionId>('office-fork'), seed,
       inheritedEventCount: SessionLogOffset(seed.length), meta: { isSeeded: true, parentSession: sessionId } })
     expect(forked.agent.session.requestHeader()?.tools).toEqual(first.agent.session.requestHeader()?.tools)
     expect(await admitted(next.ctx, forked.agent)).toEqual(ptc ? [] : NAMES)

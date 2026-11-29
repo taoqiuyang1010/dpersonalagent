@@ -74,7 +74,7 @@ describe('default product isolation', () => {
     })
   })
 
-  it.each(['@deepersonal/libreoffice-kit'])(
+  it.each(['@deepseek-ai/libreoffice-kit'])(
     'accepts independently published %s but rejects unknown workspace packages', (name) => {
       const root = fixture()
       const file = 'packages/core/core/package.json'
@@ -89,7 +89,7 @@ describe('default product isolation', () => {
   it.each(['wasm', 'darwin-arm64', 'darwin-x64', 'win32-arm64', 'win32-x64'])(
     'rejects a direct dependency on the %s engine', (engine) => {
       const root = fixture()
-      const name = `@deepersonal/libreoffice-kit-${engine}`
+      const name = `@deepseek-ai/libreoffice-kit-${engine}`
       manifest(root, 'packages/core/core/package.json', { dependencies: { [name]: '0.0.1' } })
       expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(`unknown workspace package ${name}`)
     },
@@ -372,10 +372,10 @@ describe('default product isolation', () => {
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${experimental}'] } }\n`
       + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\n`)
     manifest(root, 'apps/cli/package.json', { dsh: { configTrees: [{ path: './config' }] } })
-    write(root, 'apps/cli/config/extra.deepersonal.yml', [{ name: experimental }])
+    write(root, 'apps/cli/config/extra.dsh.yml', [{ name: experimental }])
     const failures = verifyDefaultProductIsolation(root).failures.join('\n')
     expect(failures).toContain(`${profile} -> ${experimental}`)
-    expect(failures).toContain('apps/cli/config/extra.deepersonal.yml')
+    expect(failures).toContain('apps/cli/config/extra.dsh.yml')
   })
 
   it.each([false, true])('rejects a declared config tree without composition files when its directory exists: %s', (existing) => {
@@ -397,8 +397,8 @@ describe('default product isolation', () => {
   it('checks desktop configuration reached through a source URL', () => {
     const root = fixture()
     write(root, 'apps/desktop-host/package.json', { name: '@fixture/desktop-host', private: true })
-    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.deepersonal.patch.yml', import.meta.url)")
-    write(root, 'apps/desktop-host/config/desktop.deepersonal.patch.yml', [{ insert: [{ name: experimental }] }])
+    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.dsh.patch.yml', import.meta.url)")
+    write(root, 'apps/desktop-host/config/desktop.dsh.patch.yml', [{ insert: [{ name: experimental }] }])
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(experimental)
   })

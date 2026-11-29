@@ -122,7 +122,7 @@ describe('web e2e: durable per-message feedback', () => {
     await expect.poll(() => restored.getAttribute('aria-pressed'), { timeout: 15_000 }).toBe('true')
     // The retract label sits on the Dislike side: the Like stays unpressed.
     await expect.poll(() => cold.getAttribute('aria-pressed'), { timeout: 10_000 }).toBe('false')
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const puts = agent.session.snapshotEvents().filter(event => event.type === 'feedback/message-put')
     expect(puts.map(event => event.type === 'feedback/message-put' ? event.data.item : undefined)).toMatchObject([
@@ -149,7 +149,7 @@ describe('web e2e: durable per-message feedback', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-header-feedback'))
     await openSeededSession()
     await page.getByText('DONE', { exact: true }).waitFor({ timeout: 30_000 })
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))
     if (agent === undefined) throw new Error('seeded session did not attach an agent')
     const feedbackEvents = () => agent.session.snapshotEvents().filter(event => event.type.startsWith('feedback/'))
     const before = feedbackEvents().length

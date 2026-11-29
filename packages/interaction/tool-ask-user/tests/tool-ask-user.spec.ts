@@ -154,7 +154,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = { ...stubAgent('timed-in-time'), steer: vi.fn() } as Agent
-    ctx.deepersonal-agents.enter(agent)
+    ctx.agents.enter(agent)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -267,7 +267,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = stubAgent('legacy-agent')
-    ctx.deepersonal-agents.enter(agent)
+    ctx.agents.enter(agent)
     const detailed = await executeToolFixture(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>('ask-legacy-detailed'),
@@ -447,7 +447,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = stubAgent('resumed-root', 1)
-    ctx.deepersonal-agents.enter(agent)
+    ctx.agents.enter(agent)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -477,7 +477,7 @@ describe('ask_user_question tool', () => {
       },
     })
     const agent = { ...stubAgent('timed-root'), steer: vi.fn() } as Agent
-    ctx.deepersonal-agents.enter(agent)
+    ctx.agents.enter(agent)
     const settled = await executeToolFixture(ctx, {
       signal: testToolSignal,
       callId: brandString<ToolCallId>('ask-timeout'),
@@ -526,7 +526,7 @@ describe('ask_user_question tool', () => {
     try {
       const ctx = await setup({ mode: 'timed', timeout: 1 })
       const agent = { ...stubAgent('timed-unclaimed'), steer: vi.fn() } as Agent
-      ctx.deepersonal-agents.enter(agent)
+      ctx.agents.enter(agent)
       const result = executeToolFixture(ctx, {
         signal: testToolSignal,
         callId: brandString<ToolCallId>('ask-unclaimed'),
@@ -646,8 +646,8 @@ describe('ask_user_question tool', () => {
     })
     const root = stubAgent('root', 0)
     const child = stubAgent('child', 0, 'subagent')
-    ctx.deepersonal-agents.enter(root)
-    ctx.deepersonal-agents.enter(child)
+    ctx.agents.enter(root)
+    ctx.agents.enter(child)
 
     const result = await executeToolFixture(ctx, {
       signal: testToolSignal,

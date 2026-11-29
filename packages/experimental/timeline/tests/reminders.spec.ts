@@ -282,7 +282,7 @@ describe('stale task-tree reminders', () => {
       expect(reminders(adapter.main[47])).toBe(1)
       expect(reminders(adapter.main[48])).toBe(1)
       expect([...f.agent.inbox.nextTurn, ...f.agent.inbox.nextStep]).toHaveLength(0)
-      expect(f.ctx.deepersonal-agents.list()).toHaveLength(1)
+      expect(f.ctx.agents.list()).toHaveLength(1)
     } finally {
       await f.close()
     }

@@ -196,7 +196,7 @@ async function qualify() {
     await fixture.ready.promise
     console.log('workspace qualification: Host process ready')
     mainWindow = await windowAt('dsh-app://app/')
-    await documentReady(mainWindow, `document.querySelector('[class*="frame"]') && window.deepersonalDesktop?.updates`)
+    await documentReady(mainWindow, `document.querySelector('[class*="frame"]') && window.dshDesktop?.updates`)
     assert.equal(mainWindow.isVisible(), true, 'Workspace qualification requires a visible application window')
     console.log('workspace qualification: workspace document ready')
     const acknowledgeNotice = `[...document.querySelectorAll('button')].find(button => button.textContent.trim() === '继续')`

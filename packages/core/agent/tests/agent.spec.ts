@@ -51,17 +51,17 @@ describe('AgentRegistry', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await fiber
     const session = Session.create(brandString<SessionId>('turn-positions'))
-    expect(ctx.deepersonal-agents.turnBoundaryOf(session)).toEqual({
+    expect(ctx.agents.turnBoundaryOf(session)).toEqual({
       openTurnStartSeq: null, lastStepStartSeq: null, lastStepBoundary: null, lastTurn: 0,
     })
     const turn = session.append('turn/start', { turn: 3 })
     const step = session.append('step/start', { turn: 3, step: 1 })
-    expect(ctx.deepersonal-agents.turnBoundaryOf(session)).toEqual({
+    expect(ctx.agents.turnBoundaryOf(session)).toEqual({
       openTurnStartSeq: turn.seq, lastStepStartSeq: step.seq,
       lastStepBoundary: { kind: 'start', seq: step.seq }, lastTurn: 3,
     })
     session.append('turn/end', { turn: 3, reason: { kind: 'completed' } })
-    expect(ctx.deepersonal-agents.turnBoundaryOf(session)).toMatchObject({ openTurnStartSeq: null, lastTurn: 3 })
+    expect(ctx.agents.turnBoundaryOf(session)).toMatchObject({ openTurnStartSeq: null, lastTurn: 3 })
     const row = ctx.sessionProjections.checkpoint(session).turnBoundary
     expect(row).toBeDefined()
     await fiber.dispose()
@@ -78,7 +78,7 @@ describe('AgentRegistry', () => {
     await agentFiber
     await ctx.plugin(TypertRegistry)
     const agent = stubAgent('remote-agent')
-    const disposeAgent = await ctx.deepersonal-agents.register(agent)
+    const disposeAgent = await ctx.agents.register(agent)
 
     const lookup = ctx.typert.lookups.get('agent')
     expect(lookup).toMatchObject({
@@ -109,13 +109,13 @@ describe('AgentRegistry', () => {
     ctx.on('agent/disposed', ({ agent }) => void lifecycle.push(`disposed:${agent.id}`))
 
     const agent = stubAgent('a1')
-    const dispose = await ctx.deepersonal-agents.register(agent)
-    expect(ctx.deepersonal-agents.get(agent.id)).toBe(agent)
-    expect(ctx.deepersonal-agents.list()).toEqual([agent])
-    await expect(Promise.resolve(ctx.deepersonal-agents.register(stubAgent('a1')))).rejects.toThrow(/already registered/)
+    const dispose = await ctx.agents.register(agent)
+    expect(ctx.agents.get(agent.id)).toBe(agent)
+    expect(ctx.agents.list()).toEqual([agent])
+    await expect(Promise.resolve(ctx.agents.register(stubAgent('a1')))).rejects.toThrow(/already registered/)
 
     await dispose()
-    expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
+    expect(ctx.agents.get(agent.id)).toBeUndefined()
     expect(lifecycle).toEqual(['created:a1', 'disposed:a1'])
   })
 
@@ -125,9 +125,9 @@ describe('AgentRegistry', () => {
     await ctx.plugin(AgentRegistry)
     const agent = stubAgent('agent-id', { session: Session.create(brandString<SessionId>('session-id')) })
 
-    expect(() => ctx.deepersonal-agents.enter(agent))
+    expect(() => ctx.agents.enter(agent))
       .toThrow('agent id "agent-id" does not match session id "session-id"')
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
   })
 
   it('rolls an entry back and pairs a partially delivered creation when a listener throws', async () => {
@@ -139,8 +139,8 @@ describe('AgentRegistry', () => {
     ctx.on('agent/created', () => { throw new Error('creation veto') })
     ctx.on('agent/disposed', ({ agent }) => void lifecycle.push(`disposed:${agent.id}`))
 
-    await expect(Promise.resolve(ctx.deepersonal-agents.register(stubAgent('vetoed')))).rejects.toThrow('creation veto')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('vetoed'))).toBeUndefined()
+    await expect(Promise.resolve(ctx.agents.register(stubAgent('vetoed')))).rejects.toThrow('creation veto')
+    expect(ctx.agents.get(brandString<SessionId>('vetoed'))).toBeUndefined()
     expect(lifecycle).toEqual(['created:vetoed', 'disposed:vetoed'])
   })
 
@@ -157,11 +157,11 @@ describe('AgentRegistry', () => {
     ctx.on('agent/disposed', () => Promise.reject(new Error('disposed async')) as never)
     ctx.on('agent/disposed', ({ agent }) => void heard.push(agent.id))
 
-    await expect(Promise.resolve(ctx.deepersonal-agents.register(stubAgent('contained')))).rejects.toThrow('created async')
+    await expect(Promise.resolve(ctx.agents.register(stubAgent('contained')))).rejects.toThrow('created async')
     await Promise.resolve()
 
     expect(heard).toEqual(['contained'])
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(warnings).toEqual([
       'agent "contained": agent/disposed listener threw: Error: disposed sync',
       'agent "contained": agent/disposed listener rejected: Error: disposed async',
@@ -183,12 +183,12 @@ describe('AgentRegistry', () => {
     })
     ctx.on('agent/created', () => { order.push('second') })
     const agent = stubAgent('serial')
-    const registration = ctx.deepersonal-agents.register(agent)
+    const registration = ctx.agents.register(agent)
     const ready = Promise.resolve(registration).then(() => { order.push('ready') })
     try {
       await entered.promise
       expect(order).toEqual(['first:start'])
-      await expect(ctx.deepersonal-agents.announce(agent, 'startup')).rejects.toThrow('already announced')
+      await expect(ctx.agents.announce(agent, 'startup')).rejects.toThrow('already announced')
       release.resolve(undefined)
       await ready
       expect(order).toEqual(['first:start', 'first:end', 'second', 'ready'])
@@ -208,18 +208,18 @@ describe('AgentRegistry', () => {
     ctx.on('agent/disposed', ({ agent }) => void lifecycle.push(`disposed:${agent.id}`))
 
     const first = stubAgent('split')
-    const detachFirst = ctx.deepersonal-agents.enter(first)
+    const detachFirst = ctx.agents.enter(first)
     expect(lifecycle).toEqual([])
-    await ctx.deepersonal-agents.announce(first, 'startup')
-    await expect(ctx.deepersonal-agents.announce(first, 'startup')).rejects.toThrow(/already announced/)
+    await ctx.agents.announce(first, 'startup')
+    await expect(ctx.agents.announce(first, 'startup')).rejects.toThrow(/already announced/)
     detachFirst()
     detachFirst()
 
     const replacement = stubAgent('split')
-    const detachReplacement = ctx.deepersonal-agents.enter(replacement)
+    const detachReplacement = ctx.agents.enter(replacement)
     detachFirst()
-    expect(ctx.deepersonal-agents.get(replacement.id)).toBe(replacement)
-    await expect(ctx.deepersonal-agents.announce(first, 'startup')).rejects.toThrow(/not live/)
+    expect(ctx.agents.get(replacement.id)).toBe(replacement)
+    await expect(ctx.agents.announce(first, 'startup')).rejects.toThrow(/not live/)
     detachReplacement()
     expect(lifecycle).toEqual(['created:split', 'disposed:split'])
   })
@@ -231,16 +231,16 @@ describe('AgentRegistry', () => {
     const order: string[] = []
     const agent = stubAgent('reentrant')
     ctx.on('agent/created', () => {
-      order.push(`first:${ctx.deepersonal-agents.get(agent.id) === agent}`)
+      order.push(`first:${ctx.agents.get(agent.id) === agent}`)
       detach()
-      order.push(`after-detach:${ctx.deepersonal-agents.get(agent.id) === agent}`)
+      order.push(`after-detach:${ctx.agents.get(agent.id) === agent}`)
     })
-    ctx.on('agent/created', () => void order.push(`second:${ctx.deepersonal-agents.get(agent.id) === agent}`))
+    ctx.on('agent/created', () => void order.push(`second:${ctx.agents.get(agent.id) === agent}`))
     ctx.on('agent/disposed', () => void order.push('disposed'))
-    const detach = ctx.deepersonal-agents.enter(agent)
-    await ctx.deepersonal-agents.announce(agent, 'startup')
+    const detach = ctx.agents.enter(agent)
+    await ctx.agents.announce(agent, 'startup')
     expect(order).toEqual(['first:true', 'after-detach:true', 'second:true', 'disposed'])
-    expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
+    expect(ctx.agents.get(agent.id)).toBeUndefined()
   })
 })
 
@@ -324,15 +324,15 @@ describe('AgentRegistry factory seam', () => {
     const ctx = new Context()
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)
-    await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('s') })).rejects.toThrow(/no agent factory/)
+    await expect(ctx.agents.create({ sessionId: brandString<SessionId>('s') })).rejects.toThrow(/no agent factory/)
     const { factory, calls } = stubFactory()
-    ctx.deepersonal-agents.setFactory(factory)
+    ctx.agents.setFactory(factory)
 
     let callerFiber: Context['fiber'] | undefined
     await ctx.plugin(Object.assign(async (inner: Context) => {
       callerFiber = inner.fiber
-      await inner.deepersonal-agents.create({ sessionId: brandString<SessionId>('create-s') })
-      await inner.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('resume-s') })
+      await inner.agents.create({ sessionId: brandString<SessionId>('create-s') })
+      await inner.agents.resume({ resumeSessionId: brandString<SessionId>('resume-s') })
     }, { inject: ['agents'] }))
     expect(calls.create[0]?.ownerCtx.fiber).toBe(callerFiber)
     expect(calls.resume[0]?.ownerCtx.fiber).toBe(callerFiber)
@@ -343,12 +343,12 @@ describe('AgentRegistry factory seam', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
-      inner.deepersonal-agents.setFactory(stubFactory().factory)
-      expect(() => inner.deepersonal-agents.setFactory(stubFactory().factory)).toThrow(/already registered/)
+      inner.agents.setFactory(stubFactory().factory)
+      expect(() => inner.agents.setFactory(stubFactory().factory)).toThrow(/already registered/)
     }, { inject: ['agents'] }))
-    await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('before-s') })).resolves.toBeDefined()
+    await expect(ctx.agents.create({ sessionId: brandString<SessionId>('before-s') })).resolves.toBeDefined()
     await owner.dispose()
-    await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('after-s') })).rejects.toThrow(/no agent factory/)
+    await expect(ctx.agents.create({ sessionId: brandString<SessionId>('after-s') })).rejects.toThrow(/no agent factory/)
   })
 
   it('canonicalizes an already traced Service before tracing it for the caller', async () => {
@@ -378,9 +378,9 @@ describe('AgentRegistry factory seam', () => {
     }
     await ctx.plugin(TracedFactory)
     const traced = (ctx as Context & { tracedFactory: TracedFactory }).tracedFactory
-    ctx.deepersonal-agents.setFactory(traced)
-    await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('create-s') })
-    await ctx.deepersonal-agents.resume({ resumeSessionId: brandString<SessionId>('resume-s') })
+    ctx.agents.setFactory(traced)
+    await ctx.agents.create({ sessionId: brandString<SessionId>('create-s') })
+    await ctx.agents.resume({ resumeSessionId: brandString<SessionId>('resume-s') })
     const raw = (traced as unknown as { [symbols.original]?: TracedFactory })[symbols.original]
     expect(states.get(raw!)).toEqual(['create', 'resume'])
   })

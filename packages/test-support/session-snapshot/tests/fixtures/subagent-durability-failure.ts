@@ -42,7 +42,7 @@ export function apply(ctx: Context): void {
   const humanSteer = process.env.DEEPERSONAL_SNAPSHOT_HUMAN_STEER === '1'
   const persistence = ctx.sessionPersistence
   const stat = persistence.stat.bind(persistence)
-  const agents = ctx.deepersonal-agents
+  const agents = ctx.agents
   const create = agents.create.bind(agents)
 
   agents.create = async (options) => {

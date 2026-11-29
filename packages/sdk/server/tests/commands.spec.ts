@@ -82,7 +82,7 @@ describe('SDK command dispatch', () => {
     const handler = vi.fn((_invocation: CommandInvocation) => ({ kind, text: 'native outcome' }))
     h.register(handler)
     const execution = await h.command()
-    const agent = h.ctx.deepersonal-agents.get(brandString<SessionId>('commands'))!
+    const agent = h.ctx.agents.get(brandString<SessionId>('commands'))!
     expect(handler).toHaveBeenCalledOnce()
     const invocation = handler.mock.calls[0]![0]
     expect(invocation.agent.id).toBe(agent.id)
@@ -112,7 +112,7 @@ describe('SDK command dispatch', () => {
       await expect(h.server.handleRequest('session/query', {
         sessionId: 'invalid-content', contentBlocks,
       })).rejects.toThrow(TypeError)
-      expect(h.ctx.deepersonal-agents.list()).toEqual([])
+      expect(h.ctx.agents.list()).toEqual([])
     }
   })
 
@@ -130,7 +130,7 @@ describe('SDK command dispatch', () => {
       result: { kind: 'error', text: '/compact does not accept attachments' },
     } })
     expect(handler).not.toHaveBeenCalled()
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('refused-image'))!.session.snapshotEvents().map(event => event.type))
+    expect(h.ctx.agents.get(brandString<SessionId>('refused-image'))!.session.snapshotEvents().map(event => event.type))
       .toEqual(['command/run', 'command/done'])
   })
 
@@ -182,7 +182,7 @@ describe('SDK command dispatch', () => {
     })).rejects.toThrow('Native SDK commands require one text block and optional encoded image blocks')
     expect(handler).not.toHaveBeenCalled()
     expect(saveImages).not.toHaveBeenCalled()
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('refused-content'))!.session.snapshotEvents()).toEqual([])
+    expect(h.ctx.agents.get(brandString<SessionId>('refused-content'))!.session.snapshotEvents()).toEqual([])
   })
 
   it('cancels a command whose image admission overlaps shutdown before invoking its handler', async () => {
@@ -206,7 +206,7 @@ describe('SDK command dispatch', () => {
     release.resolve([{ attachmentId: brandString<AttachmentId>('image'), mediaType: 'image/png', bytes: 1, width: 1, height: 1 }])
     await Promise.all([rejected, shutdown])
     expect(handler).not.toHaveBeenCalled()
-    expect(h.ctx.deepersonal-agents.list()).toEqual([])
+    expect(h.ctx.agents.list()).toEqual([])
   })
 
   it.each([
@@ -256,7 +256,7 @@ describe('SDK command dispatch', () => {
       { method: 'session.event', params: { sessionId, event: { type: 'command/run', data: { commandId, name } } } },
       { method: 'session.event', params: { sessionId, event: { type: 'command/done', data: { commandId, kind: 'success' } } } },
     ])
-    expect(h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents().map(event => event.type))
+    expect(h.ctx.agents.get(sessionId)!.session.snapshotEvents().map(event => event.type))
       .toEqual(['command/run', 'command/done', 'command/run', 'command/done'])
   })
 
@@ -281,7 +281,7 @@ describe('SDK command dispatch', () => {
     }
     expect(handler).toHaveBeenCalledTimes(3)
     expect(handler.mock.calls.map(([invocation]) => invocation.rawInput)).toEqual(Array.from({ length: 3 }, () => args))
-    const events = h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents()
+    const events = h.ctx.agents.get(sessionId)!.session.snapshotEvents()
     expect(events.filter(event => event.type === 'command/run').map(event => event.data.name))
       .toEqual(Array.from({ length: 3 }, () => registered))
     expect(events.every(event => event.type === 'command/run' || event.type === 'command/done')).toBe(true)
@@ -308,7 +308,7 @@ describe('SDK command dispatch', () => {
     expect(model.requests).toHaveLength(1)
     expect(model.requests[0]!.messages.some(message => message.role === 'user'
       && message.content.some(block => block.type === 'text' && block.text === line))).toBe(true)
-    expect(h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
+    expect(h.ctx.agents.get(sessionId)!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
   })
 
   it('keeps a renamed permission command without a preset as ordinary input', async () => {
@@ -327,7 +327,7 @@ describe('SDK command dispatch', () => {
     await h.server.wait({ sessionId })
     expect(handler).not.toHaveBeenCalled()
     expect(model.requests[0]!.messages.some(message => message.content.some(block => block.type === 'text' && block.text === '/access'))).toBe(true)
-    expect(h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
+    expect(h.ctx.agents.get(sessionId)!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
   })
 
   it('reports an execution unavailable after catalog resolution', async () => {
@@ -350,7 +350,7 @@ describe('SDK command dispatch', () => {
     expect(handler.mock.calls[0]![0].rawInput).toBe('  deployment-preset')
     const expected = { result: { kind: 'error', text: 'native preset refusal' } }
     expect(result).toMatchObject({ kind: 'command', execution: expected })
-    expect(h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents().map(event => event.type))
+    expect(h.ctx.agents.get(sessionId)!.session.snapshotEvents().map(event => event.type))
       .toEqual(['command/run', 'command/done'])
   })
 
@@ -362,7 +362,7 @@ describe('SDK command dispatch', () => {
     const result = await h.server.query({ sessionId: brandString<SessionId>('plan'), contentBlocks: [{ type: 'text', text: line }] })
     expect(result).toMatchObject({ kind: 'command', execution: { result: { kind: 'success', text: 'native plan result' } } })
     expect(handler.mock.calls[0]![0].rawInput).toBe(line.slice('/plan'.length))
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('plan'))!.session.snapshotEvents().map(event => event.type))
+    expect(h.ctx.agents.get(brandString<SessionId>('plan'))!.session.snapshotEvents().map(event => event.type))
       .toEqual(['command/run', 'command/done'])
   })
 
@@ -385,7 +385,7 @@ describe('SDK command dispatch', () => {
     expect(result).toMatchObject({ kind: 'command', execution: { result: { kind: 'success', text: 'native outcome' } } })
     expect(handler).toHaveBeenCalledOnce()
     expect(handler.mock.calls[0]![0].rawInput).toBe(rawInput)
-    const events = h.ctx.deepersonal-agents.get(sessionId)!.session.snapshotEvents()
+    const events = h.ctx.agents.get(sessionId)!.session.snapshotEvents()
     expect(events.map(event => event.type)).toEqual(['command/run', 'command/done'])
     expect(events[0]?.data).toMatchObject({ name, args: rawInput })
     expect(events[1]?.data).toMatchObject({ kind: 'success', text: 'native outcome' })
@@ -400,7 +400,7 @@ describe('SDK command dispatch', () => {
     }))
     await expect(h.server.handleRequest('session/query', { sessionId: 'commands', contentBlocks: [{ type: 'text', text: '/plan  extra' }] }))
       .rejects.toThrow('handler saw:  extra')
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('commands'))!.session.snapshotEvents().at(-1)?.type).toBe('command/done')
+    expect(h.ctx.agents.get(brandString<SessionId>('commands'))!.session.snapshotEvents().at(-1)?.type).toBe('command/done')
   })
 
   it('rejects a disposed Agent retained by the SDK handle', async () => {
@@ -428,7 +428,7 @@ describe('SDK command dispatch', () => {
     await h.server.shutdown()
     await rejected
     expect(cancelled).toHaveBeenCalledOnce()
-    expect(h.ctx.deepersonal-agents.list()).toEqual([])
+    expect(h.ctx.agents.list()).toEqual([])
     await expect(h.command()).rejects.toThrow('shutting down')
   })
 
@@ -440,8 +440,8 @@ describe('SDK command dispatch', () => {
     const created = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
-    const create = h.ctx.deepersonal-agents.create.bind(h.ctx.deepersonal-agents)
-    vi.spyOn(h.ctx.deepersonal-agents, 'create').mockImplementation(async (request) => {
+    const create = h.ctx.agents.create.bind(h.ctx.agents)
+    vi.spyOn(h.ctx.agents, 'create').mockImplementation(async (request) => {
       const handle = await create(request)
       created.resolve(undefined)
       await release.promise
@@ -456,7 +456,7 @@ describe('SDK command dispatch', () => {
     release.resolve(undefined)
     await Promise.all([rejected, shutdown])
     expect(handler).not.toHaveBeenCalled()
-    expect(h.ctx.deepersonal-agents.list()).toEqual([])
+    expect(h.ctx.agents.list()).toEqual([])
   })
 })
 
@@ -470,7 +470,7 @@ describe('SDK query dispatch', () => {
     const h = await setup()
     await h.initialize()
     await expect(h.server.handleRequest('session/query', params)).rejects.toThrow('session/query requires a non-empty sessionId and contentBlocks, with an optional timeZone')
-    expect(h.ctx.deepersonal-agents.list()).toEqual([])
+    expect(h.ctx.agents.list()).toEqual([])
   })
 
   it.each(['/compact', '/permission read-only'])('preserves %s without a command registry and requires a live initialized server', async (text) => {
@@ -495,7 +495,7 @@ describe('SDK query dispatch', () => {
       sessionId: 'q', contentBlocks: [{ type: 'text', text: ' \n/compact\t ' }],
     })
     expect(response).toMatchObject({ kind: 'command', execution: { result: { kind: 'error', text: 'native refusal' } } })
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().map(event => event.type))
+    expect(h.ctx.agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().map(event => event.type))
       .toEqual(['command/run', 'command/done'])
   })
 
@@ -510,7 +510,7 @@ describe('SDK query dispatch', () => {
     expect(model.requests).toHaveLength(1)
     expect(model.requests[0]!.messages.some(message => message.role === 'user'
       && message.content.some(block => block.type === 'text' && block.text === text))).toBe(true)
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
+    expect(h.ctx.agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
   })
 
   it('queues ordinary mixed blocks in their original order', async () => {
@@ -518,7 +518,7 @@ describe('SDK query dispatch', () => {
     await h.initialize()
     h.register(() => ({ kind: 'success' }))
     await h.command()
-    const agent = h.ctx.deepersonal-agents.get(brandString<SessionId>('commands'))!
+    const agent = h.ctx.agents.get(brandString<SessionId>('commands'))!
     const steer = vi.spyOn(agent, 'steer').mockImplementation(() => {})
     const queued = vi.spyOn(agent, 'followup').mockImplementation(() => {})
     const refs: ImageAttachmentRef[] = [
@@ -562,6 +562,6 @@ describe('SDK query dispatch', () => {
     await h.server.wait({ sessionId: 'q' })
     expect(handler).not.toHaveBeenCalled()
     expect(model.requests[0]!.messages.some(message => message.content.some(block => block.type === 'text' && block.text === text))).toBe(true)
-    expect(h.ctx.deepersonal-agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
+    expect(h.ctx.agents.get(brandString<SessionId>('q'))!.session.snapshotEvents().some(event => event.type === 'command/run')).toBe(false)
   })
 })

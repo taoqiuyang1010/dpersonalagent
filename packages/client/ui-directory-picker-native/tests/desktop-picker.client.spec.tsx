@@ -14,7 +14,7 @@ const manifest = JSON.parse(readFileSync(resolve(import.meta.dirname, '../packag
 }
 // Auto mounts the native row dynamically; use that package's actual dependency declaration.
 const test = createClientTest({ roster: ClientRoster.of([...webApp.rows, {
-  name: manifest.name, inject: manifest.deepersonal.client.inject, immediately: false,
+  name: manifest.name, inject: manifest.dsh.client.inject, immediately: false,
 }]) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 

@@ -654,7 +654,7 @@ export class ScheduleService extends TypertRemoteService {
     if (this.ctx.get('workspaceRegistry')?.archivedSessionIds.includes(target.sessionId)) {
       throw new ScheduleInputError('invalid_rule', `target Session "${target.sessionId}" is archived.`)
     }
-    const agent = this.ctx.deepersonal-agents.get(target.sessionId)
+    const agent = this.ctx.agents.get(target.sessionId)
     if (agent !== undefined) {
       if (delegationDepthOf(agent) > 0) throw new ScheduleInputError('subagent_session', SUBAGENT_SESSION_REFUSAL)
       return
@@ -716,7 +716,7 @@ export class ScheduleService extends TypertRemoteService {
     ].join('\n')
     for (const sessionId of task.involvedSessionIds) {
       if (sessionId === actorSessionId) continue
-      const agent = this.ctx.deepersonal-agents.get(sessionId)
+      const agent = this.ctx.agents.get(sessionId)
       if (agent === undefined) continue
       try {
         const needsFlush = agent.status === 'idle'

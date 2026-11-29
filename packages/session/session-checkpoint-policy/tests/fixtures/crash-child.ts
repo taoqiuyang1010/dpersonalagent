@@ -53,7 +53,7 @@ ctx.tools.register({
   },
 })
 
-const handle = await ctx.deepersonal-agents.create({
+const handle = await ctx.agents.create({
   sessionId: brandString<SessionId>('semantic-checkpoint-crash'),
   agentOptions: { provider: 'crash', model: 'crash' },
 })

@@ -57,7 +57,7 @@ const scripts = scanned.filter(file => /\.tsx?$/.test(file))
 /** Package roots outside packages/client whose manifest declares `deepersonal.client`. */
 const roots = scanned.filter(file => file.endsWith('/package.json')).flatMap((file) => {
   const manifest = JSON.parse(readFileSync(file, 'utf8')) as { dsh?: { client?: object } }
-  return manifest.deepersonal?.client === undefined ? [] : [file.slice(0, -'package.json'.length)]
+  return manifest.dsh?.client === undefined ? [] : [file.slice(0, -'package.json'.length)]
 })
 
 /** Whether a file is feature source covered by the checks: Client package `src/`, not ui-theme sheets or exemptions. */

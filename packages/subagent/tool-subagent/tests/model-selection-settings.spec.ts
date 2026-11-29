@@ -64,7 +64,7 @@ async function createAgent(ctx: Context, id: string, options: {
   meta?: { parentSession: SessionId; origin: 'subagent' }
   seed?: readonly SessionEvent[]
 } = {}) {
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId: brandString<SessionId>(id),
     ...options,
     setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'model-selection-test') },
@@ -173,7 +173,7 @@ describe('SubagentModelSelectionConfig', () => {
       visibleAtAgentCreated = prepared !== undefined && selectable(ctx, prepared)
     })
 
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('direct-agent-setup'),
       setup: async (agentCtx, agent) => {
         prepared = agent
@@ -224,7 +224,7 @@ describe('SubagentModelSelectionConfig', () => {
   it('shares definitions across Agents and updates visibility when selecting another preset', async () => {
     const ctx = await boot()
     await ctx.agentPresets.register({ id: 'minimal', plugins: [] })
-    const createComposed = async (id: string) => ctx.deepersonal-agents.create({
+    const createComposed = async (id: string) => ctx.agents.create({
       sessionId: brandString<SessionId>(id),
       setup: async (agentCtx) => { await ctx.agentPresets.mount(agentCtx, 'model-selection-test') },
     })
@@ -273,7 +273,7 @@ describe('SubagentModelSelectionConfig', () => {
     const ctx = await boot()
     try {
       const parent = await createAgent(ctx, 'filter-parent')
-      const child = (await ctx.deepersonal-agents.create({
+      const child = (await ctx.agents.create({
         sessionId: brandString<SessionId>('filter-child'),
         meta: { parentSession: parent.id, origin: 'subagent' },
         setup: async (childCtx) => {
@@ -325,7 +325,7 @@ it('reads the saved default depth at each delegation without remounting the tool
       },
     })
     await ctx.plugin(tool, { provider: 'capture-depth' })
-    const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('live-depth-context') })
+    const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('live-depth-context') })
     const initial = await ctx.systemPrompt.assemble(assembleContextFor(agent))
     expect(initial.contexts.find(part => part.name === 'tool:subagent:depth')?.text)
       .toBe('')

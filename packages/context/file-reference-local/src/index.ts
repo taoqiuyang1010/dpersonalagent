@@ -82,7 +82,7 @@ export class LocalFileReferenceService extends FileReferenceService {
         this.promptDisposals.delete(task)
       })
     }
-    for (const agent of ctx.deepersonal-agents.list()) installPrompt(agent)
+    for (const agent of ctx.agents.list()) installPrompt(agent)
     ctx.on('agent/created', async ({ agent }) => { await installPrompt(agent) })
     ctx.on('agent/disposed', ({ agent }) => {
       this.searches.get(agent)?.search.dispose()
@@ -91,7 +91,7 @@ export class LocalFileReferenceService extends FileReferenceService {
     })
     ctx.on('session/event', (session, event) => {
       if (event.type !== 'tool/result') return
-      const agent = ctx.deepersonal-agents.get(session.id)
+      const agent = ctx.agents.get(session.id)
       if (agent !== undefined) this.searches.get(agent)?.search.invalidate()
     })
     ctx.effect(() => async () => {

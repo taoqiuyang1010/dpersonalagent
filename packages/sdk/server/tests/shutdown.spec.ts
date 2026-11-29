@@ -56,7 +56,7 @@ describe('SDK descendant shutdown', () => {
       })
       receipts.push(receipt)
       await gate.entered.promise
-      return ctx.deepersonal-agents.get(receipt.childId)!
+      return ctx.agents.get(receipt.childId)!
     }
     const park = async (parent: Agent, child: Agent): Promise<void> => {
       await ctx.subagents.sendMessage(parent, child.id, [{ type: 'text', text: 'parked correction' }], {
@@ -69,7 +69,7 @@ describe('SDK descendant shutdown', () => {
     }
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'root task' }] })
-      const root = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const root = ctx.agents.get(brandString<SessionId>('main'))!
       await root.whenIdle()
       const owned: Agent[] = []
       let parent = root
@@ -79,7 +79,7 @@ describe('SDK descendant shutdown', () => {
         parent = child
       }
       await Promise.all(owned.map(child => park(root, child)))
-      const { agent: outside } = await ctx.deepersonal-agents.create({
+      const { agent: outside } = await ctx.agents.create({
         sessionId: brandString<SessionId>('outside'), agentOptions: { provider: 'mock', model: 'mock' },
       })
       const outsideChild = await start(outside, brandString<SessionId>('outside-child'))
@@ -89,12 +89,12 @@ describe('SDK descendant shutdown', () => {
 
       await expect(server.shutdown()).resolves.toEqual({})
 
-      expect(ctx.deepersonal-agents.get(root.id)).toBeUndefined()
-      for (const child of owned) expect(ctx.deepersonal-agents.get(child.id)?.id).toBeUndefined()
+      expect(ctx.agents.get(root.id)).toBeUndefined()
+      for (const child of owned) expect(ctx.agents.get(child.id)?.id).toBeUndefined()
       expect(new Set(disposed)).toEqual(new Set([...owned.map(child => child.id), root.id]))
       expect(disposed.at(-1)).toBe(root.id)
-      expect(ctx.deepersonal-agents.get(outside.id)).toBe(outside)
-      expect(ctx.deepersonal-agents.get(outsideChild.id)).toBe(outsideChild)
+      expect(ctx.agents.get(outside.id)).toBe(outside)
+      expect(ctx.agents.get(outsideChild.id)).toBe(outsideChild)
       expect(outsideChild.inbox.nextStep.length + outsideChild.inbox.nextTurn.length).toBeGreaterThan(0)
     } finally {
       for (const gate of gates.values()) gate.release.resolve(undefined)
@@ -108,8 +108,8 @@ describe('SDK descendant shutdown', () => {
     const { ctx, server } = await setup()
     const drainFailure = new Error('descendant drain failed')
     const rootFailure = new Error('root teardown failed')
-    const create = ctx.deepersonal-agents.create.bind(ctx.deepersonal-agents)
-    vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(async (options) => {
+    const create = ctx.agents.create.bind(ctx.agents)
+    vi.spyOn(ctx.agents, 'create').mockImplementation(async (options) => {
       const handle = await create(options)
       return {
         agent: handle.agent,
@@ -122,7 +122,7 @@ describe('SDK descendant shutdown', () => {
     const drain = vi.spyOn(ctx.subagents, 'drainDescendants').mockRejectedValue(drainFailure)
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'root task' }] })
-      const root = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const root = ctx.agents.get(brandString<SessionId>('main'))!
       await root.whenIdle()
       const shutdown = server.shutdown()
       if (rootFails) {
@@ -133,7 +133,7 @@ describe('SDK descendant shutdown', () => {
         await expect(shutdown).rejects.toBe(drainFailure)
       }
       expect(drain).toHaveBeenCalledWith([root])
-      expect(ctx.deepersonal-agents.get(root.id)).toBeUndefined()
+      expect(ctx.agents.get(root.id)).toBeUndefined()
     } finally {
       await ctx.fiber.dispose()
     }

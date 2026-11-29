@@ -255,7 +255,7 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
   }>()
   const closedOwners = new WeakSet<Agent>()
   function ownerFor(agent: Agent) {
-    if (closedOwners.has(agent) || ctx.deepersonal-agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('dsh-cua agent has been disposed')
+    if (closedOwners.has(agent) || ctx.agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('dsh-cua agent has been disposed')
     const existing = ownerCleanups.get(agent)
     if (existing) return existing
     const controller = new AbortController()
@@ -306,7 +306,7 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
       else if (useSystemInput !== undefined) params.useSystemInput = useSystemInput
       if (heldInputs && (method === 'sendKeyEvent' || method === 'toggleMouse') && params.direction === 'down') {
         const owner = await heldInputs.ready(agent)
-        owner.track(client, ctx.deepersonal-agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null)
+        owner.track(client, ctx.agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null)
       }
       const nativeParams = method === 'findApps'
         ? { ...params, maxAppMatches: config.maxAppMatches }

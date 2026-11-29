@@ -119,8 +119,8 @@ export function resolveDiscoveryConfig(
     & { dshHome?: string; agentsHome?: string },
 ): ResolvedDiscoveryConfig {
   return {
-    dshHome: resolveDshHome(config.deepersonalHome),
-    agentsHome: resolveAgentsHome(config.deepersonal-agentsHome),
+    dshHome: resolveDshHome(config.dshHome),
+    agentsHome: resolveAgentsHome(config.agentsHome),
     projectRootMarkers: config.projectRootMarkers ?? [...DEFAULT_PROJECT_ROOT_MARKERS],
     instructionFileCandidates: resolveInstructionFileCandidates(
       config.instructionFileCandidates,

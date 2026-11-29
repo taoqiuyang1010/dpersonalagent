@@ -550,7 +550,7 @@ describe.skipIf(!hasPwsh)('PwshLocalExecutor.run', () => {
     // resolve() keeps the optional input/environment fields verbatim.
     expect(spec.stdin).toBe('piped\n')
     expect(spec.env).toEqual({ SEAM_VAR: 'env-ok' })
-    expect(spec.deepersonalEnv).toEqual({ DEEPERSONAL_SEAM_VAR: 'dsh-ok' })
+    expect(spec.dshEnv).toEqual({ DEEPERSONAL_SEAM_VAR: 'dsh-ok' })
     const result = await run(bash, spec)
     expect(lf(result.stdout.text)).toBe('piped\n[env-ok][dsh-ok]\n')
   })

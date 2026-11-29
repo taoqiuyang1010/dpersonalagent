@@ -116,7 +116,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
       const selected = JSON.parse(localStorage.getItem('deepersonal.sessions.current')!) as { sessionId: string }
       return selected.sessionId
     }) as SessionId
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('the selected Web Session has no live Agent')
     await agent.whenIdle()
     const release = Promise.withResolvers<undefined>()
@@ -234,7 +234,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
 
   it('keeps value-free Web guidance in the system prompt and process values in runtime context', async () => {
     if (settledSessionId === undefined) throw new Error('the drive turn did not publish a session id')
-    const agent = scaffold.ctx.deepersonal-agents.get(settledSessionId)
+    const agent = scaffold.ctx.agents.get(settledSessionId)
     if (agent === undefined) throw new Error(`the settled Web agent ${settledSessionId} is no longer live`)
     const system = systemPromptText(agent.session)
     if (system === undefined) throw new Error('the settled Web request has no system prompt')
@@ -263,7 +263,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
     // conversation fixture that other browser scenarios replay.
     const probe = await launchWebScaffold()
     try {
-      const handle = await probe.ctx.deepersonal-agents.create({
+      const handle = await probe.ctx.agents.create({
         sessionId: brandString<SessionId>('web-url-probe'),
         setup: agentCtx => probe.ctx.agentPresets.mount(agentCtx).then(() => undefined),
       })

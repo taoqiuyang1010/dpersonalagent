@@ -59,7 +59,7 @@ export function resolveDshBinFromManifests(dshManifestUrl: string, clientManifes
     throw new Error(`dsh SDK client ${String(clientManifest.version)} requires the same dsh version, got ${String(dshManifest.version)}`)
   }
   const bin = typeof dshManifest.bin === 'object' && dshManifest.bin !== null
-    ? (dshManifest.bin as Record<string, unknown>).deepersonal
+    ? (dshManifest.bin as Record<string, unknown>).dsh
     : dshManifest.bin
   if (typeof bin !== 'string' || bin === '') throw new Error('@deepersonal/app declares no dsh executable')
   return resolve(dirname(fileURLToPath(dshManifestUrl)), bin)
@@ -93,7 +93,7 @@ export function resolveDshNodeLaunchFromManifests(
 
   const packageDir = dirname(fileURLToPath(dshManifestUrl))
   const sourceBin = resolve(packageDir, 'src/bin.ts')
-  const sourcePatch = resolve(packageDir, 'src/sdk-source.deepersonal.patch.yml')
+  const sourcePatch = resolve(packageDir, 'src/sdk-source.dsh.patch.yml')
   const sourceTsconfig = resolve(packageDir, 'tsconfig.json')
   if (!existsSync(sourceBin) || !existsSync(sourcePatch) || !existsSync(sourceTsconfig)) {
     throw new Error(
@@ -130,22 +130,22 @@ export function resolveDshLaunch(
   callerCwd: string = process.cwd(),
 ): RuntimeProcessOptions {
   const profile = options.profile ?? 'sdk'
-  const dshLaunch = options.deepersonalBin === undefined
+  const dshLaunch = options.dshBin === undefined
     ? installedDshNodeLaunch()
-    : { nodeArgs: [resolve(callerCwd, options.deepersonalBin)], patches: [], environment: {} }
+    : { nodeArgs: [resolve(callerCwd, options.dshBin)], patches: [], environment: {} }
   const patches = [
-    ...deepersonalLaunch.patches,
+    ...dshLaunch.patches,
     ...(options.patches ?? []).map(path => resolve(callerCwd, path)),
   ]
-  const dshHome = options.deepersonalHome === undefined ? undefined : resolve(callerCwd, options.deepersonalHome)
+  const dshHome = options.dshHome === undefined ? undefined : resolve(callerCwd, options.dshHome)
   return {
     command: process.execPath,
-    args: [...deepersonalLaunch.nodeArgs, '--profile', profile, ...patches.flatMap(path => ['--patch', path])],
+    args: [...dshLaunch.nodeArgs, '--profile', profile, ...patches.flatMap(path => ['--patch', path])],
     ...options.processCwd === undefined ? {} : { cwd: resolve(callerCwd, options.processCwd) },
     environment: () => ({
       ...(options.env ?? process.env),
-      ...deepersonalLaunch.environment,
-      ...deepersonalHome === undefined ? {} : { DEEPERSONAL_HOME: dshHome },
+      ...dshLaunch.environment,
+      ...dshHome === undefined ? {} : { DEEPERSONAL_HOME: dshHome },
     }),
     description: `dsh profile ${JSON.stringify(profile)}`,
     initializeTimeoutMs: options.initializeTimeoutMs ?? DEFAULT_INITIALIZE_TIMEOUT_MS,

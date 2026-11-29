@@ -227,10 +227,10 @@ describe('parseMarketIndex', () => {
       expect(versionRejection({ publishTimestamp })).toBe('$.plugins[0].versions[0].publishTimestamp must be an integer number of Unix seconds in [0, 10^11)')
     }
     expect(versionRejection({ engines: '>=1' })).toBe('$.plugins[0].versions[0].engines must be an object')
-    expect(versionRejection({ engines: { dsh: '' } })).toBe('$.plugins[0].versions[0].engines.deepersonal must be a string with a non-whitespace character')
-    expect(versionRejection({ engines: { dsh: 1 } })).toBe('$.plugins[0].versions[0].engines.deepersonal must be a string with a non-whitespace character')
-    expect(versionRejection({ engines: { dsh: 'workspace:*' } })).toBe('$.plugins[0].versions[0].engines.deepersonal must not be a workspace: range')
-    expect(versionRejection({ engines: { dsh: 'broken' } })).toBe('$.plugins[0].versions[0].engines.deepersonal must be a SemVer range')
+    expect(versionRejection({ engines: { dsh: '' } })).toBe('$.plugins[0].versions[0].engines.dsh must be a string with a non-whitespace character')
+    expect(versionRejection({ engines: { dsh: 1 } })).toBe('$.plugins[0].versions[0].engines.dsh must be a string with a non-whitespace character')
+    expect(versionRejection({ engines: { dsh: 'workspace:*' } })).toBe('$.plugins[0].versions[0].engines.dsh must not be a workspace: range')
+    expect(versionRejection({ engines: { dsh: 'broken' } })).toBe('$.plugins[0].versions[0].engines.dsh must be a SemVer range')
   })
 
   it('rejects malformed sources', () => {

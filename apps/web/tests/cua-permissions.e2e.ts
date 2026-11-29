@@ -50,7 +50,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   onTestFailed(() => saveFailureShot(page, 'web-e2e-cua-permissions'))
   await page.goto(scaffold.authenticatedUrl)
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
-  const agent = scaffold.ctx.deepersonal-agents.list()[0]!
+  const agent = scaffold.ctx.agents.list()[0]!
   await scaffold.ctx.agentPresets.select(agent, 'ptc')
   scaffold.ctx.approval.setPolicy(agent, 'never')
   // Application consent remains independent of the session's tool-approval policy.

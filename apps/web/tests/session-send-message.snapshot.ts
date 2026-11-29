@@ -42,16 +42,16 @@ it.skipIf(MODE === 'record')('delivers Web Session messages through the Session 
     const sessions: Session[] = []
     ctx.on('session/created', (session) => { if (!sessions.includes(session)) sessions.push(session) })
     const { sessionId } = await ctx.sessionController.create({ cwd: scaffold.workspaceCwd })
-    const sender = ctx.deepersonal-agents.get(sessionId)
+    const sender = ctx.agents.get(sessionId)
     if (sender === undefined) throw new Error('created sender has no Agent')
 
     // A cold recipient in another directory proves the controller restores it on first delivery.
     const targetCwd = join(scaffold.workspaceCwd, '.deepersonal-agents', 'independent-recipient')
     await mkdir(targetCwd, { recursive: true })
-    const recipient = await ctx.deepersonal-agents.create({ sessionId: TARGET, agentOptions: sender.options, meta: { cwd: targetCwd } })
+    const recipient = await ctx.agents.create({ sessionId: TARGET, agentOptions: sender.options, meta: { cwd: targetCwd } })
     await ctx.sessions.flush(recipient.agent.session)
     await recipient.dispose()
-    expect(ctx.deepersonal-agents.get(TARGET)).toBeUndefined()
+    expect(ctx.agents.get(TARGET)).toBeUndefined()
 
     // An attached child of another root is unavailable through ordinary Session routing.
     const subagentTarget = ctx.sessions.create(SUBAGENT_TARGET, {
@@ -67,7 +67,7 @@ it.skipIf(MODE === 'record')('delivers Web Session messages through the Session 
       results.push({ isError: result.isError, text })
       if (result.isError) return result
       // Settle the recipient before the sender's next step so both logs keep one order.
-      const target = ctx.deepersonal-agents.get(TARGET)
+      const target = ctx.agents.get(TARGET)
       if (target === undefined) throw new Error('accepted recipient has no live Agent')
       await target.whenIdle()
       await ctx.sessions.flush(target.session)
@@ -93,7 +93,7 @@ it.skipIf(MODE === 'record')('delivers Web Session messages through the Session 
     expect(results[2]!.text).toContain('is archived; unarchive it before sending a message')
     expect(results[3]!.text).toBe(`Error: session "${SUBAGENT_TARGET}" is not available to session_send_message`)
     expect(subagentTarget.snapshotEvents()).toEqual(subagentEvents)
-    expect(ctx.deepersonal-agents.get(SUBAGENT_TARGET)).toBeUndefined()
+    expect(ctx.agents.get(SUBAGENT_TARGET)).toBeUndefined()
 
     // The restored recipient is a new Session object for the original identity.
     const target = sessions.findLast(session => session.id === TARGET)

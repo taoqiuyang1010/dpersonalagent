@@ -80,7 +80,7 @@ class FakeBash extends ShellExecutor {
       ...request.signal ? { signal: request.signal } : {},
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
-      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -206,7 +206,7 @@ class ConfiningFakeBash extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -304,7 +304,7 @@ function sandboxAgent(
 
 /**
  * Build a fake {@link Agent} with the shared agent/session identity, give it a
- * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.deepersonal-agents`.
+ * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.agents`.
  * The fake session carries an empty event log (the sandbox-policy resolver
  * folds the log for mode overrides, mirroring a real session).
  */
@@ -324,7 +324,7 @@ async function registerFakeAgent(ctx: Context, sessionId: string): Promise<Agent
       snapshotEvents: () => [],
     },
   } as unknown as Agent
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 
@@ -465,7 +465,7 @@ describe('execution through the bash seam', () => {
     expect(request?.command).toBe('Write-Output hi')
     expect(request?.workdir).toBe('/sessions/s1')
     expect(request?.timeoutMs).toBe(1234)
-    expect(request?.deepersonalEnv).toEqual({
+    expect(request?.dshEnv).toEqual({
       DEEPERSONAL_HOME: dshHome,
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SHELL: '1',
@@ -490,7 +490,7 @@ describe('execution through the bash seam', () => {
     bash.handler = () => runResult('ok\n')
     await call(ctx, 'pwsh', { command: 'Write-Output ok', description: 'ok' })
     expect(bash.requests[0]).not.toHaveProperty('workdir')
-    const dshEnv = bash.requests[0]?.deepersonalEnv
+    const dshEnv = bash.requests[0]?.dshEnv
     expect(dshEnv).toBeDefined()
     expect(dshEnv?.['DEEPERSONAL_SHELL']).toBe('1')
     expect(dshEnv?.['DEEPERSONAL_HOME']).toEqual(expect.any(String))
@@ -750,7 +750,7 @@ describe('sandbox escalation through ctx.approval', () => {
     const { ctx, bash } = await setupSandboxed(true)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const agent = sandboxAgent(undefined, ctx)
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const foreground = await executeToolFixture(ctx, {
       callId: brandString<ToolCallId>('sandbox-signal'),
       name: 'pwsh',
@@ -773,7 +773,7 @@ describe('sandbox escalation through ctx.approval', () => {
     const agent = sandboxAgent(undefined, ctx, (type) => {
       if (type === 'approval/decided') controller.abort()
     })
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const started = vi.spyOn(bash, 'execute')
 

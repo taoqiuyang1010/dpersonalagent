@@ -102,7 +102,7 @@ export class ScheduleRuntime {
     if (this.running !== undefined) return
     let run: Promise<void>
     try {
-      run = this.ctx.deepersonal-agents.withoutInitiator(async () => {
+      run = this.ctx.agents.withoutInitiator(async () => {
         while (this.requested && !this.stopping) {
           this.requested = false
           await this.transact(async () => { await this.drive() })
@@ -141,7 +141,7 @@ export class ScheduleRuntime {
   async runNow(id: ScheduleId, signal?: AbortSignal): Promise<
     { readonly task: ScheduleTask; readonly admitted: boolean } | undefined
   > {
-    return this.ctx.deepersonal-agents.withoutInitiator(() => this.transact(async () => {
+    return this.ctx.agents.withoutInitiator(() => this.transact(async () => {
       signal?.throwIfAborted()
       const task = this.tasks().find(candidate => candidate.record.id === id)
       if (task === undefined) return

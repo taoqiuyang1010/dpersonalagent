@@ -77,7 +77,7 @@ export function apply(ctx: Context, config: Config): void {
     },
     async execute(args, exec) {
       if (exec.agent === undefined) throw new ToolContextUnavailableError('present requires an agent Session')
-      const boundary = ctx.deepersonal-agents.turnBoundaryOf(exec.agent.session)
+      const boundary = ctx.agents.turnBoundaryOf(exec.agent.session)
       if (boundary.openTurnStartSeq === null) throw new ToolContextUnavailableError('present requires an open turn')
       if (args.files.length === 0 || args.files.length > config.maxFiles) throw new ToolArgsError([`present accepts 1 to ${config.maxFiles} files`])
       const cwd = await ctx.workingDirectory.ensure(exec.agent, exec.signal)

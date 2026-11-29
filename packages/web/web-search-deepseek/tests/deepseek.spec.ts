@@ -894,7 +894,7 @@ describe('web-search-deepseek account route selection', () => {
       session.append('request/context', { provider: provider ?? 'deepseek-account', model: 'deepseek-v4-flash' })
       const agent = { session } as Agent
       const search = () => ctx.web.search({ query: 'q' })
-      await (provider === undefined ? search() : ctx.deepersonal-agents.withInitiator(agent, search))
+      await (provider === undefined ? search() : ctx.agents.withInitiator(agent, search))
       const [, init] = fetchMock.mock.calls[0] ?? []
       return { headers: (init?.headers ?? {}) as Record<string, string>, asked }
     } finally {
@@ -938,7 +938,7 @@ describe('web-search-deepseek account route selection', () => {
       const session = ctx.sessions.create(brandString<SessionId>('web-search-account-late-401'))
       session.append('turn/start', { turn: 1 })
       session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
-      const error = await rejectedWebError(ctx.deepersonal-agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
+      const error = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
       expect(error.message).toContain('HTTP 401')
       expect(rejectToken).toHaveBeenCalledExactlyOnceWith('old-token')
       expect(current).toBe('new-token')
@@ -967,7 +967,7 @@ describe('web-search-deepseek account route selection', () => {
       const session = ctx.sessions.create(brandString<SessionId>('web-search-account-cancelled'))
       session.append('turn/start', { turn: 1 })
       session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
-      const search = ctx.deepersonal-agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' }, controller.signal))
+      const search = ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' }, controller.signal))
       await expect(search).rejects.toMatchObject({ code: 'WEB_ABORTED' })
       expect(readKey).not.toHaveBeenCalled()
       expect(fetchMock).not.toHaveBeenCalled()
@@ -1158,7 +1158,7 @@ describe('web-search-deepseek search readiness', () => {
     const session = ctx.sessions.create(brandString<SessionId>('web-search-unresolved-route'))
     session.append('turn/start', { turn: 1 })
     session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
-    const failure = await rejectedWebError(ctx.deepersonal-agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
+    const failure = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
     expect(failure.code).toBe('WEB_PROVIDER_ERROR')
     expect(failure.message).toContain(diagnostic)
     expect(fetchMock).not.toHaveBeenCalled()
@@ -1180,7 +1180,7 @@ describe('web-search-deepseek search readiness', () => {
     const session = ctx.sessions.create(brandString<SessionId>('web-search-unreadable-grant'))
     session.append('turn/start', { turn: 1 })
     session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
-    const failure = await rejectedWebError(ctx.deepersonal-agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
+    const failure = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
     expect(failure.code).toBe('WEB_PROVIDER_ERROR')
     expect(failure.message).toContain('account storage unreadable')
     expect(fetchMock).not.toHaveBeenCalled()
@@ -1210,7 +1210,7 @@ describe('web-search-deepseek on any model route', () => {
       const session = ctx.sessions.create(brandString<SessionId>(`web-search-route-${route}`))
       session.append('turn/start', { turn: 1 })
       session.append('request/context', { provider: route, model: 'gpt-5' })
-      const search = ctx.deepersonal-agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' }))
+      const search = ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' }))
       const outcome: { result?: WebSearchResult; error?: unknown } = await search.then(
         result => ({ result }), (error: unknown) => ({ error }))
       return { fetchMock, ...outcome }

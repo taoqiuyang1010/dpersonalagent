@@ -16,12 +16,12 @@ import SandboxPolicyService from '@deepersonal/sandbox-policy'
 import LocalFileSystem from '@deepersonal/fs-local'
 import { FsError } from '@deepersonal/fs'
 import TypertRegistry from '@deepersonal/typert-registry'
-import type { Converter, ConverterOptions } from '@deepersonal/libreoffice-kit'
+import type { Converter, ConverterOptions } from '@deepseek-ai/libreoffice-kit'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { brandString } from '@deepersonal/brand'
 
 const kit = vi.hoisted(() => ({ create: vi.fn<(options?: ConverterOptions) => Promise<Converter>>() }))
-vi.mock('@deepersonal/libreoffice-kit', () => ({ createConverter: kit.create }))
+vi.mock('@deepseek-ai/libreoffice-kit', () => ({ createConverter: kit.create }))
 
 it('loads the shipped Office rows with separately patched settings and authorized PDF output', async () => {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-office-')))

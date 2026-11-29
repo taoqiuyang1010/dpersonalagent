@@ -78,7 +78,7 @@ describe('web e2e: notice Turn after a long Detailed Turn', () => {
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await connectFreshWorkspace(page, scaffold.workspaceCwd)
       await scaffold.ctx.settings.update('ui-chat', { transcriptView: view, collapseTiming: 'next-input' })
-      const agent = scaffold.ctx.deepersonal-agents.list().at(-1)
+      const agent = scaffold.ctx.agents.list().at(-1)
       if (agent === undefined) throw new Error('connected workspace created no Agent')
       const session = agent.session
       const setRunning = (running: boolean): void => { scaffold.ctx.emit('api-session/status', agent.id, running) }

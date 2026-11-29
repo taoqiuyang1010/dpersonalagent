@@ -226,11 +226,11 @@ export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInst
  * @returns The verified resolution work units.
  */
 export function assertResolutionWorkBudget(summary: DshInstallLayoutSummary): number {
-  const units = summary.deepersonalPackagesPerVersion * summary.checkedDshEdges
+  const units = summary.dshPackagesPerVersion * summary.checkedDshEdges
   if (units > MAX_RESOLUTION_WORK_UNITS) {
     throw new Error(
       'dual-release graph exceeds the resolution work budget: '
-      + `${String(summary.deepersonalPackagesPerVersion)} package(s) per release x `
+      + `${String(summary.dshPackagesPerVersion)} package(s) per release x `
       + `${String(summary.checkedDshEdges)} internal edge(s) = ${String(units)} unit(s), `
       + `budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)\n`
       + '  npm re-checks every internal edge against the incoming edges of its peer target, so the resolution\n'
@@ -259,7 +259,7 @@ async function main(): Promise<void> {
   const summary = assertDualDshInstallLayout(result.packageLock)
   const units = assertResolutionWorkBudget(summary)
   console.log(
-    `verify-npm-install-layout: ${String(summary.deepersonalPackagesPerVersion)} DSH package(s) per release and `
+    `verify-npm-install-layout: ${String(summary.dshPackagesPerVersion)} DSH package(s) per release and `
     + `${String(summary.checkedDshEdges)} internal edge(s) verified in ${(result.durationMs / 1000).toFixed(2)} s; `
     + `${String(units)} of ${String(MAX_RESOLUTION_WORK_UNITS)} budgeted resolution work unit(s); `
     + `both releases share one Cordis installation; ${String(result.unknownPackages.length)} unavailable optional `

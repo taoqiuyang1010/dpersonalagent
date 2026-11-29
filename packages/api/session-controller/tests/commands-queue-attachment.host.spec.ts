@@ -103,7 +103,7 @@ async function commandHarness(
     followup: vi.fn(),
     cancel,
   } satisfies Agent
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   ctx.provide('workspaceRegistry', { get: () => undefined, list: () => [] } as never)
   ctx.provide('agentDefaultModel', {
     currentSelection: () => ({ provider: 'fixture', model: 'fixture-model' }),

@@ -105,7 +105,7 @@ it('shares normal GUI activation and leaves the resumed Agent owned by the GUI a
   const translation = b.ctx.cotTranslation.translate(request, new AbortController().signal)
   await entered.promise
   expect(b.requests).toEqual([])
-  expect(b.ctx.deepersonal-agents.get(b.id)).toBeUndefined()
+  expect(b.ctx.agents.get(b.id)).toBeUndefined()
 
   const followAbort = new AbortController()
   const follow = b.sessions.follow({ address: { kind: 'session', sessionId: b.id } }, followAbort.signal)[Symbol.asyncIterator]()
@@ -125,10 +125,10 @@ it('shares normal GUI activation and leaves the resumed Agent owned by the GUI a
   expect(writerOpen.mock.calls.filter(([, access]) => access === 'write')).toHaveLength(1)
   expect(stream).not.toHaveBeenCalled()
   expect(b.requests).toEqual(['["Original reasoning"]'])
-  const owner = b.ctx.deepersonal-agents.get(b.id)
+  const owner = b.ctx.agents.get(b.id)
   expect(owner?.id).toBe(result.agent.id)
   await b.ui.dispose()
-  expect(b.ctx.deepersonal-agents.get(b.id)).toBe(owner)
+  expect(b.ctx.agents.get(b.id)).toBe(owner)
   expect(result.agent.status).toBe('idle')
   await using saved = await b.ctx.sessionPersistence.open(b.id, 'read')
   const events = (await saved.read()).events
@@ -141,7 +141,7 @@ it('shares normal GUI activation and leaves the resumed Agent owned by the GUI a
 it('keeps an uncached inactive subagent unchanged when ordinary Session activation refuses ownership', async () => {
   const b = await fixture('subagent')
   const open = vi.spyOn(b.ctx.sessionPersistence, 'open')
-  const resume = vi.spyOn(b.ctx.deepersonal-agents, 'resume')
+  const resume = vi.spyOn(b.ctx.agents, 'resume')
   const stream = vi.spyOn(b.ctx.llm, 'stream')
   const failure = await b.ctx.cotTranslation.translate({
     text: 'Original child reasoning', targetLanguage: 'zh', sessionId: b.id,
@@ -152,7 +152,7 @@ it('keeps an uncached inactive subagent unchanged when ordinary Session activati
   expect(resume).not.toHaveBeenCalled()
   expect(stream).not.toHaveBeenCalled()
   expect(b.requests).toEqual([])
-  expect(b.ctx.deepersonal-agents.get(b.id)).toBeUndefined()
+  expect(b.ctx.agents.get(b.id)).toBeUndefined()
   expect(b.ctx.sessions.get(b.id)).toBeUndefined()
   expect(open.mock.calls.every(([, access]) => access === 'read')).toBe(true)
   await using saved = await b.ctx.sessionPersistence.open(b.id, 'read')

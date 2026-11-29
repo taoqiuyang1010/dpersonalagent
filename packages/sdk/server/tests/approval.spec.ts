@@ -45,7 +45,7 @@ async function setup(enabled?: boolean, subagents = false) {
     ...(enabled === undefined ? {} : { approvalRequests: enabled }),
   })
   await client.request('session/working-directory/get', { sessionId: 'main' })
-  const agent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+  const agent = ctx.agents.get(brandString<SessionId>('main'))!
   agent.session.append('turn/start', { turn: 1 })
   return { ctx, server, serverWire, client, agent, input }
 }
@@ -134,7 +134,7 @@ describe('SDK approval bridge', () => {
     { subagents: true, hasLineage: false }, { subagents: true, hasLineage: true },
   ])('does not claim an unrelated live Agent (subagents=$subagents, SDK lineage=$hasLineage)', async ({ subagents, hasLineage }) => {
     const h = await setup(true, subagents)
-    const foreign = await h.ctx.deepersonal-agents.create({
+    const foreign = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('foreign'),
       meta: { cwd: process.cwd(), ...(hasLineage ? { parentSession: h.agent.session.id, origin: 'subagent' as const } : {}) },
     })
@@ -149,13 +149,13 @@ describe('SDK approval bridge', () => {
 
   it.each([false, true])('serves runtime descendants with SDK session lineage: %s and preserves never policy', async (hasLineage) => {
     const h = await setup(true, true)
-    const child = await h.ctx.deepersonal-agents.create({
+    const child = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('child'),
       meta: { cwd: process.cwd(), ...(hasLineage ? { parentSession: h.agent.session.id } : {}) },
     })
     onTestFinished(() => child.dispose())
     bindSubagentActivation(h.ctx, child.agent, h.agent)
-    const grandchild = await h.ctx.deepersonal-agents.create({
+    const grandchild = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('grandchild'), meta: { cwd: process.cwd() },
     })
     onTestFinished(() => grandchild.dispose())
@@ -200,15 +200,15 @@ describe('SDK approval bridge', () => {
     try {
       const child = await start(h.agent)
       children.push(child)
-      const childAgent = h.ctx.deepersonal-agents.get(child.childId)!
+      const childAgent = h.ctx.agents.get(child.childId)!
       await gates.get(childAgent)!.entered.promise
       const grandchild = await start(childAgent)
       children.push(grandchild)
-      const grandchildAgent = h.ctx.deepersonal-agents.get(grandchild.childId)!
+      const grandchildAgent = h.ctx.agents.get(grandchild.childId)!
       await gates.get(grandchildAgent)!.entered.promise
       gates.get(childAgent)!.release.resolve(undefined)
       await child.result
-      expect(h.ctx.deepersonal-agents.get(child.childId)).toBeUndefined()
+      expect(h.ctx.agents.get(child.childId)).toBeUndefined()
       h.ctx.approval.setPolicy(grandchildAgent, 'ask')
       await expect(h.ctx.approval.request({ agent: grandchildAgent, toolName: 'bash' })).resolves.toBe('allowed-once')
       expect(clientDecision.mock.calls.map(call => call[1])).toEqual([
@@ -222,9 +222,9 @@ describe('SDK approval bridge', () => {
 
   it('does not claim another runtime owner\'s child despite SDK session lineage', async () => {
     const h = await setup(true, true)
-    const owner = await h.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('foreign-owner') })
+    const owner = await h.ctx.agents.create({ sessionId: brandString<SessionId>('foreign-owner') })
     onTestFinished(() => owner.dispose())
-    const child = await h.ctx.deepersonal-agents.create({
+    const child = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('foreign-child'),
       meta: { parentSession: h.agent.session.id },
     })
@@ -243,7 +243,7 @@ describe('SDK approval bridge', () => {
     Object.assign(new Error('not a managed subagent'), { name: 'SubagentError', code: 'UNAUTHORIZED' }),
   ])('delegates approval for an unauthorized ownership lookup by error fields: %s', async (error) => {
     const h = await setup(true, true)
-    const foreign = await h.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('foreign') })
+    const foreign = await h.ctx.agents.create({ sessionId: brandString<SessionId>('foreign') })
     onTestFinished(() => foreign.dispose())
     foreign.agent.session.append('turn/start', { turn: 1 })
     vi.spyOn(h.ctx.subagents, 'rootOf').mockImplementationOnce(() => { throw error })
@@ -264,7 +264,7 @@ describe('SDK approval bridge', () => {
     { name: 'SubagentError', code: 'NOT_RESUMABLE' },
   ])('does not pass a failed ownership lookup to another approval answerer: %s', async (error) => {
     const h = await setup(true, true)
-    const foreign = await h.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('foreign') })
+    const foreign = await h.ctx.agents.create({ sessionId: brandString<SessionId>('foreign') })
     onTestFinished(() => foreign.dispose())
     foreign.agent.session.append('turn/start', { turn: 1 })
     vi.spyOn(h.ctx.subagents, 'rootOf').mockImplementationOnce(() => { throw error })
@@ -276,10 +276,10 @@ describe('SDK approval bridge', () => {
 
   it('does not claim a disposed Agent when an owned replacement reuses its id', async () => {
     const h = await setup(true, true)
-    const old = await h.ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('reused') })
+    const old = await h.ctx.agents.create({ sessionId: brandString<SessionId>('reused') })
     bindSubagentActivation(h.ctx, old.agent, h.agent)
     await old.dispose()
-    const replacement = await h.ctx.deepersonal-agents.create({ sessionId: old.agent.id })
+    const replacement = await h.ctx.agents.create({ sessionId: old.agent.id })
     onTestFinished(() => replacement.dispose())
     bindSubagentActivation(h.ctx, replacement.agent, h.agent)
     const clientDecision = vi.fn(async () => ({ outcome: 'allowed-once' }))

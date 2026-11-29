@@ -162,11 +162,11 @@ export class SessionController extends TypertRemoteService {
   protected async [Service.init](): Promise<void> {
     const ctx = this.ctx
     ctx.typert.resources.register('session', { resolve: resolveSessionResource })
-    this.deepersonal-agents = new ApiSessionAgentController(ctx)
-    this.deepersonal-agents.initialize()
-    this.commands = new SessionCommandController(ctx, this.deepersonal-agents, process.cwd())
+    this.agents = new ApiSessionAgentController(ctx)
+    this.agents.initialize()
+    this.commands = new SessionCommandController(ctx, this.agents, process.cwd())
     ctx.effect(() => ctx.fileUploads.registerAgentResolver(async (sessionId) => {
-      const result = await this.deepersonal-agents.resolveAgent(sessionId)
+      const result = await this.agents.resolveAgent(sessionId)
       if ('error' in result) throw result.error
       return result.agent
     }), 'session-controller: file-upload Agent resolver')
@@ -227,7 +227,7 @@ export class SessionController extends TypertRemoteService {
     const sessionId = observation.header.id
     const task = (async () => {
       using ownedObservation = observation
-      const result = await this.deepersonal-agents.resolveObservedAgent(ownedObservation)
+      const result = await this.agents.resolveObservedAgent(ownedObservation)
       if ('error' in result) this.ctx.emit('api-session/error', sessionId, result.error.message)
     })().catch((error: unknown) => {
       this.ctx.logger.error(`session-controller: background activation for "${sessionId}" failed: ${errorChain(error)}`)
@@ -242,7 +242,7 @@ export class SessionController extends TypertRemoteService {
    * @returns the live Agent or the stable Session-domain failure.
    */
   resolveAgent(sessionId: SessionId): Promise<ApiSessionAgentResult> {
-    return this.deepersonal-agents.resolveAgent(sessionId)
+    return this.agents.resolveAgent(sessionId)
   }
 
   /**

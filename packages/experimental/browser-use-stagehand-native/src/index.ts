@@ -182,7 +182,7 @@ function mountTools(ctx: Context, resources: SessionResources<BrowserResource>):
       description: descriptions[method],
       inputSchema: { ...z.record(z.string(), z.json()).parse(z.toJSONSchema(browserInputs[method])), type: 'object' },
       async call(args) {
-        const agent = ctx.deepersonal-agents.requireInitiator()
+        const agent = ctx.agents.requireInitiator()
         const resource = await resources.get(agent)
         return resource.native.execute(method, args, resource.operationSignal)
       },
@@ -197,7 +197,7 @@ function mountTools(ctx: Context, resources: SessionResources<BrowserResource>):
   ctx.on('tools/execute', async (exec, next) => {
     if (!names.has(exec.name)) return next()
     const agent = exec.agent
-    if (agent === undefined || ctx.deepersonal-agents.get(agent.id) !== agent) {
+    if (agent === undefined || ctx.agents.get(agent.id) !== agent) {
       throw new ToolContextUnavailableError('Stagehand browser tools require an exact live Agent')
     }
     // Arguments are checked before the browser is acquired, so an invalid first call launches nothing.
@@ -212,7 +212,7 @@ function mountTools(ctx: Context, resources: SessionResources<BrowserResource>):
       exec.signal = activeSignal
       resource.operationSignal = activeSignal
       try {
-        return await ctx.deepersonal-agents.withInitiator(agent, next)
+        return await ctx.agents.withInitiator(agent, next)
       } finally {
         resource.operationSignal = AbortSignal.abort(new Error('Stagehand requires an active browser tool call'))
         exec.signal = upstreamSignal

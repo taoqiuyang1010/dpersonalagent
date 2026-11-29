@@ -33,7 +33,7 @@ describe('web e2e: blank Session reuse under the requested preset', () => {
     const path = join(scaffold.workspaceCwd, folder)
     await mkdir(path)
     const workspace = await scaffold.ctx.workspaceRegistry.create(path)
-    const handle = await scaffold.ctx.deepersonal-agents.create({
+    const handle = await scaffold.ctx.agents.create({
       sessionId,
       meta: { cwd: path, agentPreset },
       agentOptions: scaffold.ctx.agentDefaultModel.currentSelection(),
@@ -68,7 +68,7 @@ describe('web e2e: blank Session reuse under the requested preset', () => {
 
   /** The live Agent's mounted preset, its projected preset, and its plan-mode state. */
   function liveComposition(sessionId: SessionId) {
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) return undefined
     const projections = scaffold.ctx.sessionProjections.snapshot(agent.session).values
     return {

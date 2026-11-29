@@ -52,7 +52,7 @@ async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = (
   })
   await server.initialize({ cwd: root, provider: 'mock', model: 'mock' })
   await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-  const main = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+  const main = ctx.agents.get(brandString<SessionId>('main'))!
   await main.whenIdle()
   return { ctx, server, main, systemPrompt }
 }
@@ -105,7 +105,7 @@ describe('SDK liveness failure context', () => {
       `session agent was disposed outside the server: main; the runtime is shutting down; ${context}`,
     )
 
-    const agents = ctx.deepersonal-agents
+    const agents = ctx.agents
     const disposing = ctx.fiber.dispose()
     // The wait is still joined to the child, so it reads the registry only after the root Agent has left.
     await vi.waitFor(() => { expect(agents.get(main.id)).toBeUndefined() })

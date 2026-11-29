@@ -70,6 +70,6 @@ export async function runWorkflowGuest(host: WorkflowGuestHost): Promise<Workflo
     value: null,
     stopReason: 'error',
     error: progressError,
-    agentsStarted: result.deepersonal-agentsStarted,
+    agentsStarted: result.agentsStarted,
   }
 }

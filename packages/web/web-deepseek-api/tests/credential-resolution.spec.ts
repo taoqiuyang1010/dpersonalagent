@@ -102,7 +102,7 @@ async function operate(ctx: Context, operation: Operation, route?: string): Prom
   const session = ctx.sessions.create(brandString<SessionId>(`web-api-${String(sessions++)}`))
   session.append('turn/start', { turn: 1 })
   session.append('request/context', { provider: route, model: 'test-model' })
-  return await ctx.deepersonal-agents.withInitiator({ session } as Agent, run)
+  return await ctx.agents.withInitiator({ session } as Agent, run)
 }
 
 /** Ask whether one operation is ready for a model request on `route`. */

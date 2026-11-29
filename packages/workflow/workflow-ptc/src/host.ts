@@ -109,12 +109,12 @@ function errorCode(value: unknown): WorkflowErrorCode {
 function workflowResult(value: unknown): WorkflowResult {
   const result = object(value)
   if (result.stopReason !== 'completed' && result.stopReason !== 'error' && result.stopReason !== 'cancelled') throw new Error('invalid workflow stop reason')
-  if (!Number.isSafeInteger(result.deepersonal-agentsStarted) || (result.deepersonal-agentsStarted as number) < 0) throw new Error('invalid workflow agent count')
+  if (!Number.isSafeInteger(result.agentsStarted) || (result.agentsStarted as number) < 0) throw new Error('invalid workflow agent count')
   if (!Object.hasOwn(result, 'value')) throw new Error('workflow result is missing its value')
   return {
     value: result.value,
     stopReason: result.stopReason,
-    agentsStarted: result.deepersonal-agentsStarted as number,
+    agentsStarted: result.agentsStarted as number,
     ...result.error === undefined ? {} : { error: text(result.error, 'error') },
     ...result.errorCode === undefined ? {} : { errorCode: errorCode(result.errorCode) },
   }

@@ -138,7 +138,7 @@ describe.skipIf(MODE === 'record')('web snapshot: Official native subagent bundl
     await input.fill(prompts[0]!)
     await input.press('Enter')
     const sessionId = await settled
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('Native delegation Session has no live Agent')
     const firstTurnEvents = agent.session.snapshotEvents()
     const toolResults = firstTurnEvents.filter(event => event.type === 'tool/result').map(event => event.data)

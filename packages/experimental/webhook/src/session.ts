@@ -107,7 +107,7 @@ export async function createWebhookSession(
   const workspace = await ctx.workspaceRegistry.create(resolved.workspacePath)
   signal.throwIfAborted()
   const sessionId = brandString<SessionId>(`webhook-${randomUUID()}`)
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId,
     signal,
     meta: { cwd: workspace.path, agentPreset: preset.id },

@@ -767,7 +767,7 @@ describe('web e2e: plugin manager', () => {
     await toggle.click()
     await expect.poll(async () => (JSON.parse(await homeFile('profiles', 'scaffold', 'package.json')) as {
       dsh: { profile: { bundles: string[] } }
-    }).deepersonal.profile.bundles, { timeout: 10_000 }).toEqual(SCAFFOLD_BUNDLES)
+    }).dsh.profile.bundles, { timeout: 10_000 }).toEqual(SCAFFOLD_BUNDLES)
     await expect.poll(() => panel.getByText(/cannot resolve profile bundle/).count(), { timeout: 10_000 }).toBe(0)
     expect((await scaffold.ctx.pluginManager.listBundles()).some(row => row.name === '@fixture/missing-bundle')).toBe(false)
     expect(tripwire.pageErrors).toEqual([])
@@ -1012,10 +1012,10 @@ describe('web e2e: plugin manager', () => {
         await row.hover()
         await row.locator('button[aria-label^="Session actions for "]').click()
         await forkPage.getByRole('menuitem', { name: 'Fork session', exact: true }).click()
-        await expect.poll(() => timeline.ctx.deepersonal-agents.list().some(agent => agent.session.header.isSeeded)).toBe(true)
-        const fork = timeline.ctx.deepersonal-agents.list().find(agent => agent.session.header.isSeeded)
+        await expect.poll(() => timeline.ctx.agents.list().some(agent => agent.session.header.isSeeded)).toBe(true)
+        const fork = timeline.ctx.agents.list().find(agent => agent.session.header.isSeeded)
         if (fork === undefined) throw new Error('No fork was created')
-        expect(timeline.ctx.deepersonal-agents.get(source)).toBeUndefined()
+        expect(timeline.ctx.agents.get(source)).toBeUndefined()
         await forkPage.locator(`[data-row-key="session:${fork.session.id}"]`).click()
         const dock = forkPage.locator('.timeline-dock')
         await dock.getByText('Release review', { exact: true }).waitFor()
@@ -1568,7 +1568,7 @@ describe('web e2e: plugin manager', () => {
 
     const bundles = async () => (JSON.parse(await homeFile('profiles', 'scaffold', 'package.json')) as {
       dsh: { profile: { bundles: string[] } }
-    }).deepersonal.profile.bundles
+    }).dsh.profile.bundles
     await expect.poll(bundles, { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toEqual([...SCAFFOLD_BUNDLES, '@fixture/bundle'])
     // A live profile: the row mounts once the whole tree recomposed, the switch is on, and nothing waits for a restart.
     await expect.poll(() => mounted()?.fiber?.state, { timeout: 20_000 }).toBe(2)
@@ -1697,7 +1697,7 @@ describe('web e2e: startup-applied plugin management', () => {
       const mounted = () => [...scaffold.ctx.loader.entries()].find(entry => entry.options.id === 'fixture-row')
       const bundles = async () => {
         const text = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'package.json'), 'utf8')
-        return (JSON.parse(text) as { dsh: { profile: { bundles: string[] } } }).deepersonal.profile.bundles
+        return (JSON.parse(text) as { dsh: { profile: { bundles: string[] } } }).dsh.profile.bundles
       }
       expect(mounted()?.fiber?.state).toBeUndefined()
       await toggle.click()

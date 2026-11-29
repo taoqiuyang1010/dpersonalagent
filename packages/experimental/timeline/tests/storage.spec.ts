@@ -212,7 +212,7 @@ describe('public Timeline storage', () => {
   })
   it('starts each Session independently and rejects mismatched or invalid storage writes', async () => {
     const f = await fixture()
-    const { session: other } = await f.ctx.deepersonal-agents.create({ sessionId: SessionId('other'), meta: { cwd: process.cwd() } }).then(result => result.agent)
+    const { session: other } = await f.ctx.agents.create({ sessionId: SessionId('other'), meta: { cwd: process.cwd() } }).then(result => result.agent)
     await f.ctx.timeline.append(f.agent.session, 'plugin:timeline/tree', tree(f.agent.session))
     expect(f.ctx.timeline.stateOf(other).view.trees).toEqual([])
     await expect(f.ctx.timeline.append(other, 'plugin:timeline/tree', tree(f.agent.session))).rejects.toThrow(

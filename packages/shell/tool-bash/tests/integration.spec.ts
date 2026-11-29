@@ -152,7 +152,7 @@ describe('bash tool through the agent loop', () => {
       textResponse('Session environment inspected.'),
     ])
     const ctx = await harness(adapter, root, dshHome)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('session-env-id'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })

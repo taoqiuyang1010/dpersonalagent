@@ -85,7 +85,7 @@ async function setupWithJobs() {
 
 /**
  * Build a fake {@link Agent} with the shared agent/session identity, give it a
- * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.deepersonal-agents`.
+ * dedicated lifecycle fiber for `Agent.ctx`, and register it in `ctx.agents`.
  */
 async function registerFakeAgent(ctx: Context, sessionId: string, inject: (...args: unknown[]) => void = () => {}): Promise<Agent> {
   const scopeFiber = ctx.plugin(() => {})
@@ -96,7 +96,7 @@ async function registerFakeAgent(ctx: Context, sessionId: string, inject: (...ar
     inject,
     session: { id, header: { version: 0, id, createdAt: 0 } },
   } as unknown as Agent
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 let callCounter = 0
@@ -889,7 +889,7 @@ describe('sandbox escalation through the generic task producer', () => {
     const { ctx, bash } = await setupSandboxed(true)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const agent = sandboxAgent(undefined, ctx)
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     const foreground = await executeToolFixture(ctx, {
       callId: brandString<ToolCallId>('sandbox-signal'),
       name: 'bash',
@@ -912,7 +912,7 @@ describe('sandbox escalation through the generic task producer', () => {
     const agent = sandboxAgent(undefined, ctx, (type) => {
       if (type === 'approval/decided') controller.abort()
     })
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('allowed-once'))
     const started = vi.spyOn(bash, 'execute')
 
@@ -1358,7 +1358,7 @@ describe('the model-facing bash tool builds its request from named args only (no
         ...request.signal ? { signal: request.signal } : {},
         ...request.stdin !== undefined ? { stdin: request.stdin } : {},
         ...request.env !== undefined ? { env: request.env } : {},
-        ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+        ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
         sandboxPolicy: request.sandboxPolicy,
       }
     }
@@ -1413,7 +1413,7 @@ describe('the model-facing bash tool builds its request from named args only (no
       agent,
     })
 
-    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+    expect(bash.requests[0]?.dshEnv).toEqual({
       DEEPERSONAL_HOME: recordingDshHome,
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SESSION_ID: 'request-fg',
@@ -1440,7 +1440,7 @@ describe('the model-facing bash tool builds its request from named args only (no
     })
 
     expect(bash.requests[0]?.env).toBeUndefined()
-    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+    expect(bash.requests[0]?.dshEnv).toEqual({
       DEEPERSONAL_HOME: recordingDshHome,
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SESSION_ID: 'request-bg',
@@ -1463,7 +1463,7 @@ describe('the model-facing bash tool builds its request from named args only (no
       })
     }
 
-    expect(bash.requests.map(request => request.deepersonalEnv)).toEqual([
+    expect(bash.requests.map(request => request.dshEnv)).toEqual([
       {
         DEEPERSONAL_HOME: recordingDshHome,
         DEEPERSONAL_NODE_EXECUTABLE: process.execPath,

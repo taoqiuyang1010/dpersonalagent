@@ -584,7 +584,7 @@ export async function runtime(cwd: string, options: BenchOptions = {}): Promise<
       if (record?.type === CREATED_RECORD) created.push(record.data)
     })
     const agent = testAgent(ctx, session)
-    await ctx.deepersonal-agents.register(agent)
+    await ctx.agents.register(agent)
     return { ctx, provider, sandbox, session, agent, records, created, worktrees }
   } catch (error) {
     await ctx.fiber.dispose()

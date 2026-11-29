@@ -231,7 +231,7 @@ describe('Schedule model tools', () => {
   it('refuses every call from a registered delegated child whose scope mounts the tools', async () => {
     const test = await harness(); tests.push(test)
     const child = agentFor(test.ctx, 'delegated-child', { delegationDepth: 1 })
-    await test.ctx.deepersonal-agents.register(child)
+    await test.ctx.agents.register(child)
     await mountToolSchedule(test.ctx, child)
     for (const [name, args] of CALLS) {
       const result = await executeToolFixture(test.ctx, {
@@ -246,7 +246,7 @@ describe('Schedule model tools', () => {
   it('fails with the coded depth error when the caller carries an invalid runtime delegation depth', async () => {
     const test = await harness(); tests.push(test)
     const caller = { ...agentFor(test.ctx, 'invalid-depth'), options: { subagentDepth: -1 } }
-    await test.ctx.deepersonal-agents.register(caller)
+    await test.ctx.agents.register(caller)
     await mountToolSchedule(test.ctx, caller)
     for (const [name, args] of CALLS) {
       const result = await executeToolFixture(test.ctx, {

@@ -234,13 +234,13 @@ describe('initProfile', () => {
     const dir = resolveProfileDir('tui', home)
     initProfile(dir, ['@deepersonal/base'])
     const manifest = readProfileManifest('t', dir)
-    expect(manifest.deepersonal?.profile?.bundles).toEqual(['@deepersonal/base'])
+    expect(manifest.dsh?.profile?.bundles).toEqual(['@deepersonal/base'])
     expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).toContain('[]')
     expect(readFileSync(join(dir, 'pnpm-workspace.yaml'), 'utf8')).toContain('nodeLinker: hoisted')
     // Re-init keeps user edits.
     writeFileSync(join(dir, PROFILE_PATCH_FILENAME), '- id: x\n  config: {}\n')
     initProfile(dir, ['other'])
-    expect(readProfileManifest('t', dir).deepersonal?.profile?.bundles).toEqual(['@deepersonal/base'])
+    expect(readProfileManifest('t', dir).dsh?.profile?.bundles).toEqual(['@deepersonal/base'])
     expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).toContain('- id: x')
   })
 })
@@ -249,7 +249,7 @@ describe('manifest round-trip', () => {
   it('writes and reads back, and fails loud on a broken manifest', () => {
     const dir = tmp()
     writeProfileManifest(dir, { name: 'p', dsh: { profile: { bundles: ['a'] } } })
-    expect(readProfileManifest('t', dir).deepersonal?.profile?.bundles).toEqual(['a'])
+    expect(readProfileManifest('t', dir).dsh?.profile?.bundles).toEqual(['a'])
     writeFileSync(join(dir, 'package.json'), '[]')
     expect(() => readProfileManifest('t', dir)).toThrow('must hold a JSON object')
     expect(() => readProfileManifest('t', join(dir, 'nope'))).toThrow('failed to read profile manifest')
@@ -363,7 +363,7 @@ describe('loadProfile', () => {
     expect(() => loadProfile('t', 'custom', anchor, home))
       .toThrow('profile "custom" does not exist')
     loadProfile('t', 'web', anchor, home)
-    expect(readProfileManifest('t', resolveProfileDir('web', home)).deepersonal?.profile?.bundles)
+    expect(readProfileManifest('t', resolveProfileDir('web', home)).dsh?.profile?.bundles)
       .toEqual([...PROFILE_TEMPLATES.web?.bundles ?? []])
   })
 
@@ -382,7 +382,7 @@ describe('loadProfile', () => {
     const retiredManifest = readProfileManifest('t', stock)
     writeProfileManifest(stock, retiredManifest)
     loadProfile('t', 'headless', anchor, home)
-    expect(readProfileManifest('t', stock).deepersonal?.profile).toEqual({
+    expect(readProfileManifest('t', stock).dsh?.profile).toEqual({
       bundles: ['@deepersonal/base', '@deepersonal/headless'],
     })
 
@@ -392,7 +392,7 @@ describe('loadProfile', () => {
       '@deepersonal/base', '@deepersonal/web-app', '@deepersonal/headless', 'custom-bundle',
     ])
     loadProfile('t', 'headless', anchor, customHome)
-    expect(readProfileManifest('t', custom).deepersonal?.profile?.bundles).toEqual([
+    expect(readProfileManifest('t', custom).dsh?.profile?.bundles).toEqual([
       '@deepersonal/base', '@deepersonal/web-app', '@deepersonal/headless', 'custom-bundle',
     ])
   })

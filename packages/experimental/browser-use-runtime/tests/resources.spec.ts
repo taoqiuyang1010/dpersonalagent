@@ -31,7 +31,7 @@ async function fixture() {
       runMaintenance: task => task(new AbortController().signal),
       whenIdle: () => Promise.resolve(undefined),
     }
-    const unregister = ctx.deepersonal-agents.register(agent)
+    const unregister = ctx.agents.register(agent)
     await unregister
     return { agent, async dispose() { await fiber.dispose(); await unregister() } }
   }

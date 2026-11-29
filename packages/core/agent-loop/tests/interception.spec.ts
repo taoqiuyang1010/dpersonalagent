@@ -619,7 +619,7 @@ describe('agent/created', () => {
     ctx.on('agent/created', () => { throw reason })
 
     await expect(ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })).rejects.toBe(reason)
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(ctx.sessions.list()).toEqual([])
     expect(adapter.requests).toHaveLength(0)
   })

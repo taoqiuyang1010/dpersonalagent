@@ -38,7 +38,7 @@ describe.skipIf(process.platform === 'win32')('sidebar terminals in a real shell
         policy: session => ctx.sandboxPolicy.resolve({ session }),
       }, config))
       const owner = agentFor(ctx, 'panel-session', { cwd: root })
-      await ctx.deepersonal-agents.register(owner)
+      await ctx.agents.register(owner)
 
       const opened = await ctx.terminals.spawn(owner, { type: 'shell', name: 'dev server', cwd: root })
       expect(controller.list(owner.id)).toEqual([expect.objectContaining({

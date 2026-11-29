@@ -20,7 +20,7 @@ interface Manifest {
 }
 
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as Manifest
-const patches = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal.bundle.patch), 'utf8')) as Array<
+const patches = parseEntryYaml(readFileSync(resolve(root, manifest.dsh.bundle.patch), 'utf8')) as Array<
   { id?: string; disabled?: unknown; insert?: EntryOptions[] }
 >
 const inserted = patches.flatMap(patch => patch.insert ?? [])
@@ -32,7 +32,7 @@ describe('cua-mcp bundle', () => {
     expect(manifest.publishConfig.access).toBe('public')
     expect(manifest.icon).toBe('./icon.svg')
     expect(manifest.exports).toHaveProperty('./locale/*.json')
-    expect(manifest.deepersonal.bundle).toEqual({ patch: './deepersonal.patch.yml' })
+    expect(manifest.dsh.bundle).toEqual({ patch: './deepersonal.patch.yml' })
     expect(Object.keys(manifest.optionalDependencies)).toEqual(['@deepersonal/cua-macos', '@deepersonal/cua-windows'])
     expect(readdirSync(resolve(root, 'locale')).sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'ja.json', 'pt.json', 'ru.json', 'zh.json'])
   })

@@ -154,7 +154,7 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await expect.poll(() => exists(join(cwd, 'started.txt')), { timeout: 20_000 }).toBe(true)
     expect(await childAlive(cwd)).toBe(true)
-    expect(scaffold.ctx.deepersonal-agents.get(sessionId)?.status).toBe('running')
+    expect(scaffold.ctx.agents.get(sessionId)?.status).toBe('running')
 
     await clickHoverAction(sessionRow(), 'Session actions for ')
     await page.getByRole('menuitem', { name: 'Archive session' }).click()
@@ -167,7 +167,7 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     // Asking is not archiving: the Host set is untouched, the turn and its
     // Bash child keep running, and the row stays in the sidebar.
     expect([...scaffold.ctx.workspaceRegistry.archivedSessionIds]).toEqual([])
-    expect(scaffold.ctx.deepersonal-agents.get(sessionId)?.status).toBe('running')
+    expect(scaffold.ctx.agents.get(sessionId)?.status).toBe('running')
     expect(await childAlive(cwd)).toBe(true)
     await expect.poll(() => sessionRow().count()).toBe(1)
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
@@ -176,12 +176,12 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     // Cancel keeps everything as it was.
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
-    expect(scaffold.ctx.deepersonal-agents.get(sessionId)?.status).toBe('running')
+    expect(scaffold.ctx.agents.get(sessionId)?.status).toBe('running')
   }, 60_000)
 
   it('confirming stops the turn like the stop button, then hides the row', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-session-archive-active-confirm'))
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('the running Session lost its Agent')
     const settled = scaffold.whenTurnSettled(30_000)
     await clickHoverAction(sessionRow(), 'Session actions for ')

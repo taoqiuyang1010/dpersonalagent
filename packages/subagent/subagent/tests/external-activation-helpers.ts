@@ -51,7 +51,7 @@ export async function externalTestParent(ctx: Context, cwd?: string): Promise<Ag
     whenIdle: () => Promise.resolve(),
     runMaintenance: task => task(new AbortController().signal),
   }
-  ctx.deepersonal-agents.register(parent)
+  ctx.agents.register(parent)
   return parent
 }
 
@@ -62,7 +62,7 @@ export async function startExternalActivation(
   request: SubagentStartRequest,
 ): Promise<SubagentActivation> {
   const registry = await parentStore(ctx)
-  let parent = ctx.deepersonal-agents.get(request.parent.id) === request.parent
+  let parent = ctx.agents.get(request.parent.id) === request.parent
     ? request.parent
     : registry.get(request.parent)
   if (parent === undefined) {

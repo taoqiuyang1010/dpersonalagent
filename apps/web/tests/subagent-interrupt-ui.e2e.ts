@@ -146,7 +146,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
 
-    const root = scaffold.ctx.deepersonal-agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
+    const root = scaffold.ctx.agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
     if (root === undefined) throw new Error('fresh workspace did not publish its parent Agent')
     parent = root
     // The child's first model call claims the primary override and holds.
@@ -175,7 +175,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await (await showSessionPanel(page)).getByRole('treeitem', { name: new RegExp(LABEL) }).waitFor({ timeout: 15_000 })
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    expect(scaffold.ctx.deepersonal-agents.get(childId)?.status).toBe('running')
+    expect(scaffold.ctx.agents.get(childId)?.status).toBe('running')
   }, 120_000)
 
   afterAll(async () => {
@@ -246,7 +246,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
       }).result).toMatchObject({ ok: true, value: { accepted: true } })
       expect(apiCalls.filter(path => path === '/api/session/cancel')).toEqual([])
       await aborted
-      await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId)?.status, { timeout: 15_000 }).toBe('idle')
+      await expect.poll(() => scaffold.ctx.agents.get(childId)?.status, { timeout: 15_000 }).toBe('idle')
 
       // Wake the parked setup message only after cancellation converges. A
       // second hang keeps the next interrupt case independent from this stop.
@@ -257,7 +257,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
         content: [{ type: 'text', text: REARM_WAKE }],
       }, new AbortController().signal)
       await waitFor(() => existsSync(rearmedReadyFile), 'the re-armed child turn to open')
-      expect(scaffold.ctx.deepersonal-agents.get(childId)?.status).toBe('running')
+      expect(scaffold.ctx.agents.get(childId)?.status).toBe('running')
     } finally {
       await page.unrouteAll({ behavior: 'wait' })
     }
@@ -344,8 +344,8 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
 
     // Parked: the Activation stays resident and idle with the retained
     // follow-up; the primary returns to Send without a new turn starting.
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId)?.status, { timeout: 15_000 }).toBe('idle')
-    const child = scaffold.ctx.deepersonal-agents.get(childId)
+    await expect.poll(() => scaffold.ctx.agents.get(childId)?.status, { timeout: 15_000 }).toBe('idle')
+    const child = scaffold.ctx.agents.get(childId)
     expect(child).toBeDefined()
     expect(child!.inbox.nextTurn).toHaveLength(3)
     expect(child!.session.snapshotEvents().filter(event => event.type === 'turn/start')).toHaveLength(2)
@@ -358,7 +358,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
     await expect.poll(() => page.getByText(PARKED_ANSWER, { exact: true }).count(), { timeout: 30_000 }).toBe(1)
     await expect.poll(() => page.getByText(IMAGE_ANSWER, { exact: true }).count(), { timeout: 30_000 }).toBe(1)
     await expect.poll(() => page.getByText(WAKING_ANSWER, { exact: true }).count(), { timeout: 30_000 }).toBe(1)
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(childId), { timeout: 60_000 }).toBeUndefined()
+    await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 60_000 }).toBeUndefined()
 
     // The settled child's loop appended every turn's closing events durably,
     // so the physical log carries the complete record asserted here.

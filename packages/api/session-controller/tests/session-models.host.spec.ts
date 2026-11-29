@@ -150,7 +150,7 @@ async function harness(logged?: {
     followup: vi.fn(),
     steer: vi.fn(),
   } satisfies Agent
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return { ctx, agent, sessionId: session.id }
 }
 
@@ -551,7 +551,7 @@ describe('Web session model selection', () => {
       saveDefaultModelSelection: (selection) => { stored = selection },
       cwd: '/tmp',
     })
-    ctx.deepersonal-agents.setFactory({
+    ctx.agents.setFactory({
       async createAgent(ownerCtx, options) {
         const session = ctx.sessions.create(options.sessionId)
         const agentOptions = options.agentOptions ?? {}
@@ -559,14 +559,14 @@ describe('Web session model selection', () => {
         const model = new AgentModel(() => projection.stateOf(session), session, agentOptions)
         const agent: Agent = { ...template, id: session.id, session, ctx: ownerCtx, options: agentOptions, model }
         await options.setup?.(ownerCtx, agent)
-        await ctx.deepersonal-agents.register(agent)
+        await ctx.agents.register(agent)
         return { agent, dispose: () => Promise.resolve() }
       },
       resume: () => Promise.reject(new Error('unexpected resume')),
     })
     const first = expectValue(await remote.create({ cwd: '/tmp' }))
     const second = expectValue(await remote.create({ cwd: '/tmp' }))
-    const agent = ctx.deepersonal-agents.get(first.sessionId)!
+    const agent = ctx.agents.get(first.sessionId)!
     expect(agent.model.current()).toEqual(stored)
     stored = { provider: 'deepseek-official', model: 'deepseek-reasoner' }
     expect(agent.model.current()).toEqual(stored)

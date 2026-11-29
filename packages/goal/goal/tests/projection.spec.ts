@@ -56,7 +56,7 @@ async function liveAgent(ctx: Context, session: Session): Promise<Agent> {
     runMaintenance: task => task(new AbortController().signal),
     whenIdle() { return Promise.resolve() },
   }
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 

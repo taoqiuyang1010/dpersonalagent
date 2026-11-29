@@ -24,7 +24,7 @@ describe('delegation depth context', () => {
   ])('reports depth $depth with cap $maxDepth without changing system text or tools', async ({ depth, maxDepth, remaining }) => {
     const ctx = await setup({ provider: 'mock', maxDepth })
     const root = modelSelectionSetupAgent(ctx)
-    const { agent } = await ctx.deepersonal-agents.create({
+    const { agent } = await ctx.agents.create({
       sessionId: brandString<SessionId>('depth-context-child'),
       meta: { delegationDepth: depth },
       // Resumed agents can have fresh runtime options; the persisted depth wins.
@@ -51,7 +51,7 @@ describe('delegation depth context', () => {
 
   it('uses the runtime depth when it is deeper than the saved header', async () => {
     const ctx = await setup({ provider: 'mock', maxDepth: 2 })
-    const { agent } = await ctx.deepersonal-agents.create({
+    const { agent } = await ctx.agents.create({
       sessionId: brandString<SessionId>('deeper-runtime'),
       agentOptions: { subagentDepth: 2 },
     })
@@ -73,7 +73,7 @@ describe('delegation depth context', () => {
   it('follows the visible definition and removes context with the provider', async () => {
     const ctx = await setup({ provider: 'mock', maxDepth: 0 })
     const root = modelSelectionSetupAgent(ctx)
-    const { agent } = await ctx.deepersonal-agents.create({
+    const { agent } = await ctx.agents.create({
       sessionId: brandString<SessionId>('scoped-depth-policy'),
       meta: { delegationDepth: 1 },
       setup: async (agentCtx) => {

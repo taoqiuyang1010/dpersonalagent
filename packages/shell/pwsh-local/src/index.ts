@@ -179,7 +179,7 @@ export class PwshLocalExecutor extends ShellExecutor {
       ...request.signal ? { signal: request.signal } : {},
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
-      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -213,7 +213,7 @@ export class PwshLocalExecutor extends ShellExecutor {
       },
       graceMs: this.config.graceMs.get(),
       signal,
-      env: { ...ENV_OVERRIDES, ...spec.env, ...spec.deepersonalEnv },
+      env: { ...ENV_OVERRIDES, ...spec.env, ...spec.dshEnv },
     }
   }
 

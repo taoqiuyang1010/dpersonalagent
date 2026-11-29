@@ -104,14 +104,14 @@ describe('agent scope lifecycle', () => {
     ctx.on('agent/created', async ({ agent }) => {
       entered.resolve(undefined)
       await release.promise
-      expect(ctx.deepersonal-agents.get(id)).toBe(agent)
+      expect(ctx.agents.get(id)).toBe(agent)
       expect(ctx.sessions.get(id)).toBe(agent.session)
       expect(order).toEqual([])
       order.push('created:end')
     })
     ctx.on('agent/disposed', () => { order.push('agent-disposed') })
     ctx.on('session/disposed', () => { order.push('session-disposed') })
-    const creating = ownerCtx.deepersonal-agents.create({
+    const creating = ownerCtx.agents.create({
       sessionId: id,
       setup(agentCtx) { agentCtx.effect(() => () => { order.push('scope-disposed') }) },
     })
@@ -119,12 +119,12 @@ describe('agent scope lifecycle', () => {
     try {
       await entered.promise
       const disposing = owner.dispose()
-      expect(ctx.deepersonal-agents.get(id)).toBeDefined()
+      expect(ctx.agents.get(id)).toBeDefined()
       release.resolve(undefined)
       await rejected
       await disposing
       expect(order).toEqual(['created:end', 'scope-disposed', 'agent-disposed', 'session-disposed'])
-      expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
+      expect(ctx.agents.get(id)).toBeUndefined()
       expect(ctx.sessions.get(id)).toBeUndefined()
     } finally {
       release.resolve(undefined)
@@ -145,12 +145,12 @@ describe('agent scope lifecycle', () => {
     ctx.on('agent/created', () => { order.push('later-listener') })
     ctx.on('agent/disposed', () => { order.push('agent-disposed') })
     ctx.on('session/disposed', () => { order.push('session-disposed') })
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('async-veto'),
       setup(agentCtx) { agentCtx.effect(() => () => { order.push('scope-disposed') }) },
     })).rejects.toBe(reason)
     expect(order).toEqual(['scope-disposed', 'agent-disposed', 'session-disposed'])
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(ctx.sessions.list()).toEqual([])
     expect(adapter.requests).toHaveLength(0)
     await ctx.fiber.dispose()
@@ -162,17 +162,17 @@ describe('agent scope lifecycle', () => {
     const controller = new AbortController()
     controller.abort(reason)
 
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('pre-aborted-s'),
       signal: controller.signal,
     })).rejects.toBe(reason)
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('pre-aborted-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('pre-aborted-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('pre-aborted-s'))).toBeUndefined()
 
     const valueController = new AbortController()
     valueController.abort('plain cancellation reason')
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('pre-aborted-value-s'),
       signal: valueController.signal,
     })).rejects.toMatchObject({
@@ -180,7 +180,7 @@ describe('agent scope lifecycle', () => {
       cause: 'plain cancellation reason',
     })
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('pre-aborted-value-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('pre-aborted-value-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('pre-aborted-value-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
@@ -204,13 +204,13 @@ describe('agent scope lifecycle', () => {
     })
 
     try {
-      await expect(ctx.deepersonal-agents.create({
+      await expect(ctx.agents.create({
         sessionId: brandString<SessionId>('prepare-abort-s'),
         signal: controller.signal,
       })).rejects.toBe(reason)
 
       expect(scopeReleased).toBe(true)
-      expect(ctx.deepersonal-agents.get(brandString<SessionId>('prepare-abort-s'))).toBeUndefined()
+      expect(ctx.agents.get(brandString<SessionId>('prepare-abort-s'))).toBeUndefined()
       expect(ctx.sessions.get(brandString<SessionId>('prepare-abort-s'))).toBeUndefined()
     } finally {
       await ctx.fiber.dispose()
@@ -239,12 +239,12 @@ describe('agent scope lifecycle', () => {
 
     const ownedFailure = { source: 'createAgent' }
     thrown = ownedFailure
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('unknown-owned-create-s'),
     })).rejects.toBe(ownedFailure)
 
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('unknown-create'))).toBeUndefined()
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('unknown-owned-create-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('unknown-create'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('unknown-owned-create-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -257,7 +257,7 @@ describe('agent scope lifecycle', () => {
 
   it('scoped registrations live in the agent world and die with the agent', async () => {
     const ctx = await harness()
-    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
     const { agent } = handle
     agent.ctx.systemPrompt.section({ name: 'test:scoped-persona', order: 0, text: 'You run tests.' })
     agent.ctx.tools.register(defineContentToolFixture({
@@ -287,16 +287,16 @@ describe('agent scope lifecycle', () => {
     onTestFinished(() => ctx.fiber.dispose())
     const cold = ctx.sessions.create(brandString<SessionId>('projection-before-any-agent'))
     expect(ctx.sessionProjections.checkpoint(cold).inbox?.val).toEqual({ 'next-turn': [], 'next-step': [] })
-    let first!: Awaited<ReturnType<typeof ctx.deepersonal-agents.create>>
-    let second!: Awaited<ReturnType<typeof ctx.deepersonal-agents.create>>
+    let first!: Awaited<ReturnType<typeof ctx.agents.create>>
+    let second!: Awaited<ReturnType<typeof ctx.agents.create>>
     const firstOwner = await ctx.plugin(Object.assign(async (inner: Context) => {
-      first = await inner.deepersonal-agents.create({
+      first = await inner.agents.create({
         sessionId: brandString<SessionId>('projection-owner-first'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
     }, { inject: ['agents'] }))
     const secondOwner = await ctx.plugin(Object.assign(async (inner: Context) => {
-      second = await inner.deepersonal-agents.create({
+      second = await inner.agents.create({
         sessionId: brandString<SessionId>('projection-owner-second'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -351,7 +351,7 @@ describe('agent scope lifecycle', () => {
       })
     })
 
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('child-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async (agentCtx) => {
@@ -371,13 +371,13 @@ describe('agent scope lifecycle', () => {
     const order: string[] = []
     ctx.on('session/created', (session) => {
       expect(ctx.sessions.get(session.id)).toBe(session)
-      expect(ctx.deepersonal-agents.get(session.id)?.session).toBeUndefined()
+      expect(ctx.agents.get(session.id)?.session).toBeUndefined()
       order.push('session/created')
     })
     ctx.on('agent/created', () => void order.push('agent/created'))
     const acceptedOptions = { provider: 'mock', model: 'mock' }
 
-    const creating = ctx.deepersonal-agents.create({
+    const creating = ctx.agents.create({
       sessionId: brandString<SessionId>('atomic'),
       agentOptions: acceptedOptions,
       setup: async (agentCtx, agent) => {
@@ -389,7 +389,7 @@ describe('agent scope lifecycle', () => {
         order.push('setup:end')
         return {
           commit: () => {
-            expect(ctx.deepersonal-agents.get(brandString<SessionId>('atomic'))).toBeUndefined()
+            expect(ctx.agents.get(brandString<SessionId>('atomic'))).toBeUndefined()
             expect(ctx.sessions.get(brandString<SessionId>('atomic'))?.id).toBe(brandString<SessionId>('atomic'))
             order.push('setup:commit')
           },
@@ -397,7 +397,7 @@ describe('agent scope lifecycle', () => {
       },
     })
     await setupStarted.promise
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('atomic'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('atomic'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('atomic'))?.id).toBe(brandString<SessionId>('atomic'))
     expect(order).toEqual(['session/created', 'setup:start'])
     gate.resolve(undefined)
@@ -419,7 +419,7 @@ describe('agent scope lifecycle', () => {
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const sessionId = brandString<SessionId>('concurrent-enter')
-    const first = ctx.deepersonal-agents.create({
+    const first = ctx.agents.create({
       sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async () => {
@@ -431,20 +431,20 @@ describe('agent scope lifecycle', () => {
     const session = ctx.sessions.get(sessionId)
     expect(session).toBeDefined()
     const secondSetup = vi.fn()
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: secondSetup,
     })).rejects.toThrow(/already exists/)
     expect(secondSetup).not.toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(ctx.sessions.list()).toEqual([session])
 
     gate.resolve(undefined)
     const handle = await first
     expect(handle.agent.session).toBe(session)
     await handle.dispose()
-    expect(ctx.deepersonal-agents.list()).toEqual([])
+    expect(ctx.agents.list()).toEqual([])
     expect(ctx.sessions.list()).toEqual([])
   })
 
@@ -454,7 +454,7 @@ describe('agent scope lifecycle', () => {
     onTestFinished(() => ctx.fiber.dispose())
     const pendingController = new AbortController()
     const setupStarted = Promise.withResolvers<undefined>()
-    const pending = ctx.deepersonal-agents.create({
+    const pending = ctx.agents.create({
       sessionId: brandString<SessionId>('signal-pending-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: pendingController.signal,
@@ -466,18 +466,18 @@ describe('agent scope lifecycle', () => {
     await setupStarted.promise
     pendingController.abort(new Error('cancel pending creation'))
     await expect(pending).rejects.toThrow('cancel pending creation')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('signal-pending-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('signal-pending-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('signal-pending-s'))).toBeUndefined()
 
     const liveController = new AbortController()
-    const live = await ctx.deepersonal-agents.create({
+    const live = await ctx.agents.create({
       sessionId: brandString<SessionId>('signal-live-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       signal: liveController.signal,
     })
     liveController.abort(new Error('too late'))
     await Promise.resolve()
-    expect(ctx.deepersonal-agents.get(live.agent.id)).toBe(live.agent)
+    expect(ctx.agents.get(live.agent.id)).toBe(live.agent)
     expect(live.agent.status).toBe('idle')
     live.agent.followup(createUserMessage({ content: text('continue'), source: { kind: 'user' } }))
     await live.agent.whenIdle()
@@ -494,9 +494,9 @@ describe('agent scope lifecycle', () => {
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('owner-race-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
         setup: async () => {
@@ -510,7 +510,7 @@ describe('agent scope lifecycle', () => {
     await owner.dispose()
     await expect(creating).rejects.toThrow(/owner disposed during setup/)
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('owner-race-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('owner-race-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('owner-race-s'))).toBeUndefined()
     // Let the losing callback settle; Promise.race already observes it.
     gate.resolve(undefined)
@@ -521,9 +521,9 @@ describe('agent scope lifecycle', () => {
     // publish. The post-race active check must still reject.
     const gate2 = Promise.withResolvers<undefined>()
     const setupStarted2 = Promise.withResolvers<undefined>()
-    let creating2!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating2!: ReturnType<typeof ctx.agents.create>
     const owner2 = await ctx.plugin(Object.assign((inner: Context) => {
-      creating2 = inner.deepersonal-agents.create({
+      creating2 = inner.agents.create({
         sessionId: brandString<SessionId>('owner-race-s-2'),
         agentOptions: { provider: 'mock', model: 'mock' },
         setup: async () => {
@@ -537,7 +537,7 @@ describe('agent scope lifecycle', () => {
     const unload2 = owner2.dispose()
     await expect(creating2).rejects.toThrow(/owner disposed during setup/)
     await unload2
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('owner-race-s-2'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('owner-race-s-2'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('owner-race-s-2'))).toBeUndefined()
   })
 
@@ -550,7 +550,7 @@ describe('agent scope lifecycle', () => {
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
 
-    const creating = ctx.deepersonal-agents.create({
+    const creating = ctx.agents.create({
       sessionId: brandString<SessionId>('factory-setup-race-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async () => {
@@ -563,7 +563,7 @@ describe('agent scope lifecycle', () => {
     await loopFiber.dispose()
     await expect(creating).rejects.toThrow(/agent loop is not active/)
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('factory-setup-race-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('factory-setup-race-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('factory-setup-race-s'))).toBeUndefined()
 
     gate.resolve(undefined)
@@ -580,7 +580,7 @@ describe('agent scope lifecycle', () => {
       void loopFiber.dispose()
     })
 
-    const creating = ctx.deepersonal-agents.create({
+    const creating = ctx.agents.create({
       sessionId: brandString<SessionId>('factory-scope-race-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: () => { setupCalls += 1 },
@@ -588,7 +588,7 @@ describe('agent scope lifecycle', () => {
     await expect(creating).rejects.toThrow(/agent loop is not active/)
     await loopFiber.dispose()
     expect(setupCalls).toBe(0)
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('factory-scope-race-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('factory-scope-race-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('factory-scope-race-s'))).toBeUndefined()
 
     await ctx.fiber.dispose()
@@ -601,7 +601,7 @@ describe('agent scope lifecycle', () => {
     let ownerFiber!: Fiber
     let ownerDisposal!: Promise<void>
     let scopeFiber: Fiber | undefined
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     ctx.on('internal/plugin', (fiber) => {
       if (fiber.name !== 'scope' || scopeFiber !== undefined) return
       scopeFiber = fiber
@@ -614,7 +614,7 @@ describe('agent scope lifecycle', () => {
 
     const owner = ctx.plugin(Object.assign((inner: Context) => {
       ownerFiber = inner.fiber
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('caller-scope-race-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -630,7 +630,7 @@ describe('agent scope lifecycle', () => {
     await ownerDisposal
     await owner
     expect(scopeFiber?.uid).toBeNull()
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('caller-scope-race-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('caller-scope-race-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('caller-scope-race-s'))).toBeUndefined()
     await owner.dispose()
     await ctx.fiber.dispose()
@@ -652,7 +652,7 @@ describe('agent scope lifecycle', () => {
     await ctx.agentLoop.create(brandString<SessionId>('config-scope-race'), { provider: 'mock', model: 'mock' })
       .then(() => undefined, () => undefined)
     await unloading
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('config-scope-race')) === undefined).toBe(true)
+    expect(ctx.agents.get(brandString<SessionId>('config-scope-race')) === undefined).toBe(true)
     expect(ctx.sessions.list().length).toBe(sessionsBefore)
     await ctx.fiber.dispose()
   })
@@ -664,7 +664,7 @@ describe('agent scope lifecycle', () => {
     await expect(ctx.agentLoop.create(id, { provider: 'mock', model: 'mock' }, { cwd: 'relative' }))
       .rejects.toThrow(/absolute path/)
     const replacement = await ctx.agentLoop.create(id, { provider: 'mock', model: 'mock' }, { cwd: '/recovered' })
-    expect(ctx.deepersonal-agents.get(id)).toBe(replacement)
+    expect(ctx.agents.get(id)).toBe(replacement)
     await replacement.whenIdle()
     await ctx.fiber.dispose()
   })
@@ -679,12 +679,12 @@ describe('agent scope lifecycle', () => {
       throw new Error('scope preparation failed')
     })
 
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('factory-scope-throw-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })).rejects.toThrow('scope preparation failed')
     await loopFiber.dispose()
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('factory-scope-throw-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('factory-scope-throw-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('factory-scope-throw-s'))).toBeUndefined()
 
     await ctx.fiber.dispose()
@@ -694,14 +694,14 @@ describe('agent scope lifecycle', () => {
     const { ctx, loopFiber } = await harnessWithLoop()
     const loop = ctx.agentLoop
     const sessionId = brandString<SessionId>('factory-live')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('factory-live-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
 
     await loopFiber.dispose()
     expect(handle.agent.status).toBe('idle')
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
     expect(ctx.fiber.getEffects().filter(effect => effect.label === `agentLoop.lifecycle(${sessionId})`)).toEqual([])
     // The consumer handle shares the provider's completed quiescence boundary.
@@ -715,9 +715,9 @@ describe('agent scope lifecycle', () => {
 
   it('keeps AgentLoop dependencies available when the caller injects only agents', async () => {
     const ctx = await harness()
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('dependency-origin-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
         setup: (agentCtx) => {
@@ -748,7 +748,7 @@ describe('agent scope lifecycle', () => {
   it('keeps the Session live through reentrant session/created teardown without starting setup', async () => {
     const ctx = await harness()
     let ownerCtx!: Context
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     const lifecycle: string[] = []
     const setup = vi.fn()
     ctx.on('session/created', (session) => {
@@ -758,7 +758,7 @@ describe('agent scope lifecycle', () => {
     })
     ctx.on('session/created', (session) => {
       if (session.id !== brandString<SessionId>('session-created-barrier-s')) return
-      const agent = ctx.deepersonal-agents.get(brandString<SessionId>('session-created-barrier-s'))
+      const agent = ctx.agents.get(brandString<SessionId>('session-created-barrier-s'))
       expect(ctx.sessions.get(session.id)).toBe(session)
       expect(agent).toBeUndefined()
       lifecycle.push('session-created:observer')
@@ -771,7 +771,7 @@ describe('agent scope lifecycle', () => {
 
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
       ownerCtx = inner
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('session-created-barrier-s'),
         setup,
         agentOptions: { provider: 'mock', model: 'mock' },
@@ -786,7 +786,7 @@ describe('agent scope lifecycle', () => {
       'session-created:observer',
       'session-disposed',
     ])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('session-created-barrier-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('session-created-barrier-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('session-created-barrier-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
@@ -794,7 +794,7 @@ describe('agent scope lifecycle', () => {
   it('keeps both entries and the scope live through a reentrant agent/created teardown', async () => {
     const ctx = await harness()
     let ownerCtx!: Context
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     const lifecycle: string[] = []
     ctx.on('session/created', (session) => {
       if (session.id === brandString<SessionId>('agent-created-barrier-s')) lifecycle.push('session-created')
@@ -806,7 +806,7 @@ describe('agent scope lifecycle', () => {
     })
     ctx.on('agent/created', ({ agent }) => {
       if (agent.id !== brandString<SessionId>('agent-created-barrier-s')) return
-      expect(ctx.deepersonal-agents.get(agent.id)).toBe(agent)
+      expect(ctx.agents.get(agent.id)).toBe(agent)
       expect(ctx.sessions.get(agent.session.id)).toBe(agent.session)
       agent.ctx.effect(() => () => { lifecycle.push('scope-disposed') })
       lifecycle.push('agent-created:observer')
@@ -820,7 +820,7 @@ describe('agent scope lifecycle', () => {
 
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
       ownerCtx = inner
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('agent-created-barrier-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -836,7 +836,7 @@ describe('agent scope lifecycle', () => {
       'agent-disposed',
       'session-disposed',
     ])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('agent-created-barrier-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('agent-created-barrier-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('agent-created-barrier-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
@@ -844,7 +844,7 @@ describe('agent scope lifecycle', () => {
   it('rechecks caller liveness after agent/created before starting the driver', async () => {
     const ctx = await harness()
     let ownerCtx!: Context
-    let creating!: ReturnType<typeof ctx.deepersonal-agents.create>
+    let creating!: ReturnType<typeof ctx.agents.create>
     let announced!: Agent
     const statuses: string[] = []
     let scopeDisposed = false
@@ -859,7 +859,7 @@ describe('agent scope lifecycle', () => {
     })
     ctx.on('agent/created', ({ agent }) => {
       if (agent.id !== brandString<SessionId>('agent/created-dispose-s')) return
-      expect(ctx.deepersonal-agents.get(agent.id)).toBe(agent)
+      expect(ctx.agents.get(agent.id)).toBe(agent)
       expect(ctx.sessions.get(agent.session.id)).toBe(agent.session)
       agent.ctx.effect(() => () => { scopeDisposed = true })
       observerSawLive = true
@@ -867,7 +867,7 @@ describe('agent scope lifecycle', () => {
 
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
       ownerCtx = inner
-      creating = inner.deepersonal-agents.create({
+      creating = inner.agents.create({
         sessionId: brandString<SessionId>('agent/created-dispose-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
       })
@@ -880,7 +880,7 @@ describe('agent scope lifecycle', () => {
     expect(observerSawLive).toBe(true)
     expect(scopeDisposed).toBe(true)
     expect(announced.session.snapshotEvents()).toEqual([])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('agent/created-dispose-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('agent/created-dispose-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('agent/created-dispose-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
@@ -891,7 +891,7 @@ describe('agent scope lifecycle', () => {
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('session/disposed', () => void published.push('session/disposed'))
     ctx.on('agent/created', () => void published.push('agent/created'))
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('bad-s'),
       agentOptions: { provider: 'mock', model: 'mock' },
       setup: async () => {
@@ -902,9 +902,9 @@ describe('agent scope lifecycle', () => {
 
     // Nothing leaked: no agent, no session, and the ids are reusable.
     expect(published).toEqual(['session/created', 'session/disposed'])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('bad-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('bad-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('bad-s'))).toBeUndefined()
-    const retry = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('bad-s'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const retry = await ctx.agents.create({ sessionId: brandString<SessionId>('bad-s'), agentOptions: { provider: 'mock', model: 'mock' } })
     await retry.dispose()
   })
 
@@ -920,16 +920,16 @@ describe('agent scope lifecycle', () => {
       data: new ExoticData(),
     }] as unknown as SessionEvent[]
 
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('exotic-seed-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
       seed,
     })).rejects.toThrow(/seed event at index 0 is not losslessly JSON-serializable/)
 
     expect(published).toEqual([])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('exotic-seed-session'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('exotic-seed-session'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('exotic-seed-session'))).toBeUndefined()
-    const retry = await ctx.deepersonal-agents.create({
+    const retry = await ctx.agents.create({
       sessionId: brandString<SessionId>('exotic-seed-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -944,14 +944,14 @@ describe('agent scope lifecycle', () => {
     ctx.on('session/created', () => {
       if (boom) { boom = false; throw new Error('boom created') }
     })
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('bad-s'), agentOptions: { provider: 'mock', model: 'mock' },
     })).rejects.toThrow('boom created')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('bad-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('bad-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('bad-s'))).toBeUndefined()
     expect(disposed).toEqual([]) // inserted but never announced: no impossible disposed edge
     // The rollback also disposed the scope fiber: re-creating works cleanly.
-    const retry = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('bad-s'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const retry = await ctx.agents.create({ sessionId: brandString<SessionId>('bad-s'), agentOptions: { provider: 'mock', model: 'mock' } })
     expect(scopeOf(retry.agent.ctx)).toBe(retry.agent)
     await retry.dispose()
   })
@@ -967,7 +967,7 @@ describe('agent scope lifecycle', () => {
     })
     ctx.on('agent/disposed', ({ agent }) => { lifecycle.push(`agent-disposed:${agent.id}`) })
 
-    await expect(ctx.deepersonal-agents.create({
+    await expect(ctx.agents.create({
       sessionId: brandString<SessionId>('partial-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })).rejects.toThrow('agent observer failed')
@@ -978,7 +978,7 @@ describe('agent scope lifecycle', () => {
       'agent-disposed:partial-session',
       'session-disposed:partial-session',
     ])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('partial-session'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('partial-session'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('partial-session'))).toBeUndefined()
   })
 
@@ -995,13 +995,13 @@ describe('agent scope lifecycle', () => {
 
     await expect(ctx.agentLoop.create(brandString<SessionId>('config-bad'), { provider: 'mock', model: 'mock' }))
       .rejects.toThrow('config publish failed')
-    await expect.poll(() => ctx.deepersonal-agents.get(brandString<SessionId>('config-bad')) === undefined).toBe(true)
+    await expect.poll(() => ctx.agents.get(brandString<SessionId>('config-bad')) === undefined).toBe(true)
     await expect.poll(() => ctx.sessions.list().length).toBe(sessionsBefore)
   })
 
   it('registrations through a disposed agent ctx throw INACTIVE_EFFECT', async () => {
     const ctx = await harness()
-    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
+    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
     await handle.dispose()
     expect(() => handle.agent.ctx.on('agent/status', () => {})).toThrow(/inactive context/)
   })
@@ -1020,9 +1020,9 @@ describe('agent scope lifecycle', () => {
 
   it('owner unload honors the documented teardown order: unregistration AFTER the drain, before detach', async () => {
     const ctx = await harness()
-    let handle!: Awaited<ReturnType<typeof ctx.deepersonal-agents.create>>
+    let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
-      handle = await inner.deepersonal-agents.create({ sessionId: brandString<SessionId>('o1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
+      handle = await inner.agents.create({ sessionId: brandString<SessionId>('o1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
     }, { inject: ['agents'] }))
     const { agent } = handle
 
@@ -1031,7 +1031,7 @@ describe('agent scope lifecycle', () => {
       if (event.type === 'turn/end') order.push('turn-end')
     })
     ctx.on('agent/disposed', () => {
-      order.push(`disposed(listed=${ctx.deepersonal-agents.get(brandString<SessionId>('o1-s')) !== undefined})`)
+      order.push(`disposed(listed=${ctx.agents.get(brandString<SessionId>('o1-s')) !== undefined})`)
       order.push(`session-still-stored=${ctx.sessions.get(brandString<SessionId>('o1-s')) !== undefined}`)
     })
 
@@ -1056,9 +1056,9 @@ describe('agent scope lifecycle', () => {
 
   it('handle.dispose() during owner unload still awaits true quiescence (shared boundary)', async () => {
     const ctx = await harness()
-    let handle!: Awaited<ReturnType<typeof ctx.deepersonal-agents.create>>
+    let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
-      handle = await inner.deepersonal-agents.create({ sessionId: brandString<SessionId>('h1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
+      handle = await inner.agents.create({ sessionId: brandString<SessionId>('h1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
     }, { inject: ['agents'] }))
 
     const teardownDone: string[] = []
@@ -1070,7 +1070,7 @@ describe('agent scope lifecycle', () => {
     // actually finished (the raw wrapper returns undefined on a repeat call).
     await handle.dispose()
     expect(teardownDone).toContain('unregistered')
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('h1-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('h1-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('h1-s'))).toBeUndefined()
     await unload
   })
@@ -1078,7 +1078,7 @@ describe('agent scope lifecycle', () => {
   it('successful handle disposal retires its caller ownership effect', async () => {
     const ctx = await harness()
     const sessionId = brandString<SessionId>('retired-owner-effect')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1093,9 +1093,9 @@ describe('agent scope lifecycle', () => {
     const ctx = await harness()
     const gate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
-    let handle!: Awaited<ReturnType<typeof ctx.deepersonal-agents.create>>
+    let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
-      handle = await inner.deepersonal-agents.create({
+      handle = await inner.agents.create({
         sessionId: brandString<SessionId>('manual-first-s'),
         agentOptions: { provider: 'mock', model: 'mock' },
         setup(agentCtx) {
@@ -1115,7 +1115,7 @@ describe('agent scope lifecycle', () => {
     expect(ownerSettled).toBe(false)
     gate.resolve(undefined)
     await Promise.all([disposing, unloading])
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('manual-first-s'))).toBeUndefined()
+    expect(ctx.agents.get(brandString<SessionId>('manual-first-s'))).toBeUndefined()
     expect(ctx.sessions.get(brandString<SessionId>('manual-first-s'))).toBeUndefined()
     await ctx.fiber.dispose()
   })
@@ -1125,7 +1125,7 @@ describe('agent scope lifecycle', () => {
     const gate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
     const sessionId = brandString<SessionId>('quiescent-reuse')
-    const first = await ctx.deepersonal-agents.create({
+    const first = await ctx.agents.create({
       sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
       setup(agentCtx) {
@@ -1138,14 +1138,14 @@ describe('agent scope lifecycle', () => {
 
     const disposing = first.dispose()
     await cleanupStarted.promise
-    expect(ctx.deepersonal-agents.get(sessionId)).toBe(first.agent)
+    expect(ctx.agents.get(sessionId)).toBe(first.agent)
     expect(ctx.sessions.get(sessionId)).toBe(first.agent.session)
     gate.resolve(undefined)
     await disposing
-    expect(ctx.deepersonal-agents.get(sessionId)).toBeUndefined()
+    expect(ctx.agents.get(sessionId)).toBeUndefined()
     expect(ctx.sessions.get(sessionId)).toBeUndefined()
-    const replacement = await ctx.deepersonal-agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
-    expect(ctx.deepersonal-agents.get(sessionId)).toBe(replacement.agent)
+    const replacement = await ctx.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    expect(ctx.agents.get(sessionId)).toBe(replacement.agent)
     expect(ctx.sessions.get(sessionId)).toBe(replacement.agent.session)
     await replacement.dispose()
     await ctx.fiber.dispose()
@@ -1158,7 +1158,7 @@ describe('agent scope lifecycle', () => {
     // awaiting only the first captured done and unwinding under a live run.
     const adapter = new MockAdapter([textResponse('one'), textResponse('never awaited')])
     const ctx = await harness(adapter)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('drain-reentered-run'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1182,7 +1182,7 @@ describe('agent scope lifecycle', () => {
 
     // The reentrant run either never started or was drained: the registries
     // are empty and nothing still drives the detached session.
-    expect(ctx.deepersonal-agents.get(agent.id)).toBeUndefined()
+    expect(ctx.agents.get(agent.id)).toBeUndefined()
     expect(ctx.sessions.get(agent.id)).toBeUndefined()
     const eventsAfter = agent.session.snapshotEvents().length
     await new Promise(resolve => setTimeout(resolve, 30))

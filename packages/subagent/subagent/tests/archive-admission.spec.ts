@@ -50,7 +50,7 @@ async function liveAgent(ctx: Context, session: Session, initial: AgentStatus): 
     cancels,
     setStatus: (next) => { status = next },
   }
-  await ctx.deepersonal-agents.register(agent)
+  await ctx.agents.register(agent)
   return agent
 }
 

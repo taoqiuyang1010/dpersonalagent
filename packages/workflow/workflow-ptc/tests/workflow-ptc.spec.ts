@@ -214,7 +214,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       `, { phases: [{ title: 'Scan' }, { title: 'Report' }] }), { files: ['a.ts', 'b.ts'] })
 
       expect(result.stopReason).toBe('completed')
-      expect(result.deepersonal-agentsStarted).toBe(2)
+      expect(result.agentsStarted).toBe(2)
       expect(result.value).toEqual({ answers: ['answer-0', 'answer-1'], count: 2 })
       expect(provider.runs.every(r => r.disposed)).toBe(true)
 
@@ -343,7 +343,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       })
       const result = await handle.result
       expect(result.stopReason).toBe('error')
-      expect(result.deepersonal-agentsStarted).toBe(1)
+      expect(result.agentsStarted).toBe(1)
       expect(result.error).toContain('total agent cap (1)')
       await handle.dispose()
     })
@@ -611,7 +611,7 @@ describe('dsh-workflow-ptc', { timeout: 120_000 }, () => {
       expect(ends).toEqual([expect.objectContaining({ seq: 1, outcome: 'cancelled' })])
       // workflow/end is an observer's only death signal: it fires for a
       // cancelled run too, mirroring the settled outcome data.
-      expect(runEnds).toEqual([{ stopReason: 'cancelled', error: result.error, agentsStarted: result.deepersonal-agentsStarted }])
+      expect(runEnds).toEqual([{ stopReason: 'cancelled', error: result.error, agentsStarted: result.agentsStarted }])
     })
 
     it('an already-aborted request signal prevents script execution', async () => {

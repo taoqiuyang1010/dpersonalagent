@@ -94,10 +94,10 @@ export class StateController {
           break
         }
 
-        const agent = this.ctx.deepersonal-agents.get(sessionId)
+        const agent = this.ctx.agents.get(sessionId)
         if (agent === undefined || this.ctx.sessions.get(sessionId) !== agent.session) continue
         if (await waitForIdleOrStateChange(agent, nextStatePromise) === 'state-changed') continue
-        if (!listener.isCurrent(observedState.value.revision) || this.ctx.deepersonal-agents.get(sessionId) !== agent
+        if (!listener.isCurrent(observedState.value.revision) || this.ctx.agents.get(sessionId) !== agent
           || this.ctx.sessions.get(sessionId) !== agent.session) continue
         reason = 'idle'
         break
@@ -133,7 +133,7 @@ export class StateController {
    */
   private async readState(sessionId: SessionId, signal: AbortSignal, retried = false): Promise<SessionState> {
     signal.throwIfAborted()
-    const agent = this.ctx.deepersonal-agents.get(sessionId)
+    const agent = this.ctx.agents.get(sessionId)
     if (agent !== undefined) {
       if (agent.session.header.cwd === undefined) rejectNotFound({ kind: 'session', sessionId })
       return {

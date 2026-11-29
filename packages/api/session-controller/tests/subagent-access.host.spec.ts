@@ -59,7 +59,7 @@ async function harness() {
     signal: new AbortController().signal,
   })
   await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
-  const child = ctx.deepersonal-agents.get(run.childId)!
+  const child = ctx.agents.get(run.childId)!
   await ctx.plugin(TypertGatewayService)
   const bindings: RemoteAccessBinding[] = []
   ctx.remoteAccess.registerPolicy('test-guest', { bindings: () => bindings })

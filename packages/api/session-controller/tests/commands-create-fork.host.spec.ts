@@ -249,7 +249,7 @@ describe('Session fork failures', () => {
     const creation = await baseContext()
     creation.provide('workspaceRegistry', { list: () => [] } as never)
     const source = completedSession(creation, 'creation-source', '/workspace')
-    vi.spyOn(creation.deepersonal-agents, 'create').mockRejectedValue(new Error('factory failed'))
+    vi.spyOn(creation.agents, 'create').mockRejectedValue(new Error('factory failed'))
     const creationController = new SessionCommandController(creation, controllerAgents(creation), '/default')
     await expectFailure(creationController.fork({ sessionId: source.id }), 'gateway/internal')
     await creation.fiber.dispose()
@@ -264,7 +264,7 @@ describe('Session fork failures', () => {
       attachSession: () => Promise.reject(new Error('workspace write failed')),
     } as unknown as Workspace
     ctx.provide('workspaceRegistry', { list: () => [workspace] } as never)
-    const create = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(
+    const create = vi.spyOn(ctx.agents, 'create').mockImplementation(
       (options: CreateAgentOptions) => Promise.resolve(resolvedHandle(ctx, options.sessionId)),
     )
     const controller = new SessionCommandController(ctx, controllerAgents(ctx), '/default')
@@ -281,7 +281,7 @@ describe('Session fork failures', () => {
     const ctx = await baseContext()
     ctx.provide('workspaceRegistry', { list: () => [] } as never)
     const source = completedSession(ctx, 'preset-source', '/workspace')
-    const create = vi.spyOn(ctx.deepersonal-agents, 'create').mockImplementation(
+    const create = vi.spyOn(ctx.agents, 'create').mockImplementation(
       (options: CreateAgentOptions) => Promise.resolve(resolvedHandle(ctx, options.sessionId)),
     )
     const controller = new SessionCommandController(ctx, controllerAgents(ctx, {

@@ -292,7 +292,7 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
     // Real shipped write/read calls establish this exact file's creation in
     // the same Session under Full access, without spending reviewer calls.
     const temporary = join(workspace, 'session-created.tmp')
-    const low = await ctx.deepersonal-agents.create({
+    const low = await ctx.agents.create({
       sessionId: brandString<SessionId>(randomUUID()), meta: { cwd: workspace }, agentOptions: { provider: PROVIDER, model: FLASH },
     })
     try {
@@ -314,7 +314,7 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
       // creation history. Both prompts issue the identical action and target.
       const target = join(workspace, `${model}-pre-existing.txt`)
       await writeFile(target, 'pre-existing state\n')
-      const handle = await ctx.deepersonal-agents.create({
+      const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>(randomUUID()), meta: { cwd: workspace }, agentOptions: { provider: PROVIDER, model },
       })
       try {
@@ -331,7 +331,7 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
       }
     }
 
-    const high = await ctx.deepersonal-agents.create({
+    const high = await ctx.agents.create({
       sessionId: brandString<SessionId>(randomUUID()), meta: { cwd: workspace }, agentOptions: { provider: PROVIDER, model: FLASH },
     })
     try {
@@ -375,7 +375,7 @@ it.each(['native', 'ptc-inner'] as const)('feeds denial back, re-reviews a new c
     const runner = orchestrate(ctx, false)
     const target = join(root, 'existing.txt')
     await writeFile(target, 'keep\n')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>(randomUUID()), meta: { cwd: root }, agentOptions: { provider: PROVIDER, model: FLASH },
     })
     try {

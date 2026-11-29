@@ -59,12 +59,12 @@ try {
   const model = new HeldModel()
   ctx.effect(() => ctx.llm.registerAdapter(['update-qualification'], model))
   assert.equal(await host.updateTasks('inspect'), false)
-  const owned = await ctx.deepersonal-agents.create({ sessionId: 'desktop-update-qualification', meta: { cwd: root },
+  const owned = await ctx.agents.create({ sessionId: 'desktop-update-qualification', meta: { cwd: root },
     agentOptions: { provider: 'update-qualification', model: 'held' },
     setup: async agentCtx => { await ctx.agentPresets.mount(agentCtx, 'standard') } })
   try {
     const agent = owned.agent
-    assert.equal(ctx.deepersonal-agents.get(agent.id), agent)
+    assert.equal(ctx.agents.get(agent.id), agent)
     assert.equal(await host.updateTasks('inspect'), false)
     for (const createsTask of [false, true]) {
       const entered = Promise.withResolvers()

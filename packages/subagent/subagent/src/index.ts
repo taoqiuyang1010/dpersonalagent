@@ -150,7 +150,7 @@ declare module '@deepersonal/cordis' {
     'subagent/provider-removed'(name: string): void
     /**
      * A provider established a published child. For in-process providers,
-     * `ctx.deepersonal-agents.get(info.id)` resolves during this notification.
+     * `ctx.agents.get(info.id)` resolves during this notification.
      * Scope-filtered dispatch keys the carrier by the subagent tree root, so a
      * root-scoped listener observes all subagent tree activations. Paired with
      * `subagent/end`.

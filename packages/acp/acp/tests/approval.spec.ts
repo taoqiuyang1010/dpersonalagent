@@ -20,7 +20,7 @@ describe('ACP machine permission policy', () => {
     await harness.ctx.plugin(ApprovalService)
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))!
+    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
     agent.session.append('turn/start', { turn: 1 })
     agent.session.append('step/start', { turn: 1, step: 1 })
     agent.session.append('tool/call', { turn: 1, step: 1, callId: brandString<ToolCallId>('call-9'), name: 'bash', arguments: '{}' })

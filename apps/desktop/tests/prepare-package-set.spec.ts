@@ -73,8 +73,8 @@ describe('desktop package-set selection', () => {
     const available = new Map<string, PackedDesktopPackage>([
       ['@deepersonal/app', packed('@deepersonal/app', {
         dependencies: {
-          '@deepersonal/libreoffice-kit': '0.0.1',
-          '@deepersonal/libreoffice-kit-wasm': '0.0.1',
+          '@deepseek-ai/libreoffice-kit': '0.0.1',
+          '@deepseek-ai/libreoffice-kit-wasm': '0.0.1',
         },
       })],
       ['@deepersonal/desktop-host', packed('@deepersonal/desktop-host')],

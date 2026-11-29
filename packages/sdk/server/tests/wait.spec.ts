@@ -49,7 +49,7 @@ describe('SDK session/wait with parked child input', () => {
     let completion: Promise<void> | undefined
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       ctx.subagents.registerProvider({
         name: 'local-test', capabilities: NO_START_CAPABILITIES, inheritsParentContext: false,
@@ -70,7 +70,7 @@ describe('SDK session/wait with parked child input', () => {
           parent: owner, prompt: [{ type: 'text', text: 'work' }],
         })
         closeChildren ??= () => started.dispose()
-        child = ctx.deepersonal-agents.get(started.childId)!
+        child = ctx.agents.get(started.childId)!
         if (level + 1 < depth) owner = child
       }
       await entered.promise
@@ -85,7 +85,7 @@ describe('SDK session/wait with parked child input', () => {
       await vi.waitFor(() => { expect(finished).toHaveBeenCalledOnce() })
       await waiting
       expect(child.inbox.nextStep.length + child.inbox.nextTurn.length).toBeGreaterThan(0)
-      expect(ctx.deepersonal-agents.get(child.id)).toBe(child)
+      expect(ctx.agents.get(child.id)).toBe(child)
       await expect(ctx.subagents.waitForTreeWork(parent)).resolves.toBe(false)
     } finally {
       release.resolve(undefined)
@@ -101,7 +101,7 @@ describe('SDK session/wait failures', () => {
     const { ctx, server, dispose } = await setup()
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       const failure = new Error('delegated work failed')
       const observed: unknown[] = []
@@ -140,7 +140,7 @@ describe('SDK session/wait failures', () => {
     const children = Promise.withResolvers<boolean>()
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.agents.get(brandString<SessionId>('main'))!
       await parent.whenIdle()
       const failure = new Error(`summary ${failedEvent} unavailable`)
       let completion: ReturnType<typeof server.wait> | undefined
@@ -186,7 +186,7 @@ describe('SDK session/wait failures', () => {
       ctx.on('agent/pre-step', () => { throw new Error('represented failure') })
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'fail normally' }] })
       await expect(server.wait({ sessionId: 'main' })).resolves.toEqual({})
-      const parent = ctx.deepersonal-agents.get(brandString<SessionId>('main'))!
+      const parent = ctx.agents.get(brandString<SessionId>('main'))!
       expect(parent.session.snapshotEvents().findLast(event => event.type === 'turn/end')?.data.reason)
         .toMatchObject({ kind: 'error', error: { message: 'represented failure' } })
     } finally {
@@ -199,14 +199,14 @@ describe('SDK session/wait failures', () => {
     const { ctx, server, dispose } = await setup((ctx) => {
       ctx.on('session/event', (session, event) => {
         if (!enabled || event.type !== 'turn/end') return
-        const agent = ctx.deepersonal-agents.get(session.id)
+        const agent = ctx.agents.get(session.id)
         if (agent === undefined) throw new Error('missing fixture Agent')
         ctx.emit('agent/error', { agent, turn: event.data.turn, step: 0, error: failure })
       })
     })
     try {
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] })
-      await ctx.deepersonal-agents.get(brandString<SessionId>('main'))!.whenIdle()
+      await ctx.agents.get(brandString<SessionId>('main'))!.whenIdle()
       await expect(server.wait({ sessionId: 'main' })).rejects.toBe(failure)
       enabled = false
       await server.prompt({ sessionId: 'main', contentBlocks: [{ type: 'text', text: 'recover' }] })

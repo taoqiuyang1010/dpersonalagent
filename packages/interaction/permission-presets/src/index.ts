@@ -252,7 +252,7 @@ export class PermissionPresetService extends TypertRemoteService {
       apply: applyPermissionEvent,
       wire: { viewSchema: selectionSchema, view: state => ({ currentValue: this.derive(state) }) },
     })
-    for (const agent of ctx.deepersonal-agents.list()) {
+    for (const agent of ctx.agents.list()) {
       this.pinInitialPermission(agent.session)
     }
 

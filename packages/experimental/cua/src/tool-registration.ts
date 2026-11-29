@@ -138,12 +138,12 @@ var cua = connectCua(() => tools.cua);
         mode === 'raw' ? rawPrompt : { ...prompt, text: programGuidance })
       entry.current = { definition, remove }
     }
-    const syncAll = (): void => { for (const agent of base.deepersonal-agents.list()) sync(agent) }
+    const syncAll = (): void => { for (const agent of base.agents.list()) sync(agent) }
     // A preset or registry change updates each Agent separately, so one failed registration leaves the others current.
     const resync = (agent: Agent): void => {
       try { sync(agent) } catch (error) { base.logger.warn(`CUA tool scope update failed: ${String(error)}`) }
     }
-    const resyncAll = (): void => { for (const agent of base.deepersonal-agents.list()) resync(agent) }
+    const resyncAll = (): void => { for (const agent of base.agents.list()) resync(agent) }
     base.effect(function* () {
       yield async () => { await Promise.all([...scopes.values()].map(({ scope }) => scope.dispose())) }
       const runtimeCtx = base.isolate('ptcRuntime')
@@ -215,7 +215,7 @@ var cua = connectCua(() => tools.cua);
         sync(agent)
       })
       yield base.on('agent-preset/selected', (id) => {
-        const agent = base.deepersonal-agents.get(id)
+        const agent = base.agents.get(id)
         if (agent !== undefined) resync(agent)
       })
       yield base.inject(['agentPresets'], (registry) => {

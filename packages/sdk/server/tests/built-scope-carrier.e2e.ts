@@ -56,7 +56,7 @@ try {
     request() { return Promise.reject(new Error("unexpected host request")); },
     notify(method, params) { notifications.push({ method, params }); },
   });
-  const parent = await ctx.deepersonal-agents.create({
+  const parent = await ctx.agents.create({
     sessionId: brandString("built-parent"),
     meta: { cwd: storageRoot },
     agentOptions: { model: "test" },

@@ -110,8 +110,8 @@ describe.skipIf(MODE === 'record')('web e2e: jobs panel layering', () => {
       return session.isVisible()
     }, { timeout: 15_000 }).toBe(true)
     await session.click()
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(SEED_ID), { timeout: 30_000 }).toBeDefined()
-    const opened = scaffold.ctx.deepersonal-agents.get(SEED_ID)
+    await expect.poll(() => scaffold.ctx.agents.get(SEED_ID), { timeout: 30_000 }).toBeDefined()
+    const opened = scaffold.ctx.agents.get(SEED_ID)
     if (opened === undefined) throw new Error('opened session has no live Agent')
     agent = opened
     const started = await executeToolFixture(scaffold.ctx, {

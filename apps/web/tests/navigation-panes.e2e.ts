@@ -680,8 +680,8 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   })
   it.skipIf(MODE === 'record')('inspects a live tool value without adding it to the Session journal', async () => {
     await ensureSeedOpen(page)
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID)) !== undefined).toBe(true)
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))!
+    await expect.poll(() => scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID)) !== undefined).toBe(true)
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))!
     const unregister = scaffold.ctx.tools.register(defineTool({
       name: 'live_result_probe', description: 'Live result inspection fixture.', parameters: {},
       output: { schema: { type: 'json' }, render: () => [{ type: 'text', text: 'LIVE_RESULT_RENDERED' }] },
@@ -787,8 +787,8 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('keeps long raw strings and PTC output readable in one result scroller', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-long-tool-results'))
     await ensureSeedOpen(page)
-    await expect.poll(() => scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID)) !== undefined).toBe(true)
-    const agent = scaffold.ctx.deepersonal-agents.get(brandString<SessionId>(SEED_ID))!
+    await expect.poll(() => scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID)) !== undefined).toBe(true)
+    const agent = scaffold.ctx.agents.get(brandString<SessionId>(SEED_ID))!
     agent.session.append('turn/start', { turn: 3 })
     onTestFinished(() => {
       agent.session.append('step/end', { turn: 3, step: 1 })

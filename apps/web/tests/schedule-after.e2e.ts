@@ -74,7 +74,7 @@ const CATALOG_FIXTURE = join(CATALOG_SNAPSHOT_DIR, 'session.v3.jsonl')
 const CATALOG_EXPECTED = join(CATALOG_SNAPSHOT_DIR, 'catalog.expected.md')
 const BASE_PATCH = fileURLToPath(new URL('../../../packages/bundle/base/deepersonal.patch.yml', import.meta.url))
 const WEB_BUNDLE = fileURLToPath(new URL('../../../packages/bundle/web-app/', import.meta.url))
-const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).deepersonal.bundle)
+const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).dsh.bundle)
 
 /**
  * Write the overlay that makes every step carry a fresh clock reading.
@@ -359,7 +359,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     const workspace = await scaffold.ctx.workspaceRegistry.resolveByPath(cwd)
     if (workspace === undefined) throw new Error('connected Web workspace was not registered')
 
-    afterHandle = await scaffold.ctx.deepersonal-agents.create({
+    afterHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('schedule-after-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: AFTER_PROVIDER, model: MODEL },
@@ -397,7 +397,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     await afterHandle.agent.whenIdle()
     await expect(scaffold.ctx.sessions.flush(afterHandle.agent.session)).resolves.toBe(true)
 
-    everyHandle = await scaffold.ctx.deepersonal-agents.create({
+    everyHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('schedule-every-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: EVERY_PROVIDER, model: MODEL },
@@ -447,7 +447,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     await everyHandle.agent.whenIdle()
     await expect(scaffold.ctx.sessions.flush(everyHandle.agent.session)).resolves.toBe(true)
 
-    atHandle = await scaffold.ctx.deepersonal-agents.create({
+    atHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('schedule-at-web-e2e'),
       meta: { cwd },
       agentOptions: { provider: AT_PROVIDER, model: MODEL },
@@ -807,7 +807,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       await domain.table('tasks').put(record.id, hostTask(record, CATALOG_SESSION_ID))
     }
     expect((await scaffold.ctx.schedule.list({ active: true })).items).toMatchObject(seeded)
-    expect(scaffold.ctx.deepersonal-agents.get(CATALOG_SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(CATALOG_SESSION_ID)).toBeUndefined()
 
     const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd)
     await workspace.attachSession(CATALOG_SESSION_ID)
@@ -853,8 +853,8 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await expect.poll(() => tasks.getByRole('listitem').count()).toBe(4)
     const creatorMark = page.locator(`[data-row-key="session:${CATALOG_SESSION_ID}"] [data-session-schedule-mark]`)
     await expect.poll(() => creatorMark.textContent()).toBe('3 automation tasks')
-    expect(scaffold.ctx.deepersonal-agents.get(CATALOG_SESSION_ID)).toBeUndefined()
-    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(CATALOG_SESSION_ID)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
 
     // The filter row carries the status group alone, whose first chip is the
     // unrestricted state; the repeating task is reached by name instead of a
@@ -869,11 +869,11 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await tasks.getByRole('button', { name: other.title, exact: true }).click()
     const details = manager.getByRole('complementary', { name: 'Task details' })
     expect(await details.textContent()).toContain(otherSessionId)
-    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
     await details.getByRole('tab', { name: 'Records', exact: true }).click()
     await details.getByText('No delivery record available', { exact: true }).waitFor()
     expect(await details.getByRole('region', { name: 'Saved delivery record' }).count()).toBe(0)
-    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
     await details.getByRole('tab', { name: 'Rules', exact: true }).click()
 
     await page.setViewportSize({ width: 600, height: 340 })
@@ -910,7 +910,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     // rule view nor the records view can read the task again.
     await expect.poll(() => details.count()).toBe(0)
     await page.getByText('Task deleted.', { exact: true }).waitFor({ timeout: 15_000 })
-    expect(scaffold.ctx.deepersonal-agents.get(otherSessionId)).toBeUndefined()
+    expect(scaffold.ctx.agents.get(otherSessionId)).toBeUndefined()
 
     await manager.getByRole('searchbox', { name: 'Search tasks' }).fill('Check exact cadence')
     await tasks.getByRole('button', { name: 'Check exact cadence', exact: true }).click()

@@ -106,7 +106,7 @@ export class CuaHeldInputs {
     const owner = new InputOwner((error) => {
       this.failures.set(agent, error)
       this.ctx.logger.error('CUA cleanup was not confirmed; all CUA operations are disabled for task %s: %s', agent.id, error)
-      emitAgentEvent(this.ctx, agent, 'agent/error', { turn: this.ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn, step: 0, error })
+      emitAgentEvent(this.ctx, agent, 'agent/error', { turn: this.ctx.agents.turnBoundaryOf(agent.session).lastTurn, step: 0, error })
     }, (inputs) => {
       try {
         for (const message of [...agent.inbox.nextStep, ...agent.inbox.nextTurn]) {
@@ -119,7 +119,7 @@ export class CuaHeldInputs {
         }))
       } catch (error) {
         this.ctx.logger.error('CUA inputs were released but their notice could not be recorded for task %s: %s', agent.id, error)
-        emitAgentEvent(this.ctx, agent, 'agent/error', { turn: this.ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn, step: 0,
+        emitAgentEvent(this.ctx, agent, 'agent/error', { turn: this.ctx.agents.turnBoundaryOf(agent.session).lastTurn, step: 0,
           error: new NativeError('INPUT_NOTICE_FAILED', 'CUA inputs were released, but their notice could not be recorded', { cause: error }) })
       }
     })
@@ -170,7 +170,7 @@ export class CuaHeldInputs {
           const owner = this.owners.get(agent)
           let text: string | undefined
           if (execution.parent === undefined) {
-            const inTurn = ctx.deepersonal-agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null
+            const inTurn = ctx.agents.turnBoundaryOf(agent.session).openTurnStartSeq !== null
             text = await owner?.reminder(inTurn).catch(async (error: unknown) => {
               await releaseAfter(signal.aborted ? 'Program cancelled' : `Held-input query failed: ${String(error)}`)
               throw error
@@ -211,7 +211,7 @@ export class CuaHeldInputs {
     }, { prepend: true })
     yield ctx.on('session/event', (session, event) => {
       if (event.type !== 'turn/end') return
-      const agent = ctx.deepersonal-agents.get(session.id)
+      const agent = ctx.agents.get(session.id)
       if (agent?.session !== session) return
       this.turnSignals.get(agent)?.remove()
       this.turnSignals.delete(agent)

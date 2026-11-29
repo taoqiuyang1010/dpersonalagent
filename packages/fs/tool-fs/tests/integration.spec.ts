@@ -607,7 +607,7 @@ describe('current working directory', () => {
       await ctx.plugin(AgentLoop, { agents: [] })
       await ctx.plugin(SandboxPolicyService, { mode: 'workspace-write', workspaceRoot: dir })
       fiber = await ctx.plugin(ToolFs)
-      const handle = await ctx.deepersonal-agents.create({
+      const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>('current-directory-files'), meta: { cwd: dir },
         agentOptions: { provider: 'mock', model: 'mock' },
       })

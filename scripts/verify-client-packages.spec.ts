@@ -565,7 +565,7 @@ describe('manifest declarations', () => {
       peerDependencies: Record<string, string>
       devDependencies: Record<string, string>
     }
-    expect(fixed.deepersonal.client).toMatchObject({
+    expect(fixed.dsh.client).toMatchObject({
       external: ['@deepersonal/missing'],
       inject: ['@deepersonal/agent'],
     })

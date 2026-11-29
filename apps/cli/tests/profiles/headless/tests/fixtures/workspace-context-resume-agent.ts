@@ -17,7 +17,7 @@ export const inject = ['agents', 'agentLoop', 'sessionPersistence']
  * @returns after the resumed agent is published.
  */
 export async function apply(ctx: Context): Promise<void> {
-  const handle = await ctx.deepersonal-agents.resume({
+  const handle = await ctx.agents.resume({
     resumeSessionId: 'workspace-context-resume' as SessionId,
     agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
   })

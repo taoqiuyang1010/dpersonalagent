@@ -134,7 +134,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   it.each(['session/prompt', 'session/cancel'])(
     'refuses %s carrying both a Session id and an address before the target child runs', async (method) => {
       const fixture = await harness()
-      const childAgent = fixture.deepersonal-agents[1]
+      const childAgent = fixture.agents[1]
       if (childAgent === undefined) throw new Error('the harness created no child Agent')
       const followup = vi.spyOn(childAgent, 'followup')
       const cancel = vi.spyOn(childAgent, 'cancel')
@@ -283,7 +283,7 @@ describe('viewer target admission through the share-viewer policy and the real G
         address: { kind: 'session', sessionId }, throughSeq: 0,
       }), actor)).toMatchObject({ status: 200, body: { result: { ok: true } } })
     }
-    await Promise.all(fixture.deepersonal-agents.map(agent => agent.whenIdle()))
+    await Promise.all(fixture.agents.map(agent => agent.whenIdle()))
     expect(fixture.followup).not.toHaveBeenCalled()
     // Every call and stream spoke for one Peer: this reader of this share.
     expect(fixture.peers).toHaveLength(1)

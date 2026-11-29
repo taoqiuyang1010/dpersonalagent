@@ -223,8 +223,8 @@ function jobOutcomeOf(result: WorkflowResult, name: string, maxChars: number): J
     case 'completed':
       return {
         status: 'completed',
-        detail: `${result.deepersonal-agentsStarted} agent${result.deepersonal-agentsStarted === 1 ? '' : 's'}`,
-        result: renderResult(name, result.deepersonal-agentsStarted, result.value as JsonValue, maxChars),
+        detail: `${result.agentsStarted} agent${result.agentsStarted === 1 ? '' : 's'}`,
+        result: renderResult(name, result.agentsStarted, result.value as JsonValue, maxChars),
       }
     case 'cancelled':
       return { status: 'killed' }
@@ -406,7 +406,7 @@ export function apply(ctx: Context, config: Config): void {
         type: 'text',
         text: value.kind === 'background'
           ? `workflow "${args.meta.name}" started in the background as job ${value.jobId}. Its return value arrives with the completion notice; check on it with job_output, stop it with job_kill.`
-          : renderResult(args.meta.name, value.deepersonal-agentsStarted, value.result, maxResultChars),
+          : renderResult(args.meta.name, value.agentsStarted, value.result, maxResultChars),
       }],
     },
     async execute(args, exec) {
@@ -468,7 +468,7 @@ export function apply(ctx: Context, config: Config): void {
         return {
           kind: 'foreground' as const,
           runId: run.id,
-          agentsStarted: result.deepersonal-agentsStarted,
+          agentsStarted: result.agentsStarted,
           result: result.value as JsonValue,
         }
       } finally {

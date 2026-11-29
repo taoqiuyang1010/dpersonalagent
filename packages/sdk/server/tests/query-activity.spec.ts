@@ -158,7 +158,7 @@ describe('SDK query activity completion', () => {
     release.resolve(undefined)
     await state
     expect(await h.completed).toMatchObject({ finalResponse: 'state updated', finishReason: 'completed' })
-    const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+    const agent = h.ctx.agents.get(h.sessionId)!
     agent.cancel({ kind: 'user' })
     await agent.whenIdle()
     expect(h.notices.filter(item => item.method === 'session.query.completed')).toHaveLength(2)
@@ -170,12 +170,12 @@ describe('SDK query activity completion', () => {
     expect(await h.completed).toMatchObject({ finalResponse: 'second round', finishReason: 'error' })
     expect(h.model.requests).toHaveLength(2)
     expect(h.notices.filter(item => item.method === 'session.query.completed')).toHaveLength(1)
-    expect(h.ctx.goals.get(h.ctx.deepersonal-agents.get(h.sessionId)!)).toMatchObject({ phase: 'blocked', roundsStarted: 2 })
+    expect(h.ctx.goals.get(h.ctx.agents.get(h.sessionId)!)).toMatchObject({ phase: 'blocked', roundsStarted: 2 })
   })
 
   it('waits for the last reply after the goal becomes complete', async () => {
     const model = new MockAdapter([() => {
-      const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+      const agent = h.ctx.agents.get(h.sessionId)!
       const goal = h.ctx.goals.get(agent)!
       h.ctx.goals.complete(agent, { id: goal.id, revision: goal.revision })
       expect(h.notices.filter(item => item.method === 'session.query.completed')).toEqual([])
@@ -194,7 +194,7 @@ describe('SDK query activity completion', () => {
     try {
       await h.run('/goal work')
       await model.entered.promise
-      const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+      const agent = h.ctx.agents.get(h.sessionId)!
       const goal = h.ctx.goals.get(agent)!
       const ref = { id: goal.id, revision: goal.revision }
       if (operation === 'block') h.ctx.goals.block(agent, ref, { code: 'cannot-proceed', message: 'Missing input.' })
@@ -213,7 +213,7 @@ describe('SDK query activity completion', () => {
       const response = await h.run('/goal work')
       if (response.kind !== 'command') throw new Error('Expected goal command acknowledgment')
       await model.entered.promise
-      const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+      const agent = h.ctx.agents.get(h.sessionId)!
       const goal = h.ctx.goals.get(agent)!
       h.ctx.goals.complete(agent, { id: goal.id, revision: goal.revision })
       expect(h.notices.filter(item => item.method === 'session.query.completed')).toEqual([])
@@ -274,7 +274,7 @@ describe('SDK query activity completion', () => {
     }
     h.ctx.provide('attachments', store as AttachmentStore)
     await h.server.getWorkingDirectory({ sessionId: h.sessionId })
-    const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+    const agent = h.ctx.agents.get(h.sessionId)!
     const releaseMaintenance = Promise.withResolvers<undefined>()
     const maintenance = agent.runMaintenance(() => releaseMaintenance.promise)
     try {
@@ -304,7 +304,7 @@ describe('SDK query activity completion', () => {
 
   it('settles a paused goal and observes a later resumed run independently', async () => {
     const model = new GatedModel([textResponse('cancelled'), () => {
-      const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+      const agent = h.ctx.agents.get(h.sessionId)!
       const goal = h.ctx.goals.get(agent)!
       h.ctx.goals.complete(agent, { id: goal.id, revision: goal.revision })
       return textResponse('resumed reply')
@@ -319,7 +319,7 @@ describe('SDK query activity completion', () => {
     await h.run('/goal resume')
     await h.server.wait({ sessionId: h.sessionId })
     // Goal startup checkpoints can precede the first running interval.
-    const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+    const agent = h.ctx.agents.get(h.sessionId)!
     if (h.ctx.goals.get(agent)?.phase !== 'complete') {
       await new Promise<void>((resolve) => {
         const off = h.ctx.on('agent/status', ({ agent: current, status }) => {
@@ -348,7 +348,7 @@ describe('SDK query activity completion', () => {
     h.ctx.on('agent/pre-step', () => { throw new Error('request preparation failed') })
     const running = h.run('/plan task')
     await entered.promise
-    const other = await h.ctx.deepersonal-agents.create({
+    const other = await h.ctx.agents.create({
       sessionId: brandString<SessionId>('outside-sdk'), meta: { cwd: process.cwd() },
       agentOptions: { provider: 'query-activity', model: 'model' },
     })
@@ -365,7 +365,7 @@ describe('SDK query activity completion', () => {
     const h = await setup(model, true)
     await h.run('/goal work')
     await model.entered.promise
-    const agent = h.ctx.deepersonal-agents.get(h.sessionId)!
+    const agent = h.ctx.agents.get(h.sessionId)!
     h.ctx.emit('agent/error', { agent, turn: 1, step: 1, error: new Error('driver failed') })
     h.ctx.goals.disarm(agent)
     model.release.resolve(undefined)

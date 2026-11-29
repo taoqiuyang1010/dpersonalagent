@@ -94,9 +94,9 @@ export class ApiSessionList {
     return {
       sessionId: session.id,
       updatedAt: updatedAt(session.header, metadata),
-      agentAvailable: this.ctx.deepersonal-agents.get(session.id)?.session === session,
+      agentAvailable: this.ctx.agents.get(session.id)?.session === session,
       formatStatus: 'current',
-      running: this.ctx.deepersonal-agents.get(session.id)?.status === 'running',
+      running: this.ctx.agents.get(session.id)?.status === 'running',
       blank: metadata.blank,
       ...listFields(session.header),
       ...(projections === undefined ? {} : { projections }),

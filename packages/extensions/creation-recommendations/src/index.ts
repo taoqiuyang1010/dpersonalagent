@@ -129,7 +129,7 @@ class PersonalizedPages {
         || z.object({ action: z.enum(['list_plugins', 'list_bundles', 'list_version_exemptions']) }).safeParse(exec.arguments).success) return undefined
       return this.underCreator(exec.agent) ? 'Generate the new bundle files only. The caller installs them after validation.' : undefined
     })
-    for (const agent of ctx.deepersonal-agents.list()) if (agent.session.header.origin !== 'subagent') await this.recoverOnOpen(agent)
+    for (const agent of ctx.agents.list()) if (agent.session.header.origin !== 'subagent') await this.recoverOnOpen(agent)
   }
 
   /** Track an operation until it settles, so unloading waits for it. */
@@ -181,7 +181,7 @@ class PersonalizedPages {
 
   /** Recognize the Creator through subagent headers while intermediate Agents remain live. */
   private underCreator(agent: Agent): boolean {
-    const agents = this.ctx.deepersonal-agents
+    const agents = this.ctx.agents
     if (agents.get(agent.id) !== agent) return false
     const creators = new Set([...this.jobs.values()]
       .filter(job => agents.get(job.parent.id) === job.parent)
@@ -198,7 +198,7 @@ class PersonalizedPages {
   }
 
   private currentRoot(sessionId: SessionId): Agent | undefined {
-    const agent = this.ctx.deepersonal-agents.get(sessionId)
+    const agent = this.ctx.agents.get(sessionId)
     return agent?.session.header.origin === 'subagent' ? undefined : agent
   }
 

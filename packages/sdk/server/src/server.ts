@@ -477,7 +477,7 @@ export class HarnessSdkJsonRpcServer {
    * @returns Whether this server owns the Agent or its live subagent tree root.
    */
   private ownsAgent(agent: Agent): boolean {
-    const agents = this.ctx.deepersonal-agents
+    const agents = this.ctx.agents
     if (agents.get(agent.id) !== agent) return false
     if (this.sessions.get(agent.session.id)?.handle.agent === agent) return true
     const subagents = this.ctx.get('subagents')
@@ -707,7 +707,7 @@ export class HarnessSdkJsonRpcServer {
     // The header records the canonical spelling of the configured directory; see SessionHeader.cwd.
     const fs = this.ctx.get('fs')
     const cwd = fs === undefined ? this.cwd : fs.processPath(await fs.resolve(this.cwd))
-    const handle = await (resume ? this.ctx.deepersonal-agents.resume({
+    const handle = await (resume ? this.ctx.agents.resume({
       resumeSessionId: brandString<SessionId>(sessionId),
       agentOptions,
       // The initialized route replaces the restored Session's model selection.
@@ -724,7 +724,7 @@ export class HarnessSdkJsonRpcServer {
         }
         agent.model.select(selection)
       },
-    }) : this.ctx.deepersonal-agents.create({
+    }) : this.ctx.agents.create({
       sessionId: brandString<SessionId>(sessionId),
       meta: { cwd },
       agentOptions,

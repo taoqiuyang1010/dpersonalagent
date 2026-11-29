@@ -15,7 +15,7 @@ describe('manager-owned delegated planning', () => {
   it('limits guidance when restored worker ancestry is missing or cyclic', async () => {
     const f = await setup({ intervalMs: 86400000 })
     const create = async (id: SessionId, parentSession?: SessionId) => (
-      await f.ctx.deepersonal-agents.create({
+      await f.ctx.agents.create({
         sessionId: id,
         meta: { origin: 'subagent', ...(parentSession === undefined ? {} : { parentSession }) },
       })
@@ -54,21 +54,21 @@ describe('manager-owned delegated planning', () => {
       })
       const firstTree = f.ctx.timeline.stateOf(f.agent.session).view.activeTreeId
       const worker = (
-        await f.ctx.deepersonal-agents.create({
+        await f.ctx.agents.create({
           sessionId: SessionId('timeline-worker'),
           meta: { origin: 'subagent', parentSession: f.agent.session.id },
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
       ).agent
       const nested = (
-        await f.ctx.deepersonal-agents.create({
+        await f.ctx.agents.create({
           sessionId: SessionId('timeline-nested-worker'),
           meta: { origin: 'subagent', parentSession: worker.session.id },
           agentOptions: { provider: 'fixture', model: 'timeline' },
         })
       ).agent
       const fork = (
-        await f.ctx.deepersonal-agents.create({
+        await f.ctx.agents.create({
           sessionId: SessionId('timeline-user-fork'),
           meta: { parentSession: f.agent.session.id },
           agentOptions: { provider: 'fixture', model: 'timeline' },
@@ -165,7 +165,7 @@ describe('manager-owned delegated planning', () => {
         execute: () => Promise.resolve('Unexpected write'),
       }))
       const worker = (
-        await f.ctx.deepersonal-agents.create({
+        await f.ctx.agents.create({
           sessionId: SessionId('timeline-stale-worker'),
           meta: { origin: 'subagent', parentSession: f.agent.session.id },
           agentOptions: { provider: 'fixture', model: 'timeline' },
@@ -226,7 +226,7 @@ describe('manager-owned delegated planning', () => {
     const f = await setup({ reminderIterations: 2, intervalMs: 60000 })
     try {
       const worker = (
-        await f.ctx.deepersonal-agents.create({
+        await f.ctx.agents.create({
           sessionId: SessionId('timeline-long-worker'),
           meta: { origin: 'subagent', parentSession: f.agent.session.id },
           agentOptions: { provider: 'fixture', model: 'timeline' },

@@ -46,7 +46,7 @@ export async function fixture(kind: Partial<ActionCardKind<TestDetails>> = {}) {
       act, ...kind,
     })
   } })
-  const agentHandle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('cards-root') })
+  const agentHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('cards-root') })
   const agent = agentHandle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })

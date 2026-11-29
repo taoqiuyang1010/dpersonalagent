@@ -41,17 +41,17 @@ describe('Agent model ownership', () => {
     })
     const loading = ctx.plugin(AgentLoop, { agents: [] })
     await entered.promise
-    await expect(ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('too-early') })).rejects.toThrow('no agent factory registered')
+    await expect(ctx.agents.create({ sessionId: brandString<SessionId>('too-early') })).rejects.toThrow('no agent factory registered')
     ready.resolve(undefined)
     await loading
-    const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('ready'), agentOptions: INITIAL })
+    const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('ready'), agentOptions: INITIAL })
     expect(handle.agent.model.current()).toEqual(INITIAL)
   })
 
   it('binds each model instance to its Agent and makes it available during setup', async () => {
     const ctx = await dependencies()
     await ctx.plugin(AgentLoop, { agents: [] })
-    const first = await ctx.deepersonal-agents.create({
+    const first = await ctx.agents.create({
       sessionId: brandString<SessionId>('first'),
       agentOptions: INITIAL,
       setup: (_ctx, agent) => {
@@ -59,7 +59,7 @@ describe('Agent model ownership', () => {
         agent.model.select(SELECTED)
       },
     })
-    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: INITIAL })
+    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second'), agentOptions: INITIAL })
     expect(first.agent.model).not.toBe(second.agent.model)
     expect(first.agent.model.current()).toEqual(SELECTED)
     expect(second.agent.model.current()).toEqual(INITIAL)
@@ -74,7 +74,7 @@ describe('Agent model ownership', () => {
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('cleanup'),
       agentOptions: INITIAL,
       setup: (agentCtx, agent) => {

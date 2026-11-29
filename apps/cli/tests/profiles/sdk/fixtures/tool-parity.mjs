@@ -37,7 +37,7 @@ export function apply(ctx, config) {
     await ctx.loader.await()
     const presets = ctx.get('agentPresets')
     if (presets === undefined) throw new Error('Web tool parity requires the shipped presets')
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: 'tool-parity', cwd: config.cwd,
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-pro' },
       setup: scope => presets.mount(scope, config.preset).then(() => undefined),

@@ -31,7 +31,7 @@ export function DesktopOnboardingEntry({ useOnboarding, useAccount, setVisible, 
     if (!state.visible) return
     const bridge = (globalThis as typeof globalThis & {
       dshOnboarding?: { setActive(active: boolean): void }
-    }).deepersonalOnboarding
+    }).dshOnboarding
     bridge?.setActive(true)
     return () => { bridge?.setActive(false) }
   }, [state.visible])

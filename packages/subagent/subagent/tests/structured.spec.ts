@@ -403,8 +403,8 @@ describe('in-process structured output', () => {
       const events = activation.localAgent.session.snapshotEvents()
       const capture = events.filter(event => event.type === 'tool/result').find(event => event.data.message.toolCallId === 'final-capture')
       expect(capture?.data.message.isError).not.toBe(true)
-      expect(ctx.deepersonal-agents.get(activation.childId)).toBeUndefined()
-      expect(ctx.deepersonal-agents.get(descendant!.childId)?.status).toBe('running')
+      expect(ctx.agents.get(activation.childId)).toBeUndefined()
+      expect(ctx.agents.get(descendant!.childId)?.status).toBe('running')
     } finally {
       await descendant?.dispose()
       await activation.dispose()
@@ -492,7 +492,7 @@ describe('in-process structured output', () => {
     await expect(startTestActivation(ctx, 'spawn', structuredRequest(parent, {
       outputSchema: { type: 'object', oneOf: [] },
     }))).rejects.toThrow(/unsupported JSON schema/)
-    expect(ctx.deepersonal-agents.get(brandString<SessionId>('parent'))).toBeDefined()
+    expect(ctx.agents.get(brandString<SessionId>('parent'))).toBeDefined()
   })
 
   it('a schema carrying non-JSON values fails as JsonSchemaError at the validation boundary', async () => {
@@ -809,7 +809,7 @@ describe('in-process structured output', () => {
       expect(ctx.tools.get(STRUCTURED_OUTPUT_TOOL, child)).toBeDefined()
       const result = await run.result
       expect(result.structured).toEqual({ answer: 4 })
-      expect(ctx.deepersonal-agents.get(run.id)).toBeUndefined()
+      expect(ctx.agents.get(run.id)).toBeUndefined()
       await run.dispose()
       expect(ctx.tools.get(STRUCTURED_OUTPUT_TOOL, child)).toBeUndefined()
     })

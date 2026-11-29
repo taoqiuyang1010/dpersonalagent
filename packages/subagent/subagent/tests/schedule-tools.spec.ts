@@ -78,7 +78,7 @@ async function setupScheduleHost(): Promise<{ ctx: Context; parent: Agent; dispa
     }),
     textResponse('child done'),
   ]))
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId: brandString<SessionId>('parent'),
     agentOptions: { provider: 'mock', model: 'mock' },
     setup: async (agentCtx: Context) => void await ctx.agentPresets.mount(agentCtx, 'coding'),
@@ -103,7 +103,7 @@ describe('a delegated child under a preset that mounts the Schedule tools', () =
       parent, prompt: [{ type: 'text', text: 'child task' }],
     })
 
-    const child = ctx.deepersonal-agents.get(run.childId)
+    const child = ctx.agents.get(run.childId)
     if (child === undefined) throw new Error('the child run published no agent')
     expect(child.session.header.origin).toBe('subagent')
     expect(ctx.tools.schemas(child).map(schema => schema.name)).toEqual(expect.arrayContaining([

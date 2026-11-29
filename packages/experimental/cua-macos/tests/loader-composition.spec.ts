@@ -102,7 +102,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
   for (const entry of context.loader.entries()) await entry.fiber?.await()
   const model = new VisualModel()
   context.llm.registerAdapter(['native-fixture'], model)
-  const handle = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const handle = await context.agents.create({ sessionId: brandString<SessionId>('native-loader'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const agent = handle.agent
   const idle: PromiseWithResolvers<void> = Promise.withResolvers()
   const stop = context.on('agent/status', ({ agent: subject, status }) => {
@@ -189,7 +189,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
     { appHandle: retainedApp.appHandle, windowId: '7', maxElements: 100000, maxDepth: 50 },
     { appHandle: retainedApp.appHandle, windowId: '7', maxElements: 5000, maxDepth: 50 },
   ])
-  const peer = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader-peer'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const peer = await context.agents.create({ sessionId: brandString<SessionId>('native-loader-peer'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const peerApp = await objectApi(peer.agent).getApp('test.fixture')
   const peerWindow = await peerApp.getWindow('7')
   expect(peerApp.appHandle).not.toBe(retainedApp.appHandle)
@@ -215,7 +215,7 @@ it.skipIf(process.platform === 'win32')('shares one application between retained
   await peer.dispose()
   expect((await readEvents()).filter(event => event.event === 'exit')).toHaveLength(1)
 
-  const next = await context.deepersonal-agents.create({ sessionId: brandString<SessionId>('native-loader-next'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
+  const next = await context.agents.create({ sessionId: brandString<SessionId>('native-loader-next'), agentOptions: { provider: 'native-fixture', model: 'vision' } })
   const stale = await executeToolFixture(context, { agent: next.agent, signal: new AbortController().signal,
     callId: brandString<ToolCallId>('stale-window'), name: 'cua', arguments: { method: 'screenshot', params: { appHandle: 'fixture-app', windowId: '7' } },
   })

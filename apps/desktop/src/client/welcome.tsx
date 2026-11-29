@@ -15,5 +15,5 @@ declare global {
 const container = document.getElementById('root')
 if (container === null) throw new Error('desktop welcome: missing React root')
 const root = createRoot(container)
-flushSync(() => { root.render(<Welcome api={window.deepersonalWelcome} />) })
+flushSync(() => { root.render(<Welcome api={window.dshWelcome} />) })
 window.addEventListener('pagehide', () => { root.unmount() }, { once: true })

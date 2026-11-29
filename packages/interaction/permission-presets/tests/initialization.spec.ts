@@ -70,29 +70,29 @@ describe('permission admission during activation', () => {
     const published = vi.fn()
     ctx.on('agent/created', published)
 
-    await expect(ctx.deepersonal-agents.create(options).then(() => 'published')).rejects.toThrow(/permission:.*not ready/)
+    await expect(ctx.agents.create(options).then(() => 'published')).rejects.toThrow(/permission:.*not ready/)
     expect(published).not.toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
+    expect(ctx.agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
 
     release.resolve(undefined)
     await fiber
-    expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
+    expect(ctx.agents.get(id)).toBeUndefined()
     expect(ctx.sessions.get(id)).toBeUndefined()
 
     if (kind === 'auto') {
-      await expect(ctx.deepersonal-agents.create(options)).rejects.toThrow(/cannot restore preset "auto"/)
+      await expect(ctx.agents.create(options)).rejects.toThrow(/cannot restore preset "auto"/)
       expect(published).not.toHaveBeenCalled()
-      expect(ctx.deepersonal-agents.get(id)).toBeUndefined()
+      expect(ctx.agents.get(id)).toBeUndefined()
       expect(ctx.sessions.get(id)).toBeUndefined()
       const admit = vi.fn()
       ctx.permissionPresets.registerAuto(admit)
-      const { agent } = await ctx.deepersonal-agents.create(options)
+      const { agent } = await ctx.agents.create(options)
       expect(admit).toHaveBeenCalledTimes(1)
       expect(ctx.permissionPresets.current(agent.session)).toBe(AUTO_PRESET)
       expect(ctx.approval.overrideOf(agent.session)).toBe('never')
     } else {
-      const { agent } = await ctx.deepersonal-agents.create(options)
+      const { agent } = await ctx.agents.create(options)
       expect(ctx.permissionPresets.current(agent.session)).toBe('workspace-write')
       expect(ctx.approval.overrideOf(agent.session)).toBe('ask')
     }

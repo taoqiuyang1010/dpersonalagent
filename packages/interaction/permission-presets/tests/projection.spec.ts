@@ -41,7 +41,7 @@ async function harness(options: {
   })
   await ctx.plugin(ApprovalService)
   if (options.withPermission !== false) await ctx.plugin(PermissionPresetService, options.config ?? {})
-  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('perm-projected') })
+  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('perm-projected') })
   return { ctx, session: agent.session }
 }
 

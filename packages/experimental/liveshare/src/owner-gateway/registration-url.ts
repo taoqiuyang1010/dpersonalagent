@@ -32,8 +32,8 @@ export function registrationUrl(spec: TunnelShareSpec): URL {
   url.searchParams.set('sessionTitle', spec.sessionTitle)
   url.searchParams.set('accessMode', spec.accessMode)
   url.searchParams.set('ownerDisplayName', spec.ownerDisplayName)
-  if (spec.deepersonalVersion !== undefined && spec.deepersonalVersion !== '') {
-    url.searchParams.set('dshVersion', spec.deepersonalVersion)
+  if (spec.dshVersion !== undefined && spec.dshVersion !== '') {
+    url.searchParams.set('dshVersion', spec.dshVersion)
   }
   if (spec.platform !== undefined) {
     url.searchParams.set('platform', spec.platform)

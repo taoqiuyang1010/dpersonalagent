@@ -55,7 +55,7 @@ describe.each(['backend-first', 'loop-first'] as const)('root shutdown drain (%s
   it('persists buffered turn events without an explicit flush before dispose', async () => {
     const { ctx, root } = await mount(order)
     const sessionId = brandString<SessionId>('shutdown-drain')
-    const handle = await ctx.deepersonal-agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    const handle = await ctx.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
     handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, handle.agent)
     // No explicit flush and no agent dispose: root teardown must drain.

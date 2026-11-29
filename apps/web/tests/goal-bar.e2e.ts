@@ -88,7 +88,7 @@ describe('web e2e: goal bar clear convergence', () => {
     const snapshot = await captureStableAria(page, '[data-goal-bar]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(ACTIVE_EXPECTED, snapshot, MODE)
 
-    const agents = scaffold.ctx.deepersonal-agents.list()
+    const agents = scaffold.ctx.agents.list()
     expect(agents).toHaveLength(1)
     scaffold.ctx.goals.disarm(agents[0]!)
     await expect.poll(() => bar.getByRole('button', { name: 'Resume goal' }).count(), {
@@ -112,7 +112,7 @@ describe('web e2e: goal bar clear convergence', () => {
   it('resumes a blocked goal after its objective is edited', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-goal-bar-blocked-resume'))
     // `/goal <objective>` refuses to replace an unfinished goal, so start from none.
-    for (const existing of scaffold.ctx.deepersonal-agents.list()) {
+    for (const existing of scaffold.ctx.agents.list()) {
       const current = scaffold.ctx.goals.get(existing)
       if (current !== undefined) scaffold.ctx.goals.clear(existing, current)
     }
@@ -122,7 +122,7 @@ describe('web e2e: goal bar clear convergence', () => {
     const bar = page.locator('[data-goal-bar]')
     await expect.poll(() => bar.getByRole('button', { name: 'Pause goal' }).isEnabled(), { timeout: 10_000 }).toBe(true)
 
-    const agents = scaffold.ctx.deepersonal-agents.list()
+    const agents = scaffold.ctx.agents.list()
     expect(agents).toHaveLength(1)
     const agent = agents[0]!
     const active = scaffold.ctx.goals.get(agent)!

@@ -606,7 +606,7 @@ describe('web e2e: resident question composer round trip', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-question-optionless'))
     const sessionId = answeredSession
     expect(sessionId).toBeDefined()
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId as SessionId)
+    const agent = scaffold.ctx.agents.get(sessionId as SessionId)
     expect(agent).toBeDefined()
     const asked = scaffold.ctx.userQuestions.ask({
       agent: agent as NonNullable<typeof agent>,
@@ -641,7 +641,7 @@ describe('web e2e: resident question composer round trip', () => {
   it.skipIf(MODE === 'record')('keeps short option explanations beside their labels', async () => {
     const sessionId = answeredSession
     expect(sessionId).toBeDefined()
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId as SessionId)
+    const agent = scaffold.ctx.agents.get(sessionId as SessionId)
     expect(agent).toBeDefined()
     const controller = new AbortController()
     const asked = scaffold.ctx.userQuestions.ask({
@@ -703,7 +703,7 @@ describe('web e2e: resident question composer round trip', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-question-long-copy'))
     const sessionId = answeredSession
     expect(sessionId).toBeDefined()
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId as SessionId)
+    const agent = scaffold.ctx.agents.get(sessionId as SessionId)
     expect(agent).toBeDefined()
     const question = Array.from({ length: 8 }, () => 'The release gate reports that the installed application graph still contains an experimental package through a default dependency. Which approach should we use to preserve explicit installation while keeping the supported application graph valid?').join(' ')
     const detail = 'Review the shipped profile, package ownership, upgrade impact, and the path users follow before choosing. The answer must preserve the existing release invariant, avoid a hidden compatibility path, and remain understandable to people who did not participate in the implementation discussion.'
@@ -919,7 +919,7 @@ describe('web e2e: resident question composer round trip', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-question-chat-width'))
     const sessionId = answeredSession
     expect(sessionId).toBeDefined()
-    const agent = scaffold.ctx.deepersonal-agents.get(sessionId as SessionId)
+    const agent = scaffold.ctx.agents.get(sessionId as SessionId)
     expect(agent).toBeDefined()
     // Sized for the chat-width drag range: the question takes three lines or
     // fewer in the widest chat column and more in the narrowest, and the staged
@@ -1254,7 +1254,7 @@ it.each(['another-feature', 'cua-app-access'])('answers %s approval without a sp
   onTestFailed(() => saveFailureShot(page, `web-approval-fallback-${id}`))
   await page.goto(scaffold.authenticatedUrl)
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
-  const agent = scaffold.ctx.deepersonal-agents.list()[0]!
+  const agent = scaffold.ctx.agents.list()[0]!
   const result = scaffold.ctx.userQuestions.ask({ agent, signal: controller.signal, questions: [{
     id, question: 'Allow fixture access?', detail: 'Only this request.',
     options: [{ label: 'Allow' }, { label: 'Deny' }],

@@ -594,7 +594,7 @@ describe('agent tools in the production loop', () => {
       expect(f.ctx.tools.get('todo_write', parent)).toBeDefined()
       expect(f.ctx.tools.get('todo_write', f.agent)).toBeUndefined()
       expect(f.ctx.tools.schemas(f.agent).map(tool => tool.name)).not.toContain('todo_write')
-      const next = await f.ctx.deepersonal-agents.create({
+      const next = await f.ctx.agents.create({
         sessionId: SessionId('timeline-new-preset-agent'),
         agentOptions: { provider: 'fixture', model: 'timeline' },
         setup: (_scope, agent) => {

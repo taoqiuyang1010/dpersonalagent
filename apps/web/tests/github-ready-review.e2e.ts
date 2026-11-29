@@ -125,14 +125,14 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
 
   it('isolates ingress and creates a browsable Workspace Session', async () => {
     onTestFailed(async () => { await saveFailureShot(page, 'github-ready-review') })
-    const before = scaffold.ctx.deepersonal-agents.list().length
+    const before = scaffold.ctx.agents.list().length
 
     expect((await fetch(`${webhookOrigin}/api`)).status).toBe(404)
     expect((await send(scaffold.baseUrl, 'wrong-port', { zen: 'ping' }, 'ping')).status).not.toBe(202)
-    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before)
+    expect(scaffold.ctx.agents.list()).toHaveLength(before)
 
     expect((await send(webhookOrigin, 'ping', { zen: 'keep it logically awesome' }, 'ping')).status).toBe(202)
-    await vi.waitFor(() => { expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before) })
+    await vi.waitFor(() => { expect(scaffold.ctx.agents.list()).toHaveLength(before) })
 
     const payload = {
       action: 'ready_for_review',
@@ -171,7 +171,7 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
     try {
       expect((await send(webhookOrigin, 'ready', payload)).status).toBe(202)
       await entered.promise
-      expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before)
+      expect(scaffold.ctx.agents.list()).toHaveLength(before)
       expect(adapter.requests).toHaveLength(0)
       release.resolve(undefined)
       await completed.promise
@@ -180,10 +180,10 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
       create.mockRestore()
       off()
     }
-    expect(scaffold.ctx.deepersonal-agents.list()).toHaveLength(before + 1)
+    expect(scaffold.ctx.agents.list()).toHaveLength(before + 1)
     expect(adapter.requests).toHaveLength(1)
 
-    const agent = scaffold.ctx.deepersonal-agents.list().find(candidate => candidate.session.header.cwd === scaffold.workspaceCwd)
+    const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.header.cwd === scaffold.workspaceCwd)
     expect(agent).toBeDefined()
     const workspace = await scaffold.ctx.workspaceRegistry.resolveByPath(scaffold.workspaceCwd)
     expect(workspace?.sessionIds).toContain(agent?.id)

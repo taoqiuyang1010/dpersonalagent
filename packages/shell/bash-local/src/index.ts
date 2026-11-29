@@ -138,7 +138,7 @@ export class LocalBashExecutor extends ShellExecutor {
       // no config default. The subprocess service owns the scrub and merge order.
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
-      ...request.deepersonalEnv !== undefined ? { dshEnv: request.deepersonalEnv } : {},
+      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
       // Carry a sandbox policy through verbatim: this executor never
       // confines, so the field is inert here (the seam contract) — a
       // sandboxing subclass overrides resolve() to stamp its default instead.
@@ -169,7 +169,7 @@ export class LocalBashExecutor extends ShellExecutor {
       // One explicit env map for the seam, layered so the trusted dshEnv
       // snapshot beats both the caller's env and the terminal overrides; the
       // subprocess service merges the whole map after its ambient scrub.
-      env: { ...ENV_OVERRIDES, ...spec.env, ...spec.deepersonalEnv },
+      env: { ...ENV_OVERRIDES, ...spec.env, ...spec.dshEnv },
     }
   }
 

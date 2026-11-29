@@ -253,7 +253,7 @@ export class FileUploads extends TypertRemoteService {
 
   /** Stage one stored upload under a new receipt for the Agent's exact Session. */
   private stage(agent: Agent, attachment: StagedAttachment): FileUploadReceiptId {
-    if (this.ctx.deepersonal-agents.get(agent.id) !== agent) {
+    if (this.ctx.agents.get(agent.id) !== agent) {
       throw new RemoteError(
         'session/not-found',
         `session "${agent.id}" was disposed before its file upload completed`,
@@ -271,7 +271,7 @@ export class FileUploads extends TypertRemoteService {
   }
 
   private async resolveAgent(sessionId: SessionId): Promise<Agent> {
-    const live = this.ctx.deepersonal-agents.get(sessionId)
+    const live = this.ctx.agents.get(sessionId)
     if (live !== undefined) return live
     const resolver = this.agentResolution.resolver
     if (resolver === undefined) {

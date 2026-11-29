@@ -15,7 +15,7 @@ it('closes an owned resource during disposed cancellation before the real Agent 
   const releaseClose = Promise.withResolvers<undefined>()
   await mountAgentLoopTestDependencies(ctx)
   await mountAgentLoopTestHarness(ctx)
-  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('browser-disposal') })
+  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('browser-disposal') })
   const resources = new SessionResources(ctx, {
     label: 'browser-fixture', exclusive: true,
     open: async () => ({
@@ -35,10 +35,10 @@ it('closes an owned resource during disposed cancellation before the real Agent 
     await closing.promise
     await canceled
     expect(resources.available(owner.agent)).toBe(false)
-    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBe(owner.agent)
+    expect(ctx.agents.get(owner.agent.id)).toBe(owner.agent)
     releaseClose.resolve(undefined)
     await disposed
-    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBeUndefined()
+    expect(ctx.agents.get(owner.agent.id)).toBeUndefined()
   } finally {
     stopped.resolve(undefined)
     releaseClose.resolve(undefined)
@@ -55,7 +55,7 @@ it('disposes an initializing browser after its first caller was already user-can
   let acquisitionAborted = false
   await mountAgentLoopTestDependencies(ctx)
   await mountAgentLoopTestHarness(ctx)
-  const owner = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('browser-initialization-disposal') })
+  const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('browser-initialization-disposal') })
   const execute = vi.fn(async () => true)
   const resources = new SessionResources(ctx, {
     label: 'initializing-browser', exclusive: true,
@@ -78,11 +78,11 @@ it('disposes an initializing browser after its first caller was already user-can
     await vi.waitFor(() => { expect(acquisitionAborted).toBe(true) })
     expect(await canceled).toMatchObject({ cause: { kind: 'user' } })
     expect(disposed).toBe(false)
-    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBe(owner.agent)
+    expect(ctx.agents.get(owner.agent.id)).toBe(owner.agent)
     rollback.resolve(undefined)
     await disposing
     expect(execute).not.toHaveBeenCalled()
-    expect(ctx.deepersonal-agents.get(owner.agent.id)).toBeUndefined()
+    expect(ctx.agents.get(owner.agent.id)).toBeUndefined()
   } finally {
     rollback.resolve(undefined)
     await resources.dispose()

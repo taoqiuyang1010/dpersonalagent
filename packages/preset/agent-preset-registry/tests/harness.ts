@@ -42,7 +42,7 @@ export async function declare(ctx: Context, config: PresetDefinition) {
   })
 }
 export async function agentOn(ctx: Context, id: string, presetId?: string) {
-  const handle = await ctx.deepersonal-agents.create({
+  const handle = await ctx.agents.create({
     sessionId: brandString<SessionId>(id),
     setup: async (agentCtx: Context) => { await ctx.agentPresets.mount(agentCtx, presetId) },
   })

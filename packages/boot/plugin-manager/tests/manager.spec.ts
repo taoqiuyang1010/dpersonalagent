@@ -100,7 +100,7 @@ it.each(['live', 'startup'] as const)('refuses an unsupported bundle before savi
     writeFileSync(path, JSON.stringify({ name: 'extra', version: '1.0.0', description: 'Platform-limited bundle',
       dsh: { bundle: { patch: './deepersonal.patch.yml', platforms: [process.platform === 'darwin' ? 'win32' : 'darwin'] } } }))
     const manifest = readProfileManifest('test', dir)
-    manifest.deepersonal = { profile: { bundles: ['core'] } }
+    manifest.dsh = { profile: { bundles: ['core'] } }
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   })
   const before = readFileSync(join(dir, 'package.json'), 'utf8')
@@ -119,11 +119,11 @@ it('allows supported bundle activation and permits deselecting an unsupported sa
   const { manager, dir } = await fixture()
   const path = join(dir, 'node_modules/extra/package.json')
   const metadata = readProfileManifest('test', join(dir, 'node_modules/extra'))
-  metadata.deepersonal = { bundle: { patch: './deepersonal.patch.yml', platforms: [process.platform] } }
+  metadata.dsh = { bundle: { patch: './deepersonal.patch.yml', platforms: [process.platform] } }
   writeFileSync(path, JSON.stringify(metadata))
   expect(await manager.setBundleEnabled('extra', false)).toMatchObject({ changed: true, application: 'applied' })
   expect(await manager.setBundleEnabled('extra', true)).toMatchObject({ changed: true, application: 'applied' })
-  metadata.deepersonal.bundle!.platforms = [process.platform === 'darwin' ? 'win32' : 'darwin']
+  metadata.dsh.bundle!.platforms = [process.platform === 'darwin' ? 'win32' : 'darwin']
   writeFileSync(path, JSON.stringify(metadata))
   expect(await manager.setBundleEnabled('extra', false)).toMatchObject({ changed: true, application: 'applied' })
 })
@@ -266,7 +266,7 @@ it('waits for the GitHub check before installing and activating the bundle', asy
   expect(pnpm).not.toHaveBeenCalled()
   release.resolve(undefined)
   expect(await installing).toMatchObject({ application: 'applied', changed: true, bundle: 'addon' })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toContain('addon')
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain('addon')
 })
 
 it('disposal waits for an active GitHub check to stop', async () => {
@@ -364,7 +364,7 @@ it.each(['missing package', 'invalid manifest', 'not a bundle', 'missing patch',
       enabled: true, source: 'extra@1.0.0', error: { code: failure === 'not a bundle' ? 'not-bundle' : 'operation-error' }, rows: [],
     })
     expect(await manager.setBundleEnabled('extra', false)).toMatchObject({ changed: true, application: 'applied' })
-    expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['core'])
+    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core'])
     expect(await manager.setBundleEnabled('extra', true)).toMatchObject({ changed: false, application: 'failed' })
   },
 )
@@ -387,7 +387,7 @@ it.each(['live', 'startup'] as const)('removes a bundle skipped at startup in a 
   })
   const remove = vi.spyOn(operations, 'runProfilePnpm').mockImplementation(async () => {
     const manifest = readProfileManifest('test', dir)
-    expect(manifest.deepersonal?.profile?.bundles).toEqual(['core'])
+    expect(manifest.dsh?.profile?.bundles).toEqual(['core'])
     delete manifest.dependencies?.extra
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
     return { exitCode: 0, output: 'removed', truncated: false, logPath: join(dir, 'pnpm.log') }
@@ -461,15 +461,15 @@ it('projects each bundle\'s default GUI listing without changing its selection, 
   const path = join(dir, 'node_modules', 'extra', 'package.json')
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as { dsh: { bundle: { patch: string; listedByDefault?: boolean | string } } }
   for (const listedByDefault of [false, true, undefined]) {
-    if (listedByDefault === undefined) delete manifest.deepersonal.bundle.listedByDefault
-    else manifest.deepersonal.bundle.listedByDefault = listedByDefault
+    if (listedByDefault === undefined) delete manifest.dsh.bundle.listedByDefault
+    else manifest.dsh.bundle.listedByDefault = listedByDefault
     writeFileSync(path, JSON.stringify(manifest))
     const entry = (await manager.listBundles()).find(row => row.name === 'extra')
     expect(entry?.listedByDefault).toBe(listedByDefault)
     expect(entry?.enabled).toBe(true)
     expect(entry?.error).toBeUndefined()
   }
-  manifest.deepersonal.bundle.listedByDefault = 'hidden'
+  manifest.dsh.bundle.listedByDefault = 'hidden'
   writeFileSync(path, JSON.stringify(manifest))
   // The launcher ignores the field, so an invalid value is a metadata diagnostic beside the running layer's live row.
   const invalid = (await manager.listBundles()).find(row => row.name === 'extra')
@@ -604,7 +604,7 @@ it('correlates diagnostic operation starts with persisted toggle results', async
   const facts: PluginOperation[] = []
   ctx.on('plugin-manager/operation', (event) => { facts.push(event) })
   await manager.setBundleEnabled('extra', false)
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).not.toContain('extra')
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain('extra')
   expect(facts).toHaveLength(2)
   expect(facts[0]).toMatchObject({ phase: 'started', reason: 'bundle', target: 'extra', enabled: false, version: '1.0.0' })
   expect(facts[1]).toMatchObject({ id: facts[0]!.id, phase: 'settled', changed: true, application: 'restart-required', version: '1.0.0' })
@@ -700,7 +700,7 @@ it.each(['throw', 'reject'])('delivers diagnostics to later subscribers when an 
   const facts: PluginOperation[] = []
   ctx.on('plugin-manager/operation', (event) => { facts.push(event) })
   expect(await manager.setBundleEnabled('extra', false)).toMatchObject({ changed: true, application: 'restart-required' })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).not.toContain('extra')
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain('extra')
   expect(facts.map(event => event.phase)).toEqual(['started', 'settled'])
   await vi.waitFor(() => { expect(errors).toHaveBeenCalledWith('dsh plugin-manager: operation diagnostic delivery failed') })
 })
@@ -726,7 +726,7 @@ it('retains installed dependencies when toggling a bundle and appends it when re
   expect(readProfileManifest('test', dir).dependencies).toEqual({ extra: '1.0.0' })
   expect((await manager.listPlugins()).some(row => row.patchId === 'managed')).toBe(false)
   await manager.setBundleEnabled('extra', true)
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['core', 'third', 'extra'])
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core', 'third', 'extra'])
 })
 
 it('reports an overlay overriding a saved plugin toggle', async () => {
@@ -822,7 +822,7 @@ it('reports blocked scripts after a failed installation and retries only after e
   expect(await manager.installBundle('addon', { approvedBuilds: ['native'], enabled: false })).toMatchObject({
     application: 'applied', changed: true, approvedBuilds: ['native'],
   })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).not.toContain('addon')
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain('addon')
 })
 
 it('retains approved policy and reports it as changed when the registry fails before adding a dependency', async () => {
@@ -1451,7 +1451,7 @@ it('removes a selected bundle no dependency holds by deselecting it without pnpm
   const { manager, dir } = await fixture()
   const manifest = readProfileManifest('test', dir)
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
-    ...manifest, dsh: { profile: { bundles: [...manifest.deepersonal?.profile?.bundles ?? [], 'retired'] } },
+    ...manifest, dsh: { profile: { bundles: [...manifest.dsh?.profile?.bundles ?? [], 'retired'] } },
   }))
   expect((await manager.listBundles()).find(row => row.name === 'retired')).toMatchObject({
     enabled: true, installed: false, official: false, availability: 'missing', optional: false, removable: true, error: { code: 'operation-error' },
@@ -1460,7 +1460,7 @@ it('removes a selected bundle no dependency holds by deselecting it without pnpm
   onTestFinished(() => { pnpm.mockRestore() })
   expect(await manager.removeBundle('retired')).toMatchObject({ changed: true, application: 'applied' })
   expect(pnpm).not.toHaveBeenCalled()
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).not.toContain('retired')
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain('retired')
   expect((await manager.listBundles()).some(row => row.name === 'retired')).toBe(false)
 })
 
@@ -1507,7 +1507,7 @@ it('applies watched configuration while pnpm installation is still running', asy
   expect(pnpm).toHaveBeenCalledOnce()
   release.resolve(undefined)
   expect(await installing).toMatchObject({ application: 'applied', changed: true })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['core', 'extra', 'new-bundle'])
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core', 'extra', 'new-bundle'])
   expect(ctx.get('managedProbe')).toBeUndefined()
 })
 
@@ -1763,7 +1763,7 @@ it.each(['live', 'startup'] as const)('requires exact risk acknowledgement and p
   expect(manager.listVersionExemptions()).toEqual({ exemptions: { 'extra@1.0.0': [runtime] }, warnings: [] })
   // The grant is persisted only in the profile's compatibility file, never in its package manifest.
   expect(JSON.parse(readFileSync(join(dir, 'compatibility.json'), 'utf8'))).toEqual({ 'extra@1.0.0': [runtime] })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['core', 'extra'])
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core', 'extra'])
   // `setVersionExemption` reconciles the profile itself, so a live tree re-admits the bundle here;
   // no manifest watch or Loader instrumentation participates. A startup-only profile keeps it out until restart.
   if (mode === 'live') expect(managed()?.fiber?.state).toBe(2)
@@ -1817,7 +1817,7 @@ it.each([false, true])('rechecks installed bundle peers before accepting a disab
     expect(result.error).toMatchObject({ code: 'incompatible-version', incompatible: [{ name: 'incompatible', version: '1.0.0' }] })
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
   }
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toEqual(['core', 'extra'])
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core', 'extra'])
 })
 
 it('lists absent Official entries offline without resolving their packages or consulting registries', async () => {
@@ -1851,7 +1851,7 @@ it.each([false, true])('applies offline platform admission to an uninstalled Off
   const { manager, dir } = await fixture('startup')
   if (selected) {
     const manifest = readProfileManifest('test', dir)
-    manifest.deepersonal!.profile!.bundles!.push(entry.packageName)
+    manifest.dsh!.profile!.bundles!.push(entry.packageName)
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   }
   expect((await manager.listBundles()).find(bundle => bundle.name === entry.packageName)).toMatchObject({
@@ -1860,7 +1860,7 @@ it.each([false, true])('applies offline platform admission to an uninstalled Off
   })
   if (selected) {
     expect(await manager.setBundleEnabled(entry.packageName, false)).toMatchObject({ changed: true, enabled: false })
-    expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).not.toContain(entry.packageName)
+    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain(entry.packageName)
   }
 })
 
@@ -1915,7 +1915,7 @@ it('restores dependency and selection after an exact version is unavailable', as
   bundle(name, [], profile.home)
   const manifest = readProfileManifest('test', dir)
   manifest.dependencies = { ...manifest.dependencies, [name]: '1.0.0' }
-  manifest.deepersonal!.profile!.bundles!.push(name)
+  manifest.dsh!.profile!.bundles!.push(name)
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   const before = readFileSync(join(dir, 'package.json'), 'utf8')
   const pnpm = vi.spyOn(operations, 'runProfilePnpm').mockImplementation(async () => {
@@ -1939,7 +1939,7 @@ it('retains a successful installation and saved selection when Official activati
   })
   onTestFinished(() => { pnpm.mockRestore() })
   expect(await manager.installBundle(`${name}@${getDshRuntimeVersion()}`, { saveExact: true })).toMatchObject({ application: 'failed', stage: 'enable' })
-  expect(readProfileManifest('test', dir).deepersonal?.profile?.bundles).toContain(name)
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
   expect(readProfileManifest('test', dir).dependencies?.[name]).toBe(getDshRuntimeVersion())
 })
 
@@ -1947,7 +1947,7 @@ it('reports and removes a saved Official selection whose dependency is absent', 
   const { manager, dir } = await fixture()
   const name = OFFICIAL_ON_DEMAND_CATALOG[0]!.packageName
   const manifest = readProfileManifest('test', dir)
-  manifest.deepersonal!.profile!.bundles!.push(name)
+  manifest.dsh!.profile!.bundles!.push(name)
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   expect((await manager.listBundles()).find(bundle => bundle.name === name)).toMatchObject({
     official: true, installed: false, availability: 'missing', enabled: true, removable: true, error: { code: 'not-bundle' },
@@ -2045,7 +2045,7 @@ function extraRegistry(spec: string, fields: readonly string[]): object {
   if (version === '2.0.0') return { name: 'extra', version, peerDependencies: { '@deepersonal/app': '>=999.0.0' }, dsh: BUNDLE }
   if (version === '1.1.0') return { name: 'extra', version, deprecated: 'use 1.2.0', dsh: BUNDLE }
   if (version === '1.2.0-beta.1') return { name: 'extra', version }
-  // An own `engines.deepersonal` decides compatibility alone, so its unmet peer range does not make this version incompatible.
+  // An own `engines.dsh` decides compatibility alone, so its unmet peer range does not make this version incompatible.
   if (version === '1.2.0') {
     return { name: 'extra', version, engines: { dsh: '>=0.0.0-0' }, peerDependencies: { '@deepersonal/app': '>=999.0.0' }, dsh: BUNDLE }
   }

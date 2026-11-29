@@ -161,7 +161,7 @@ function collectActivePluginPackages(
   const entries = activeEntries(ctx.loader)
   const presets = ctx.get('agentPresets')
   if (sessionId !== undefined && presets !== undefined) {
-    const agent = ctx.deepersonal-agents.get(brandString<SessionId>(sessionId))
+    const agent = ctx.agents.get(brandString<SessionId>(sessionId))
     if (agent !== undefined) {
       for (const composition of presets.inspectCompositions(agent.ctx)) {
         entries.push(...composition.modules.map(({ useHostBase, ...entry }) => ({

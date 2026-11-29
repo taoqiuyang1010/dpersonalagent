@@ -32,7 +32,7 @@ it.each(['sqlite', 'jsonl'] as const)('stores a prepared open-prefix seed withou
   const stat = vi.spyOn(ctx.sessionPersistence, 'stat')
   const open = vi.spyOn(ctx.sessionPersistence, 'open')
   onTestFinished(() => { stat.mockRestore(); open.mockRestore() })
-  const child = await ctx.deepersonal-agents.create({
+  const child = await ctx.agents.create({
     sessionId: SessionId('child'), inheritedEventCount: SessionLogOffset(1),
     meta: { isSeeded: true }, seed, parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(1) },
   })
@@ -56,7 +56,7 @@ it('continues a JSONL child from its creation history while the parent keeps wri
   parent.append('turn/start', { turn: 1 })
   parent.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
   const seed = buildForkSeed(parent.snapshotEvents(), SessionSeq(1))
-  const child = await ctx.deepersonal-agents.create({
+  const child = await ctx.agents.create({
     sessionId: SessionId('child'), inheritedEventCount: SessionLogOffset(2), meta: { isSeeded: true },
     seed, parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(2) },
   })
@@ -107,7 +107,7 @@ it.each([0, 1, 2, 4])('flushes the selected prefix with initial durable count %s
     return childWriter
   })
   onTestFinished(() => { creating.mockRestore() })
-  const child = await ctx.deepersonal-agents.create({ sessionId: SessionId('child'), inheritedEventCount: SessionLogOffset(2),
+  const child = await ctx.agents.create({ sessionId: SessionId('child'), inheritedEventCount: SessionLogOffset(2),
     meta: { isSeeded: true }, seed, parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(2) } })
   expect(child.agent.session.inheritedEventCount).toBe(2)
   expect(child.agent.session.snapshotEvents().slice(0, 2)).toEqual(prefix)

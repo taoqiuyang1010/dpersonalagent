@@ -410,7 +410,7 @@ export class PlanModeController extends Service {
   }
 
   private hasOpenTurn(session: Session): boolean {
-    return this.ctx.deepersonal-agents.turnBoundaryOf(session).openTurnStartSeq !== null
+    return this.ctx.agents.turnBoundaryOf(session).openTurnStartSeq !== null
   }
 
   private planState(session: Session): PlanUnitState {

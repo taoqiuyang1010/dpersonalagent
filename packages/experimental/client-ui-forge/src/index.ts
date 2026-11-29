@@ -1632,7 +1632,7 @@ export class ForgePanelController extends TypertRemoteService {
       await held
       return
     }
-    const agent = this.home.deepersonal-agents.get(session.id)
+    const agent = this.home.agents.get(session.id)
     if (agent === undefined) throw new RemoteError('forgePanel/session-busy', 'The Session is not loaded', {})
     let running: Promise<void>
     try {

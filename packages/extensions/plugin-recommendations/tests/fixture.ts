@@ -43,7 +43,7 @@ export function cardAnswer(args: object = proposal, action = ACTION): string {
  * @returns the card id.
  */
 export function logProposal(ctx: Context, agent: Agent, id = 'card-plugin-1', args: object = proposal, action = ACTION): ActionCardId {
-  const turn = Math.max(1, ctx.deepersonal-agents.turnBoundaryOf(agent.session).lastTurn)
+  const turn = Math.max(1, ctx.agents.turnBoundaryOf(agent.session).lastTurn)
   agent.session.append('assistant/message', { turn, step: 1, stream: [], message: { id: brandString<MessageId>(id), role: 'assistant',
     content: [{ type: 'text', text: cardAnswer(args, action) }], source: { kind: 'model', provider: 'test', model: 'test' } } }, { surfaceOp: 'append' })
   return brandString<ActionCardId>(id)
@@ -64,7 +64,7 @@ export async function fixture() {
   }
   ctx.provide('pluginManager', manager)
   const fiber = await ctx.plugin(PluginRecommendations)
-  const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('recommendations') })
+  const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('recommendations') })
   const agent = handle.agent
   const events: SessionEvent[] = []
   ctx.on('session/event', (session, event) => { if (session === agent.session) events.push(event) })

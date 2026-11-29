@@ -34,8 +34,8 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
     }
     if (manifests.has(manifest.name)) throw new Error(`duplicate workspace package ${manifest.name}`)
     const runtime = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
-    manifests.set(manifest.name, { path, private: manifest.private === true, bundle: manifest.deepersonal?.bundle?.patch !== undefined,
-      ...manifest.deepersonal?.bundle?.platforms === undefined ? {} : { platforms: manifest.deepersonal.bundle.platforms },
+    manifests.set(manifest.name, { path, private: manifest.private === true, bundle: manifest.dsh?.bundle?.patch !== undefined,
+      ...manifest.dsh?.bundle?.platforms === undefined ? {} : { platforms: manifest.dsh.bundle.platforms },
       runtime: runtime.flatMap(section => Object.keys(manifest[section] ?? {})) })
   }
   const visited = new Set<string>()

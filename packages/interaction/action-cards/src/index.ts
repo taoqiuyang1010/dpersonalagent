@@ -165,7 +165,7 @@ export class ActionCards extends TypertRemoteService {
   }
 
   private isLiveRoot(agent: Agent): boolean {
-    return this.ctx.deepersonal-agents.get(agent.id) === agent && agent.session.header.origin !== 'subagent'
+    return this.ctx.agents.get(agent.id) === agent && agent.session.header.origin !== 'subagent'
   }
 
   protected async [Service.init](): Promise<void> {
@@ -301,7 +301,7 @@ export class ActionCards extends TypertRemoteService {
     const key = JSON.stringify([agent.id, cardId])
     const existing = this.actions.get(key)
     if (existing !== undefined) return existing
-    const operation = this.ctx.deepersonal-agents.withInitiator(agent, run).finally(() => { this.actions.delete(key) })
+    const operation = this.ctx.agents.withInitiator(agent, run).finally(() => { this.actions.delete(key) })
     this.actions.set(key, operation)
     return operation
   }

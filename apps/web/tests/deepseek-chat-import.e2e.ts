@@ -150,7 +150,7 @@ it('continues a Session imported from a DeepSeek chat export with one model turn
     const sessionId = await settled
     expect(sessionIds).toContain(sessionId)
 
-    const session = scaffold.ctx.deepersonal-agents.get(sessionId)?.session
+    const session = scaffold.ctx.agents.get(sessionId)?.session
     if (session === undefined) throw new Error('the continued Session has no live Agent')
     const events = session.snapshotEvents()
     const turn = events.slice(events.findLastIndex(event => event.type === 'turn/start'))

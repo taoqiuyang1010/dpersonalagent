@@ -80,7 +80,7 @@ async function setupListTool(routes = [
   await mountWorkingDirectoryFixture(ctx)
   await ctx.plugin(SubagentRuntime)
   await ctx.plugin(tool, { provider: 'unused', modelDiscovery: true })
-  const { agent } = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('discovery-parent') })
+  const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('discovery-parent') })
   callingAgents.set(ctx, agent)
   return ctx
 }
@@ -149,8 +149,8 @@ describe('list_subagent_models', () => {
 
   it('keeps discovery registration and disposal local to each tool scope', async () => {
     const ctx = await setup({ provider: 'mock' })
-    const first = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('first-discovery-owner') })
-    const second = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('second-discovery-owner') })
+    const first = await ctx.agents.create({ sessionId: brandString<SessionId>('first-discovery-owner') })
+    const second = await ctx.agents.create({ sessionId: brandString<SessionId>('second-discovery-owner') })
     const config = { provider: 'mock', toolName: 'scoped_subagent', modelDiscovery: true }
     const firstOwner = await first.agent.ctx.plugin(tool, config)
     const secondOwner = await second.agent.ctx.plugin(tool, config)

@@ -27,7 +27,7 @@ function childFixture(source: string, fixtureId: string): string {
 
 async function waitForAgentToSettle(scaffold: WebScaffold, id: SessionId): Promise<void> {
   const deadline = Date.now() + 30_000
-  while (scaffold.ctx.deepersonal-agents.get(id) !== undefined) {
+  while (scaffold.ctx.agents.get(id) !== undefined) {
     if (Date.now() >= deadline) throw new Error(`subagent ${id} did not settle`)
     await new Promise<void>(resolve => setTimeout(resolve, 10))
   }
@@ -91,7 +91,7 @@ describe('web e2e: composer paste routing', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
-    const parent = scaffold.ctx.deepersonal-agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
+    const parent = scaffold.ctx.agents.list().filter(agent => agent.session.header.origin !== 'subagent')[0]
     if (parent === undefined) throw new Error('fresh workspace did not publish its parent Agent')
     const parentSettled = scaffold.whenTurnSettled()
     const parentInput = page.locator('[data-composer-input][contenteditable="true"]').first()

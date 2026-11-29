@@ -80,7 +80,7 @@ describe('serial creation listener integrations', () => {
     ctx.logger.error = ((error: unknown) => { errors.push(String(error)) }) as typeof ctx.logger.error
     await ctx.plugin(LocalFileReference)
     try {
-      await expect(ctx.deepersonal-agents.create({
+      await expect(ctx.agents.create({
         sessionId: brandString<SessionId>('review-file-reference'),
         setup(agentCtx) {
           let rejected = false
@@ -92,7 +92,7 @@ describe('serial creation listener integrations', () => {
         },
       })).rejects.toThrow('context:file-reference')
       expect(errors.some(error => error.includes('context:file-reference'))).toBe(true)
-      expect(ctx.deepersonal-agents.list()).toEqual([])
+      expect(ctx.agents.list()).toEqual([])
       expect(ctx.sessions.list()).toEqual([])
     } finally {
       await ctx.fiber.dispose()
@@ -131,7 +131,7 @@ describe('serial creation listener integrations', () => {
     })
     ctx.on('agent/created', () => { laterCreated = true })
     ctx.on('session/event', (_session, event) => { if (event.type === 'turn/start') { turns += 1; turn.resolve(undefined) } })
-    const creating = ctx.deepersonal-agents.create({ sessionId })
+    const creating = ctx.agents.create({ sessionId })
     try {
       await entered.promise
       await delivery

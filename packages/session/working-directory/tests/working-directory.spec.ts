@@ -77,7 +77,7 @@ describe('Session working directories', () => {
     const restored = f.ctx.sessions.create(brandString<SessionId>('wire-restored'), {
       meta: { cwd: f.root }, seed: f.agent.session.snapshotEvents(),
     })
-    expect(f.ctx.deepersonal-agents.get(restored.id)).toBeUndefined()
+    expect(f.ctx.agents.get(restored.id)).toBeUndefined()
     expect(f.ctx.sessionProjections.snapshot(restored).values.workingDirectory).toBe(directory)
     expect(restored.header.cwd).toBe(f.root)
   })
@@ -330,7 +330,7 @@ describe('Session working directories', () => {
       await expect(f.ctx.workingDirectory.set(f.agent, child)).resolves.toBe(child)
       expect(f.ctx.workingDirectory.get(f.agent.session)).toBe(child)
       expect(warn).toHaveBeenCalledWith(`working-directory: committed ${JSON.stringify(child)}, but could not queue its notice: Error: inbox unavailable`)
-      const restored = await f.ctx.deepersonal-agents.create({
+      const restored = await f.ctx.agents.create({
         sessionId: brandString<SessionId>('notice-failure-restored'),
         seed: f.agent.session.snapshotEvents(),
         meta: { cwd: f.root },

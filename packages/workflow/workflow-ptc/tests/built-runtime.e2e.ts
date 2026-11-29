@@ -55,7 +55,7 @@ try {
   await ctx.plugin(PtcWorkflowEngine, { provider: 'must-not-be-used' })
   const session = ctx.sessions.create(undefined, { meta: { cwd: process.argv[2] } })
   const parent = { id: session.id, ctx, session, options: {}, status: 'idle' }
-  ctx.deepersonal-agents.register(parent)
+  ctx.agents.register(parent)
   const run = ctx.workflowEngine.start({
     script: "const proc = globalThis.constructor.constructor('return process')(); try { proc.getBuiltinModule('node:fs').writeFileSync(args.outside, 'changed') } catch {} const value = await agent('answer', { schema: { type: 'object', properties: { answer: { type: 'number' } }, required: ['answer'] } }); return value.answer",
     args: { outside: process.argv[3] },

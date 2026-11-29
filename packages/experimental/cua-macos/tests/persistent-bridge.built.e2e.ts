@@ -57,7 +57,7 @@ it.skipIf(process.platform === 'win32' || !existsSync(bridge) || !existsSync(boo
       await ctx.loader.resolve(entry).fiber!.await()
       await mountAgentLoopTestHarness(ctx)
       ctx.llm.registerAdapter(['bridge-fixture'], new VisualAdapter())
-      const handle = await ctx.deepersonal-agents.create({ sessionId: brandString<SessionId>('external-cua-project'), agentOptions: { provider: 'bridge-fixture', model: 'vision' } })
+      const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('external-cua-project'), agentOptions: { provider: 'bridge-fixture', model: 'vision' } })
       let count = 0
       let images = 0
       const calls: Array<{ phase: string; method: string }> = []

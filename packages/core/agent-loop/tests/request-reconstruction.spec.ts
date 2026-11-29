@@ -251,7 +251,7 @@ describe('request stability across the loop', () => {
     ] as const) {
       const resumedAdapter = new MockAdapter([textResponse('resumed')], reasoning)
       const resumedCtx = await harness(resumedAdapter)
-      const resumedHandle = await resumedCtx.deepersonal-agents.create({
+      const resumedHandle = await resumedCtx.agents.create({
         sessionId: brandString<SessionId>(`effort-${model}`),
         seed: structuredClone(agent.session.snapshotEvents()),
         agentOptions: { provider: 'mock', model },
@@ -414,7 +414,7 @@ describe('request stability across the loop', () => {
       }
     }([])
     const ctx = await harness(adapter)
-    const handle = await ctx.deepersonal-agents.create({
+    const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('reasoning-dispose'),
       agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -797,7 +797,7 @@ describe('request stability across the loop', () => {
     // one's full log (the resume/fork path).
     const adapter2 = new MockAdapter([textResponse('two')])
     const ctx2 = await harness(adapter2)
-    const handle = await ctx2.deepersonal-agents.create({
+    const handle = await ctx2.agents.create({
       sessionId: brandString<SessionId>('gen2-session'),
       seed: agent.session.snapshotEvents(),
       agentOptions: { provider: 'mock', model: 'mock' },

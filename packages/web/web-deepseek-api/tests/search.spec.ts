@@ -229,7 +229,7 @@ describe('Search API triggering question', () => {
       ]
       const session: Pick<Session, 'deriveMessages' | 'requestContext'> = { deriveMessages: () => messages, requestContext: () => undefined }
       const agent = { session } as Agent
-      await ctx.deepersonal-agents.withInitiator(agent, () => ctx.web.search({ query: 'DeepSeek V4' }))
+      await ctx.agents.withInitiator(agent, () => ctx.web.search({ query: 'DeepSeek V4' }))
       const body = fetchMock.mock.calls[0]?.[1]?.body
       if (typeof body !== 'string') throw new Error('expected JSON request body')
       return JSON.parse(body) as Record<string, unknown>

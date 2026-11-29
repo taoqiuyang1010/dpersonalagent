@@ -41,7 +41,7 @@ const COMMAND = `for _ in $(seq 1 3000); do [ -e ${RELEASE} ] && break; sleep 0.
 async function liveAgent(scaffold: WebScaffold, sessionId: SessionId): Promise<Agent> {
   const deadline = Date.now() + 30_000
   for (;;) {
-    const found = scaffold.ctx.deepersonal-agents.get(sessionId)
+    const found = scaffold.ctx.agents.get(sessionId)
     if (found !== undefined) return found
     if (Date.now() > deadline) throw new Error(`opening session "${sessionId}" published no live Agent`)
     await new Promise(resolve => setTimeout(resolve, 100))
@@ -238,7 +238,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
       callId: brandString<ToolCallId>('background-job-list-nonzero-e2e'),
       name: 'bash',
       arguments: { command: 'exit 3', description: 'Exit with a failure', run_in_background: true },
-      agent: scaffold.ctx.deepersonal-agents.list()[0]!,
+      agent: scaffold.ctx.agents.list()[0]!,
     })
     const panel = await showSessionPanel(page)
     const row = panel.locator(SECTION).getByRole('listitem').filter({ hasText: 'exit 3' })

@@ -22,7 +22,7 @@ const SIGNED_OUT_FAILURE = {
  * Mount the runtime, an account whose sign-out the test drives, a registry holding one running account task and one
  * running API-key task, and the account route.
  * @param options.reject - observes a rejected token, as the account service does before it signs out.
- * @param options.deepersonal-agents - false mounts no Agent registry, as a composition without Agents does.
+ * @param options.agents - false mounts no Agent registry, as a composition without Agents does.
  */
 async function route(options: { reject?: (token: string) => void; agents?: boolean } = {}) {
   const { reject } = options
@@ -32,7 +32,7 @@ async function route(options: { reject?: (token: string) => void; agents?: boole
   const signedOut = new AbortController()
   const cancelAccountTask = vi.fn()
   const cancelApiKeyTask = vi.fn()
-  if (options.deepersonal-agents !== false) {
+  if (options.agents !== false) {
     ctx.provide('agents', { list: () => [
       { status: 'running', session: { requestContext: () => ({ provider: 'deepseek-account' }) }, cancel: cancelAccountTask },
       { status: 'running', session: { requestContext: () => ({ provider: 'deepseek-official' }) }, cancel: cancelApiKeyTask },

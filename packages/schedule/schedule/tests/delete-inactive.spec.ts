@@ -71,7 +71,7 @@ it('removes ended tasks across Sessions with their saved deliveries and keeps ac
   })])
   const { ctx, service, resolve } = test
   const agents = [agentFor(ctx, firstSession), agentFor(ctx, secondSession)]
-  for (const agent of agents) await ctx.deepersonal-agents.register(agent)
+  for (const agent of agents) await ctx.agents.register(agent)
   const changed = vi.fn()
   ctx.on('schedule/changed', changed)
 
@@ -86,7 +86,7 @@ it('removes ended tasks across Sessions with their saved deliveries and keeps ac
     .toEqual({ id: endedSecond.record.id, code: 'schedule_not_found' })
   expect(changed).toHaveBeenCalledTimes(1)
   expect(resolve).not.toHaveBeenCalled()
-  expect(ctx.deepersonal-agents.list()).toEqual(agents)
+  expect(ctx.agents.list()).toEqual(agents)
   await test.fiber.dispose()
   for (const agent of agents) expect(agent.inject).not.toHaveBeenCalled()
 })

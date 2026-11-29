@@ -95,7 +95,7 @@ describe('initializeProfileFromDefault', () => {
       const targetDir = resolveProfileDir('rescue', home)
       const target = readProfileManifest('test', targetDir)
       expect(target.dependencies).toEqual({})
-      expect(target.deepersonal?.profile).toEqual({
+      expect(target.dsh?.profile).toEqual({
         bundles: [...PROFILE_TEMPLATES.web!.bundles],
       })
       expect(readFileSync(join(targetDir, PROFILE_PATCH_FILENAME), 'utf8')).not.toContain('local-only')
@@ -135,7 +135,7 @@ describe('initializeProfileFromDefault', () => {
       initializeProfileFromDefault('rescue', 'web', home)
 
       expect(existsSync(join(dir, 'residual'))).toBe(false)
-      expect(readProfileManifest('test', dir).deepersonal?.profile).toEqual(PROFILE_TEMPLATES.web)
+      expect(readProfileManifest('test', dir).dsh?.profile).toEqual(PROFILE_TEMPLATES.web)
     })
   })
 
@@ -197,7 +197,7 @@ describe('initializeProfileFromDefault', () => {
       expect(() => {
         initializeProfileFromDefault('rescue', 'web', home)
       }).toThrow('profile "rescue" was recreated concurrently')
-      expect(readProfileManifest('test', dir).deepersonal?.profile).toEqual({ bundles: ['concurrent-bundle'] })
+      expect(readProfileManifest('test', dir).dsh?.profile).toEqual({ bundles: ['concurrent-bundle'] })
       expect(readdirSync(dirname(dir))).toEqual(['rescue'])
     })
   })
@@ -253,7 +253,7 @@ describe('initializeProfileFromDefault', () => {
         expect(result.stderr).toContain('was recreated concurrently')
       }
       const dir = resolveProfileDir('rescue', home)
-      expect(readProfileManifest('test', dir).deepersonal?.profile).toEqual(PROFILE_TEMPLATES.web)
+      expect(readProfileManifest('test', dir).dsh?.profile).toEqual(PROFILE_TEMPLATES.web)
       expect(readdirSync(dirname(dir))).toEqual(['rescue'])
     } finally {
       for (const child of children) child.kill('SIGKILL')

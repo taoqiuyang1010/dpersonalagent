@@ -52,6 +52,18 @@ function satisfies(runtimeVersion: string, range: string): boolean {
   return range.trim() !== '' && semver.satisfies(runtimeVersion, range, { includePrerelease: true })
 }
 
+/** Vendored packages carry their own upstream versions, not the Deepersonal runtime version. */
+const VENDORED_PEERS = new Set([
+  '@deepersonal/cordis',
+  '@deepersonal/cordis-plugin-group',
+  '@deepersonal/cordis-plugin-include',
+  '@deepersonal/cordis-plugin-loader',
+  '@deepersonal/cordis-plugin-timer',
+  '@deepersonal/cosmokit',
+  '@deepersonal/node-addon-system',
+  '@deepersonal/schemastery',
+])
+
 function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
   const engines = Object.hasOwn(fields, 'engines') ? objectOf(fields.engines, 'Plugin manifest engines') : {}
   if (Object.hasOwn(engines, 'deepersonal')) {
@@ -67,6 +79,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
       throw new Error(`Plugin manifest peerDependencies[${JSON.stringify(name)}] must be a string`)
     }
     if (name !== '@deepersonal/app' && !name.startsWith('@deepersonal/')) continue
+    if (VENDORED_PEERS.has(name)) continue
     const requirement = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range
     if (!satisfies(runtimeVersion, requirement)) unmet[name] = range
   }

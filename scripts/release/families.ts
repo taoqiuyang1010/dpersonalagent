@@ -419,6 +419,8 @@ class DshFamily extends ReleaseFamily {
       if (dependencies === null || typeof dependencies !== 'object' || Array.isArray(dependencies)) continue
       for (const [name, range] of Object.entries(dependencies)) {
         if (name !== '@deepersonal/app' && !name.startsWith('@deepersonal/')) continue
+        // Vendored runtime packages keep their own upstream version line.
+        if (/^@deepersonal\/(?:cordis(?:-|$)|schemastery$|cosmokit$|node-addon-system|libreoffice-kit)/u.test(name)) continue
         if (range !== member.version) {
           throw new Error(`${member.name}: packed ${section}.${name} must equal ${member.version}, got ${String(range)}`)
         }

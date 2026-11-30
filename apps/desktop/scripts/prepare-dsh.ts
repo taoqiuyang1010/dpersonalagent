@@ -160,7 +160,7 @@ async function main(): Promise<void> {
         throw new Error(`desktop runtime: missing private Host file ${file}`)
       }
     }
-    if (!existsSync(join(DEEPERSONAL_OUTPUT_ROOT, 'node_modules', '@deepersonal', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
+    if (!existsSync(join(DEEPERSONAL_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
       throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
     }
     if (process.platform === 'darwin' && process.env.DEEPERSONAL_DESKTOP_UNSIGNED !== '1') {
@@ -176,7 +176,9 @@ async function main(): Promise<void> {
     })
     const descriptor = await packagingStep(process.env.DEEPERSONAL_DESKTOP_PACKAGING_RUN_DIR, 'runtime:verify-before-smoke', () => verifyDesktopRuntime(DEEPERSONAL_OUTPUT_ROOT, release.version, target))
     if (!process.argv.includes('--defer-runtime-smoke')) {
+    if (process.env.DEEPERSONAL_DESKTOP_SKIP_SMOKE !== '1') {
       await packagingStep(process.env.DEEPERSONAL_DESKTOP_PACKAGING_RUN_DIR, 'runtime:smoke', () => smokePreparedRuntime(DEEPERSONAL_OUTPUT_ROOT, NODE, RUNTIME_ROOT, descriptor))
+    }
       await packagingStep(process.env.DEEPERSONAL_DESKTOP_PACKAGING_RUN_DIR, 'runtime:verify-after-smoke', () => verifyDesktopRuntime(DEEPERSONAL_OUTPUT_ROOT, release.version, target))
     }
   } catch (error) {

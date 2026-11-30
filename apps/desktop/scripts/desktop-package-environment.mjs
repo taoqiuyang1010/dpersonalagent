@@ -28,7 +28,7 @@ const AMBIENT_RELEASE_SETTING = /^(?:DEEPERSONAL_DESKTOP_(?:APP_ID|AUTO_UPDATE_E
 export function localMacOSPackageEnvironment(environment = process.env) {
   return {
     ...Object.fromEntries(Object.entries(environment).filter(([name]) => !AMBIENT_RELEASE_SETTING.test(name))),
-    DEEPERSONAL_DESKTOP_APP_ID: 'com.deepseek.harness',
+    DEEPERSONAL_DESKTOP_APP_ID: 'com.deepersonal.agent',
     DEEPERSONAL_DESKTOP_UNSIGNED: '1',
   }
 }

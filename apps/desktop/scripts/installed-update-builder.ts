@@ -20,7 +20,7 @@ export async function createInstalledUpdateBuilderConfig(manifest: string, versi
     throw new Error('installed update: signed ordinary-update qualification requires matching test deployment settings')
   }
   const application = await verifyInstalledUpdateApplication(run.root)
-  const dsh = join(run.root, version, 'dsh')
+  const dsh = join(run.root, version, 'deepersonal')
   await verifyDesktopRuntime(dsh, version, { platform: 'win32', arch: 'x64' })
   const config = createElectronBuilderConfig({ ...environment, DEEPERSONAL_DESKTOP_APP_ID: run.appId,
     DEEPERSONAL_DESKTOP_TARGET_PLATFORM: 'win32', DEEPERSONAL_DESKTOP_TARGET_ARCH: 'x64', DEEPERSONAL_DESKTOP_UNSIGNED: '0' }, 'win32', 'x64', dsh, version)
@@ -32,8 +32,8 @@ export async function createInstalledUpdateBuilderConfig(manifest: string, versi
       { from: application, to: '.', filter: ['lib/*.js', 'lib/*.cjs', 'lib/welcome/design-platform.css', 'renderer/**/*', 'qualification-bootstrap.mjs', 'installed-update-identity.mjs'] },
       'package.json',
       ...config.files.filter((file): file is string => typeof file === 'string' && file.startsWith('!')),
-      { from: dsh, to: 'dsh', filter: ['**/*'] },
-      { from: join(dsh, 'node_modules'), to: 'dsh/node_modules', filter: ['**/*'] },
+      { from: dsh, to: 'deepersonal', filter: ['**/*'] },
+      { from: join(dsh, 'node_modules'), to: 'deepersonal/node_modules', filter: ['**/*'] },
     ],
     publish: [{ provider: 'generic' as const, url: `${run.origin}/${run.feedKey.slice(0, -'nightly.yml'.length)}`, channel: 'nightly' }],
   }

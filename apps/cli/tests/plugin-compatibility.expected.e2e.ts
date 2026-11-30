@@ -10,19 +10,19 @@ const bin = fileURLToPath(new URL('../lib/bin.js', import.meta.url))
 const version = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version
 
 it('refuses incompatible installation and startup until an exact risk exemption is granted', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'dsh-compatibility-cli-'))
+  const home = mkdtempSync(join(tmpdir(), 'deepersonal-compatibility-cli-'))
   onTestFinished(() => { rmSync(home, { recursive: true, force: true }) })
   const profile = join(home, 'profiles', 'compatibility')
   const source = join(home, 'fixture-plugin')
   mkdirSync(profile, { recursive: true })
   mkdirSync(source)
   const profileFile = join(profile, 'package.json')
-  const initial = { name: 'compatibility-profile', private: true, dependencies: {}, dsh: { profile: { bundles: [] } } }
+  const initial = { name: 'compatibility-profile', private: true, dependencies: {}, deepersonal: { profile: { bundles: [] } } }
   writeFileSync(profileFile, JSON.stringify(initial))
   writeFileSync(join(profile, 'pnpm-workspace.yaml'), 'packages:\n  - .\nnodeLinker: hoisted\nautoInstallPeers: false\n')
   writeFileSync(join(source, 'package.json'), JSON.stringify({
     name: 'compatibility-fixture', version: '1.0.0', type: 'module',
-    peerDependencies: { '@deepersonal/app': '999.0.0' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+    peerDependencies: { '@deepersonal/app': '999.0.0' }, deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   writeFileSync(join(source, 'deepersonal.patch.yml'), '- insert:\n    - id: compatibility-fixture\n      name: ./index.mjs\n')
   writeFileSync(join(source, 'index.mjs'), 'process.stdout.write("PLUGIN_IMPORTED\\n"); export function apply() { process.stdout.write("PLUGIN_STARTED\\n") }\n')
@@ -44,10 +44,10 @@ it('refuses incompatible installation and startup until an exact risk exemption 
   expect(refused.stderr).toContain('nothing was installed')
   expect(existsSync(join(profile, 'node_modules', 'compatibility-fixture'))).toBe(false)
 
-  // A package installed outside DSH still goes through the independent startup check.
+  // A package installed outside DEEPERSONAL still goes through the independent startup check.
   cpSync(source, join(profile, 'node_modules', 'compatibility-fixture'), { recursive: true })
   writeFileSync(profileFile, JSON.stringify({ ...initial,
-    dependencies: { 'compatibility-fixture': `file:${source}` }, dsh: { profile: { bundles: ['compatibility-fixture'] } },
+    dependencies: { 'compatibility-fixture': `file:${source}` }, deepersonal: { profile: { bundles: ['compatibility-fixture'] } },
   }))
   const deniedStartup = await run(['--profile', 'compatibility'])
   expect(deniedStartup.stdout).not.toContain('PLUGIN_IMPORTED')

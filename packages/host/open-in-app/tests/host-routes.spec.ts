@@ -55,7 +55,7 @@ function pathTable(entries: Record<string, string> = {}): (name: string) => Prom
 /** Boot webserver + open-in-app rows through the real Loader. */
 async function boot(layers: readonly LaunchEnvironmentLayerInput[] = [], access: 'owner' | 'restricted' = 'owner'): Promise<string> {
   internals.catalog = { env: {}, ...internals.catalog }
-  root = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-loader-'))
+  root = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-loader-'))
   const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/host-webserver'",
@@ -230,7 +230,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
 
   it('serves the resolved catalog, one cached icon, and launches from the same resolution', async () => {
     const launches: string[][] = []
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     const workspace = join(home, 'workspace')
     await cursorBundle(home)
     await mkdir(workspace, { recursive: true })
@@ -267,7 +267,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
 
   it('resolves the catalog once: list reads, menu opens, and launches share the pass', async () => {
     const launches: string[][] = []
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     const workspace = join(home, 'workspace')
     await cursorBundle(home)
     await mkdir(workspace, { recursive: true })
@@ -295,7 +295,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
   })
 
   it('refreshes one entry after a missing launcher and drops it when it no longer resolves', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     const workspace = join(home, 'workspace')
     await cursorBundle(home)
     await mkdir(workspace, { recursive: true })
@@ -346,7 +346,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
 
   it('rejects wrong methods, non-JSON content, malformed bodies, unknown apps, and bad paths', async () => {
     const launches: string[][] = []
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     await cursorBundle(home)
     darwinFixture(home, launches)
     const base = await boot()
@@ -398,7 +398,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
   })
 
   it('reports a failed launcher as 502 and an empty catalog on a platform without entries', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     const workspace = join(home, 'workspace')
     await mkdir(workspace, { recursive: true })
     internals.catalog = {
@@ -431,7 +431,7 @@ describe('open-in-app host routes (real Loader composition)', () => {
   })
 
   it('serves a Linux catalog resolved in-process and its desktop-entry SVG icon', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-open-in-app-home-'))
     const workspace = join(home, 'workspace')
     await mkdir(workspace, { recursive: true })
     const applications = join(home, '.local', 'share', 'applications')

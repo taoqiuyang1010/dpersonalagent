@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-shell-env` provides the trusted `DEEPERSONAL_*` environment that every model shell call — bash or pwsh — runs with: built-in facts such as `DEEPERSONAL_HOME`, `DEEPERSONAL_SHELL=1`, the agent's `DEEPERSONAL_SESSION_ID`, and the launched profile's `DEEPERSONAL_PROFILE` and `DEEPERSONAL_PROFILE_DIR`. Plugin authors can register their own facts with declared keys, collected per execution and disposed with their plugin; duplicate ownership or undeclared runtime keys fail loudly instead of silently overwriting. The registry changes nothing else the model sees — the shell tools own their own schemas and prompts. Choose it in any composition that mounts a model shell tool; configuration only picks the Harness home directory.
+`deepersonal-shell-env` provides the trusted `DEEPERSONAL_*` environment that every model shell call — bash or pwsh — runs with: built-in facts such as `DEEPERSONAL_HOME`, `DEEPERSONAL_SHELL=1`, the agent's `DEEPERSONAL_SESSION_ID`, and the launched profile's `DEEPERSONAL_PROFILE` and `DEEPERSONAL_PROFILE_DIR`. Plugin authors can register their own facts with declared keys, collected per execution and disposed with their plugin; duplicate ownership or undeclared runtime keys fail loudly instead of silently overwriting. The registry changes nothing else the model sees — the shell tools own their own schemas and prompts. Choose it in any composition that mounts a model shell tool; configuration only picks the Harness home directory.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Load this plugin in any composition that mounts a model shell tool (`dsh-tool-bash` or `dsh-tool-pwsh`): each foreground or background shell call then runs with a freshly collected managed environment instead of whatever `DEEPERSONAL_*` values the process inherited.
+Load this plugin in any composition that mounts a model shell tool (`deepersonal-tool-bash` or `deepersonal-tool-pwsh`): each foreground or background shell call then runs with a freshly collected managed environment instead of whatever `DEEPERSONAL_*` values the process inherited.
 
 ### What every shell call receives
 
-Every call receives `DEEPERSONAL_HOME` (the absolute Harness home), `DEEPERSONAL_SHELL=1`, and, for agent calls, `DEEPERSONAL_SESSION_ID` (the calling session's id). Outside a single-executable application, every call also receives `DEEPERSONAL_NODE_EXECUTABLE`, the absolute path of the executable running the Harness. Under Desktop that is the Electron executable: it runs a script as Node only with `ELECTRON_RUN_AS_NODE=1`, and its Node file APIs read entries inside the `app.asar` archive that ordinary tools cannot open. When the launcher provided a profile context, every call also receives `DEEPERSONAL_PROFILE` (the profile name), `DEEPERSONAL_PROFILE_DIR` (its absolute directory; its `node_modules` holds only profile-installed packages, while the harness's own bundles resolve from the dsh installation), and `DEEPERSONAL_INSTALL_DIR` (the absolute directory of the `@deepersonal/app` package that anchors the installation, which carries the published `docs/` and `src/`); compositions booted without a profile omit all three.
+Every call receives `DEEPERSONAL_HOME` (the absolute Harness home), `DEEPERSONAL_SHELL=1`, and, for agent calls, `DEEPERSONAL_SESSION_ID` (the calling session's id). Outside a single-executable application, every call also receives `DEEPERSONAL_NODE_EXECUTABLE`, the absolute path of the executable running the Harness. Under Desktop that is the Electron executable: it runs a script as Node only with `ELECTRON_RUN_AS_NODE=1`, and its Node file APIs read entries inside the `app.asar` archive that ordinary tools cannot open. When the launcher provided a profile context, every call also receives `DEEPERSONAL_PROFILE` (the profile name), `DEEPERSONAL_PROFILE_DIR` (its absolute directory; its `node_modules` holds only profile-installed packages, while the harness's own bundles resolve from the deepersonal installation), and `DEEPERSONAL_INSTALL_DIR` (the absolute directory of the `@deepersonal/app` package that anchors the installation, which carries the published `docs/` and `src/`); compositions booted without a profile omit all three.
 
 ### Adding your own environment facts
 
@@ -54,13 +54,13 @@ Contributors must declare every key they return; returning an undeclared or non-
 
 ### Choosing the Harness home
 
-The single config field picks the home directory exposed as `DEEPERSONAL_HOME`; the default resolution order is the `dshHome` config, then ambient `$DEEPERSONAL_HOME`, then `~/.deepersonal`.
+The single config field picks the home directory exposed as `DEEPERSONAL_HOME`; the default resolution order is the `deepersonalHome` config, then ambient `$DEEPERSONAL_HOME`, then `~/.deepersonal`.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `dshHome` | `$DEEPERSONAL_HOME`, then `~/.deepersonal` | Absolute Harness home exposed as `DEEPERSONAL_HOME` |
+| `deepersonalHome` | `$DEEPERSONAL_HOME`, then `~/.deepersonal` | Absolute Harness home exposed as `DEEPERSONAL_HOME` |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-shell-env) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-shell-env) is the exhaustive source for every accepted field and its JSDoc.
 
 ### What can go wrong
 
@@ -107,14 +107,14 @@ Read these pages when the package-level contract is not enough. They move from t
 - [tool-bash](../tool-bash/README.md) — the bash tool that consumes this environment.
 - [tool-pwsh](../tool-pwsh/README.md) — the pwsh tool that consumes this environment.
 - [home paths package](../../util/home-paths/README.md) — how `DEEPERSONAL_HOME` is resolved.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-shell-env) — every accepted config field and its source declaration.
+- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-shell-env) — every accepted config field and its source declaration.
 
 -----
 
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through the shell tools (`dsh-tool-bash`, `dsh-tool-pwsh`), which expose this registry's managed `DEEPERSONAL_*` facts in every shell-tool call.
+Indirectly, through the shell tools (`deepersonal-tool-bash`, `deepersonal-tool-pwsh`), which expose this registry's managed `DEEPERSONAL_*` facts in every shell-tool call.
 
 #### KV Cache effect
 

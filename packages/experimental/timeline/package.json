@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/experimental/timeline"
   },
   "main": "lib/index.js",
@@ -41,7 +41,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     },

@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-`@deepersonal/app-boot` no longer exports `PROFILE_TEMPLATES`, `ProfileTemplate`, `DEFAULT_PROFILE_BUNDLES`, `OPTIONAL_BUNDLES`, `ON_DEMAND_BUNDLES`, `OFFICIAL_ON_DEMAND_CATALOG`, or `OfficialBundleCatalogEntry`. The new published package `@deepersonal/official-bundles` exports them with unchanged values and types. Code that imports any of these names from `@deepersonal/app-boot` fails to compile or load. The `dsh` launcher, profiles, and bundle selection behave as before.
+`@deepersonal/app-boot` no longer exports `PROFILE_TEMPLATES`, `ProfileTemplate`, `DEFAULT_PROFILE_BUNDLES`, `OPTIONAL_BUNDLES`, `ON_DEMAND_BUNDLES`, `OFFICIAL_ON_DEMAND_CATALOG`, or `OfficialBundleCatalogEntry`. The new published package `@deepersonal/official-bundles` exports them with unchanged values and types. Code that imports any of these names from `@deepersonal/app-boot` fails to compile or load. The `deepersonal` launcher, profiles, and bundle selection behave as before.
 
 ## Migration
 

@@ -1,13 +1,13 @@
 {
   "name": "@deepersonal/cmdline",
-  "description": "Immutable command-line handoff from a dsh launcher to any app plugin that injects cmdlineArgs",
+  "description": "Immutable command-line handoff from a deepersonal launcher to any app plugin that injects cmdlineArgs",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/boot/cmdline"
   },
   "type": "module",

@@ -43,7 +43,7 @@ import DeepSeekAuth from '@deepersonal/deepseek-auth'
 
 let home: string
 beforeAll(() => {
-  home = mkdtempSync(join(tmpdir(), 'dsh-deepseek-egress-'))
+  home = mkdtempSync(join(tmpdir(), 'deepersonal-deepseek-egress-'))
   vi.stubEnv('DEEPERSONAL_HOME', home)
   vi.stubEnv('DEEPERSONAL_DEEPSEEK_API_KEY', 'probe-key')
 })

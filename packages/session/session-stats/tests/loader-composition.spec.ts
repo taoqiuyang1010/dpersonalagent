@@ -29,7 +29,7 @@ afterEach(async () => {
 })
 
 async function loadYaml(lines: readonly string[]): Promise<Context> {
-  root = await mkdtemp(join(tmpdir(), 'dsh-session-stats-loader-'))
+  root = await mkdtemp(join(tmpdir(), 'deepersonal-session-stats-loader-'))
   const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...lines, ''].join('\n'))
 

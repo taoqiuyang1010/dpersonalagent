@@ -148,7 +148,7 @@ afterEach(async () => {
 
 describe('checkpoint JSON preservation', () => {
   it('preserves opaque keys through StorageDomain read, put, and reopen', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-opaque-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-opaque-'))
     const id = brandString<SessionId>('opaque-fixture')
     const archived = await placeDoc(root, id, 'v7-opaque-session-doc.json')
     expect(archived.version).toBe(7)
@@ -192,7 +192,7 @@ describe('checkpoint JSON preservation', () => {
 
 describe('archived version recovery', () => {
   it('recovers the v3 whole-unit archive through the legacy bootstrap', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-fx-'))
     await cp(join(FIXTURES, 'v3-single-unit.json'), join(root, `${projectionCacheDomainSpec.name}.json`))
     type SingleUnit = {
       unit: { version: number }
@@ -229,7 +229,7 @@ describe('archived version recovery', () => {
     ['v5-lineageless-doc.json', 5],
   ] as const) {
     it(`opens ${fixture} without serving its unbound fold, then rewrites it current`, async () => {
-      const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+      const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-fx-'))
       const id = brandString<SessionId>('fixture-session')
       const doc = await placeDoc(root, id, fixture)
       expect(doc.version).toBe(storedVersion)
@@ -251,7 +251,7 @@ describe('archived version recovery', () => {
   }
 
   it('serves an explicitly older format title but never a current or newer one through the predecessor path', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-fx-'))
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })
     const write = async (id: string, formatVersion: number, rowVersion = 1): Promise<void> => {
@@ -293,7 +293,7 @@ describe('archived version recovery', () => {
   })
 
   it('refuses a lineage-less archive for a seeded caller (lifecycle mismatch, cold rebuild)', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-fx-'))
     const id = brandString<SessionId>('fixture-seeded')
     const doc = await placeDoc(root, id, 'v5-lineageless-doc.json')
 
@@ -304,7 +304,7 @@ describe('archived version recovery', () => {
   })
 
   it('backs up and skips a record that fails schema validation instead of failing the boot', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-fx-'))
     roots.push(root)
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })

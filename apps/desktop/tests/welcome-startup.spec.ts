@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
     status: 'signed-out', attempt: null, links: { usageUrl: '', topUpUrl: '' },
   }),
   quit: vi.fn(),
-  startHost: vi.fn().mockResolvedValue({ url: 'http://127.0.0.1:3080/', injections: [], authenticationCookie: 'dsh-desktop-session=fixture' }),
+  startHost: vi.fn().mockResolvedValue({ url: 'http://127.0.0.1:3080/', injections: [], authenticationCookie: 'deepersonal-desktop-session=fixture' }),
   stopHost: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   loadWorkspace: vi.fn<(url: string) => Promise<void>>().mockResolvedValue(undefined),
   showWorkspace: vi.fn(),
@@ -72,7 +72,7 @@ vi.mock('electron', () => ({
   BrowserWindow: class {
     constructor(options: BrowserWindowConstructorOptions) { state.windowOptions = options }
     private ready: (() => void) | undefined
-    webContents = { mainFrame: { url: 'dsh-app://app/' }, setWindowOpenHandler: vi.fn(),
+    webContents = { mainFrame: { url: 'deepersonal-app://app/' }, setWindowOpenHandler: vi.fn(),
       on: vi.fn(), once: vi.fn(), send: vi.fn(), openDevTools: state.openDevTools }
     static getAllWindows() { return [] }
     once(name: string, callback: () => void) { if (name === 'ready-to-show') this.ready = callback; return this }
@@ -192,7 +192,7 @@ it.each([false, true])('starts welcome onboarding without carrying update focus 
   vi.stubEnv('DEEPERSONAL_DESKTOP_DEV_PROJECT_DIR', '/development-profile')
   vi.stubEnv('DEEPERSONAL_DESKTOP_NODE_BINARY', '/runtime/node')
   vi.stubEnv('DEEPERSONAL_DESKTOP_PNPM_ENTRY', '/runtime/pnpm')
-  vi.stubEnv('DEEPERSONAL_DESKTOP_DEEPERSONAL_DIR', '/runtime/dsh')
+  vi.stubEnv('DEEPERSONAL_DESKTOP_DEEPERSONAL_DIR', '/runtime/deepersonal')
   vi.stubEnv('DEEPERSONAL_DESKTOP_PRIMARY_RUNTIME_DIR', '/runtime/primary-runtime')
   vi.stubEnv('DEEPERSONAL_DESKTOP_HOST_INSPECT_PORT', undefined)
   vi.stubEnv('DEEPERSONAL_DESKTOP_OPEN_DEVTOOLS', '0')
@@ -224,7 +224,7 @@ it.each([false, true])('starts welcome onboarding without carrying update focus 
   }
   await vi.waitFor(() => { expect(state.operations).toBeDefined() })
   expect(state.startHost).toHaveBeenCalledOnce()
-  expect(state.loadWorkspace).toHaveBeenCalledExactlyOnceWith('dsh-app://app/')
+  expect(state.loadWorkspace).toHaveBeenCalledExactlyOnceWith('deepersonal-app://app/')
   expect(state.showWorkspace).not.toHaveBeenCalled()
   state.loadWorkspace.mockClear()
   expect(state.welcomeLocale).toMatchObject({ id: 'zh-CN' })

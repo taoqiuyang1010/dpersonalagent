@@ -27,7 +27,7 @@ function textOf(block: CallResult['content'][number] | undefined): string {
 
 describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
   it('serves programs over stdio from a profile that selects only this bundle, and exits on EOF', async () => {
-    const temporary = await mkdtemp(join(tmpdir(), 'dsh-cua-mcp-profile-'))
+    const temporary = await mkdtemp(join(tmpdir(), 'deepersonal-cua-mcp-profile-'))
     const home = join(temporary, 'home')
     // The directory the client launches the server from; programs must not start there.
     const launch = join(temporary, 'launch')
@@ -46,7 +46,7 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
     const profileDir = join(home, 'profiles', 'cua-mcp')
     await mkdir(profileDir, { recursive: true })
     await writeFile(join(profileDir, 'package.json'), `${JSON.stringify({
-      name: 'dsh-profile-cua-mcp', private: true, dependencies: {}, dsh: { profile: { bundles: ['@deepersonal/cua-mcp'] } },
+      name: 'deepersonal-profile-cua-mcp', private: true, dependencies: {}, deepersonal: { profile: { bundles: ['@deepersonal/cua-mcp'] } },
     }, null, 2)}\n`)
 
     const probe = owned.probe = startProbe({ args: [bin, '--profile', 'cua-mcp', '--patch', fixturePatch], cwd: launch, env })
@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
       protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'cua-mcp-e2e', version: '1' },
     }) as { serverInfo: { name: string; version: string }; instructions: string; capabilities: object }
     probe.notify('notifications/initialized')
-    expect(initialized.serverInfo.name).toBe('dsh_cua')
+    expect(initialized.serverInfo.name).toBe('deepersonal_cua')
     expect(initialized.capabilities).toMatchObject({ tools: { listChanged: false } })
     await expect(`${initialized.instructions}\n`).toMatchFileSnapshot('./expected/instructions.txt')
     const listed = await probe.request('tools/list') as { tools: { name: string }[] }

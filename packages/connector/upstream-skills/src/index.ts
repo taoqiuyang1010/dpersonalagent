@@ -1,7 +1,7 @@
 /**
  * Upstream skills of CLI app plugins: the Host Service `ctx.upstreamSkills` downloads the files that a plugin's entry
  * skill indexes from one directory of the vendor's GitHub repository at a pinned commit, verifies them, publishes them
- * in the DSH cache, and lists the entry skill over them once they are there. In a profile, each plugin's files have
+ * in the DEEPERSONAL cache, and lists the entry skill over them once they are there. In a profile, each plugin's files have
  * a directory of their own, from which a registration deletes the other pins once its own pin is in place.
  * @module @deepersonal/upstream-skills
  */
@@ -14,7 +14,7 @@ import { Service, type Context } from '@deepersonal/cordis'
 import z from '@deepersonal/schemastery'
 // Also declares `Context.profileContext`, the launcher-provided profile that owns a plugin's downloads.
 import type { ProfileContext } from '@deepersonal/app-boot'
-import { dshCachePath } from '@deepersonal/home-paths'
+import { deepersonalCachePath } from '@deepersonal/home-paths'
 import { BUNDLED_SKILL_RANK, isSkillName } from '@deepersonal/skill'
 import type { SkillCandidate, SkillDefinition, SkillProvider, SkillProviderControl } from '@deepersonal/skill'
 import { MAX_TIMER_DELAY_MS } from '@deepersonal/timeout'
@@ -126,10 +126,10 @@ class UpstreamSkillProvider implements SkillProvider {
       const remedy = `set it to a directory holding the files of ${options.set.directory} at their repository paths`
       if (!this.installed()) throw new Error(`${options.name}: skillsDir ${skillsDir} is not a directory; ${remedy}`)
     } else if (profile === undefined) {
-      this.directory = dshCachePath(options.name, pin)
+      this.directory = deepersonalCachePath(options.name, pin)
     } else {
       // Only this profile's processes read these pins; one that still runs another plugin version loses its pin.
-      this.pins = dshCachePath({ dshHome: profile.home }, options.name, profile.name)
+      this.pins = deepersonalCachePath({ deepersonalHome: profile.home }, options.name, profile.name)
       this.directory = join(this.pins, pin)
     }
     const entry = readEntry(options)

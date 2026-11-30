@@ -99,7 +99,7 @@ describe('shareableViewerCatalog', () => {
     ])
   })
 
-  it('excludes DSH core services and LiveShare management', () => {
+  it('excludes DEEPERSONAL core services and LiveShare management', () => {
     for (const namespace of ['session', 'workspaceFiles', 'settings', 'credentials', 'terminal', 'pluginManager', 'liveshareShares']) {
       expect(EXCLUDED_SHARE_NAMESPACES.has(namespace)).toBe(true)
     }
@@ -206,7 +206,7 @@ describe('packageRoot', () => {
 
   it('uses the resolver search paths when none are supplied', () => {
     expect(packageRoot('@deepersonal/experimental-client-ui-forge'))
-      .toMatch(/dsh-experimental-client-ui-forge$/u)
+      .toMatch(/deepersonal-experimental-client-ui-forge$/u)
     expect(packageRoot('fs')).toBeUndefined()
   })
 })

@@ -26,7 +26,7 @@ function put(root: string, file: string, source: string): void {
 }
 
 function fixture(files: Record<string, string> = {}): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-plugin-record-catalog-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-plugin-record-catalog-'))
   roots.push(root)
   for (const [file, source] of Object.entries({
     'packages/core/session/package.json': '{"name":"@deepersonal/session"}',
@@ -119,7 +119,7 @@ describe('plugin record declarations', () => {
 
   it('requires the types module augmentation and verifiable package ownership', () => {
     expect(() => collectPluginRecords(fixture({
-      [RECORDS]: augmentation(ENTRY).replace("dsh-session/types'", "dsh-session'"),
+      [RECORDS]: augmentation(ENTRY).replace("deepersonal-session/types'", "deepersonal-session'"),
     }))).toThrow("must augment declare module '@deepersonal/session/types'")
     for (const manifest of ['{}', 'broken json', '{"name":"@external/bridge"}']) {
       expect(() => collectPluginRecords(fixture({

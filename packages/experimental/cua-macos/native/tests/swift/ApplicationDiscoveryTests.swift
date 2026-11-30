@@ -20,7 +20,7 @@ private func fixtureApplication(_ directory: URL, name: String, identifier: Stri
 
 @Test(arguments: ["process-query", "authorization", "metadata", "ambiguity"])
 func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-launch-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-launch-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let app = try fixtureApplication(root, name: "Fixture", identifier: "test.deepersonal.launch." + UUID().uuidString)
     let worker = AXWorker(cancellation: CancellationLatch(), axTimeout: 1, textEventInterval: 0, maxClickHoldMs: 5000,
@@ -65,7 +65,7 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 }
 
 @Test @MainActor func findsStoppedApplicationsAndIdentifiesRunningMatchesWithoutLaunching() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let app = try fixtureApplication(root, name: "Fixture Editor", identifier: "test.deepersonal.cua." + UUID().uuidString)
     let matches = try ApplicationDiscovery.applications(matching: "fixture editor", exact: true, limit: 2,
@@ -129,7 +129,7 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 }
 
 @Test @MainActor func broadQueriesRejectInsteadOfHidingApplicationAmbiguity() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     _ = try fixtureApplication(root, name: "Fixture One", identifier: "test.deepersonal.one." + UUID().uuidString)
     _ = try fixtureApplication(root, name: "Fixture Two", identifier: "test.deepersonal.two." + UUID().uuidString)
@@ -144,7 +144,7 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 }
 
 @Test(arguments: [nil, ""] as [String?]) func applicationsWithoutBundleIdentifiersRetainPathConsentAcrossUpdates(identifier: String?) throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let app = try fixtureApplication(root, name: "Fixture", identifier: identifier)
     let before = try ApplicationAuthorization.describeInstalled(app)
@@ -161,7 +161,7 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 }
 
 @Test func unsignedVersionsShareConsentOnlyForTheSameBundleIdentifier() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let identifier = "test.deepersonal.consent." + UUID().uuidString
     let first = try fixtureApplication(root, name: "Editor One", identifier: identifier)
@@ -181,7 +181,7 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 
 @Test(arguments: ["identifier", "missing-identifier", "executable", "missing-plist"])
 func changedBundleMetadataInvalidatesACachedSelection(change: String) throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("deepersonal-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let selected = try fixtureApplication(root, name: "Fixture", identifier: "test.deepersonal.consent." + UUID().uuidString)
     let url = URL(fileURLWithPath: selected.path)

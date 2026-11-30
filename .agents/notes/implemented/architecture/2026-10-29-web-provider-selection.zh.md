@@ -14,7 +14,7 @@ Web 服务通过 `web.searchProvider` 和 `web.fetchProvider` 两个独立字段
 
 ### 已注册的提供方可观察，可用性不可观察
 
-`WebSearchProvider` 和 `WebFetchProvider` 带有可选的 `title`（提供方的显示名称）和可选的多语言 `description`（说明该提供方适合什么、有什么代价或做不到什么）。`ctx.web.listProviders()` 返回 `{ search, fetch }`，二者均为按注册顺序排列的 `{ id, title?, description? }` 列表，`web` Remote namespace 将其暴露为 `web/listProviders`。每次注册和注销都会在注册表变更后触发无载荷的 `web/providers-changed` 事件；Web 服务会隔离监听器异常，因此观察者无法阻断注册表变更。[dsh-api-remotes](../../../../packages/api/remotes/README.zh.md) 挂载该 namespace 并转发该事件，Client 在收到通知和重连后重新读取列表。
+`WebSearchProvider` 和 `WebFetchProvider` 带有可选的 `title`（提供方的显示名称）和可选的多语言 `description`（说明该提供方适合什么、有什么代价或做不到什么）。`ctx.web.listProviders()` 返回 `{ search, fetch }`，二者均为按注册顺序排列的 `{ id, title?, description? }` 列表，`web` Remote namespace 将其暴露为 `web/listProviders`。每次注册和注销都会在注册表变更后触发无载荷的 `web/providers-changed` 事件；Web 服务会隔离监听器异常，因此观察者无法阻断注册表变更。[deepersonal-api-remotes](../../../../packages/api/remotes/README.zh.md) 挂载该 namespace 并转发该事件，Client 在收到通知和重连后重新读取列表。
 
 列表包含 `available()` 返回 false 的提供方。选择器展示的是可固定选用的项，包括用户尚未配置凭据的提供方；而可用性取决于会话的模型路由、凭据状态等单次请求条件。因此可用性仍是执行期结果：`search()` 和 `fetch()` 在调用时解析所配置的提供方并抛出结构化 `WebError`，与 seam 记录一致。工具层仍从不枚举提供方。
 
@@ -34,11 +34,11 @@ Search 与 Fetch 各有一个计费方式设置 `web-deepseek-api.searchBilling`
 
 在 YAML 中设置了非空 `searchBaseURL` 或 `searchApiKeyEnv`（Fetch 为 `fetchBaseURL` 或 `fetchApiKeyEnv`）的能力，则无论计费方式如何，始终把其 `*ApiKeyEnv`（未设置时为 `DEEPERSONAL_DEEPSEEK_API_KEY`）下的密钥发往其 `*BaseURL`（未设置时为官方基础地址），从不发送账号令牌，因此内网或第三方端点只收到为它选择的密钥。每个能力有自己的字段，因为一个部署可以由不同网关提供搜索和抓取。这些字段只能在 YAML 中设置，空值视为未设置。schema 之外字段的已保存值，包括 `baseURL`、`apiKeyEnv` 和 `apiKey`，可以加载而不产生 schema 错误，且不生效。
 
-这些凭据由 `ctx.deepseekAuth` 排序并释放（[DeepSeek 请求鉴权](2026-11-10-deepseek-request-authentication.zh.md)）：每条 DeepSeek 模型路由登记其设置所指的部署，API 密钥路由同时登记其 `apiKeyEnv` 下的密钥引用，账号登录凭据则是 `ctx.deepseekAccount` 为目标地址释放的凭据。Messages 搜索以及 Search 与 Fetch API 向该服务索取凭据而不读取提供方配置，该服务通过 `dsh-credentials` 的引用函数读取路由密钥、`DEEPERSONAL_DEEPSEEK_API_KEY` 和单独配置的密钥，因此每个 DeepSeek 请求都以同一方式读取凭据库；授权提供失效操作的凭据会在 HTTP 401 后被作废。内置配置不需要按 profile 覆盖凭据，因为只要 `DEEPERSONAL_DEEPSEEK_API_KEY` 或 DeepSeek API 密钥路由有密钥，API 密钥路径就能工作。
+这些凭据由 `ctx.deepseekAuth` 排序并释放（[DeepSeek 请求鉴权](2026-11-10-deepseek-request-authentication.zh.md)）：每条 DeepSeek 模型路由登记其设置所指的部署，API 密钥路由同时登记其 `apiKeyEnv` 下的密钥引用，账号登录凭据则是 `ctx.deepseekAccount` 为目标地址释放的凭据。Messages 搜索以及 Search 与 Fetch API 向该服务索取凭据而不读取提供方配置，该服务通过 `deepersonal-credentials` 的引用函数读取路由密钥、`DEEPERSONAL_DEEPSEEK_API_KEY` 和单独配置的密钥，因此每个 DeepSeek 请求都以同一方式读取凭据库；授权提供失效操作的凭据会在 HTTP 401 后被作废。内置配置不需要按 profile 覆盖凭据，因为只要 `DEEPERSONAL_DEEPSEEK_API_KEY` 或 DeepSeek API 密钥路由有密钥，API 密钥路径就能工作。
 
 ### 默认值与已保存的选择
 
-[base 组合](../../../../packages/bundle/base/deepersonal.patch.yml)设置 `fetchProvider: http`，不设置 `searchProvider`。没有配置搜索提供方时，`dsh-web` 按搜索所服务的模型请求的提供方路由，优先选用一个已注册且可用的提供方：在 `deepseek-official` 与 `deepseek-account` 模型路由上是 Messages 搜索（`deepseek-official`），因为 DeepSeek 不对 DeepSeek 模型请求声明的服务端搜索工具按次收费；在其他路由上以及模型请求之外是 Search API（`deepseek-search-api`），因为它返回来源时无需向会话没有使用的提供方发起辅助模型请求。`dsh-tool-web` 把发起调用的 Session 最近一次模型请求的路由写入每个搜索请求，`searchReady()` 按正在准备的步骤的路由选择，因此就绪判断与执行指向同一个提供方。这两条路由和两个提供方 id 是 `dsh-web` 中的常量：部署只能通过配置 `searchProvider` 改变结果，设置页把未配置的状态显示为**自动选择**。抓取默认使用本地 HTTP 抓取，因为它没有按次的 API 费用，执行 Harness 自身的 URL 校验和资源限制，并且可以访问内网和本地地址。Fetch API 仍可在下拉框中直接选择。
+[base 组合](../../../../packages/bundle/base/deepersonal.patch.yml)设置 `fetchProvider: http`，不设置 `searchProvider`。没有配置搜索提供方时，`deepersonal-web` 按搜索所服务的模型请求的提供方路由，优先选用一个已注册且可用的提供方：在 `deepseek-official` 与 `deepseek-account` 模型路由上是 Messages 搜索（`deepseek-official`），因为 DeepSeek 不对 DeepSeek 模型请求声明的服务端搜索工具按次收费；在其他路由上以及模型请求之外是 Search API（`deepseek-search-api`），因为它返回来源时无需向会话没有使用的提供方发起辅助模型请求。`deepersonal-tool-web` 把发起调用的 Session 最近一次模型请求的路由写入每个搜索请求，`searchReady()` 按正在准备的步骤的路由选择，因此就绪判断与执行指向同一个提供方。这两条路由和两个提供方 id 是 `deepersonal-web` 中的常量：部署只能通过配置 `searchProvider` 改变结果，设置页把未配置的状态显示为**自动选择**。抓取默认使用本地 HTTP 抓取，因为它没有按次的 API 费用，执行 Harness 自身的 URL 校验和资源限制，并且可以访问内网和本地地址。Fetch API 仍可在下拉框中直接选择。
 
 已保存的选择——无论位于设置文档还是部署自身的组合中——优先于内置默认值，升级不会改写它。执行时从不替换选择：所选提供方缺失、不可用或失败时，操作以结构化错误失败，不会回退到其他搜索或抓取提供方。回退会把查询和凭据发往用户未选择的端点，并在不提示的情况下改变计费。
 
@@ -50,9 +50,9 @@ Messages 提供方负责声明并写入 `web/deepseek-search-llm-request`。声�
 
 ## 考虑过的替代方案
 
-**让每个提供方声明自己是哪些路由的默认项。** 在 `WebSearchProvider` 上加一个 `defaultFor(llmProvider)` 成员可以让 `dsh-web` 不含 DeepSeek 的 id，但要为只有一个实例的规则修改两个 DeepSeek 提供方包。
+**让每个提供方声明自己是哪些路由的默认项。** 在 `WebSearchProvider` 上加一个 `defaultFor(llmProvider)` 成员可以让 `deepersonal-web` 不含 DeepSeek 的 id，但要为只有一个实例的规则修改两个 DeepSeek 提供方包。
 
-**把路由到提供方的表放进 `dsh-web` 的配置。** profile 补丁会替换条目的整个 `config`，因此已存的提供方选择会连带存下这张表的副本，不再跟随内置的表；而这张表也不是用户需要做的选择：固定提供方已经可以覆盖它。
+**把路由到提供方的表放进 `deepersonal-web` 的配置。** profile 补丁会替换条目的整个 `config`，因此已存的提供方选择会连带存下这张表的副本，不再跟随内置的表；而这张表也不是用户需要做的选择：固定提供方已经可以覆盖它。
 
 **让 Search API 提供方在 DeepSeek 路由上转交给 Messages 搜索。** 菜单可以保持两项，但名为 DeepSeek Search API 的条目会运行另一个提供方，用户无法为 DeepSeek 模型固定 Search API，而且一个提供方包要依赖另一个。
 
@@ -82,7 +82,7 @@ Messages 提供方负责声明并写入 `web/deepseek-search-llm-request`。声�
 
 ## 影响
 
-没有已保存搜索选择的用户在 DeepSeek 模型路由上的会话中通过 Messages 搜索进行搜索：每次搜索是一次按模型 token 计费的辅助 Messages 请求，发往 Messages 搜索自己的端点，该端点不跟随模型提供方的基础地址，因此 DeepSeek 模型提供方指向网关的部署会遇到搜索失败，直到把该网关保存为 Messages Base URL 或固定使用 Search API（[升级指南](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)）。在其他路由上他们通过 Search API 搜索：查询发往会话的 DeepSeek 凭据所选的 Search 端点，每次计为一次 Search API 请求，并且除非关闭 `sendOriginalQuestion`，还会把最近一条用户提示的至多 128 个字符作为 `ori_question` 发送。网关没有 `/v1/tools` 路由的部署在这些路由上会遇到搜索失败，直到选择 Messages 搜索，或把 `searchBaseURL` 设为提供这些路由的基础地址。`dsh-web` 点名了两条 DeepSeek 模型路由和两个 DeepSeek 搜索提供方，再出现一个按路由的默认值时须改为提供方无关的规则。已保存的 `deepseek-official` 选择使用 Messages 搜索。没有已保存抓取选择的用户通过本地 HTTP 抓取。已登录但没有 API 密钥的用户在 `auto` 计费下，除 DeepSeek API 密钥路由上的会话外，都可以使用 DeepSeek 网页搜索；[升级指南](../../../../docs/upgrade-guide/v0.2.2-alpha.2/web-search-credential-modes/guide.zh.md)列出了每种受影响的配置。
+没有已保存搜索选择的用户在 DeepSeek 模型路由上的会话中通过 Messages 搜索进行搜索：每次搜索是一次按模型 token 计费的辅助 Messages 请求，发往 Messages 搜索自己的端点，该端点不跟随模型提供方的基础地址，因此 DeepSeek 模型提供方指向网关的部署会遇到搜索失败，直到把该网关保存为 Messages Base URL 或固定使用 Search API（[升级指南](../../../../docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md)）。在其他路由上他们通过 Search API 搜索：查询发往会话的 DeepSeek 凭据所选的 Search 端点，每次计为一次 Search API 请求，并且除非关闭 `sendOriginalQuestion`，还会把最近一条用户提示的至多 128 个字符作为 `ori_question` 发送。网关没有 `/v1/tools` 路由的部署在这些路由上会遇到搜索失败，直到选择 Messages 搜索，或把 `searchBaseURL` 设为提供这些路由的基础地址。`deepersonal-web` 点名了两条 DeepSeek 模型路由和两个 DeepSeek 搜索提供方，再出现一个按路由的默认值时须改为提供方无关的规则。已保存的 `deepseek-official` 选择使用 Messages 搜索。没有已保存抓取选择的用户通过本地 HTTP 抓取。已登录但没有 API 密钥的用户在 `auto` 计费下，除 DeepSeek API 密钥路由上的会话外，都可以使用 DeepSeek 网页搜索；[升级指南](../../../../docs/upgrade-guide/v0.2.2-alpha.2/web-search-credential-modes/guide.zh.md)列出了每种受影响的配置。
 
 插件提供方（包括在创作模式下编写的提供方）一经注册，就会以其 `title` 出现在对应的下拉框中。下拉框可能提供在当前请求中无法运行的提供方；失败会在执行搜索或抓取时出现。每次注册表变更会在每个观察它的 Client 中产生一次转发事件和一次列表读取。
 

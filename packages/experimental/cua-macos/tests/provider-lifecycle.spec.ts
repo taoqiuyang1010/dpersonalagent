@@ -503,7 +503,7 @@ it('retains the computer-use registration until permission helper cleanup settle
   const closing = f.provider.dispose()
   try {
     await entered.promise
-    expect(registry.providerName).toBe('dsh-cua')
+    expect(registry.providerName).toBe('deepersonal-cua')
     release.resolve(undefined)
     await closing
     expect(registry.providerName).toBeUndefined()
@@ -651,9 +651,9 @@ it('preserves screenshot attachments and invalidates pixel coordinates when wind
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-'))
   onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   const data = imageData
   const metadata = imageMetadata
   native.request.mockResolvedValue({ ...metadata, mimeType: 'image/png', data })
@@ -706,9 +706,9 @@ it.each([100_000, 300])('maps final request-image pixels to native points under 
     }
   }
   f.ctx.llm.registerAdapter(['image-fixture'], new ResizingAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-coordinate-image-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-coordinate-image-'))
   onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   const save = vi.spyOn(f.ctx.attachments, 'saveImages')
   const pixels = Buffer.alloc(40 * 20 * 3)
   let state = 0x2545f491
@@ -754,9 +754,9 @@ it('rejects a screenshot from another window before attachment admission', async
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-wrong-window-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-wrong-window-'))
   onTestFinished(async () => { try { await f.ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   const save = vi.spyOn(f.ctx.attachments, 'saveImages')
   native.request.mockResolvedValueOnce({ ...imageMetadata, windowId: '8', mimeType: 'image/png', data: imageData })
   const result = await f.execute('screenshot', { appHandle: 'app-one', windowId: '7' })
@@ -769,9 +769,9 @@ it.each([{ pixelWidth: 2 }, { pixelHeight: 2 }])('rejects native screenshot dime
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-metadata-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-metadata-'))
   onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   native.request.mockResolvedValue({ ...imageMetadata, ...invalid, mimeType: 'image/png', data: imageData })
   const result = await f.execute('screenshot', { appHandle: 'app-one', windowId: '7' })
   expect(result.isError).toBe(true)
@@ -794,9 +794,9 @@ it('refuses screenshot capture when no attachment store is mounted', async () =>
 it('captures screenshots through a configured target without resolving a model route', async () => {
   const f = await setup(undefined, undefined, { screenshotTarget: { longEdge: 10, maxBytes: 100_000 } })
   await selectApplication(f)
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-fixed-target-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-fixed-target-'))
   onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   const resolve = vi.spyOn(f.ctx.llm, 'resolveModelInfo')
   const image = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#4488cc' } }).png().toBuffer()
   native.request.mockResolvedValue({ ...imageMetadata, bounds: { x: 10, y: 20, width: 400, height: 200 },
@@ -829,9 +829,9 @@ it.each(['unresolved', 'unknown', 'text-only', 'provider-error'] as const)(
   'refuses screenshot capture and storage for a %s model route', async (route) => {
     const f = await setup(route === 'unresolved' ? undefined : { provider: 'image-fixture', model: 'vision' })
     await selectApplication(f)
-    const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-route-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-route-'))
     onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-    await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+    await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
     const saved = vi.spyOn(f.ctx.attachments, 'saveImages')
     const resolve = vi.spyOn(f.ctx.llm, 'resolveModelInfo')
     if (route === 'provider-error') resolve.mockRejectedValue(new LlmError('model lookup failed', 'UNKNOWN_MODEL'))
@@ -858,9 +858,9 @@ it.each([
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-preparation-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-preparation-'))
   onTestFinished(async () => { try { await f.ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   vi.spyOn(f.ctx.attachments, 'readImageRequest').mockRejectedValue(failure)
   native.request.mockResolvedValue({ ...imageMetadata, mimeType: 'image/png', data: imageData })
   const result = await f.execute('screenshot', { appHandle: 'app-one', windowId: '7' })
@@ -875,9 +875,9 @@ it('returns an image-admission failure without emitting a successful screenshot'
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-invalid-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-invalid-'))
   onTestFinished(async () => { await f.ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   native.request.mockResolvedValue({ ...imageMetadata, mimeType: 'image/png', data: 'AQ==' })
   const result = await f.execute('screenshot', { appHandle: 'app-one', windowId: '7' })
   expect(result.isError).toBe(true)
@@ -896,9 +896,9 @@ it.each([
   const f = await setup({ provider: 'image-fixture', model: 'vision' })
   await selectApplication(f)
   f.ctx.llm.registerAdapter(['image-fixture'], new ImageAdapter())
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-image-disposal-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-image-disposal-'))
   onTestFinished(async () => { try { await f.ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
-  await f.ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await f.ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   native.request.mockResolvedValue({ ...imageMetadata, mimeType: 'image/png', data: imageData })
   const entered: PromiseWithResolvers<void> = Promise.withResolvers()
   const release: PromiseWithResolvers<void> = Promise.withResolvers()
@@ -957,7 +957,7 @@ it('prepares the selected native component before registering CUA and creates no
 
 it('adds an installation-owned bridge URL when persistent PTC is available', async () => {
   const f = await setup()
-  const text = async () => (await f.ctx.systemPrompt.assemble()).sections.find(section => section.name === 'computer-use:dsh-cua')?.text
+  const text = async () => (await f.ctx.systemPrompt.assemble()).sections.find(section => section.name === 'computer-use:deepersonal-cua')?.text
   expect(await text()).toContain('AX read defaults: maxElements=64, maxDepth=8.')
   expect(await text()).not.toContain('Persistent PTC initialization:')
   await f.ctx.plugin(FileSystem)
@@ -1033,7 +1033,7 @@ async function permissionProfile(allowedApps: Array<{ id: string; name: string; 
   await mkdir(bundle, { recursive: true })
   await writeFile(join(home, 'package.json'), '{"name":"test-installation"}\n')
   await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'permission-fixture-bundle', version: '1.0.0',
-    dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+    deepersonal: { bundle: { patch: 'deepersonal.patch.yml' } } }))
   await writeFile(join(bundle, 'deepersonal.patch.yml'), JSON.stringify([{ insert: [{ id: 'cua', name: 'cordis:cua', config: { ...config, allowedApps } }] }]))
   await writeFile(join(dir, 'deepersonal.yml'), '[]\n')
   const profile: ProfileContext = { name: 'test', startedBundles: ['permission-fixture-bundle'], dir,
@@ -1391,7 +1391,7 @@ it.each([true, false])('uses the declared systemInput capability for a non-macOS
   native.request.mockResolvedValueOnce({ systemInput: !systemInput })
   expect((await f.execute('getCapabilities')).value).toMatchObject({ platform: 'fixture', systemInput })
   const sections = (await f.ctx.systemPrompt.assemble({ scope: f.handle.agent })).sections
-  const guidance = sections.find(section => section.name === 'computer-use:dsh-cua')!.text
+  const guidance = sections.find(section => section.name === 'computer-use:deepersonal-cua')!.text
   expect(guidance.includes('relative?: boolean, useSystemInput?: boolean')).toBe(systemInput)
   expect(guidance.includes('When approval is enabled, the first explicit system input requests permission;')).toBe(systemInput)
   expect(JSON.stringify(f.ctx.tools.get('cua', f.handle.agent)!.parameters).includes('useSystemInput')).toBe(systemInput)

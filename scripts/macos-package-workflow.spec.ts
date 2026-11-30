@@ -33,14 +33,14 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
 
   it('confines signed Mac packaging to manual dispatch and a dedicated Apple Silicon runner', () => {
     expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch'])
-    expect(workflow.jobs.package!.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-dsh' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
-    expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-dsh', 'build-number', 'manual'] } } })
+    expect(workflow.jobs.package!.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-deepersonal' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
+    expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-deepersonal', 'build-number', 'manual'] } } })
     expect(workflow.jobs.package).not.toHaveProperty('name')
     expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { test_release_id: { type: 'string', default: '', required: false } } })
     expect(workflow.on.workflow_dispatch).not.toHaveProperty('inputs.publish')
     expect(workflow.permissions).toEqual({ contents: 'read' })
     expect(workflow.concurrency).toEqual({ group: 'macos-desktop-package', 'cancel-in-progress': false })
-    expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'macOS', 'ARM64', 'dsh-mac-package-trial'])
+    expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'macOS', 'ARM64', 'deepersonal-mac-package-trial'])
     const steps = workflow.jobs.package!.steps
     expect(steps.find(step => step.id === 'checkout')?.with).toMatchObject({ 'persist-credentials': false, clean: true })
     for (const step of steps) expect(step.run ?? '').not.toContain('${{ inputs.')
@@ -69,7 +69,7 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
     expect(JSON.stringify(env)).not.toContain('runner.')
     const steps = workflow.jobs.package!.steps
     const cache = steps.find(step => step.name === 'Configure persistent package caches')!
-    expect(cache.env?.DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR).toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
+    expect(cache.env?.DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR).toBe('${{ runner.tool_cache }}/deepersonal-desktop-package-cache')
     expect(cache.run).toContain('PNPM_CONFIG_STORE_DIR=$DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR/workspace-pnpm-store')
     expect(cache.run).toContain('DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR=$DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR')
     expect(steps.indexOf(cache)).toBeLessThan(steps.findIndex(step => step.name === 'Install locked dependencies'))
@@ -88,7 +88,7 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
     expect(staging).toBeGreaterThan(steps.findIndex(step => step.name === 'Check packaging configuration and toolchain'))
     expect(staging).toBeLessThan(steps.findIndex(step => step.name === 'Build signed installers'))
     const run = steps[staging]?.run ?? ''
-    // Sources whose dsh does not ship the bundle, or that predate helper packaging, skip staging.
+    // Sources whose deepersonal does not ship the bundle, or that predate helper packaging, skip staging.
     expect(run.indexOf("dependencies?.['@deepersonal/cua-bundle']")).toBeLessThan(run.indexOf('scripts/cua-helper/package.ts --out'))
     expect(run.indexOf('[[ ! -f scripts/cua-helper/package.ts ]]')).toBeLessThan(run.indexOf('scripts/cua-helper/package.ts --out'))
     expect(run).toContain('pnpm exec tsx scripts/cua-helper/package.ts --out dist/cua-helper')

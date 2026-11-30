@@ -32,7 +32,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/experimental/tool-worktree"
   },
   "peerDependencies": {
@@ -64,7 +64,7 @@
     "@deepersonal/agent-loop": "workspace:*"
   },
   "icon": "./icon.svg",
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     }

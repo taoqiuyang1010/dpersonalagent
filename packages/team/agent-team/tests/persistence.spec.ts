@@ -94,7 +94,7 @@ async function stack(
 for (const backend of backends) {
   describe(`${backend.name} Agent Teams recovery`, () => {
     it.each([undefined, false, true])('preserves saved mode %s when resumed with the opposite default', async (enabled) => {
-      const storageRoot = mkdtempSync(join(tmpdir(), 'dsh-team-default-'))
+      const storageRoot = mkdtempSync(join(tmpdir(), 'deepersonal-team-default-'))
       roots.push(storageRoot)
       const id = brandString<SessionId>('configured-resume')
       const first = await stack(backend, storageRoot, [], { defaultEnabled: enabled === true })
@@ -115,7 +115,7 @@ for (const backend of backends) {
     })
 
     it('restores the saved mode and retains tasks while disabled', async () => {
-      const storageRoot = mkdtempSync(join(tmpdir(), 'dsh-team-mode-'))
+      const storageRoot = mkdtempSync(join(tmpdir(), 'deepersonal-team-mode-'))
       roots.push(storageRoot)
       const id = brandString<SessionId>('saved-mode')
       const first = await stack(backend, storageRoot, [])
@@ -139,7 +139,7 @@ for (const backend of backends) {
     it('restores continuable teammates and tasks from the Lead log after restart', {
       timeout: PERSISTENCE_TEST_TIMEOUT_MS,
     }, async () => {
-      const storageRoot = mkdtempSync(join(tmpdir(), `dsh-team-restart-${backend.name.toLowerCase()}-`))
+      const storageRoot = mkdtempSync(join(tmpdir(), `deepersonal-team-restart-${backend.name.toLowerCase()}-`))
       roots.push(storageRoot)
       const rootId = brandString<SessionId>(`${backend.name.toLowerCase()}-restart-root`)
 
@@ -181,7 +181,7 @@ for (const backend of backends) {
     it('restores tasks after historical roster and mailbox records without recovering teammates or mail', {
       timeout: PERSISTENCE_TEST_TIMEOUT_MS,
     }, async () => {
-      const storageRoot = mkdtempSync(join(tmpdir(), `dsh-team-mail-${backend.name.toLowerCase()}-`))
+      const storageRoot = mkdtempSync(join(tmpdir(), `deepersonal-team-mail-${backend.name.toLowerCase()}-`))
       roots.push(storageRoot)
       const rootId = brandString<SessionId>(`${backend.name.toLowerCase()}-mail-root`)
       const childId = brandString<SessionId>('historical-worker')

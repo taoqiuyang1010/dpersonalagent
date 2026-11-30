@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Store images and generic file attachments durably below `DEEPERSONAL_HOME` on the machine running DSH. Images are validated, normalized for model requests, and cached per route; generic files are preserved byte-for-byte without admission limits. Identical bytes are stored once even when uploads use different display names, reads verify file length and content, and admitted images remain readable if limits later tighten. The shipped `dsh` composition uses this package without configuration. Objects remain local to one machine and are never deleted automatically.
+Store images and generic file attachments durably below `DEEPERSONAL_HOME` on the machine running DEEPERSONAL. Images are validated, normalized for model requests, and cached per route; generic files are preserved byte-for-byte without admission limits. Identical bytes are stored once even when uploads use different display names, reads verify file length and content, and admitted images remain readable if limits later tighten. The shipped `deepersonal` composition uses this package without configuration. Objects remain local to one machine and are never deleted automatically.
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ Mount the plugin with no required configuration. The defaults below define what 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `dshHome` | resolved | Explicit harness home; omitted follows `$DEEPERSONAL_HOME`, then `~/.deepersonal` |
+| `deepersonalHome` | resolved | Explicit harness home; omitted follows `$DEEPERSONAL_HOME`, then `~/.deepersonal` |
 | `maxImageBytes` | `50 MiB` | Maximum encoded source bytes accepted for one image |
 | `maxImagesPerMessage` | `20` | Maximum image count accepted in one submitted message |
 | `maxMessageImageBytes` | `200 MiB` | Maximum aggregate encoded source bytes in one submitted message |
@@ -50,7 +50,7 @@ Mount the plugin with no required configuration. The defaults below define what 
 | `requestImageMinShrinkFactor` | `1.1` | Minimum divisor of the request image long edge after a hard-byte overflow; greater than one |
 | `requestImageByteHeadroom` | `0.95` | Fraction of the hard byte limit used to estimate the next size; in `(0, 1]` |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-attachment-local) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-attachment-local) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Where your images are stored and how long they last
 
@@ -93,7 +93,7 @@ Image reads receive a complete reference with a canonical `sha256:` ID, derive t
 
 Admission accepts up to 20 images and 200 MiB of source bytes per message; one source may use up to 50 MiB, 64 million pixels, and 65,535 pixels per side. It applies orientation, removes metadata and color profiles, and normalizes under a 2048×2048 total-pixel budget, an 8192-pixel long edge, and a 4 MiB encoded-byte target. Extreme aspect ratios therefore retain their short-edge resolution. Clean single-frame 8-bit sRGB/sRGBA PNG, JPEG, or WebP input already within those limits passes through byte-identically; GIF, animation, metadata, orientation, 16-bit PNG, and incompatible color spaces force conversion.
 
-Request versions live below `<DEEPERSONAL_HOME>/cache/attachments/request-images/`, resolved by `dshCachePath`; an explicit `dshHome` setting applies to both cache and durable storage. Clearing this cache between requests preserves durable attachments, and later reads regenerate the variants. `readImageRequest` scales without enlargement to the route-chosen target, resizing by the long edge only so the encoder derives the short edge as the route predicts, then enforces the route's preferred byte target and hard byte limit through the same alpha routing and quality ladder, reducing resolution further only for a hard-limit overflow. Its cache identity includes the attachment id, transform version, target dimensions, both byte limits, resize controls, and fixed encoder settings; cached bytes are header-probed for format, 8-bit sRGB/sRGBA, dimensions, alpha facts, and the hard byte limit, and a mismatch regenerates the entry. Concurrent callers share one transform and cache write, while cancellation stops shared work only when no waiter remains. `imageHostPath` derives the normalized object's host path, and the mounted filesystem may map that path into its execution world without writing it to durable history.
+Request versions live below `<DEEPERSONAL_HOME>/cache/attachments/request-images/`, resolved by `deepersonalCachePath`; an explicit `deepersonalHome` setting applies to both cache and durable storage. Clearing this cache between requests preserves durable attachments, and later reads regenerate the variants. `readImageRequest` scales without enlargement to the route-chosen target, resizing by the long edge only so the encoder derives the short edge as the route predicts, then enforces the route's preferred byte target and hard byte limit through the same alpha routing and quality ladder, reducing resolution further only for a hard-limit overflow. Its cache identity includes the attachment id, transform version, target dimensions, both byte limits, resize controls, and fixed encoder settings; cached bytes are header-probed for format, 8-bit sRGB/sRGBA, dimensions, alpha facts, and the hard byte limit, and a mismatch regenerates the entry. Concurrent callers share one transform and cache write, while cancellation stops shared work only when no waiter remains. `imageHostPath` derives the normalized object's host path, and the mounted filesystem may map that path into its execution world without writing it to durable history.
 
 Generic-file bytes have one canonical object at `<DEEPERSONAL_HOME>/attachments/v1/file-objects/<digest-prefix>/<digest>`. Each reference path at `<DEEPERSONAL_HOME>/attachments/v1/files/<digest-prefix>/<digest>/<name>` is a read-only hard link, so different names for equal bytes do not duplicate disk content. `readFileStream` reads the reference path in bounded chunks and verifies the complete digest and recorded byte count before a consumer can finish successfully. A missing, changed, or truncated object fails its consumer instead of producing a complete export with different bytes.
 
@@ -119,7 +119,7 @@ For the full service contract and payload types, read the subsystem reference; f
 
 - [Attachment subsystem reference](../../../docs/subsystems/attachment.md) — service contract, payload types, and the `ctx.attachments` Cordis surface.
 - [Attachment seam package](../attachment/README.md) — the image attachment capability this storage backs.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-attachment-local) — every accepted config field and its source declaration.
+- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-attachment-local) — every accepted config field and its source declaration.
 - [Home paths resolution](../../util/home-paths/README.md) — how `DEEPERSONAL_HOME` resolves from explicit config, environment, and the user home.
 
 -----

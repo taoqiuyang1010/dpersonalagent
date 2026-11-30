@@ -27,7 +27,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 const WORKTREE: ForgeSessionWorktree = {
-  path: '/work/repo/.deepersonal-agents/worktrees/dsh/0a1b2c3d', branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
+  path: '/work/repo/.deepersonal-agents/worktrees/deepersonal/0a1b2c3d', branch: 'deepersonal/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
 }
 
 /** The state before any worktree record, turn, step, or directory change of a Session without a recorded directory. */
@@ -159,7 +159,7 @@ describe('forgeWorktree projection', () => {
 
     appendPluginRecord(session, WORKTREE_RECORD, { action: 'created', worktree: { ...WORKTREE, from: 'main' } })
     const created = state()
-    appendPluginRecord(session, WORKTREE_RECORD, { action: 'created', worktree: { ...WORKTREE, branch: 'dsh/ffffffff' } })
+    appendPluginRecord(session, WORKTREE_RECORD, { action: 'created', worktree: { ...WORKTREE, branch: 'deepersonal/ffffffff' } })
     appendPluginRecord(session, WORKTREE_RECORD, { action: 'request', from: null })
     appendPluginRecord(session, WORKTREE_RECORD, { action: 'cancel' })
 
@@ -238,7 +238,7 @@ describe('forgeWorktree projection', () => {
 })
 
 async function project(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-worktree-')
+  const { path, remove } = await scratch('deepersonal-forge-worktree-')
   cleanups.push(remove)
   return await repository(path)
 }
@@ -257,7 +257,7 @@ interface Creating extends Runtime {
 /**
  * Open a {@link runtime} whose worktree creations report every change.
  * @param cwd - Session project directory.
- * @param options - branch prefix, `dsh-` when omitted, and whether the worktree service is mounted, as it is when omitted.
+ * @param options - branch prefix, `deepersonal-` when omitted, and whether the worktree service is mounted, as it is when omitted.
  * @returns the composition.
  */
 async function creating(cwd: string, options: { readonly prefix?: string; readonly worktrees?: boolean } = {}): Promise<Creating> {
@@ -266,7 +266,7 @@ async function creating(cwd: string, options: { readonly prefix?: string; readon
   const states = await base.ctx.sessionProjections.register(forgeWorktreeProjection)
   const changes: (ForgeWorktreeCreation | null)[] = []
   const recorded: (ForgeSessionWorktree | null)[] = []
-  const creations: WorktreeCreations = new WorktreeCreations(base.ctx, states, options.prefix ?? 'dsh-', (session) => {
+  const creations: WorktreeCreations = new WorktreeCreations(base.ctx, states, options.prefix ?? 'deepersonal-', (session) => {
     changes.push(creations.of(session))
     recorded.push(states.stateOf(session).created)
   })
@@ -274,7 +274,7 @@ async function creating(cwd: string, options: { readonly prefix?: string; readon
 }
 
 /** Matches a generated branch name with the default prefix. */
-const GENERATED_BRANCH: unknown = expect.stringMatching(/^dsh-[0-9a-f]{8}$/)
+const GENERATED_BRANCH: unknown = expect.stringMatching(/^deepersonal-[0-9a-f]{8}$/)
 
 /** Matches the failure of an attempt whose base branch does not exist. */
 const MISSING_BASE: unknown = expect.stringMatching(/^worktree command failed \(128\): fatal: /)
@@ -301,7 +301,7 @@ describe('creating a requested worktree', () => {
     const result = await opened.creations.create(opened.agent, { from: null, name: null }, signal, false, false)
 
     const branch = result.branch
-    expect(branch).toMatch(/^dsh-[0-9a-f]{8}$/)
+    expect(branch).toMatch(/^deepersonal-[0-9a-f]{8}$/)
     const path = join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/'))
     const created = { path, branch, from: null, baseCommit: head, repositoryRoot: repo }
     expect(result).toEqual({ path, branch, baseCommit: head, repositoryRoot: repo })
@@ -416,7 +416,7 @@ describe('creating a requested worktree', () => {
   })
 
   it('fetches a remote base branch first, then starts from the fetched commit', async () => {
-    const { path: parent, remove } = await scratch('dsh-forge-worktree-fetch-')
+    const { path: parent, remove } = await scratch('deepersonal-forge-worktree-fetch-')
     cleanups.push(remove)
     const upstream = await repository(parent, 'upstream')
     const repo = join(parent, 'clone')
@@ -472,7 +472,7 @@ describe('worktree creation at the first step proposal', () => {
 
     const created = worktreeOf(opened)
     const branch = created?.branch ?? ''
-    expect(branch).toMatch(/^dsh-[0-9a-f]{8}$/)
+    expect(branch).toMatch(/^deepersonal-[0-9a-f]{8}$/)
     const path = join(repo, '.deepersonal-agents', 'worktrees', ...branch.split('/'))
     expect(created).toEqual({ path, branch, from: null, baseCommit: head, repositoryRoot: repo })
     expect(opened.records).toEqual([{ action: 'request', from: null }])

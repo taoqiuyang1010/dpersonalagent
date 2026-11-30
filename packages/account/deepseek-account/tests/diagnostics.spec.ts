@@ -4,7 +4,7 @@ import type { AccountNotificationId } from '@deepersonal/deepseek-account/types'
 import { readAccountDetail } from '../src/details.ts'
 import { readNotifications } from '../src/notifications.ts'
 
-it.each(['/dsh/authorize', '/dsh/authorized'])('maps %s to the configured development origin and preserves query bytes', (path) => {
+it.each(['/deepersonal/authorize', '/deepersonal/authorized'])('maps %s to the configured development origin and preserves query bytes', (path) => {
   const origin = 'http://localhost:8081'
   const query = '?authorize_id=fixture&value=a%2Fb&value=two+words&empty='
   const url = `https://platform.deepseek.com${path}${query}`
@@ -31,7 +31,7 @@ it('reports business failure codes without credentials or response messages', as
       { Cookie: 'cookie-secret' })).rejects.toThrow('account: protocol')
     expect(output).toHaveBeenCalledOnce()
     const logged = JSON.stringify(output.mock.calls)
-    expect(logged).toContain('/auth-api/v0/dsh/auth_init')
+    expect(logged).toContain('/auth-api/v0/deepersonal/auth_init')
     expect(logged).toContain('40123')
     expect(logged).toContain('200')
     for (const secret of ['response-secret', 'private-message', 'request-secret', 'cookie-secret']) {
@@ -83,13 +83,13 @@ it('reports browser URL rejection rules without exposing the destination', () =>
   const output = vi.spyOn(console, 'error').mockImplementation(() => undefined)
   try {
     expect(() => browserUrl('https://private.example/wrong?code=private-code',
-      'https://platform.deepseek.com', '/dsh/authorize')).toThrow('account: protocol')
+      'https://platform.deepseek.com', '/deepersonal/authorize')).toThrow('account: protocol')
     expect(output).toHaveBeenCalledWith('[deepseek-account] browser URL rejected', {
-      path: '/dsh/authorize', originMismatch: true, pathMismatch: true,
+      path: '/deepersonal/authorize', originMismatch: true, pathMismatch: true,
       hasCredentials: false, hasFragment: false,
     })
     expect(() => browserUrl('private-invalid-url', 'https://platform.deepseek.com',
-      '/dsh/authorize')).toThrow('account: protocol')
+      '/deepersonal/authorize')).toThrow('account: protocol')
     expect(JSON.stringify(output.mock.calls)).not.toContain('private-')
   } finally {
     output.mockRestore()

@@ -12,7 +12,7 @@ import { setActiveVfs } from '@deepersonal/experimental-webworker-runtime/src/st
 import { runShellCommand } from '@deepersonal/experimental-webworker-runtime/src/shell/interpret.ts'
 import type { ShellRunOutcome } from '@deepersonal/experimental-webworker-runtime/src/shell/types.ts'
 
-const WORKSPACE = '/dsh/workspace'
+const WORKSPACE = '/deepersonal/workspace'
 
 let vfs: MemoryVfs
 
@@ -20,7 +20,7 @@ let vfs: MemoryVfs
 async function run(command: string, options: { stdin?: string; cwd?: string } = {}): Promise<ShellRunOutcome> {
   return await runShellCommand(command, {
     cwd: options.cwd ?? WORKSPACE,
-    env: { HOME: '/dsh/home', PWD: WORKSPACE, GREETING: 'hello world' },
+    env: { HOME: '/deepersonal/home', PWD: WORKSPACE, GREETING: 'hello world' },
     stdin: options.stdin,
   })
 }

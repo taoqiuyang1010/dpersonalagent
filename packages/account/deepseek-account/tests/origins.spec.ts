@@ -17,7 +17,7 @@ afterEach(async () => {
 })
 
 async function fixture(issuer: string, config: Config = {}) {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-account-origin-'))
+  const home = await mkdtemp(join(tmpdir(), 'deepersonal-account-origin-'))
   cleanups.push(() => rm(home, { recursive: true, force: true }))
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
@@ -78,7 +78,7 @@ it('keeps private grants and embedded pages on Platform while allowing a notific
   })
   const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     expect(input).toBe('https://notifications.example/api/v0/users/notifications/list')
-    expect(init?.headers).toMatchObject({ 'x-deployment': 'base', 'x-account': 'account', 'x-dsh-auth-token': 'fixture-token' })
+    expect(init?.headers).toMatchObject({ 'x-deployment': 'base', 'x-account': 'account', 'x-deepersonal-auth-token': 'fixture-token' })
     return new Response(JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: { notifications: [], next_poll_after: 600 } } }))
   })
   await account.getNotifications({ version: 'test', locale: 'en', timezoneOffsetSeconds: 0 })

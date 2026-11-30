@@ -30,7 +30,7 @@ async function listen(server: Server): Promise<string> {
 }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), 'dsh-otel-egress-'))
+  home = mkdtempSync(join(tmpdir(), 'deepersonal-otel-egress-'))
   previousHome = process.env.DEEPERSONAL_HOME
   process.env.DEEPERSONAL_HOME = home
   const proxy = createServer((request, response) => {

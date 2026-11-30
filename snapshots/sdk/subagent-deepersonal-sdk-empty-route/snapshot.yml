@@ -1,0 +1,9 @@
+version: 1
+scenario: subagent-deepersonal-sdk-empty-route
+profile: sdk
+composition: sdk-deepersonal-sdk-dynamic-route
+recording: authored
+header:
+  class: sdk-deepersonal-sdk-dynamic-route
+  childSystemPrompts: [1]
+  childToolSchemas: [1]

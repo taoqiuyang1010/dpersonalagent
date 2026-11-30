@@ -94,7 +94,7 @@ function checkpoint(meta: SessionHeader, title: string | null, lastPromptAt: num
 }
 
 async function directory(): Promise<string> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-session-list-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-session-list-')))
   roots.push(root)
   return root
 }

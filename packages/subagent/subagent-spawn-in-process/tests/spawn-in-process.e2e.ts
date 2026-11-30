@@ -22,7 +22,7 @@ afterEach(async () => {
 
 describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('spawn backend with-key smoke', () => {
   it('a parent delegates to a child that writes a file on disk', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-subagent-spawn-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-subagent-spawn-e2e-'))
     ctx = await spawnHarness(workdir)
     const parent = await ctx.agentLoop.create(brandString<SessionId>('e2e-parent'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, { cwd: workdir })
 

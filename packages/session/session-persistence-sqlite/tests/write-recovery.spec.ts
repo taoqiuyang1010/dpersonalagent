@@ -10,7 +10,7 @@ import { SessionWriteLease } from '../src/lease.ts'
 import { sessionDir } from '../../session-persistence-jsonl/src/format.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-write-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-session-write-recovery-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() }

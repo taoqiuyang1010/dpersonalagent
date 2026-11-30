@@ -83,7 +83,7 @@ function reply(response: ServerResponse, text: string): void {
 
 it.skipIf(MODE === 'record')('reuses saved native Account Flash translations across reopen and reload, and cancels uncached requests without changing the main conversation', async () => {
   const resources: { scaffold?: WebScaffold; browser?: Browser; restoreAuth?: () => void; sessionId?: SessionId } = {}
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cot-paid-browser-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cot-paid-browser-'))
   const calls: PaidCall[] = [], fixtureErrors: unknown[] = [], pendingRequests: Promise<void>[] = []
   const heldResponses = new Set<ServerResponse>(), receivedHeld = Promise.withResolvers<HeldCall | undefined>()
   let holdNext = false
@@ -96,7 +96,7 @@ it.skipIf(MODE === 'record')('reuses saved native Account Flash translations acr
     const body = await messageBody(request)
     const session = resources.scaffold.ctx.sessions.get(auditSessionId)
     if (session === undefined) throw new Error('Paid I/O has no existing audit Session')
-    calls.push({ path, body, accountAuth: request.headers['x-dsh-auth-token'] !== undefined,
+    calls.push({ path, body, accountAuth: request.headers['x-deepersonal-auth-token'] !== undefined,
       officialAuth: request.headers['x-api-key'] !== undefined, audit: session.snapshotEvents().at(-1) })
     if (!holdNext) { reply(response, typeof body.system === 'string' && body.system.includes('to ja.') ? JAPANESE_TRANSLATION : TRANSLATED); return }
     holdNext = false
@@ -143,7 +143,7 @@ it.skipIf(MODE === 'record')('reuses saved native Account Flash translations acr
   if (account === undefined) throw new Error('Shipped native Account service is absent')
   // Only credential acquisition is nondeterministic; the Loader-owned native route and wire remain real.
   const credential = {
-    headers: { 'x-dsh-auth-token': 'paid-browser-fixture-token' },
+    headers: { 'x-deepersonal-auth-token': 'paid-browser-fixture-token' },
     revoked: new AbortController().signal, reject: () => Promise.resolve(),
   }
   const auth = vi.spyOn(account, 'resolveRequestCredential').mockImplementation(async (url: string) =>

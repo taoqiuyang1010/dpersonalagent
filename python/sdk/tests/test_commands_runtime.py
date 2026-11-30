@@ -1,6 +1,6 @@
 """Exercise Session commands through Python and the real sdk profile with a local model.
 
-The default carrier is the repository's built dsh CLI. Set
+The default carrier is the repository's built deepersonal CLI. Set
 DEEPERSONAL_COMMANDS_TEST_RUNTIME=installed to run these same cases against the imported
 SDK wheel and its bundled runtime, including from outside the repository.
 """
@@ -227,7 +227,7 @@ def test_model_server_accepts_cancelled_file_upload(monkeypatch: pytest.MonkeyPa
     assert model.captured() == []
 
 
-def _dsh_bin() -> str | None:
+def _deepersonal_bin() -> str | None:
     mode = os.environ.get("DEEPERSONAL_COMMANDS_TEST_RUNTIME", "built")
     if mode == "installed":
         return None
@@ -237,7 +237,7 @@ def _dsh_bin() -> str | None:
     node = shutil.which("node")
     binary = repo / "apps/cli/lib/bin.js"
     if node is None or not binary.is_file():
-        pytest.skip("requires Node and built dsh CLI, or DEEPERSONAL_COMMANDS_TEST_RUNTIME=installed")
+        pytest.skip("requires Node and built deepersonal CLI, or DEEPERSONAL_COMMANDS_TEST_RUNTIME=installed")
     return str(binary)
 
 
@@ -284,11 +284,11 @@ def _runtime(
         with patch.open("a", encoding="utf-8") as extra:
             extra.write(f"- id: goal\n  config:\n    defaultMaxGoalRounds: {max_goal_rounds}\n")
     patches = (patch,) if capture_patch is None else (patch, capture_patch.resolve())
-    dsh_bin = _dsh_bin()
+    deepersonal_bin = _deepersonal_bin()
     with _ModelServer(completions) as model_server, ThreadPoolExecutor(max_workers=2) as workers:
         harness = DeepSeekHarness(
-            cwd=str(workspace), runtime_cwd=str(workspace), dsh_home=str(home),
-            dsh_bin=dsh_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
+            cwd=str(workspace), runtime_cwd=str(workspace), deepersonal_home=str(home),
+            deepersonal_bin=deepersonal_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
             base_url=model_server.url, api_key="keyless-commands-runtime",
             initialize_timeout_seconds=60, request_timeout_seconds=20, shutdown_timeout_seconds=20,
             on_user_question=on_user_question,
@@ -563,7 +563,7 @@ def _assert_request_permission(request: dict, sandbox: str, approval: str) -> No
         if text.startswith("<system-reminder>\nThe following information describes your current session")
     ]
     assert contexts, "model request has no runtime-context snapshot"
-    assert f"Current DSH file policy: {sandbox}." in contexts[-1]
+    assert f"Current DEEPERSONAL file policy: {sandbox}." in contexts[-1]
     assert (_ASK_POLICY if approval == "ask" else _NEVER_POLICY) in contexts[-1]
 
 

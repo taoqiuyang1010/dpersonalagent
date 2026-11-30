@@ -113,7 +113,7 @@ export class ModuleHooksImportLoader {
   private moduleUrl(exports: Record<string, unknown>): string {
     const existing = this.modules.get(exports)
     if (existing !== undefined) return existing
-    const url = `dsh-ptc-module:${this.identity}/${++this.sequence}`
+    const url = `deepersonal-ptc-module:${this.identity}/${++this.sequence}`
     const declarations = Object.keys(exports).map((name, index) =>
       `const value${index} = bindings[${JSON.stringify(name)}]; export { value${index} as ${JSON.stringify(name)} };`)
     const lookup = `globalThis[Symbol.for(${JSON.stringify(this.bridgeName)})].get(${JSON.stringify(url)})`

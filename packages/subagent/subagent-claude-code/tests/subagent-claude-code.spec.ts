@@ -348,9 +348,9 @@ describe('task admission and package contracts', () => {
     const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>
       files?: string[]
-      dsh?: { bundle?: { patch?: string } }
+      deepersonal?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./deepersonal.patch.yml')
+    expect(manifest.deepersonal?.bundle?.patch).toBe('./deepersonal.patch.yml')
     expect(manifest.files).toContain('deepersonal.patch.yml')
     expect(manifest.dependencies).toHaveProperty(
       '@anthropic-ai/claude-agent-sdk',
@@ -392,7 +392,7 @@ describe('task admission and package contracts', () => {
       )
     }
 
-    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'))
+    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal!.bundle!.patch!), 'utf8'))
     expect(parsed).toEqual([{ insert: [
       { id: 'subagent-claude-code', name: '@deepersonal/subagent-claude-code' },
       { id: 'tool-subagent-claude-code', name: '@deepersonal/tool-subagent', config: {
@@ -650,8 +650,8 @@ describe('task admission and package contracts', () => {
       model: 'claude-diagnostic-model',
       env: {
         ANTHROPIC_API_KEY: 'provider-fake-key',
-        CLAUDE_CONFIG_DIR: '/private/tmp/dsh-claude-code-unit-config',
-        HOME: '/private/tmp/dsh-claude-code-unit-home',
+        CLAUDE_CONFIG_DIR: '/private/tmp/deepersonal-claude-code-unit-config',
+        HOME: '/private/tmp/deepersonal-claude-code-unit-home',
       },
       permissionMode: 'auto',
       disposeGraceMs: 29,

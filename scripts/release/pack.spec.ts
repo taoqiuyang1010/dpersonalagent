@@ -26,7 +26,7 @@ function write(path: string, content: string): void {
 }
 
 function fixture(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-release-pack-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-pack-'))
   roots.push(root)
   write(join(root, 'package.json'), JSON.stringify({ name: '@deepersonal/pack-root', private: true, version: '1.2.3' }))
   write(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - vendor/*\n  - native/*\n  - packages/*/*\n  - apps/*\n')
@@ -314,7 +314,7 @@ describe('release pack CLI', () => {
     write(join(root, 'apps/web/dist/index.html'), '<main></main>')
     writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DEEPERSONAL_CLIENT_COMMIT_HASH: commit }))
 
-    const result = await runPack(root, ['--family', 'dsh', '--concurrency', '8'])
+    const result = await runPack(root, ['--family', 'deepersonal', '--concurrency', '8'])
 
     expect(result.status).not.toBe(0)
     expect(result.stderr).toContain('@deepersonal/app packed no documentation')
@@ -323,12 +323,12 @@ describe('release pack CLI', () => {
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'rejects nonexact DSH %s in the produced tarball before recording publication', async (section) => {
+    'rejects nonexact DEEPERSONAL %s in the produced tarball before recording publication', async (section) => {
       const root = fixture()
       packageFixture(root, 'packages/util/probe', '@deepersonal/probe', { [section]: { '@deepersonal/library': '^1.2.3' } })
       write(join(root, 'apps/web/dist/index.html'), '<main></main>')
       writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DEEPERSONAL_CLIENT_COMMIT_HASH: commit }))
-      const result = await runPack(root, ['--family', 'dsh'])
+      const result = await runPack(root, ['--family', 'deepersonal'])
       expect(result.status).not.toBe(0)
       expect(result.stderr).toContain(`packed ${section}.@deepersonal/library must equal 1.2.3`)
       expect(existsSync(join(root, 'packed', PUBLISH_ORDER_FILE))).toBe(false)

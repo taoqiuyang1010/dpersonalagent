@@ -8,7 +8,7 @@ LoadLanguageFile "${NSISDIR}\Contrib\Language files\English.nlf"
 LangString decompressionFailed ${LANG_ENGLISH} "Payload extraction failed"
 
 !macro installApplicationFiles
-  !insertmacro dshExtractPayload "${PAYLOAD_FILE}"
+  !insertmacro deepersonalExtractPayload "${PAYLOAD_FILE}"
 !macroend
 !ifdef SOURCE_DLL
   LoadLanguageFile "${NSISDIR}\Contrib\Language files\SimpChinese.nlf"
@@ -29,45 +29,45 @@ Section
     File "/oname=$PLUGINSDIR\window-frame.dll" "${SOURCE_DLL}"
   !endif
   StrCpy $INSTDIR "${TARGET_DIR}"
-  !insertmacro dshStageApplication
+  !insertmacro deepersonalStageApplication
   !ifdef RESTORE_CONFLICT
-    Rename $dshFinalDirectory $dshOldDirectory
-    StrCpy $dshOldMoved "1"
-    CreateDirectory $dshFinalDirectory
-    FileOpen $0 "$dshFinalDirectory\unrelated.txt" w
+    Rename $deepersonalFinalDirectory $deepersonalOldDirectory
+    StrCpy $deepersonalOldMoved "1"
+    CreateDirectory $deepersonalFinalDirectory
+    FileOpen $0 "$deepersonalFinalDirectory\unrelated.txt" w
     FileWrite $0 "unrelated file"
     FileClose $0
-    StrCpy $dshDirectorySource $dshNewDirectory
-    StrCpy $dshDirectoryDestination $dshFinalDirectory
-    !insertmacro dshDirectoryOperation "$dshDirectorySource" "$dshDirectoryDestination" $dshDirectoryError "promote"
-    Call dshRollbackDirectories
-    !insertmacro dshReportDirectoryFailure
-    Rename $dshFinalDirectory "${TARGET_DIR}.conflict"
-    Call dshCleanupDirectories
+    StrCpy $deepersonalDirectorySource $deepersonalNewDirectory
+    StrCpy $deepersonalDirectoryDestination $deepersonalFinalDirectory
+    !insertmacro deepersonalDirectoryOperation "$deepersonalDirectorySource" "$deepersonalDirectoryDestination" $deepersonalDirectoryError "promote"
+    Call deepersonalRollbackDirectories
+    !insertmacro deepersonalReportDirectoryFailure
+    Rename $deepersonalFinalDirectory "${TARGET_DIR}.conflict"
+    Call deepersonalCleanupDirectories
     SetErrorLevel 2
     Quit
   !endif
   !ifdef CANCELLED
     SetErrorLevel 2
-    Call dshCleanupDirectories
+    Call deepersonalCleanupDirectories
     Quit
   !endif
   !ifdef MISSING_STAGE
     ; A missing source makes the second rename fail after the old directory moved.
-    RMDir /r "\\?\$dshNewDirectory"
+    RMDir /r "\\?\$deepersonalNewDirectory"
   !endif
   !ifdef LOCKED_STAGE
-    System::Call 'kernel32::CreateFileW(w "$dshNewDirectory\asset.txt", i 0x80000000, i 1, p 0, i 3, i 0, p 0) p.r9'
+    System::Call 'kernel32::CreateFileW(w "$deepersonalNewDirectory\asset.txt", i 0x80000000, i 1, p 0, i 3, i 0, p 0) p.r9'
   !endif
-  Call dshPromoteDirectories
+  Call deepersonalPromoteDirectories
   IfErrors failed
-  !insertmacro dshFinishDirectories
+  !insertmacro deepersonalFinishDirectories
   SetErrorLevel 0
   Quit
   failed:
   !ifdef LOCKED_STAGE
     System::Call 'kernel32::CloseHandle(p r9)'
-    Call dshCleanupDirectories
+    Call deepersonalCleanupDirectories
   !endif
   SetErrorLevel 2
   Quit

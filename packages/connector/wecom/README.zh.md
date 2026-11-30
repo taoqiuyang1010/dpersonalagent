@@ -30,8 +30,8 @@ kind: "package-bundle"
 在 Web 侧栏的**插件**页面安装，或使用 CLI：
 
 ```sh
-dsh plugin --profile web add @deepersonal/wecom
-dsh plugin --profile web remove @deepersonal/wecom
+deepersonal plugin --profile web add @deepersonal/wecom
+deepersonal plugin --profile web remove @deepersonal/wecom
 ```
 
 `@wecom/cli` 把原生程序放在 `@wecom/cli-darwin-arm64` 等平台包中，这些包安装时不运行构建脚本。没有与本机匹配的平台包或可执行文件缺失时，`wecom` 行会加载失败，并给出缺失的包名或路径。
@@ -55,7 +55,7 @@ dsh plugin --profile web remove @deepersonal/wecom
 | `connect` | 运行 `auth init --noninteractive --no-browser`，等待用户扫码，然后确认 CLI 报告机器人已授权。已授权的区块以“更换机器人”再次提供它，需先确认，因为新绑定会替换终端共用的那一个 |
 | 取消 | 在等待扫码期间取消连接并等待其命令退出；其他步骤会被忽略 |
 
-检查运行 `auth show`。授权状态从 CLI 输出的 `Status` 行读作 `authorized` 或 `unauthorized`，CLI 打印 `Bot ID` 行时，从中读取已绑定机器人的 id 并显示在区块中；其他输出或非零退出码会使检查失败，并保留之前的状态。`auth init` 在 stdout 中单独一行打印的链接，只有是 `work.weixin.qq.com` 上的 HTTPS 地址时才会提供。结果分为成功、已取消和失败。失败时，页面和 Host 日志显示命令和观察到的退出码；CLI 的输出可能带有扫码会话，因此不保留。`wecom-cli` 没有撤销授权的命令，因此插件不提供断开连接。运行 DSH 的进程需要能访问 CLI 配置；`DEEPERSONAL_HOME` 不会迁移它。
+检查运行 `auth show`。授权状态从 CLI 输出的 `Status` 行读作 `authorized` 或 `unauthorized`，CLI 打印 `Bot ID` 行时，从中读取已绑定机器人的 id 并显示在区块中；其他输出或非零退出码会使检查失败，并保留之前的状态。`auth init` 在 stdout 中单独一行打印的链接，只有是 `work.weixin.qq.com` 上的 HTTPS 地址时才会提供。结果分为成功、已取消和失败。失败时，页面和 Host 日志显示命令和观察到的退出码；CLI 的输出可能带有扫码会话，因此不保留。`wecom-cli` 没有撤销授权的命令，因此插件不提供断开连接。运行 DEEPERSONAL 的进程需要能访问 CLI 配置；`DEEPERSONAL_HOME` 不会迁移它。
 
 ### 配置
 
@@ -66,7 +66,7 @@ dsh plugin --profile web remove @deepersonal/wecom
 
 授权检查使用 [`cli-account` 行](../cli-account/README.zh.md#use-this-package)的 `commandTimeoutMs`，默认 30 秒。扫码授权最多等待用户 10 分钟，每条命令最多保留 1 MiB 的 stdout；这两个上限由 CLI 账号 Service 固定。子指南从 [`upstream-skills` 行](../upstream-skills/README.zh.md#use-this-package)的 `skillsUrls` 下载，每个前缀的时限是该行的 `skillsTimeoutMs`。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-wecom)是受支持字段的完整来源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-wecom)是受支持字段的完整来源。
 
 -----
 
@@ -78,7 +78,7 @@ dsh plugin --profile web remove @deepersonal/wecom
 
 [`deepersonal.patch.yml`](deepersonal.patch.yml) 在 profile 其他层之后把本包作为 `wecom` 行插入，插件页以本包名作为授权区块的 key。[`src/index.ts`](src/index.ts) 是一个函数插件。它检查 `binDir/wecom-cli`（Windows 上为 `wecom-cli.exe`）是否可执行，按 [`src/skills.ts`](src/skills.ts) 中的固定信息把 `wecom` skill 注册到 `ctx.upstreamSkills`，并把这个路径和授权注册到 `ctx.cliAccounts`。账号视图携带下载状态，每次检查都会在不等待的情况下重新开始失败的下载。[`src/directory.ts`](src/directory.ts) 定位 `@wecom/cli` 作为可选依赖安装的平台包。[CLI 账号 Service](../cli-account/README.zh.md) 在运行时上下文中把这个路径告诉模型，按同一路径运行每条命令，一次执行一个操作，并以退出码报告失败的命令。[`src/account.ts`](src/account.ts) 用企业微信的命令完成每个操作，并从 `auth init` 的输出行中读取扫码链接。[`src/presentation.ts`](src/presentation.ts) 用 [`src/locales.ts`](src/locales.ts) 中的文案，把每个视图映射为注册表提供的区块。释放时取消进行中的操作，中止正在运行的命令，并在这些进程退出后完成。
 
-[`skills/wecom/SKILL.md`](skills/wecom/SKILL.md) 是本包携带的唯一 skill：DSH 指引、子指南索引和打开方式。上游只在其仓库发布这些子指南，没有放进 npm 包，因此由[上游技能 Service](../upstream-skills/README.zh.md) 下载；它们是 skill 基础目录下的文件，不是独立的 skill。DSH 指引与 `wecomcli-shared` 不一致时，总入口要求 agent 以 DSH 指引为准：使用插件提供的 `wecom-cli`，不再自行安装，并把授权引导到插件页。引用文件是每个子指南目录中的普通文件。
+[`skills/wecom/SKILL.md`](skills/wecom/SKILL.md) 是本包携带的唯一 skill：DEEPERSONAL 指引、子指南索引和打开方式。上游只在其仓库发布这些子指南，没有放进 npm 包，因此由[上游技能 Service](../upstream-skills/README.zh.md) 下载；它们是 skill 基础目录下的文件，不是独立的 skill。DEEPERSONAL 指引与 `wecomcli-shared` 不一致时，总入口要求 agent 以 DEEPERSONAL 指引为准：使用插件提供的 `wecom-cli`，不再自行安装，并把授权引导到插件页。引用文件是每个子指南目录中的普通文件。
 
 </details>
 
@@ -116,7 +116,7 @@ skill 目录只列出一个 `wecom` skill。其中文描述列出它覆盖的企
 
 #### 模型看到什么
 
-`wecom` 的 `skill` 工具结果约 2,300 个字符：DSH 指引、为 15 个子指南各写一句话并保留上游分流规则的索引，以及打开子指南的方式。DSH 指引要求 agent 按当前运行时上下文给出的绝对路径运行插件提供的 `wecom-cli`，先请用户到插件页连接，再考虑自行运行 `auth init --noninteractive`，第一次运行该命令就申请 `sandbox_permissions`，命令返回 `errcode` 853004 时带 `sandbox_permissions` 重跑同一条命令，而不是请用户重新授权或转述服务端的升级建议，重跑后仍返回 853004 才请用户重新授权；与 `wecomcli-shared` 不一致时以它为准。其资源根目录是下载目录，即 `skillsDir` 或 `$DEEPERSONAL_HOME/cache/wecom/skills-<摘要>`，因此 agent 用文件工具而不是 `skill` 工具打开 `skills/<name>/SKILL.md`，把子指南按名字提到的技能当作对应子指南，并按子指南自己的目录解析其中的相对路径。
+`wecom` 的 `skill` 工具结果约 2,300 个字符：DEEPERSONAL 指引、为 15 个子指南各写一句话并保留上游分流规则的索引，以及打开子指南的方式。DEEPERSONAL 指引要求 agent 按当前运行时上下文给出的绝对路径运行插件提供的 `wecom-cli`，先请用户到插件页连接，再考虑自行运行 `auth init --noninteractive`，第一次运行该命令就申请 `sandbox_permissions`，命令返回 `errcode` 853004 时带 `sandbox_permissions` 重跑同一条命令，而不是请用户重新授权或转述服务端的升级建议，重跑后仍返回 853004 才请用户重新授权；与 `wecomcli-shared` 不一致时以它为准。其资源根目录是下载目录，即 `skillsDir` 或 `$DEEPERSONAL_HOME/cache/wecom/skills-<摘要>`，因此 agent 用文件工具而不是 `skill` 工具打开 `skills/<name>/SKILL.md`，把子指南按名字提到的技能当作对应子指南，并按子指南自己的目录解析其中的相对路径。
 
 #### Token 影响
 
@@ -160,9 +160,9 @@ Scripts in the WeCom skill call `wecom-cli` by name; start only the commands tha
 
 - 仅支持 macOS 和 Windows x64；其他平台未经验证。`@wecom/cli` 没有发布 Windows arm64 平台包。
 - 命令必须在本 Host 上运行。组合把命令放到别处运行（例如通过 SSH）时，插件仍会加载，但每条运行 `wecom-cli` 的命令都会因为那里没有这个路径而失败。
-- 插件使用 CLI 的默认配置。在 DSH 中授权会影响用户自己的终端，没有 DSH 私有机器人或机器人选择器。`wecom-cli` 无法撤销授权，因此页面和关闭插件都不会移除它；页面只能把已绑定的机器人换成另一个。
+- 插件使用 CLI 的默认配置。在 DEEPERSONAL 中授权会影响用户自己的终端，没有 DEEPERSONAL 私有机器人或机器人选择器。`wecom-cli` 无法撤销授权，因此页面和关闭插件都不会移除它；页面只能把已绑定的机器人换成另一个。
 - 连接从 `auth init --noninteractive --no-browser` 的纯文本输出中读取扫码链接；CLI 版本改变该输出时，连接以可重试的结果失败。
-- 子指南跟随上游提交 `4c74ff2`；更新时要用 `scripts/upstream-skills-digest.ts` 生成新的固定信息，之后按新的子指南核对总入口的索引和 DSH 指引。
+- 子指南跟随上游提交 `4c74ff2`；更新时要用 `scripts/upstream-skills-digest.ts` 生成新的固定信息，之后按新的子指南核对总入口的索引和 DEEPERSONAL 指引。
 - 换用新的固定提交后，首次加载需要能访问 GitHub 或配置的镜像；下载成功之前，agent 没有 `wecom` skill。
 - 插件卸载或改为固定其他提交后，已下载的子指南仍留在 `$DEEPERSONAL_HOME/cache/wecom/`。
 - 在文件沙箱下，`wecom-cli` 读取已保存的授权时不需要写入，所以在已保存的 token 过期之前命令可以直接运行。token 过期后，CLI 无法把刚换到的 token 保存到工作区之外的配置目录，命令会返回 `errcode` 853004 和服务端的升级建议。重跑这条命令需要一次单条命令审批，之后命令又可以在沙箱中运行，直到下一次过期。页面的检查只读取本地状态，不会刷新 token。

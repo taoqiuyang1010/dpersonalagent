@@ -118,7 +118,7 @@ describe('ui-settings-models apply', () => {
   })
 
   it('leaves automatic onboarding and the welcome notice to the native shell', async () => {
-    vi.stubGlobal('dshDesktop', {})
+    vi.stubGlobal('deepersonalDesktop', {})
     const { ctx, slots } = await bench()
     declare(slots)
     try {

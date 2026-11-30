@@ -1,5 +1,5 @@
-# The dsh-web-app bundle patch: the browser surface over the dsh-base layer.
-# Applied after dsh-base's insert; rows here override base rows by id, with
+# The deepersonal-web-app bundle patch: the browser surface over the deepersonal-base layer.
+# Applied after deepersonal-base's insert; rows here override base rows by id, with
 # the profile's own deepersonal.patch.yml and any --patch overlays still to come.
 #
 # A patch replaces the targeted row's whole `config`, so each row below
@@ -10,7 +10,7 @@
 # Loader resolves their expressions only after it exists. The web-runtime row
 # validates the advertised public URL; Connection reads invocation authorities
 # directly from `webStartup`.
-# `dsh --profile web --help` provides no `webStartup`, so no server binds.
+# `deepersonal --profile web --help` provides no `webStartup`, so no server binds.
 
 # ── surface-specific values the base deliberately omits ─────────────────────
 
@@ -42,7 +42,7 @@
         timeoutMillis: 15000
         exportTimeoutMillis: 20000
         shutdownTimeoutMillis: 2000
-        serviceName: deepseek-harness-desktop
+        serviceName: deepersonal-desktop
         serviceVersion: !!js process.env.DEEPERSONAL_CLIENT_VERSION
         endpoint: !!js process.env.DEEPERSONAL_PRODUCT_ANALYTICS_OTLP_URL
 
@@ -203,7 +203,7 @@
         compressionThresholdBytes: 1024
 
     # Web glue owned by this bundle: resolves the built frontend dist (an
-    # assembly fact of dsh-web-app, never user config), mounts the
+    # assembly fact of deepersonal-web-app, never user config), mounts the
     # frontend-static fallback owner and registers the bash runtime variable.
     # Providers contribute entry URLs; this row owns printing and browser handoff.
     # Invocation-only values come from webStartup; the advertised URL is
@@ -233,7 +233,7 @@
     - id: client-hmr
       name: '@deepersonal/client-hmr'
 
-    # ── browser plugin roster (dsh.client rows; node halves are layer-2 hosts) ──
+    # ── browser plugin roster (deepersonal.client rows; node halves are layer-2 hosts) ──
 
     # Dual-face: the node half scans this tree, composes window.__DEEPERSONAL_BOOT__,
     # and serves /plugins/<id>/client.js; the browser half is the module table
@@ -310,7 +310,7 @@
     - id: office-kit
       name: '@deepersonal/office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js deepersonalHomePath('office-kit', 'outputs')
 
     # Every profile uses the packaged Office skills. Desktop supplies their Python
     # environment through the primary runtime named by DEEPERSONAL_PRIMARY_RUNTIME and
@@ -322,7 +322,7 @@
       disabled: !!js "ctx.get('profileContext')?.name !== 'desktop' || !process.env.DEEPERSONAL_PRIMARY_RUNTIME"
       config:
         source: !!js process.env.DEEPERSONAL_PRIMARY_RUNTIME
-        root: !!js dshHomePath('dsh-runtimes', 'dsh-primary-runtime')
+        root: !!js deepersonalHomePath('deepersonal-runtimes', 'deepersonal-primary-runtime')
 
     - id: skill-office
       name: '@deepersonal/skill-office'

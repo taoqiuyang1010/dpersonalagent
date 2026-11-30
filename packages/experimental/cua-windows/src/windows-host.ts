@@ -9,7 +9,7 @@ import type { SubprocessRuntime } from '@deepersonal/subprocess'
 import { z } from 'zod'
 import type { NativeArchitecture } from './native-build.ts'
 
-/** DSH execution environment, independently of the Windows desktop it controls. */
+/** DEEPERSONAL execution environment, independently of the Windows desktop it controls. */
 export type WindowsHost = 'windows' | 'wsl'
 
 /**
@@ -79,7 +79,7 @@ export async function retainWslHelper(helperPath: string, cacheDirectory: string
   const bytes = await readFile(helperPath, { signal })
   const digest = createHash('sha256').update(bytes).digest('hex')
   const directory = join(cacheDirectory, digest)
-  const retained = join(directory, 'dsh-cua-windows.exe')
+  const retained = join(directory, 'deepersonal-cua-windows.exe')
   await mkdir(directory, { recursive: true })
   let existing: Buffer | undefined
   try { existing = await readFile(retained, { signal }) } catch (error) {

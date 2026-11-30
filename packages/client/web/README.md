@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-client-web` boots the web GUI: it loads the client module system from the Host-provided boot graph, then activates the client plugins before the application mounts. The UI mounts once every required plugin and every plugin a required one waits on is up; any other plugin that fails is reported in the console and left out. A framework-free boot page keeps a required-plugin failure visible instead of a blank screen. It also defines the shared module table (`PLATFORM_MODULES`) that every dynamic bundle resolves its externals against. The model never sees this package.
+`deepersonal-client-web` boots the web GUI: it loads the client module system from the Host-provided boot graph, then activates the client plugins before the application mounts. The UI mounts once every required plugin and every plugin a required one waits on is up; any other plugin that fails is reported in the console and left out. A framework-free boot page keeps a required-plugin failure visible instead of a blank screen. It also defines the shared module table (`PLATFORM_MODULES`) that every dynamic bundle resolves its externals against. The model never sees this package.
 
 ## Table of Contents
 
@@ -48,7 +48,7 @@ The boot page uses plain DOM and local CSS, so bundle and plugin-activation fail
 
 Built-in and installed browser plugins in the same page receive the same module instances. The shell supplies the dependency versions declared in this package's `package.json`; the module table does not negotiate versions per plugin. External plugins that use these modules must target a host that provides the required specifiers and APIs, and keep those imports external when building their client bundle. Inlined dependencies remain private to their bundle; Host code and Workers resolve their dependencies separately.
 
-Workspace static libraries deliver `lib/index.js` as ordinary ESM with one more export, `__$dsh_client_module_manifest`. The shell registers that manifest; its factory returns the library's own exports without the manifest, so business imports through the module loader and native imports see the same values. `clientShell()` builds this boot package as ordinary ESM so its startup code and loading-page CSS do not depend on the module renderer.
+Workspace static libraries deliver `lib/index.js` as ordinary ESM with one more export, `__$deepersonal_client_module_manifest`. The shell registers that manifest; its factory returns the library's own exports without the manifest, so business imports through the module loader and native imports see the same values. `clientShell()` builds this boot package as ordinary ESM so its startup code and loading-page CSS do not depend on the module renderer.
 
 ### Configuration
 

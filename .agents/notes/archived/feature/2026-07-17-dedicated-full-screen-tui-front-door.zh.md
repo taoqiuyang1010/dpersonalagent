@@ -7,7 +7,7 @@ Archived: 2026-08-04
 
 ## 问题
 
-可复用的 TUI 包（package）仍然保留实现，但 [`dsh` 不再将其作为应用入口交付](../simplification/2026-08-03-explicit-config-dsh-entrypoint.md)。本记录继续负责包边界和终端行为；后续记录负责产品组合。
+可复用的 TUI 包（package）仍然保留实现，但 [`deepersonal` 不再将其作为应用入口交付](../simplification/2026-08-03-explicit-config-deepersonal-entrypoint.md)。本记录继续负责包边界和终端行为；后续记录负责产品组合。
 
 在本入口引入时，面向行的 agent 负责 pipe 与普通终端，但全屏 coding 界面必须负责原始输入、差分绘制、光标状态、浮层和终端恢复。把这两类契约合并到一个 UI 插件中，会迫使面向 stream 的路径依赖仅适用于 TTY 的生命周期。后续的[移除重复 agent 决策](../simplification/2026-07-20-remove-stdio-and-echo-agents.md)移除了这个面向行 agent；本 Note 继续负责 TUI 设计。
 

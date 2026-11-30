@@ -17,7 +17,7 @@ import { meta, oneTurnLog } from '../../session-persistence/tests/contract.ts'
 const opener = fileURLToPath(new URL('./fixtures/legacy-opener.mjs', import.meta.url))
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-import-process-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-import-process-'))
   const contexts: Context[] = []
   const children: { child: ChildProcess; closed: Promise<{ code: number | null; signal: NodeJS.Signals | null }>; lines: Interface }[] = []
   onTestFinished(async () => {

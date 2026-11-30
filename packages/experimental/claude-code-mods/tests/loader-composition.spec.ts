@@ -40,7 +40,7 @@ afterEach(async () => {
 })
 
 it('loads from deepersonal.yml, counts the model\'s tool calls, and answers /tally through the composed command registry', async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-cc-mods-composition-'))
+  root = await mkdtemp(join(tmpdir(), 'deepersonal-cc-mods-composition-'))
   await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module' }))
   const configPath = join(root, 'deepersonal.yml')
   const modules = new Map<string, unknown>([

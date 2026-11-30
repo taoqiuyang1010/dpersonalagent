@@ -61,7 +61,7 @@ interface HarnessOptions {
 const WORKSPACE = 'workspace-1' as WorkspaceId
 
 async function harness(options: HarnessOptions = {}) {
-  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-')))
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-')))
   tempDirs.push(cwd)
   const ctx = new Context()
   contexts.push(ctx)
@@ -402,7 +402,7 @@ describe('session.create reuse of a live blank Session', () => {
 
   it('refuses a Session in another directory', async () => {
     const { ctx, remote } = await harness({ presets: ['standard'] })
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-elsewhere-')))
+    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-elsewhere-')))
     tempDirs.push(elsewhere)
     await remote.create({ sessionId: brandString<SessionId>('other'), cwd: elsewhere })
 
@@ -417,7 +417,7 @@ describe('session.create reuse of a live blank Session', () => {
 
   it('refuses a Session in another directory before resolving the requested preset', async () => {
     const { remote } = await harness({ presets: ['standard'] })
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-elsewhere-')))
+    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-elsewhere-')))
     tempDirs.push(elsewhere)
     await remote.create({ sessionId: brandString<SessionId>('other'), cwd: elsewhere })
 
@@ -472,7 +472,7 @@ describe('session.create reuse of a live blank Session', () => {
 describe('session.create reuse of a stored blank Session', () => {
   it('resumes a blank Session whose header records the canonical spelling of a symlinked request', async () => {
     const draft = brandString<SessionId>('linked-draft')
-    const base = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const base = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(base)
     const real = join(base, 'real')
     const link = join(base, 'link')
@@ -490,7 +490,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session whose recorded preset is no longer declared under the default', async () => {
     const draft = brandString<SessionId>('stale-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, resumed, presetOf, selectedEvents } = await harness({
       presets: ['standard', 'minimal'],
@@ -507,7 +507,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session under the default even when its previous choice is still declared', async () => {
     const draft = brandString<SessionId>('picked-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, presetOf, selectedEvents } = await harness({
       presets: ['standard', 'minimal'],
@@ -523,7 +523,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session under its recorded preset when the caller names it', async () => {
     const draft = brandString<SessionId>('restored-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, presetOf, selectedEvents } = await harness({
       presets: ['standard', 'minimal'],
@@ -539,7 +539,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('rejects a named preset that is no longer declared without resuming the Session', async () => {
     const draft = brandString<SessionId>('stale-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { ctx, remote, resumed } = await harness({
       presets: ['standard'],
@@ -558,7 +558,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session instead of resuming one that has started', async () => {
     const talk = brandString<SessionId>('stored-talk')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, resumed } = await harness({
       presets: ['standard'],
@@ -575,7 +575,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session when another owner holds the blank Session', async () => {
     const draft = brandString<SessionId>('held-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { ctx, remote } = await harness({
       presets: ['standard'],
@@ -592,7 +592,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('reuses the Agent another resume published while holding the writer', async () => {
     const draft = brandString<SessionId>('contended-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, selections, presetOf } = await harness({
       presets: ['standard', 'minimal'],
@@ -619,7 +619,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('reports a storage failure instead of creating another Session', async () => {
     const draft = brandString<SessionId>('unreadable-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { ctx, remote } = await harness({
       presets: ['standard'],
@@ -635,7 +635,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session when the blank Session started after it was observed', async () => {
     const draft = brandString<SessionId>('overtaken-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { ctx, remote, resumed } = await harness({
       presets: ['standard', 'minimal'],
@@ -653,7 +653,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('refuses a stored Session in another directory', async () => {
     const other = brandString<SessionId>('stored-other')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, resumed } = await harness({
       presets: ['standard'],
@@ -671,7 +671,7 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('leaves a stored subagent identity to subagent routing', async () => {
     const child = brandString<SessionId>('stored-child')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-session-preset-stored-')))
     tempDirs.push(cwd)
     const { remote, resumed } = await harness({
       presets: ['standard'],

@@ -57,7 +57,7 @@ it('lists the entry with an opaque resource base and returns its body without th
 })
 
 it('refuses an entry without YAML frontmatter or without a skill name and description', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-feishu-entry-'))
+  const dir = await mkdtemp(join(tmpdir(), 'deepersonal-feishu-entry-'))
   try {
     const file = join(dir, 'SKILL.md')
     await writeFile(file, '# No frontmatter\n')

@@ -57,7 +57,7 @@ function history(): SessionFormatEvent[] {
 
 describe.each(modes)('deferred system replacements ($compression, $access)', ({ compression, access }) => {
   async function stored(events: readonly SessionFormatEvent[]) {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-current-system-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-current-system-'))
     const ctx = new Context()
     onTestFinished(async () => {
       try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }

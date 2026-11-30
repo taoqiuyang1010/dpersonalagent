@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`dsh-client-web` 启动 web GUI：它先从 Host 提供的启动图加载客户端模块系统，再在应用挂载前激活客户端插件。所有必需插件及其所等待的插件就绪后 UI 即挂载；其余失败的插件在控制台报告并被略过。无框架启动页让必需插件的失败保持可见，而不是白屏。它还定义共享模块表（`PLATFORM_MODULES`），每个动态 bundle 都依据它解析 external。模型永远看不到本包。
+`deepersonal-client-web` 启动 web GUI：它先从 Host 提供的启动图加载客户端模块系统，再在应用挂载前激活客户端插件。所有必需插件及其所等待的插件就绪后 UI 即挂载；其余失败的插件在控制台报告并被略过。无框架启动页让必需插件的失败保持可见，而不是白屏。它还定义共享模块表（`PLATFORM_MODULES`），每个动态 bundle 都依据它解析 external。模型永远看不到本包。
 
 ## 目录
 
@@ -48,7 +48,7 @@ kind: "package-library"
 
 同一页面中的内置浏览器插件和已安装的浏览器插件获得相同的模块实例。外壳提供本包 `package.json` 声明的依赖版本，模块表不会为每个插件协商版本。使用这些模块的外部插件必须以提供所需模块标识符和 API 的宿主为目标，并在构建客户端 bundle 时将相应导入保留为 external。内联依赖仍归各自 bundle 私有；Host 代码与 Worker 单独解析其依赖。
 
-工作区静态库交付普通 ESM 的 `lib/index.js`，只多一个导出 `__$dsh_client_module_manifest`。外壳登记这份 manifest；其 factory 返回库自身的导出，不含 manifest，因此经模块加载器的业务 import 与原生 import 取得相同的值。`clientShell()` 将本启动包构建为普通 ESM，因此启动代码与加载页 CSS 不依赖模块 renderer。
+工作区静态库交付普通 ESM 的 `lib/index.js`，只多一个导出 `__$deepersonal_client_module_manifest`。外壳登记这份 manifest；其 factory 返回库自身的导出，不含 manifest，因此经模块加载器的业务 import 与原生 import 取得相同的值。`clientShell()` 将本启动包构建为普通 ESM，因此启动代码与加载页 CSS 不依赖模块 renderer。
 
 ### 配置
 

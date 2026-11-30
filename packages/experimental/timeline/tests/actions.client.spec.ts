@@ -125,7 +125,7 @@ describe('task controls through normal Session admission', () => {
     try {
       f.edit.mockResolvedValueOnce({ ok: true, value: { action: 'annotate', annotation, context } })
       const error = Object.assign(new Error('Admission declined'), {
-        isDSHRemoteError: true as const,
+        isDEEPERSONALRemoteError: true as const,
         code: 'session/agent-busy' as const,
         details: { reason: 'Conversation closed' },
       })

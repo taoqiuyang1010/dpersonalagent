@@ -2,18 +2,18 @@
 
 [English](github-review.md) | 中文
 
-此可选 overlay 会为 `dsh web` 增加一个签名 GitHub 端点。当已配置仓库中的 pull request 从 draft 变为 ready for review 时，规则会在该仓库的 Web Workspace 下创建带标题的根 Session，并启动只读评审提示词。
+此可选 overlay 会为 `deepersonal web` 增加一个签名 GitHub 端点。当已配置仓库中的 pull request 从 draft 变为 ready for review 时，规则会在该仓库的 Web Workspace 下创建带标题的根 Session，并启动只读评审提示词。
 
 ## 前置条件
 
-- 一个可由 DSH 注册为 Web Workspace 的本地 checkout。
+- 一个可由 DEEPERSONAL 注册为 Web Workspace 的本地 checkout。
 - 一个可通过 `DEEPERSONAL_GITHUB_WEBHOOK_SECRET` 凭据引用访问的高熵 GitHub webhook 密钥。
 - 一个可以把单个公共 URL 转发到 loopback 监听器的 TLS 反向代理或 tunnel。
 - GitHub webhook 订阅 Pull requests 事件，且 content type 为 `application/json`。
 
 overlay 默认使用启动目录作为 Workspace，并监听 `127.0.0.1:3081`。可通过 `DEEPERSONAL_GITHUB_REVIEW_WORKSPACE` 与 `DEEPERSONAL_GITHUB_WEBHOOK_PORT` 覆盖它们。
 
-## 启动 DSH
+## 启动 DEEPERSONAL
 
 生成密钥，并在重启后继续使用同一值：
 
@@ -25,9 +25,9 @@ printf '%s\n' "$DEEPERSONAL_GITHUB_WEBHOOK_SECRET"
 先把两个实验包安装到 Web profile。Profile 不会自动安装 peer；GitHub 适配器需要显式安装 webhook 运行时：
 
 ```sh
-dsh plugin --profile web add @deepersonal/webhook @deepersonal/webhook-github
-export DEEPERSONAL_GITHUB_REVIEW_WORKSPACE=/path/to/deepseek-harness
-dsh web --patch "${DEEPERSONAL_HOME:-$HOME/.deepersonal}/profiles/web/node_modules/@deepersonal/webhook-github/examples/github-review/deepersonal.yml"
+deepersonal plugin --profile web add @deepersonal/webhook @deepersonal/webhook-github
+export DEEPERSONAL_GITHUB_REVIEW_WORKSPACE=/path/to/deepersonal
+deepersonal web --patch "${DEEPERSONAL_HOME:-$HOME/.deepersonal}/profiles/web/node_modules/@deepersonal/webhook-github/examples/github-review/deepersonal.yml"
 ```
 
 示例随 GitHub 适配器发布，并从 profile 的安装目录加载，因此规则模块能解析该 profile 安装的 peer。不要把规则单独放到 profile 之外的任意目录运行。需要定制时，将示例的两个文件复制到 `$DEEPERSONAL_HOME/profiles/web/github-review/`，修改其配置并把 `--patch` 指向复制后的 `deepersonal.yml`；未设置 `DEEPERSONAL_HOME` 时使用 `~/.deepersonal`。
@@ -62,7 +62,7 @@ Active:       yes
 
 ## 规则行为
 
-规则只接受来源 `primary-github`、仓库 `deepseek-ai/deepseek-harness`、事件 `pull_request` 与动作 `ready_for_review`。它会把精确 head SHA 和选定 PR 字段传给评审提示词，把 JSON 标为不受信任的元数据，并禁止修改文件、分支、PR 或 GitHub 状态。
+规则只接受来源 `primary-github`、仓库 `deepseek-ai/deepersonal`、事件 `pull_request` 与动作 `ready_for_review`。它会把精确 head SHA 和选定 PR 字段传给评审提示词，把 JSON 标为不受信任的元数据，并禁止修改文件、分支、PR 或 GitHub 状态。
 
 Session 请求选择 `standard` agent preset 与 `read-only` permission preset。`workspacePath` 通过 `WorkspaceRegistry.create()` 规范化，因此第一次匹配交付会在 Workspace 不存在时创建它，后续交付会复用它。
 
@@ -86,8 +86,8 @@ if (!response.ok || (await response.json()).automaticReview !== true) return nul
 
 ```js
 const workspacePath = {
-  'deepseek-ai/deepseek-harness': '/path/to/deepseek-harness',
-  'deepseek-harness/dsh-sdk': '/path/to/dsh-sdk',
+  'deepseek-ai/deepersonal': '/path/to/deepersonal',
+  'deepersonal/deepersonal-sdk': '/path/to/deepersonal-sdk',
 }[payload.repository.full_name]
 if (workspacePath === undefined) return null
 ```

@@ -4,7 +4,7 @@ import { bundleTitleMap, bundleTitlesOf, type BundleTitleBundle } from '../src/h
 describe('bundleTitleMap', () => {
   it('maps a component row to its bundle identity and marks profile bundles as core', () => {
     const bundles: BundleTitleBundle[] = [
-      { name: '@deepersonal/base', meta: { title: 'DSH' }, rows: [{ moduleName: '@fixture/base-component' }] },
+      { name: '@deepersonal/base', meta: { title: 'DEEPERSONAL' }, rows: [{ moduleName: '@fixture/base-component' }] },
       { name: '@fixture/forge-bundle', meta: { title: { zh: '变更请求与工作树', en: 'Change requests' } },
         rows: [{ moduleName: '@deepersonal/experimental-client-ui-forge' }] },
     ]
@@ -12,7 +12,7 @@ describe('bundleTitleMap', () => {
     expect(titles.get('@fixture/base-component')).toEqual({
       name: '@deepersonal/base',
       core: true,
-      titles: { en: 'DSH' },
+      titles: { en: 'DEEPERSONAL' },
     })
     expect(titles.get('@deepersonal/experimental-client-ui-forge')).toEqual({
       name: '@fixture/forge-bundle',

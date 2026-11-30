@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect } from 'vitest'
 
 /**
  * Place an expired leftover in the store's own naming format under `home`'s default output directory, and require it
- * to survive every test in the calling spec. The spec must mock `dshHomePath` to resolve under `home`.
+ * to survive every test in the calling spec. The spec must mock `deepersonalHomePath` to resolve under `home`.
  * @param home - temporary directory standing in for `$DEEPERSONAL_HOME`; removed after the spec.
  */
 export function expectDefaultOutputsUntouched(home: string): void {

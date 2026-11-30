@@ -29,10 +29,10 @@ it.skipIf(process.platform !== 'win32')('loads the Windows provider and rejects 
   const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-windows-loader') })
   expect(ctx.tools.get('cua', agent)).toBeDefined()
   const prompt = await ctx.systemPrompt.assemble({ scope: agent })
-  expect(prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text).toContain('Windows:')
-  expect(prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text).not.toContain('useSystemInput')
-  expect(prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text).toContain('a system reminder lists any remaining keys and mouse buttons')
-  const toggleMouse = prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text
+  expect(prompt.sections.find(section => section.name === 'computer-use:deepersonal-cua')?.text).toContain('Windows:')
+  expect(prompt.sections.find(section => section.name === 'computer-use:deepersonal-cua')?.text).not.toContain('useSystemInput')
+  expect(prompt.sections.find(section => section.name === 'computer-use:deepersonal-cua')?.text).toContain('a system reminder lists any remaining keys and mouse buttons')
+  const toggleMouse = prompt.sections.find(section => section.name === 'computer-use:deepersonal-cua')?.text
     .split('\n').find(line => line.startsWith('- toggleMouse('))
   expect(toggleMouse).toContain("toggleMouse(mouseButton: 'left' | 'right' | 'middle', direction: 'down' | 'up') -> ActionResult")
   expect(toggleMouse).toContain("Send 'up' to release a held button immediately.")

@@ -19,7 +19,7 @@ describe.skipIf(process.platform === 'win32')('packed-install npm cache', () => 
   it.each(['success', 'install failure', 'entry failure'] as const)(
     'owns cache writes and removes them after %s',
     (outcome) => {
-      const directory = mkdtempSync(join(tmpdir(), 'dsh-packed-cache-test-'))
+      const directory = mkdtempSync(join(tmpdir(), 'deepersonal-packed-cache-test-'))
       roots.push(directory)
       const source = join(directory, 'package')
       const packed = join(directory, 'packed')
@@ -79,7 +79,7 @@ fs.writeFileSync(process.env.CACHE_EVIDENCE, JSON.stringify({ consumer, files,
         TEMP: temporary,
       })
       const result = spawnSync(process.execPath, [
-        '--import', 'tsx', 'scripts/release/verify-packed-install.ts', '--family', 'dsh', '--from', packed,
+        '--import', 'tsx', 'scripts/release/verify-packed-install.ts', '--family', 'deepersonal', '--from', packed,
       ], { cwd: root, env: environment, encoding: 'utf8', timeout: 120_000 })
       expect(result.error).toBeUndefined()
       expect(result.signal).toBeNull()
@@ -87,7 +87,7 @@ fs.writeFileSync(process.env.CACHE_EVIDENCE, JSON.stringify({ consumer, files,
       const observation = JSON.parse(readFileSync(evidence, 'utf8')) as { consumer: string; files: string[]; installed: string[] }
       expect(observation.installed).toEqual(['matching'])
       expect(observation.files.length, 'npm must write tarball content into the consumer-private cache').toBeGreaterThan(0)
-      expect(observation.consumer).toContain('dsh-packed-dsh-')
+      expect(observation.consumer).toContain('deepersonal-packed-deepersonal-')
       expect(existsSync(observation.consumer), 'the verifier finally must remove its consumer and cache').toBe(false)
       expect(readdirSync(ambient)).toEqual(['sentinel'])
       expect(readFileSync(join(ambient, 'sentinel'), 'utf8')).toBe('ambient cache must survive\n')

@@ -1,5 +1,5 @@
 /**
- * The browser roster of a `dsh --profile`, read from its bundle patch files
+ * The browser roster of a `deepersonal --profile`, read from its bundle patch files
  * the way the launcher composes them: each bundle's `deepersonal.bundle.patch` file list is
  * parsed with the include plugin's `parseEntryYaml` and
  * composed by its `applyEntryPatches`; every enabled row whose package
@@ -19,18 +19,18 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { evaluate, isJsExpr, type EntryOptions } from '@deepersonal/cordis-plugin-loader'
 import { applyEntryPatches, parseEntryYaml, type PatchOptions } from '@deepersonal/cordis-plugin-include'
-import { exactPackageSpecifier, parseDshClient } from '@deepersonal/client-modules/client'
+import { exactPackageSpecifier, parseDeepersonalClient } from '@deepersonal/client-modules/client'
 import { ClientRoster, type ClientRosterRow } from './roster.ts'
 
 /**
- * The `web` profile's bundle layers, in the order `dsh --profile web` applies them
+ * The `web` profile's bundle layers, in the order `deepersonal --profile web` applies them
  * (`PROFILE_TEMPLATES.web` in `@deepersonal/official-bundles`).
  */
 export const WEB_PROFILE_BUNDLES: readonly string[] = ['@deepersonal/base', '@deepersonal/web-app']
 
 interface PackageManifest {
   name?: unknown
-  dsh?: { bundle?: { patch?: unknown }; client?: unknown }
+  deepersonal?: { bundle?: { patch?: unknown }; client?: unknown }
 }
 
 /** One bundle: where its package.json is (plugin names resolve from there) and its parsed patch list. */
@@ -74,7 +74,7 @@ export function bundleRoster(
     if (manifest.name !== name) {
       throw new Error(`client-test-runtime: ${manifestPath} names ${JSON.stringify(manifest.name)}, expected ${name}`)
     }
-    const declaration = parseDshClient(name, manifest.dsh?.client)
+    const declaration = parseDeepersonalClient(name, manifest.deepersonal?.client)
     if (declaration === undefined || declaration.platform !== 'web') continue
     if (disabled.some(value => value !== undefined && value !== null && typeof value !== 'boolean'
       && !(disabledContext !== undefined && isJsExpr(value)))) {
@@ -88,10 +88,10 @@ export function bundleRoster(
 function readLayer(bundle: string, anchor: string): BundleLayer {
   const manifestPath = locateManifest([anchor], bundle)
   if (manifestPath === undefined) throw new Error(`client-test-runtime: cannot resolve bundle ${bundle} from ${anchor}`)
-  const declared = readManifest(manifestPath).dsh?.bundle?.patch
+  const declared = readManifest(manifestPath).deepersonal?.bundle?.patch
   const files = typeof declared === 'string' ? [declared] : declared
   if (!Array.isArray(files) || !files.every(file => typeof file === 'string')) {
-    throw new Error(`client-test-runtime: bundle ${bundle} declares no dsh.bundle.patch file list in ${manifestPath}`)
+    throw new Error(`client-test-runtime: bundle ${bundle} declares no deepersonal.bundle.patch file list in ${manifestPath}`)
   }
   const patches = files.flatMap((patch) => {
     const file = join(dirname(manifestPath), patch)

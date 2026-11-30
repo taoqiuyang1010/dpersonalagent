@@ -146,7 +146,7 @@ except KeyboardInterrupt:
 finally:
     (root / "cleanup.json").write_text(json.dumps({
         "readers": [{"pid": reader.pid, "returncode": reader.poll()} for reader in readers],
-        "callbacks": [thread.name for thread in threading.enumerate() if thread.name == "dsh-user-question"],
+        "callbacks": [thread.name for thread in threading.enumerate() if thread.name == "deepersonal-user-question"],
     }))
 '''
 

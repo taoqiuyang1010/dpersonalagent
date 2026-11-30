@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { getDshRuntimeVersion, initProfile, readProfileVersionExemptions } from '@deepersonal/app-boot'
+import { getDeepersonalRuntimeVersion, initProfile, readProfileVersionExemptions } from '@deepersonal/app-boot'
 import { PROFILE_TEMPLATES } from '@deepersonal/official-bundles'
 import { runPluginCommand, runProfilePnpm } from '@deepersonal/plugin-manager/operations'
 import { runPlugin } from '../src/plugin.ts'
@@ -32,10 +32,10 @@ function fixture() {
 
 it('requires explicit acknowledgement, grants only the exact pair, lists and revokes it without pnpm', async () => {
   const { dir, stdout, stderr } = fixture()
-  const runtime = getDshRuntimeVersion()
+  const runtime = getDeepersonalRuntimeVersion()
   expect(await runPlugin('test', ['allow-version', '@example/plugin@1.2.3', '--deepersonal-version', runtime, '--accept-risk'])).toBe(0)
   expect(stderr.mock.calls.map(call => call[0]).join('')).toMatchInlineSnapshot(`
-    "dsh: warning: allowing incompatible plugin versions can break the application or corrupt data. Approval applies only to the exact package and DSH versions.
+    "deepersonal: warning: allowing incompatible plugin versions can break the application or corrupt data. Approval applies only to the exact package and DEEPERSONAL versions.
     "
   `)
   expect(stderr.mock.invocationCallOrder[0]).toBeLessThan(stdout.mock.invocationCallOrder[0]!)
@@ -59,7 +59,7 @@ it.each([
   ['version-exemptions', 'extra'],
 ])('rejects malformed or unacknowledged exemption command %j', async (...arguments_) => {
   const { dir, stderr } = fixture()
-  const args = arguments_.map(value => value === 'CURRENT' ? getDshRuntimeVersion() : value)
+  const args = arguments_.map(value => value === 'CURRENT' ? getDeepersonalRuntimeVersion() : value)
   expect(await runPlugin('test', args)).toBe(1)
   expect(stderr).toHaveBeenCalled()
   expect(existsSync(join(dir, 'compatibility.json'))).toBe(false)
@@ -81,7 +81,7 @@ it.each([0, 1])('forwards ordinary pnpm output and exit status %s', async (exitC
   expect(await runPlugin('test', ['list'])).toBe(exitCode)
   expect(stdout).toHaveBeenCalledWith('pnpm output')
   if (exitCode === 0) expect(stderr).not.toHaveBeenCalled()
-  else expect(stderr).toHaveBeenCalledWith('dsh: plugin command failed; diagnostics: /profile/log\n')
+  else expect(stderr).toHaveBeenCalledWith('deepersonal: plugin command failed; diagnostics: /profile/log\n')
 })
 
 it('names the exact grant command for each package a compatibility check refused', async () => {
@@ -92,8 +92,8 @@ it('names the exact grant command for each package a compatibility check refused
   })
   expect(await runPlugin('test', ['add', '@example/plugin'])).toBe(1)
   expect(stderr.mock.calls.map(call => call[0])).toEqual([
-    'dsh: to accept the risk, run: dsh plugin --profile test allow-version @example/plugin@1.2.3 --deepersonal-version 0.1.0 --accept-risk\n',
-    'dsh: plugin command failed; diagnostics: /profile/log\n',
+    'deepersonal: to accept the risk, run: deepersonal plugin --profile test allow-version @example/plugin@1.2.3 --deepersonal-version 0.1.0 --accept-risk\n',
+    'deepersonal: plugin command failed; diagnostics: /profile/log\n',
   ])
 })
 
@@ -128,10 +128,10 @@ it.each([
   ['revoke-version', 'example-plugin@1.2.3', '--deepersonal-version', 'CURRENT'],
 ])('requires Desktop initialization before %j without creating a profile', async (...arguments_) => {
   const { home, stderr } = fixture()
-  const args = arguments_.map(value => value === 'CURRENT' ? getDshRuntimeVersion() : value)
+  const args = arguments_.map(value => value === 'CURRENT' ? getDeepersonalRuntimeVersion() : value)
   expect(await runPlugin('desktop', args)).toBe(1)
   expect(stderr.mock.calls.map(call => call[0]).join('')).toMatchInlineSnapshot(`
-    "dsh: Error: Open Deepersonal Desktop once to initialize its profile, then fully quit it before running dsh plugin --profile desktop.
+    "deepersonal: Error: Open Deepersonal Desktop once to initialize its profile, then fully quit it before running deepersonal plugin --profile desktop.
     "
   `)
   expect(existsSync(join(home, 'profiles', 'desktop'))).toBe(false)
@@ -165,7 +165,7 @@ it('applies version approvals to the existing Desktop profile without replacing 
   const dir = join(home, 'profiles', 'desktop')
   initProfile(dir, PROFILE_TEMPLATES.web!.bundles)
   const manifest = readFileSync(join(dir, 'package.json'), 'utf8')
-  const runtime = getDshRuntimeVersion()
+  const runtime = getDeepersonalRuntimeVersion()
   expect(await runPlugin('desktop', ['allow-version', 'example-plugin@1.2.3', '--deepersonal-version', runtime, '--accept-risk'])).toBe(0)
   expect(readProfileVersionExemptions(dir)).toEqual({ 'example-plugin@1.2.3': [runtime] })
   expect(await runPlugin('desktop', ['version-exemptions'])).toBe(0)

@@ -11,7 +11,7 @@
  * the `set` Remote, whose Session resource the session controller's resolver
  * names from `request.sessionId`.
  *
- * @module dsh-permission-presets
+ * @module deepersonal-permission-presets
  */
 import type {} from '@deepersonal/settings'
 import type {} from '@deepersonal/agent'

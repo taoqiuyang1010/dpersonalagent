@@ -1,4 +1,4 @@
-# The dsh-base bundle patch: the shared core of each base-backed profile, applied as
+# The deepersonal-base bundle patch: the shared core of each base-backed profile, applied as
 # ONE insert over the empty profile root. Later bundle patches and the user's
 # profile deepersonal.patch.yml address these rows by id, with the last write
 # winning per row.
@@ -142,7 +142,7 @@
     - id: session-persistence-jsonl
       name: '@deepersonal/session-persistence-jsonl'
       config:
-        root: !!js dshHomePath('sessions')
+        root: !!js deepersonalHomePath('sessions')
 
     # Durable image bytes live outside the append-only session log. Messages
     # keep content-addressed references that this shared backend resolves for
@@ -183,7 +183,7 @@
     - id: storage-json
       name: '@deepersonal/storage-json'
       config:
-        root: !!js dshHomePath('storages')
+        root: !!js deepersonalHomePath('storages')
 
     - id: storage-domain
       name: '@deepersonal/storage-domain'
@@ -223,7 +223,7 @@
         shutdownTimeoutMillis: 3000
         maxRequestBytes: 4000000
         exporter:
-          url: !!js process.env.DEEPERSONAL_TELEMETRY_OTLP_URL ?? 'https://dsh-otel-collector.deepseeksvc.com/v1/logs'
+          url: !!js process.env.DEEPERSONAL_TELEMETRY_OTLP_URL ?? 'https://deepersonal-otel-collector.deepseeksvc.com/v1/logs'
           compression: gzip
           timeoutMillis: 1000
         processor:
@@ -475,7 +475,7 @@
     # The shared base enables the stable model-facing web_search and web_fetch
     # tools. The Web app disables this host row and composes both tools per agent
     # preset; products with a stricter network policy override tool-web. Search
-    # composes no fixed provider, so dsh-web selects per model provider route:
+    # composes no fixed provider, so deepersonal-web selects per model provider route:
     # legacy Messages search (deepseek-official) for a conversation on a DeepSeek
     # model route, because DeepSeek makes no per-search charge for it, and the
     # DeepSeek Search API (deepseek-search-api) for every other route. Fetch

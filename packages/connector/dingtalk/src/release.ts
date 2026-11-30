@@ -1,5 +1,5 @@
 /**
- * The pinned dws release the plugin installs into the DSH cache: the executable and the upstream skills. In a profile
+ * The pinned dws release the plugin installs into the DEEPERSONAL cache: the executable and the upstream skills. In a profile
  * they go to that profile's own cache directory, where the release in place replaces the earlier ones.
  */
 
@@ -9,7 +9,7 @@ import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepersonal/cordis'
-import { dshCachePath } from '@deepersonal/home-paths'
+import { deepersonalCachePath } from '@deepersonal/home-paths'
 import { unzipSync } from 'fflate'
 import { x as extract } from 'tar'
 
@@ -125,8 +125,8 @@ export class DwsRelease {
   ) {
     const { profile } = options
     // Only the processes of the profile read its cache directory.
-    this.owned = profile === undefined ? undefined : dshCachePath({ dshHome: profile.home }, 'dingtalk', profile.name)
-    const cache = this.owned ?? dshCachePath('dingtalk')
+    this.owned = profile === undefined ? undefined : deepersonalCachePath({ deepersonalHome: profile.home }, 'dingtalk', profile.name)
+    const cache = this.owned ?? deepersonalCachePath('dingtalk')
     if (options.binDir === undefined) {
       const platform = `${process.platform}-${process.arch}`
       this.archive = release.archives[platform]

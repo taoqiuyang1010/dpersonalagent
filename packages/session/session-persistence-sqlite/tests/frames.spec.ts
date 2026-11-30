@@ -34,7 +34,7 @@ const event = (seq: number): SessionEvent<'user/message'> => {
 const events = (count: number, from = 0): SessionEvent[] => Array.from({ length: count }, (_, index) => event(from + index))
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-frames-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-frames-')), path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root, overrides)
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
   const inspect = (): DatabaseSync => {
@@ -102,7 +102,7 @@ describe('plugin configuration', () => {
   })
 
   it('applies the plugin defaults when constructed without frame settings', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-frame-defaults-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-frame-defaults-'))
     const ctx = new Context()
     onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
     const provider = new SqliteSessionPersistence(ctx, ctx, { root }, {

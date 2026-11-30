@@ -861,7 +861,7 @@ describe('ChangesTab local reads', () => {
     m.view.unmount()
 
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => mount({ contentId: 'dsh-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
+    expect(() => mount({ contentId: 'deepersonal-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
   })
 })
 

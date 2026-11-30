@@ -23,7 +23,7 @@ const BASE = 'b'.repeat(40)
 const MERGE_BASE = 'c'.repeat(40)
 
 async function project(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-lens-')
+  const { path, remove } = await scratch('deepersonal-forge-lens-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')

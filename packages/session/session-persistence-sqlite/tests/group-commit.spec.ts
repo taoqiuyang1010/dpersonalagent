@@ -15,7 +15,7 @@ const event = (seq: number): SessionEvent => seq % 2 === 0
 const batch = (count: number) => Array.from({ length: count }, (_, index) => event(index + 1))
 
 async function fixture(count: number, overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-group-commit-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-group-commit-'))
   const logs = sqliteLogs(join(root, 'sessions.sqlite'), root, overrides)
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
   const headers: SessionHeader[] = Array.from({ length: count }, (_, index) => ({

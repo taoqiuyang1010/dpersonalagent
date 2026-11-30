@@ -78,8 +78,8 @@ A `package.json` `exports` map uses only the standard key set, in which every ke
 
 - Standard keys, each with one meaning repo-wide, across `packages/*/*/package.json` and `apps/*/package.json`: `.` (the package entry), `./package.json` (toolchain access, not a semantic export), `./src/*` (source passthrough for tests and tools, whose documented status is still open), `./client` (the browser entry, paired with the `deepersonal.client` declaration), `./types` (the type entry), `./typert` (the typert type runtime), `./remote` (the `@Remote` call surface), `./locale/*.json` (locale resources), `./deepersonal.patch.yml` (the bundle patch layer declared by `deepersonal.bundle`). Counts are not listed here because they rot on the next package; the recompute command below prints them.
 - Keys outside that set (`./brand` in 5 packages, `./worker` in 4, `./startup`, `./runner`, and `./protocol` in 2 each, plus many one-off keys) have no documented meaning; they are pending review, not a pattern to copy.
-- `dsh-tools` additionally exposes `./pipeline` for reusable invocation stages and batch scheduling. Its main and pipeline bundles share runtime chunks to preserve error-class identity; workspace constraints check the export targets and publication files.
-- `dsh-tool-executor-ptc` exposes `./run-code` for the shared program-tool factory, explicit runtime and call limits, and private callable tool definitions. Workspace constraints check its export targets and publication files.
+- `deepersonal-tools` additionally exposes `./pipeline` for reusable invocation stages and batch scheduling. Its main and pipeline bundles share runtime chunks to preserve error-class identity; workspace constraints check the export targets and publication files.
+- `deepersonal-tool-executor-ptc` exposes `./run-code` for the shared program-tool factory, explicit runtime and call limits, and private callable tool definitions. Workspace constraints check its export targets and publication files.
 - Judged condition: does a change add an export key outside the standard set?
 - Exception: none by default; a new key changes the owning document and the check first, with the domain owner's confirmation.
 - Recompute the distribution:
@@ -176,7 +176,7 @@ Each family in its form, with the non-member exception left as an ordinary versi
 }
 ```
 
-A `dsh-*` package on `workspace:~` and a workspace member pinned to an external range — each is a hard scan failure, and the retired rule of pinning exact versions is not available as an alternative.
+A `deepersonal-*` package on `workspace:~` and a workspace member pinned to an external range — each is a hard scan failure, and the retired rule of pinning exact versions is not available as an alternative.
 
 ```json
 {
@@ -193,7 +193,7 @@ A new `resolve` hook is refused by default — a definite prohibition, not a pre
 
 - Judged condition: does the change add a `resolve` hook, including a wrapper around an existing hook that rewrites the same specifiers?
 - Boundary: this rule decides whether a hook may be added at all; the separation of resolution, hot reload, and plugin management responsibilities is governed separately and does not permit a new hook.
-- The one resolution path is the tsx ESM hook registered by the `dsh` source launch, whose rationale is in the [source-launch Agent Note](../../.deepersonal-agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md).
+- The one resolution path is the tsx ESM hook registered by the `deepersonal` source launch, whose rationale is in the [source-launch Agent Note](../../.deepersonal-agents/notes/implemented/architecture/2026-07-29-deepersonal-source-launch-tsx-esm.md).
 - Exception: only the two preconditions above, both recorded on the change.
 
 The compliant path when new resolution behavior is genuinely needed, in order.

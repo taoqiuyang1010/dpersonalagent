@@ -29,10 +29,10 @@ UserQuestionHandler: TypeAlias = Callable[[UserQuestionRequest, threading.Event]
 class HarnessConfig:
     """Configuration for launching the local Deepersonal SDK runtime."""
 
-    dsh_bin: str | None = None
+    deepersonal_bin: str | None = None
     profile: str = "sdk"
     patches: tuple[str, ...] = ()
-    dsh_home: str | None = None
+    deepersonal_home: str | None = None
     cwd: str | None = None
     env: dict[str, str] | None = None
     initialize_timeout_seconds: float = 30.0
@@ -189,7 +189,7 @@ class HarnessClient:
             )
         except TimeoutError as error:
             self.close()
-            raise TimeoutError(f"{error}\nselected dsh profile {self.config.profile!r}") from error
+            raise TimeoutError(f"{error}\nselected deepersonal profile {self.config.profile!r}") from error
         except BaseException as error:
             self.close()
             diagnostics = self._runtime_diagnostics()
@@ -432,11 +432,11 @@ class HarnessClient:
             raise self._runtime_closed_error("Failed to write to Deepersonal runtime") from exc
 
     def _start_reader_thread(self) -> None:
-        self._reader_thread = threading.Thread(target=self._reader_loop, name="dsh-runtime-reader", daemon=True)
+        self._reader_thread = threading.Thread(target=self._reader_loop, name="deepersonal-runtime-reader", daemon=True)
         self._reader_thread.start()
 
     def _start_stderr_thread(self) -> None:
-        self._stderr_thread = threading.Thread(target=self._stderr_loop, name="dsh-runtime-stderr", daemon=True)
+        self._stderr_thread = threading.Thread(target=self._stderr_loop, name="deepersonal-runtime-stderr", daemon=True)
         self._stderr_thread.start()
 
     def _reader_loop(self) -> None:
@@ -464,7 +464,7 @@ class HarnessClient:
         for line in proc.stderr:
             text = line.rstrip()
             self._stderr_lines.append(text)
-            _runtime_logger.info("dsh runtime[%d] stderr: %s", proc.pid, text)
+            _runtime_logger.info("deepersonal runtime[%d] stderr: %s", proc.pid, text)
 
     def _handle_message(self, message: object) -> None:
         if not isinstance(message, dict):
@@ -567,7 +567,7 @@ class HarnessClient:
                     if current is not None and current[0] is cancelled:
                         self._question_tasks.pop(request.request_id, None)
 
-        thread = threading.Thread(target=answer, name="dsh-user-question", daemon=True)
+        thread = threading.Thread(target=answer, name="deepersonal-user-question", daemon=True)
         with self._lock:
             if self._closing:
                 return
@@ -613,7 +613,7 @@ class HarnessClient:
                 from deepersonal_runtime import resolve_bundled_launch_args
             except ImportError as exc:
                 raise FileNotFoundError(
-                    "Unable to locate the bundled Deepersonal dsh runtime. "
+                    "Unable to locate the bundled Deepersonal deepersonal runtime. "
                     "Install deepersonal-runtime-bin."
                 ) from exc
             base = resolve_bundled_launch_args()
@@ -622,11 +622,11 @@ class HarnessClient:
 
         if self.config.deepersonal_home is not None:
             if not self.config.deepersonal_home.strip():
-                raise ValueError("HarnessConfig requires a non-empty dsh_home")
+                raise ValueError("HarnessConfig requires a non-empty deepersonal_home")
             env["DEEPERSONAL_HOME"] = str(Path(self.config.deepersonal_home).expanduser().resolve())
         elif not env.get("DEEPERSONAL_HOME", "").strip():
             raise ValueError(
-                "HarnessConfig requires an explicit dsh_home or non-empty DEEPERSONAL_HOME; "
+                "HarnessConfig requires an explicit deepersonal_home or non-empty DEEPERSONAL_HOME; "
                 "the Python SDK never uses ~/.deepersonal implicitly"
             )
 

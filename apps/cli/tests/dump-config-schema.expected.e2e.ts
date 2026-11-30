@@ -15,9 +15,9 @@ const repoRoot = fileURLToPath(new URL('../../../', import.meta.url))
 const builtBin = join(repoRoot, 'apps/cli/lib/bin.js')
 const builtArtifactsExist = existsSync(builtBin)
 if (process.env.DEEPERSONAL_EXAMPLE_MODE === 'lib' && !builtArtifactsExist) {
-  throw new Error('dsh config-schema acceptance requires built CLI artifacts in lib mode; run pnpm run build first')
+  throw new Error('deepersonal config-schema acceptance requires built CLI artifacts in lib mode; run pnpm run build first')
 }
-const packageName = 'dsh-schema-acceptance-fixture'
+const packageName = 'deepersonal-schema-acceptance-fixture'
 const profileName = 'schema-acceptance'
 const processTimeoutMs = 90_000
 const schemaImport = "import Schema from '@deepersonal/schemastery'"
@@ -37,7 +37,7 @@ interface Fixture {
 }
 
 async function createFixture(modules: Record<string, string>, patches: string): Promise<Fixture> {
-  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-schema-acceptance-')))
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'deepersonal-schema-acceptance-')))
   onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 3 }))
   const home = join(root, 'home')
   const profile = join(home, 'profiles', profileName)
@@ -49,17 +49,17 @@ async function createFixture(modules: Record<string, string>, patches: string): 
     type: 'module',
     exports: Object.fromEntries(Object.keys(modules).map(name => [`./${name}`, `./${name}.mjs`])),
     peerDependencies: { '@deepersonal/schemastery': '*' },
-    dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+    deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
   }))
   for (const [name, source] of Object.entries(modules)) {
     await writeFile(join(moduleDir, `${name}.mjs`), `${source}\n`)
   }
   await writeFile(join(moduleDir, 'deepersonal.patch.yml'), patches)
   await writeFile(join(profile, 'package.json'), JSON.stringify({
-    name: 'dsh-profile-schema-acceptance',
+    name: 'deepersonal-profile-schema-acceptance',
     private: true,
     dependencies: { [packageName]: '1.0.0' },
-    dsh: { profile: { bundles: [packageName] } },
+    deepersonal: { profile: { bundles: [packageName] } },
   }))
   await writeFile(join(profile, 'deepersonal.patch.yml'), '[]\n')
   return { root, home, profile }
@@ -132,7 +132,7 @@ export default class ClassPlugin {
   constructor() { throw new Error('PLUGIN_CONSTRUCTOR_EXECUTED') }
 }`
 
-describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output', () => {
+describe.skipIf(!builtArtifactsExist)('deepersonal --dump-config-schema assembled output', () => {
   it('prints native namespace and class schemas without applying plugins or evaluating !!js', async () => {
     const fixture = await createFixture({
       namespace: namespaceModule,
@@ -305,9 +305,9 @@ describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output
       { level: 'error', path: '/2', message: 'fixture module import failed' },
     ])
     expect(result.stderr.split('\n')).toEqual([
-      'dsh: error: [/0] Config is not a native Schemastery schema',
-      'dsh: error: [/1] fixture lazy schema failed',
-      'dsh: error: [/2] fixture module import failed',
+      'deepersonal: error: [/0] Config is not a native Schemastery schema',
+      'deepersonal: error: [/1] fixture lazy schema failed',
+      'deepersonal: error: [/2] fixture module import failed',
     ])
   })
 
@@ -316,11 +316,11 @@ describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output
     - id: schema-retained
       name: ${packageName}/absent
 `)
-    const missingBundle = 'dsh-schema-acceptance-missing-bundle'
+    const missingBundle = 'deepersonal-schema-acceptance-missing-bundle'
     await writeFile(join(fixture.profile, 'package.json'), JSON.stringify({
       private: true,
       dependencies: { [packageName]: '1.0.0' },
-      dsh: { profile: { bundles: [packageName, missingBundle] } },
+      deepersonal: { profile: { bundles: [packageName, missingBundle] } },
     }))
     const result = await dump(fixture)
     expect(result.exitCode, result.stderr).toBe(1)
@@ -343,7 +343,7 @@ describe.skipIf(!builtArtifactsExist)('dsh --dump-config-schema assembled output
     await writeFile(overlay, '- id: missing\n  disabled: true\n')
     const schema = await dump(fixture, ['--patch', overlay])
     expect(schema.exitCode).toBe(0)
-    expect(schema.stderr).toBe('dsh: warning: patch: entry "missing" not found')
+    expect(schema.stderr).toBe('deepersonal: warning: patch: entry "missing" not found')
     expect(parseSchema(schema.stdout)['x-cordis'].diagnostics).toEqual([{ level: 'warning', message: 'patch: entry "missing" not found' }])
     const config = await dump(fixture, ['--patch', overlay], '--dump-config')
     expect(config.exitCode).toBe(0)

@@ -28,7 +28,7 @@ const PATCH = 'diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\
 
 /** A panel Remote whose Session directory is no checkout; review page methods read nothing locally. */
 async function page(config: Config = {}): Promise<Bench> {
-  const { path, remove } = await scratch('dsh-forge-review-page-')
+  const { path, remove } = await scratch('deepersonal-forge-review-page-')
   cleanups.push(remove)
   const opened = await bench(path, config)
   cleanups.push(() => opened.ctx.fiber.dispose())

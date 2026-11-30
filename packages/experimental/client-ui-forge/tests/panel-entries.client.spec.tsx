@@ -495,14 +495,14 @@ describe('CheckoutRow', () => {
   })
 
   it('names the worktree this Session created with its base', () => {
-    const b = row(ready({ directory: '/work/repo-dsh', worktree: worktree({ created: created({ path: '/work/repo-dsh' }) }) },
-      { root: '/work/repo-dsh', branch: 'other', linked: true }))
+    const b = row(ready({ directory: '/work/repo-deepersonal', worktree: worktree({ created: created({ path: '/work/repo-deepersonal' }) }) },
+      { root: '/work/repo-deepersonal', branch: 'other', linked: true }))
     expect(b.element()?.textContent).toBe(`otherWorktree · from main${en['checkout.worktreeActions']}`)
   })
 
   it('names the base commit of a created worktree without a base branch, and a checkout without a commit', () => {
-    const b = row(ready({ directory: '/work/repo-dsh', worktree: worktree({ created: created({ path: '/work/repo-dsh', from: null }) }) },
-      { root: '/work/repo-dsh', branch: null, linked: true }))
+    const b = row(ready({ directory: '/work/repo-deepersonal', worktree: worktree({ created: created({ path: '/work/repo-deepersonal', from: null }) }) },
+      { root: '/work/repo-deepersonal', branch: null, linked: true }))
     expect(b.element()?.textContent).toBe(`${en['checkout.detached']} · 0a1b2c3Worktree · from ccccccc${en['checkout.worktreeActions']}`)
     cleanup()
     expect(row(ready({}, { branch: null, commit: null })).element()?.textContent)
@@ -515,7 +515,7 @@ describe('CheckoutRow', () => {
     expect(element.hasAttribute('data-missing')).toBe(true)
     // A removed worktree has no directory to act on, so the row has no menu part.
     expect(rowParts(element)).toBe('body(icon content) trailing')
-    expect(within(element).getByText('dsh/0a1b2c3d')).toBeTruthy()
+    expect(within(element).getByText('deepersonal/0a1b2c3d')).toBeTruthy()
     expect(within(element).getByText(en['missing.title'])).toBeTruthy()
     expect(b.renderFactorySlot).not.toHaveBeenCalledWith('contextMenu.button', expect.anything())
     fireEvent.click(within(element).getByRole('button', { name: en['checkout.restore'] }))

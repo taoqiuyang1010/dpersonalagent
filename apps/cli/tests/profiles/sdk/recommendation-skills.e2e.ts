@@ -12,7 +12,7 @@ import { profileEnvironment } from './fixtures/profile-environment.ts'
 const card = '```action-card\n{"action":"create_personalized_page","title":"Notes","brief":"Collect notes","details":{"slot":"page"}}\n```'
 
 it.each([true, false])('returns card text with recommendation skills enabled=%s', async (enabled) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-recommendations-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sdk-recommendations-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const server = await startMockLlmServer({
     sequence: ['tool_call_success', 'success'], toolName: 'skill',
@@ -26,8 +26,8 @@ it.each([true, false])('returns card text with recommendation skills enabled=%s'
     patches.push(patch)
   }
   await using harness = new DeepSeekHarness({
-    dshBin: fileURLToPath(new URL('../../../lib/bin.js', import.meta.url)),
-    cwd: root, processCwd: root, dshHome: join(root, 'home'), patches,
+    deepersonalBin: fileURLToPath(new URL('../../../lib/bin.js', import.meta.url)),
+    cwd: root, processCwd: root, deepersonalHome: join(root, 'home'), patches,
     env: profileEnvironment(root, server.baseURL), initializeTimeoutMs: 30_000,
   })
   const run = await harness.run('I would like a notes page in this app.')

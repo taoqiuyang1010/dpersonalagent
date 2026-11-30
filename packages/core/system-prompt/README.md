@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-system-prompt` assembles ordered sections, runtime facts, variables, and tool schemas. Each Session receives only new or changed system text; unchanged instructions remain in history. Cordis lifecycle determines whether a registered source is active. Same-named registrations support scoped overrides. Invalid complete-prompt combinations and unresolved variables fail assembly.
+`deepersonal-system-prompt` assembles ordered sections, runtime facts, variables, and tool schemas. Each Session receives only new or changed system text; unchanged instructions remain in history. Cordis lifecycle determines whether a registered source is active. Same-named registrations support scoped overrides. Invalid complete-prompt combinations and unresolved variables fail assembly.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `dsh-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, the registry every prompt contribution lands in. Register through `agent.ctx` to contribute only to that agent. For the same section name, the nearest scope wins; within one scope, the latest live registration wins. Sibling scopes remain independent.
+Mount `deepersonal-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, the registry every prompt contribution lands in. Register through `agent.ctx` to contribute only to that agent. For the same section name, the nearest scope wins; within one scope, the latest live registration wins. Sibling scopes remain independent.
 
 <a id="configure-the-prompt"></a>
 ### Configure the prompt
@@ -51,7 +51,7 @@ The config owns the fixed opener, runtime context, deployment persona prefix and
 | `personaSuffix` | `''` | Global `deployment:persona-suffix` template at order `10200`, after first-party guidance |
 | `toolOrder` | — | Explicit model-facing tool order with one `'<unlisted-tools>'` rest entry |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-system-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load; a listed name with no registered tool rejects every `assemble()`.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-system-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load; a listed name with no registered tool rejects every `assemble()`.
 
 ### Contribute a prompt section
 
@@ -186,7 +186,7 @@ Ordinary updates preserve earlier messages. Route changes, resume, explicit requ
 
 #### What the model sees
 
-For shipped tools, the model receives the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-executor-ptc), ordered by configuration or lexicographically after restrictions and step-time activation. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A restriction does not remove a section registration: tool-guidance plugins use `text({ scope, toolSet })` and `ctx.tools.get(name, scope, toolSet)` to return empty text or select applicable fragments. Arbitrary static sections are not automatically rewritten.
+For shipped tools, the model receives the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#deepseek-aideepersonal-tool-executor-ptc), ordered by configuration or lexicographically after restrictions and step-time activation. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A restriction does not remove a section registration: tool-guidance plugins use `text({ scope, toolSet })` and `ctx.tools.get(name, scope, toolSet)` to return empty text or select applicable fragments. Arbitrary static sections are not automatically rewritten.
 
 #### Token effect
 

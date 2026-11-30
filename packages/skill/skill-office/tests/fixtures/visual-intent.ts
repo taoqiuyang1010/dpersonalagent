@@ -65,14 +65,14 @@ export function registerVisualIntentCases(selected: readonly DocumentFormat[]): 
   ])
 
   it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || !runtime).each(cases)('$format $kind $intent visual intent', async ({ format, kind, task, seed, verify, intent, suffix }) => {
-    const controlRoot = await mkdtemp(join(tmpdir(), 'dsh-office-control-test-'))
+    const controlRoot = await mkdtemp(join(tmpdir(), 'deepersonal-office-control-test-'))
     try {
       const previewRoot = join(controlRoot, 'tmp')
       await mkdir(previewRoot)
       const configPath = join(controlRoot, 'office.patch.json')
       const sessionRoot = join(controlRoot, 'sessions')
       await runLoaderSmoke({
-        label: `Office ${format} ${kind} ${intent} visual intent`, tempDirPrefix: `dsh-office-${format}-${kind}-${intent}-`,
+        label: `Office ${format} ${kind} ${intent} visual intent`, tempDirPrefix: `deepersonal-office-${format}-${kind}-${intent}-`,
         binScript: join(repo, 'apps/cli/src/bin.ts'), sourceImport: 'tsx/esm', tsconfigPath: join(repo, 'tsconfig.base.json'),
         configPath, processTimeoutMs: 110_000,
         binArgs: ['--profile', 'headless', '--patch', configPath,

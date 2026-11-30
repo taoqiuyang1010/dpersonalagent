@@ -10,7 +10,7 @@ import { generationLogPath } from '../src/format.ts'
 import { brandString } from '@deepersonal/brand'
 
 async function fixture(compression: 'none' | 'zstd') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-delivery-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-fork-delivery-'))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()

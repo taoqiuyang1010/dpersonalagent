@@ -125,7 +125,7 @@ describe('API credentials', () => {
     expect(res.state).toEqual({
       status: 401,
       headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' },
-      body: 'dsh web authentication required; reopen the URL printed by dsh web.\n',
+      body: 'deepersonal web authentication required; reopen the URL printed by deepersonal web.\n',
     })
     expect(publish).not.toHaveBeenCalled()
   })
@@ -261,9 +261,9 @@ describe('BrowserAuth', () => {
 
   it('preserves the caller authority and mount while adding only this process token', async () => {
     const auth = await createAuth(new RecordCredentials())
-    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/dsh/'))
+    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/deepersonal/'))
     expect(mounted.origin).toBe('https://gateway.example')
-    expect(mounted.pathname).toBe('/tools/dsh/')
+    expect(mounted.pathname).toBe('/tools/deepersonal/')
     expect([...mounted.searchParams.keys()]).toEqual(['token'])
 
     const loopback = new URL(auth.authenticatedUrl('http://127.0.0.1:3080/'))
@@ -305,7 +305,7 @@ describe('BrowserAuth', () => {
       })
       expect(denied.state.body).toBe(candidate.method === 'HEAD'
         ? undefined
-        : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+        : 'deepersonal web authentication required; reopen the URL printed by deepersonal web.\n')
     }
   })
 
@@ -362,7 +362,7 @@ describe('BrowserAuth', () => {
 
     // Request order is unrelated to issue order; the three earliest sign-ins go.
     const crowded = exchange(auth, '127.0.0.1:3080', false, [
-      'theme=dark', ...[...others].reverse(), previous, 'dsh-auth-fixture=signed', 'flag',
+      'theme=dark', ...[...others].reverse(), previous, 'deepersonal-auth-fixture=signed', 'flag',
     ].join('; '))
     expect(setCookies(crowded.state)).toEqual([
       expect.stringMatching(new RegExp(`^${cookieNameOf(previous)}=v1\\..*; Max-Age=2592000; Path=/; `, 'u')),

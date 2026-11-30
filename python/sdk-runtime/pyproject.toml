@@ -12,15 +12,15 @@ license = "MIT"
 authors = [{ name = "DeepSeek" }]
 
 [project.urls]
-Homepage = "https://github.com/deepseek-ai/deepseek-harness"
-Documentation = "https://github.com/deepseek-ai/deepseek-harness/blob/master/python/sdk-runtime/README.md"
-Issues = "https://github.com/deepseek-ai/deepseek-harness/issues"
-Source = "https://github.com/deepseek-ai/deepseek-harness"
+Homepage = "https://github.com/deepersonal/deepersonal"
+Documentation = "https://github.com/deepersonal/deepersonal/blob/master/python/sdk-runtime/README.md"
+Issues = "https://github.com/deepersonal/deepersonal/issues"
+Source = "https://github.com/deepersonal/deepersonal"
 
 [project.scripts]
 deepersonal = "deepersonal_runtime:main"
 
-# Include the injected dsh executable and sidecars; exclude the dev-only node closure.
+# Include the injected deepersonal executable and sidecars; exclude the dev-only node closure.
 [tool.hatch.build]
 artifacts = [
   "src/deepersonal_runtime/runtime/deepersonal-sdk-runtime-*",

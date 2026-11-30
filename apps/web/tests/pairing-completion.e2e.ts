@@ -7,7 +7,7 @@ import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
 
 it('recognizes a delivered browser session when the pairing result crosses the local deadline', async () => {
   const scaffold = await launchWebScaffold({
-    publicMount: { prefix: '/tools/dsh/' },
+    publicMount: { prefix: '/tools/deepersonal/' },
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
   })
   onTestFinished(() => scaffold.close())
@@ -69,7 +69,7 @@ it('recognizes a delivered browser session when the pairing result crosses the l
     await approvals.getByRole('button', { name: '批准', exact: true }).click()
     await expect.poll(() => applicant.evaluate(() => document.documentElement.dataset.completionHeld), { timeout: 15_000 }).toBe('true')
 
-    const delivered = (await applicant.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)
+    const delivered = (await applicant.context().cookies()).some(cookie => cookie.name.startsWith('deepersonal-remote-') && cookie.httpOnly)
     const protectedResponse = await applicant.request.get(scaffold.baseUrl)
     const protectedStatus = protectedResponse.status()
     await protectedResponse.dispose()

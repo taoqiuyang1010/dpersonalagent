@@ -6,7 +6,7 @@
  * token meter through `LlmAdapter.imageRequestPricing`; provider usage
  * remains the authoritative anchor for completed requests.
  *
- * @module dsh-llm-deepseek/request-pricing
+ * @module deepersonal-llm-deepseek/request-pricing
  */
 
 import { MAX_IMAGE_BYTES } from './defaults.ts'

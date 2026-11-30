@@ -11,7 +11,7 @@ const roots: string[] = []
 const experimental = '@deepersonal/experimental-example'
 
 function fixture(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-installed-isolation-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-installed-isolation-'))
   roots.push(root)
   return root
 }

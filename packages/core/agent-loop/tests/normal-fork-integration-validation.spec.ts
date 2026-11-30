@@ -11,7 +11,7 @@ import * as persistence from '@deepersonal/session-persistence-jsonl'
 import { mountAgentLoopTestDependencies } from '@deepersonal/agent-loop-testkit'
 
 async function fixture(cold: boolean) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-load-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-fork-load-cancel-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

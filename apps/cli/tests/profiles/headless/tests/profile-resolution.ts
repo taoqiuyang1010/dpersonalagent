@@ -60,7 +60,7 @@ export function testProfileResolution(mode: ExampleMode): void {
   }, async (layout) => {
     // The child reports loaded module paths in the form DEEPERSONAL_HOME was given; hand it the native realpath so
     // Windows 8.3 tmpdir names and macOS /var symlinks match the expectations computed below.
-    const root = realpathSync.native(await mkdtemp(join(tmpdir(), 'dsh-profile-resolution-')))
+    const root = realpathSync.native(await mkdtemp(join(tmpdir(), 'deepersonal-profile-resolution-')))
     const links: string[] = []
     try {
       const home = join(root, 'home')
@@ -76,7 +76,7 @@ export function testProfileResolution(mode: ExampleMode): void {
       const exports = { import: './index.mjs', require: './index.cjs' }
       await writePackage(bundleDir, {
         name: bundleName, version: '1.0.0', dependencies: { [bridgeName]: '*' },
-        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+        deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
       }, { 'deepersonal.patch.yml': '[]' })
       await writePackage(bridgeDir, {
         name: bridgeName, version: '1.0.0', exports, dependencies: { [leafName]: '*' },
@@ -104,7 +104,7 @@ export function testProfileResolution(mode: ExampleMode): void {
       const sharedModules = join(home, 'profiles', 'node_modules')
       const installedPlugin = join(profileDir, 'node_modules', pluginName)
       // npm-link keeps the plugin as a linked root outside the profile tree, so its own node_modules hold the
-      // developer's devDependency dsh-tools copy (stale, never read) and the declared dependency's install.
+      // developer's devDependency deepersonal-tools copy (stale, never read) and the declared dependency's install.
       const pluginDir = layout === 'npm-link' ? join(root, 'work', pluginName) : installedPlugin
       const sharedExternal = join(sharedModules, externalName)
       const externalDir = layout === 'npm-link' ? join(root, 'external', externalName) : sharedExternal
@@ -137,7 +137,7 @@ export function testProfileResolution(mode: ExampleMode): void {
         })
       }
       const staleTools = join(root, 'stale-tools')
-      const staleToolsLink = join(sharedModules, '@deepersonal', 'dsh-tools')
+      const staleToolsLink = join(sharedModules, '@deepersonal', 'deepersonal-tools')
       await writePackage(staleTools, { name: '@deepersonal/tools', version: '0.0.0', exports }, {
         'index.mjs': "export default class Tools {}\nthrow new Error('STALE_DEEPERSONAL_TOOLS')",
         'index.cjs': "throw new Error('STALE_DEEPERSONAL_TOOLS')",
@@ -162,11 +162,11 @@ export function testProfileResolution(mode: ExampleMode): void {
       for (const [target, link] of [
         [staleTools, staleToolsLink],
         [sourceDir, join(profileDir, 'node_modules', sourceProbeName)],
-        [staleTools, join(sourcePackageDir, 'node_modules', '@deepersonal', 'dsh-tools')],
+        [staleTools, join(sourcePackageDir, 'node_modules', '@deepersonal', 'deepersonal-tools')],
         ...layout === 'npm-link' ? [
           [externalDir, sharedExternal],
           [pluginDir, installedPlugin],
-          [staleTools, join(pluginDir, 'node_modules', '@deepersonal', 'dsh-tools')],
+          [staleTools, join(pluginDir, 'node_modules', '@deepersonal', 'deepersonal-tools')],
           [externalDir, join(pluginDir, 'node_modules', externalName)],
         ] as const : [],
       ] as const) {
@@ -178,7 +178,7 @@ export function testProfileResolution(mode: ExampleMode): void {
       // The probe imports from the profile, where the bundle's transitive dependencies need fallback.
       await writePackage(profileDir, {
         name: 'resolution-profile', private: true, dependencies: { [bundleName]: '*', [pluginName]: '*' },
-        dsh: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless', bundleName] } },
+        deepersonal: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless', bundleName] } },
       }, {
         'probe.mjs': [
           "import { createRequire } from 'node:module'",

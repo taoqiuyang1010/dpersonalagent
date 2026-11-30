@@ -14,13 +14,13 @@ interface Manifest {
   publishConfig: { access: string }
   icon: string
   exports: Record<string, unknown>
-  dsh: { bundle: { patch: string; platforms?: string[] } }
+  deepersonal: { bundle: { patch: string; platforms?: string[] } }
   dependencies: Record<string, string>
   optionalDependencies: Record<string, string>
 }
 
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as Manifest
-const patches = parseEntryYaml(readFileSync(resolve(root, manifest.dsh.bundle.patch), 'utf8')) as Array<
+const patches = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal.bundle.patch), 'utf8')) as Array<
   { id?: string; disabled?: unknown; insert?: EntryOptions[] }
 >
 const inserted = patches.flatMap(patch => patch.insert ?? [])
@@ -32,7 +32,7 @@ describe('cua-mcp bundle', () => {
     expect(manifest.publishConfig.access).toBe('public')
     expect(manifest.icon).toBe('./icon.svg')
     expect(manifest.exports).toHaveProperty('./locale/*.json')
-    expect(manifest.dsh.bundle).toEqual({ patch: './deepersonal.patch.yml' })
+    expect(manifest.deepersonal.bundle).toEqual({ patch: './deepersonal.patch.yml' })
     expect(Object.keys(manifest.optionalDependencies)).toEqual(['@deepersonal/cua-macos', '@deepersonal/cua-windows'])
     expect(readdirSync(resolve(root, 'locale')).sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'ja.json', 'pt.json', 'ru.json', 'zh.json'])
   })
@@ -68,15 +68,15 @@ describe('cua-mcp bundle', () => {
   })
 
   it('keeps programs in a workspace inside the Harness home unless DEEPERSONAL_CUA_WORKSPACE names another directory', () => {
-    const dshHomePath = (...segments: string[]) => ['/home/me/.deepersonal', ...segments].join('/')
+    const deepersonalHomePath = (...segments: string[]) => ['/home/me/.deepersonal', ...segments].join('/')
     // The directory the client launched the server from is never the workspace.
     const launched = { env: {}, cwd: () => '/' }
     const pinned = { env: { DEEPERSONAL_CUA_WORKSPACE: '/projects/desk' }, cwd: () => '/' }
     // The frontend row sets the Agent's working directory, which is a program's workspace-write root; the policy
     // row's root is the fallback for calls without a Session, so both rows resolve the same directory.
     for (const value of [(row('cua-mcp')?.config as { workspace: unknown }).workspace, (row('sandbox-policy')?.config as { workspaceRoot: unknown }).workspaceRoot]) {
-      expect(interpolate({ process: launched, dshHomePath }, value)).toBe('/home/me/.deepersonal/cua-mcp/workspace')
-      expect(interpolate({ process: pinned, dshHomePath }, value)).toBe('/projects/desk')
+      expect(interpolate({ process: launched, deepersonalHomePath }, value)).toBe('/home/me/.deepersonal/cua-mcp/workspace')
+      expect(interpolate({ process: pinned, deepersonalHomePath }, value)).toBe('/projects/desk')
     }
   })
 

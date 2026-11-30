@@ -23,17 +23,17 @@ async function retainedFixture(target: 'win-x64' | 'mac-x64' | 'mac-arm64', qual
   await mkdir(join(config, 'presets'), { recursive: true })
   await writeFile(join(appRoot, 'package.json'), '{"version":"1.0.0"}')
   await writeFile(join(config, 'presets/test.env'), `DEEPERSONAL_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${'a'.repeat(32)}\n`)
-  const names = debug ? (target === 'win-x64' ? [`deepseek-harness-1.0.0-win-x64-${qualification}.exe`]
-    : [`deepseek-harness-1.0.0-${target}-${qualification}.dmg`, `deepseek-harness-1.0.0-${target}-${qualification}.zip`]) : target === 'win-x64'
-    ? ['deepseek-harness-1.0.0-win-x64.exe', 'deepseek-harness-1.0.0-win-x64.exe.blockmap', 'win-x64-release.json', 'nightly.yml']
-    : [`deepseek-harness-1.0.0-${target}.dmg`, `deepseek-harness-1.0.0-${target}.zip`, `deepseek-harness-1.0.0-${target}.zip.blockmap`, `${target}-release.json`, 'nightly-mac.yml']
+  const names = debug ? (target === 'win-x64' ? [`deepersonal-1.0.0-win-x64-${qualification}.exe`]
+    : [`deepersonal-1.0.0-${target}-${qualification}.dmg`, `deepersonal-1.0.0-${target}-${qualification}.zip`]) : target === 'win-x64'
+    ? ['deepersonal-1.0.0-win-x64.exe', 'deepersonal-1.0.0-win-x64.exe.blockmap', 'win-x64-release.json', 'nightly.yml']
+    : [`deepersonal-1.0.0-${target}.dmg`, `deepersonal-1.0.0-${target}.zip`, `deepersonal-1.0.0-${target}.zip.blockmap`, `${target}-release.json`, 'nightly-mac.yml']
   await Promise.all(names.map(name => writeFile(join(artifacts, name), `fixture ${name}`)))
   const env = {
     DEEPERSONAL_DESKTOP_RELEASES_DIR: '', DEEPERSONAL_PACKAGING_CONFIG_DIR: config, DEEPERSONAL_PACKAGING_PRESET: 'test', DEEPERSONAL_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin',
     DEEPERSONAL_DESKTOP_TARGET_ARCH: target === 'mac-arm64' ? 'arm64' : 'x64', PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0',
     PACKAGE_SIGNING: qualification === 'unsigned' ? 'unsigned' : 'signed', PACKAGE_SKIP_NOTARIZATION: qualification === 'unnotarized' ? 'true' : 'false', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '2',
     GITHUB_STEP_SUMMARY: join(root, 'summary.md'),
-    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'dsh-dedicated', target: [target] } }),
+    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'deepersonal-dedicated', target: [target] } }),
     GITHUB_REPOSITORY: 'owner/repository', GITHUB_SHA: 'b'.repeat(40), RUNNER_NAME: 'dedicated',
   }
   const directory = await retainDesktopCi(env, appRoot)
@@ -121,7 +121,7 @@ it('rejects missing or ambiguous archival routing before packaging starts', () =
   const env = { RUNNER_NAME: 'dedicated', DEEPERSONAL_DESKTOP_TARGET_PLATFORM: 'darwin', DEEPERSONAL_DESKTOP_TARGET_ARCH: 'arm64' }
   expect(() => resolveDesktopRetentionRunner(env)).toThrow('DESKTOP_PUBLISH_RUNNERS is required')
   expect(() => resolveDesktopRetentionRunner({ ...env, DESKTOP_PUBLISH_RUNNERS: JSON.stringify({
-    dedicated: { label: 'dsh-shared', target: 'mac-arm64' }, other: { label: 'dsh-shared', target: 'mac-arm64' },
+    dedicated: { label: 'deepersonal-shared', target: 'mac-arm64' }, other: { label: 'deepersonal-shared', target: 'mac-arm64' },
   }) })).toThrow('unique artifact routing label')
 })
 

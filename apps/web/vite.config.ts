@@ -10,9 +10,9 @@ import { katexWoff2Fonts } from './katex-fonts.ts'
 
 const src = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url))
 const STANDALONE_ERROR = 'apps/web is not a standalone application: bare Vite cannot inject window.__DEEPERSONAL_BOOT__. '
-  + 'From a repository checkout, run `pnpm dsh web`; an installed package uses `dsh web`. '
-  + 'For client-plugin HMR, run `pnpm run dev:web`, which starts `dsh web` and the rebuild watchers together.'
-const DEFAULT_CLIENT_TITLE = 'DSH Local Build'
+  + 'From a repository checkout, run `pnpm deepersonal web`; an installed package uses `deepersonal web`. '
+  + 'For client-plugin HMR, run `pnpm run dev:web`, which starts `deepersonal web` and the rebuild watchers together.'
+const DEFAULT_CLIENT_TITLE = 'DEEPERSONAL Local Build'
 
 /** Escape build-time text before placing it in the HTML title element. */
 function escapeHtmlText(value: string): string {
@@ -23,9 +23,9 @@ function escapeHtmlText(value: string): string {
 function clientDocumentTitle(): Plugin {
   const title = escapeHtmlText(process.env.DEEPERSONAL_CLIENT_TITLE ?? DEFAULT_CLIENT_TITLE)
   return {
-    name: 'dsh-client-document-title',
+    name: 'deepersonal-client-document-title',
     transformIndexHtml(html) {
-      return html.replace('<title>DSH Local Build</title>', `<title>${title}</title>`)
+      return html.replace('<title>DEEPERSONAL Local Build</title>', `<title>${title}</title>`)
     },
   }
 }
@@ -33,7 +33,7 @@ function clientDocumentTitle(): Plugin {
 /** Keep the redistribution license beside the bundled brand font. */
 function brandFontLicense(): Plugin {
   return {
-    name: 'dsh-brand-font-license',
+    name: 'deepersonal-brand-font-license',
     async generateBundle() {
       this.emitFile({
         type: 'asset',
@@ -47,7 +47,7 @@ function brandFontLicense(): Plugin {
 /** Fail before a Vite dev or preview server can expose the boot-manifest-free shell. */
 function rejectStandaloneServe(): Plugin {
   return {
-    name: 'dsh-reject-standalone-web-serve',
+    name: 'deepersonal-reject-standalone-web-serve',
     config(_config, env) {
       if (env.command === 'serve') throw new Error(STANDALONE_ERROR)
     },
@@ -67,7 +67,7 @@ function emitPreviewPage(): Plugin {
   let written = false
   let outputDirectory = ''
   return {
-    name: 'dsh-emit-preview-page',
+    name: 'deepersonal-emit-preview-page',
     configResolved(config) {
       write = config.build.write
       outputDirectory = resolve(config.root, config.build.outDir)

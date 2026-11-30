@@ -1,5 +1,5 @@
 ---
-description: "把 CLI 应用插件的入口技能注册到 Host Service `ctx.upstreamSkills`：它从厂商 GitHub 仓库固定提交的一个目录下载入口索引的上游文件，校验后发布到 DSH 缓存，再在这些文件之上列出入口技能。"
+description: "把 CLI 应用插件的入口技能注册到 Host Service `ctx.upstreamSkills`：它从厂商 GitHub 仓库固定提交的一个目录下载入口索引的上游文件，校验后发布到 DEEPERSONAL 缓存，再在这些文件之上列出入口技能。"
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-企业微信、腾讯会议等 CLI 应用插件向 `ctx.upstreamSkills` 注册，以获取厂商只在自己 GitHub 仓库里发布的子指南。插件保留自己的入口 `SKILL.md`，并按提交、总大小和摘要固定该仓库的一个目录。插件加载时，Service 下载这个提交的归档，校验保留的文件，把它们发布到 DSH 缓存，并列出入口技能，把发布目录作为它的基础目录。仓库和插件的 npm 包里都没有这些文件的副本。Service 由基础组合包加载，在有插件注册之前不下载任何内容。
+企业微信、腾讯会议等 CLI 应用插件向 `ctx.upstreamSkills` 注册，以获取厂商只在自己 GitHub 仓库里发布的子指南。插件保留自己的入口 `SKILL.md`，并按提交、总大小和摘要固定该仓库的一个目录。插件加载时，Service 下载这个提交的归档，校验保留的文件，把它们发布到 DEEPERSONAL 缓存，并列出入口技能，把发布目录作为它的基础目录。仓库和插件的 npm 包里都没有这些文件的副本。Service 由基础组合包加载，在有插件注册之前不下载任何内容。
 
 ## 目录
 
@@ -45,7 +45,7 @@ CLI 应用插件的 Host 行注入 `upstreamSkills` 并调用一次 `register`�
 | `skillsUrls` | `['https://codeload.github.com']` | 按顺序尝试的 HTTPS 归档下载前缀，不含查询串、片段或凭据；对每个已注册的插件生效 |
 | `skillsTimeoutMs` | `120000` | 一个前缀送达完整归档的时限（整数毫秒），超时后尝试下一个；对每个已注册的插件生效 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-upstream-skills)是每个可接受字段的完整来源。`skillsUrls` 为空、某个前缀无法解析为这样的 URL，或 `skillsTimeoutMs` 小于 1 或大于 2147483647，都在加载时失败。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-upstream-skills)是每个可接受字段的完整来源。`skillsUrls` 为空、某个前缀无法解析为这样的 URL，或 `skillsTimeoutMs` 小于 1 或大于 2147483647，都在加载时失败。
 
 ### 注册入口技能
 
@@ -96,7 +96,7 @@ Service 按顺序从每个 `skillsUrls` 前缀下载 `<前缀>/<owner>/<reposito
 
 ### 替换旧的固定提交
 
-每个由 `dsh` 启动的 profile 为每个插件的文件保留自己的目录 `$DEEPERSONAL_HOME/cache/<name>/<profile>`，这个 profile 的各个进程共用它。一次注册只删除一次该目录下其他固定提交的目录，时机是它自己的固定提交第一次在那里就位时：加载时已在位，或下载完成后。因此插件更新换了固定提交之后只留下一份，新的固定提交发布之前，旧的保持不动。删除在后台进行，`register` 和下载的结束都不等待它；无法删除的目录记为警告，留到之后的加载时再删。由于一次注册只删除一次，某个进程的固定提交被同一 profile 的另一个进程删除后，它在下一次检查时重新下载，并保留那个进程的固定提交；这种情况见[已知限制](#known-limitations-and-deferred-work)。不是由 `dsh` 启动的组合没有 profile：它的固定提交都留在可能被多个安装共用的 `$DEEPERSONAL_HOME/cache/<name>` 中，一个也不删除。配置的 `skillsDir` 及其同级目录从不删除。
+每个由 `deepersonal` 启动的 profile 为每个插件的文件保留自己的目录 `$DEEPERSONAL_HOME/cache/<name>/<profile>`，这个 profile 的各个进程共用它。一次注册只删除一次该目录下其他固定提交的目录，时机是它自己的固定提交第一次在那里就位时：加载时已在位，或下载完成后。因此插件更新换了固定提交之后只留下一份，新的固定提交发布之前，旧的保持不动。删除在后台进行，`register` 和下载的结束都不等待它；无法删除的目录记为警告，留到之后的加载时再删。由于一次注册只删除一次，某个进程的固定提交被同一 profile 的另一个进程删除后，它在下一次检查时重新下载，并保留那个进程的固定提交；这种情况见[已知限制](#known-limitations-and-deferred-work)。不是由 `deepersonal` 启动的组合没有 profile：它的固定提交都留在可能被多个安装共用的 `$DEEPERSONAL_HOME/cache/<name>` 中，一个也不删除。配置的 `skillsDir` 及其同级目录从不删除。
 
 ### 固定提交
 
@@ -136,11 +136,11 @@ Service 按顺序从每个 `skillsUrls` 前缀下载 `<前缀>/<owner>/<reposito
 <a id="model-experience"></a>
 ## 模型体验
 
-间接影响：上游文件发布后，`dsh-tool-skill` 在目录中列出入口技能，并在返回入口正文时以句柄的 `directory` 作为技能的基础目录。没有插件注册时，Service 不向模型请求添加任何内容。
+间接影响：上游文件发布后，`deepersonal-tool-skill` 在目录中列出入口技能，并在返回入口正文时以句柄的 `directory` 作为技能的基础目录。没有插件注册时，Service 不向模型请求添加任何内容。
 
 #### KV Cache 影响
 
-加载时文件已在位，入口技能就出现在会话的第一份目录中。下载在第一份目录之后完成时，`dsh-tool-skill` 追加一份包含入口技能的替换目录；之前的请求 token 不变。
+加载时文件已在位，入口技能就出现在会话的第一份目录中。下载在第一份目录之后完成时，`deepersonal-tool-skill` 追加一份包含入口技能的替换目录；之前的请求 token 不变。
 
 ## 已知限制与后续工作
 

@@ -5,7 +5,7 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/client/ui-entry-customization"
   },
   "type": "module",
@@ -48,7 +48,7 @@
     "react-dom": "^18.2.0",
     "@testing-library/react": "^16.3.3"
   },
-  "dsh": {
+  "deepersonal": {
     "client": {
       "platform": "web",
       "inject": [

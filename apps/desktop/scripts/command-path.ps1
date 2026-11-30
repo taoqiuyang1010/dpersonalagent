@@ -1,5 +1,5 @@
 <# Per-user PATH ownership. The worker owns its mutex through registry publication. #>
-function Invoke-DshCommandPath {
+function Invoke-DeepersonalCommandPath {
     param([hashtable]$Request, [string]$EnvironmentKey, [string]$OwnerKey, [string]$MachinePath, [string]$MutexName,
         [string]$RemovedInstallation)
     $ErrorActionPreference = 'Stop'
@@ -131,13 +131,13 @@ function Invoke-DshCommandPath {
     }
 }
 
-function Send-DshCommandEnvironmentChange {
+function Send-DeepersonalCommandEnvironmentChange {
     try {
-        if (-not ('DshCommandEnvironment' -as [type])) {
-            Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class DshCommandEnvironment { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r); }'
+        if (-not ('DeepersonalCommandEnvironment' -as [type])) {
+            Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class DeepersonalCommandEnvironment { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r); }'
         }
         $ignored = [IntPtr]::Zero
-        [void][DshCommandEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 2000, [ref]$ignored)
+        [void][DeepersonalCommandEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 2000, [ref]$ignored)
     } catch {
         # The PATH write is committed. A failed notification only delays other processes observing it.
         return
@@ -155,9 +155,9 @@ if ($MyInvocation.InvocationName -ne '.') {
         try { $machinePath = [string]$machine.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) }
         finally { $machine.Dispose() }
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-        $state = Invoke-DshCommandPath -Request $request -EnvironmentKey 'Environment' -OwnerKey 'Software\Deepersonal\Command' -MachinePath $machinePath -MutexName ('Global\Deepersonal.Command.' + $sid)
+        $state = Invoke-DeepersonalCommandPath -Request $request -EnvironmentKey 'Environment' -OwnerKey 'Software\Deepersonal\Command' -MachinePath $machinePath -MutexName ('Global\Deepersonal.Command.' + $sid)
         if ($request.operation -ne 'inspect') {
-            Send-DshCommandEnvironmentChange
+            Send-DeepersonalCommandEnvironmentChange
         }
         @{ ok=$true; state=$state } | ConvertTo-Json -Compress -Depth 5
     } catch {

@@ -42,7 +42,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 afterEach(() => { faults.flock = ''; faults.stat = false; faults.swap = 0; faults.remove = false })
 
 async function fixtureRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-lease-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-lease-'))
   const leases: SessionWriteLease[] = []
   onTestFinished(async () => {
     try { await Promise.all(leases.map(lease => lease.release())) }

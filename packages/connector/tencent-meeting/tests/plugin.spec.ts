@@ -40,7 +40,7 @@ describe('Tencent Meeting plugin', () => {
 
   const runtimeContext = async () => renderContextSections(await ctx.systemPrompt.assemble())
 
-  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the DSH guidance', async () => {
+  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the DEEPERSONAL guidance', async () => {
     await start()
     await ctx.plugin(TencentMeeting, { binDir, skillsDir })
 
@@ -55,7 +55,7 @@ describe('Tencent Meeting plugin', () => {
   })
 
   it('reports the guide as downloading and then failed when no skills URL answers, and lists no skill', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-tencent-meeting-home-'))
     vi.stubEnv('DEEPERSONAL_HOME', home)
     try {
       await start({ skillsUrls: ['https://127.0.0.1:9'], skillsTimeoutMs: 5_000 })

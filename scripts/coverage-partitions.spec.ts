@@ -53,7 +53,7 @@ async function writeBlob(command: CoverageCommand): Promise<void> {
 }
 
 async function temporaryRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-coverage-partitions-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-coverage-partitions-'))
   roots.push(root)
   return root
 }
@@ -783,7 +783,7 @@ describe('coverage partition coordinator', () => {
 
 describe('coverage file shards', () => {
   // An absolute checkout root on any platform, distinct from every temporary root.
-  const otherCheckout = join(tmpdir(), 'dsh-coverage-other-checkout')
+  const otherCheckout = join(tmpdir(), 'deepersonal-coverage-other-checkout')
 
   it.each([
     [undefined, undefined],

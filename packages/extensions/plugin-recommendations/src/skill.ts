@@ -20,9 +20,9 @@ export function eligible(bundle: BundleInfo): boolean {
 export function registerOfficialPluginsSkill(ctx: Context): void {
   const candidate: SkillCandidate = {
     name: 'official-plugins',
-    description: 'Check DSH’s optional plugins when the user asks how to do or use something in this app, whether it can, or says a capability is missing or should change: tools, input, thinking or title display, session search, terminals, worktrees, agent teams, desktop control, automation, access, approvals, badges or signatures, plugins or plugin sources. Not a request to develop DSH, even in its own repository: load before reading files or source. Not for ordinary tasks, quoted wishes or declined offers.',
+    description: 'Check DEEPERSONAL’s optional plugins when the user asks how to do or use something in this app, whether it can, or says a capability is missing or should change: tools, input, thinking or title display, session search, terminals, worktrees, agent teams, desktop control, automation, access, approvals, badges or signatures, plugins or plugin sources. Not a request to develop DEEPERSONAL, even in its own repository: load before reading files or source. Not for ordinary tasks, quoted wishes or declined offers.',
     invocation: { modelInvocable: true, userInvocable: false },
-    provider: 'dsh-official-plugins', source: 'bundled', rank: BUNDLED_SKILL_RANK, locator: null,
+    provider: 'deepersonal-official-plugins', source: 'bundled', rank: BUNDLED_SKILL_RANK, locator: null,
   }
   ctx.skills.registerProvider(ctx.actionCards.skillProvider(candidate, async (_candidate, { signal }) => {
     const policy = await readFile(new URL('../skills/official-plugins.md', import.meta.url), { encoding: 'utf8', signal })

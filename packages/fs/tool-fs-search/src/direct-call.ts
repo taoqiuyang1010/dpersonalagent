@@ -1,4 +1,4 @@
-/** Shared top-level-call post-policy selection for search result spill. @module dsh-tool-fs-search/direct-call */
+/** Shared top-level-call post-policy selection for search result spill. @module deepersonal-tool-fs-search/direct-call */
 
 import type { Context } from '@deepersonal/cordis'
 import type { PostToolDecision, ToolDefinition, ToolExecution, ToolExecutionResult } from '@deepersonal/tools'

@@ -2,7 +2,7 @@
  * Cordis-free tests for the raw local-filesystem I/O: path resolution, probe,
  * whole-file/streamed text reads, binary/UTF-8 rejection, atomic-write temp
  * safety, literal edit matching, and line-ending handling. Line WINDOWING is
- * policy and lives in `dsh-fs-observation-policy`, so it is not tested here.
+ * policy and lives in `deepersonal-fs-observation-policy`, so it is not tested here.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,7 +32,7 @@ import { brandString } from '@deepersonal/brand'
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'dsh-fsio-'))
+  dir = await mkdtemp(join(tmpdir(), 'deepersonal-fsio-'))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })

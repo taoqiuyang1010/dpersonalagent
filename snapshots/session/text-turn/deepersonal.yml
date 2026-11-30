@@ -27,7 +27,7 @@
 - id: session-persistence-jsonl
   name: '@deepersonal/session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js deepersonalHomePath('sessions')
     compression: none
 
 - id: session-title-llm

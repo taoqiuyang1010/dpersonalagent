@@ -364,9 +364,9 @@ describe('task admission and package contracts', () => {
     const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>
       files?: string[]
-      dsh?: { bundle?: { patch?: string } }
+      deepersonal?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./deepersonal.patch.yml')
+    expect(manifest.deepersonal?.bundle?.patch).toBe('./deepersonal.patch.yml')
     expect(manifest.files).toContain('deepersonal.patch.yml')
     expect(manifest.dependencies).toHaveProperty(
       '@deepersonal/sdk-protocol',
@@ -405,7 +405,7 @@ describe('task admission and package contracts', () => {
       )
     }
 
-    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'))
+    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal!.bundle!.patch!), 'utf8'))
     expect(parsed).toEqual([{ insert: [
       { id: 'subagent-codex', name: '@deepersonal/subagent-codex' },
       { id: 'tool-subagent-codex', name: '@deepersonal/tool-subagent', config: {
@@ -738,7 +738,7 @@ describe('CodexAppServerWire', () => {
     const initialize = await child.peer.nextMethod('initialize')
     expect(initialize.params).toEqual({
       clientInfo: {
-        name: 'deepseek-harness',
+        name: 'deepersonal',
         title: 'Deepersonal',
         version: '0.0.1',
       },

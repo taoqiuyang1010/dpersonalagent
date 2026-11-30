@@ -39,7 +39,7 @@ afterEach(async () => {
 
 describe('worktree tool through real Loader composition', () => {
   it('creates a checkout for a new name and enters an existing one, exits to the source checkout, reports canonical fields, and unregisters on disposal', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-worktree-loader-')))
+    root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-worktree-loader-')))
     const repository = join(root, 'repo')
     await mkdir(repository)
     const git = (...args: string[]) => exec('git', ['-c', 'core.hooksPath=/dev/null', ...args], {

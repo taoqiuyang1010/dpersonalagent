@@ -8,7 +8,7 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { FileSystem, FsInfo, FsTarget, FsVersion } from '@deepersonal/fs'
-import { agentsHomeDisplay, dshHomeDisplay } from '@deepersonal/home-paths'
+import { agentsHomeDisplay, deepersonalHomeDisplay } from '@deepersonal/home-paths'
 import { assertNever } from '@deepersonal/util-values'
 import { resolveConfig, resolveDiscoveryConfig, type ResolvedConfig, type ResolvedDiscoveryConfig } from './config.ts'
 import { trimmedInstructionDigest } from './digest.ts'
@@ -57,7 +57,7 @@ interface DiscoverOptions {
    * Already-resolved harness home. The plugin resolves it once at mount and
    * passes it down so reconciliation and baseline loading cannot disagree.
    */
-  dshHome?: string
+  deepersonalHome?: string
   /**
    * Already-resolved shared agents root. The plugin resolves it once at mount
    * and passes it down so reconciliation and baseline loading cannot disagree.
@@ -91,7 +91,7 @@ function userGlobalRoots(config: ResolvedDiscoveryConfig): UserGlobalRoot[] {
   return USER_GLOBAL_DIRECTORIES.map((directory) => {
     switch (directory) {
       case USER_GLOBAL_DIRECTORY:
-        return { directory, home: config.dshHome, display: dshHomeDisplay(config.dshHome) }
+        return { directory, home: config.deepersonalHome, display: deepersonalHomeDisplay(config.deepersonalHome) }
       case AGENTS_GLOBAL_DIRECTORY:
         return { directory, home: config.agentsHome, display: agentsHomeDisplay(config.agentsHome) }
       /* v8 ignore next -- USER_GLOBAL_DIRECTORIES is closed; this arm only makes adding a label a compile error. */

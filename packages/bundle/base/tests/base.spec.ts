@@ -10,17 +10,17 @@ import { describe, expect, it } from 'vitest'
 import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
 import { evaluate } from '@deepersonal/cordis-plugin-loader'
 
-describe('dsh-base bundle', () => {
-  it('declares a parseable patch list through the dsh.bundle.patch manifest field', () => {
+describe('deepersonal-base bundle', () => {
+  it('declares a parseable patch list through the deepersonal.bundle.patch manifest field', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
     const manifest = JSON.parse(
       readFileSync(resolve(root, 'package.json'), 'utf8'),
     ) as {
       dependencies?: Record<string, string>
-      dsh?: { bundle?: { patch?: string } }
+      deepersonal?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./deepersonal.patch.yml')
-    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'))
+    expect(manifest.deepersonal?.bundle?.patch).toBe('./deepersonal.patch.yml')
+    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.deepersonal!.bundle!.patch!), 'utf8'))
     expect(Array.isArray(parsed)).toBe(true)
     // The base layer is one insert list over the empty profile root.
     const rows = (parsed as { insert?: { id?: string; config?: Record<string, unknown>; disabled?: boolean }[] }[]).flatMap(
@@ -79,6 +79,6 @@ describe('dsh-base bundle', () => {
       expect(Boolean(evaluate({ process: { platform: 'linux' } }, expression)), `${id} on linux`).toBe(linux)
     }
     // The platform layer folded into these rows: no separate patch file ships.
-    expect(existsSync(resolve(root, 'windows.dsh.patch.yml'))).toBe(false)
+    expect(existsSync(resolve(root, 'windows.deepersonal.patch.yml'))).toBe(false)
   })
 })

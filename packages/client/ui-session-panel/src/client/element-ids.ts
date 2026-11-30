@@ -7,7 +7,7 @@ import type { SessionId } from '@deepersonal/session/types'
  * @returns the element id.
  */
 export function panelElementId(sessionId: SessionId): string {
-  return `dsh-session-panel-${sessionId}`
+  return `deepersonal-session-panel-${sessionId}`
 }
 
 /**
@@ -16,5 +16,5 @@ export function panelElementId(sessionId: SessionId): string {
  * @returns the element id.
  */
 export function toggleElementId(sessionId: SessionId): string {
-  return `dsh-session-panel-toggle-${sessionId}`
+  return `deepersonal-session-panel-toggle-${sessionId}`
 }

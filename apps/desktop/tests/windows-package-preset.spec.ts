@@ -7,7 +7,7 @@ import { loadDesktopPackageEnvironment } from '../scripts/desktop-package-enviro
 import { resolveWindowsPackageSettings } from '../scripts/windows-package-settings.mjs'
 
 async function withPreset(run: (root: string) => Promise<void>) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-windows-preset-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-windows-preset-'))
   try {
     await mkdir(join(root, 'presets'))
     await mkdir(join(root, 'secrets'))
@@ -62,7 +62,7 @@ it('resolves signing file paths relative to the secret file and rejects public o
 
 it('preserves the selected preset when Windows environment enumeration uses lowercase keys', async () => {
   await withPreset(async (root) => {
-    const values: NodeJS.ProcessEnv = { dsh_packaging_config_dir: root, dsh_packaging_preset: 'test' }
+    const values: NodeJS.ProcessEnv = { deepersonal_packaging_config_dir: root, deepersonal_packaging_preset: 'test' }
     const environment = new Proxy(values, {
       get: (target, name) => typeof name === 'string' ? target[name.toLowerCase()] : undefined,
     })

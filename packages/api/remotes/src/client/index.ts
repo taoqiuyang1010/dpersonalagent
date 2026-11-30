@@ -180,7 +180,7 @@ export type { SessionReferenceMentionCandidate } from '@deepersonal/session-refe
 // The Remote failure vocabulary, re-exported so business packages keep naming
 // this assembly alone. Types only: a value export would make spec imports load
 // this module's owner /remote artifacts; specs take RemoteError from
-// dsh-client-test-runtime instead.
+// deepersonal-client-test-runtime instead.
 export type {
   RemoteErrorCode, RemoteErrorDetailsMap, RemoteFailure, RemoteResult,
 } from '@deepersonal/typert-protocol'

@@ -34,7 +34,7 @@ def main() -> None:
         parser.error("--workspace must contain README.md to provide conversation history")
 
     with DeepSeekHarness(
-        dsh_home=str(args.deepersonal_home.resolve()),
+        deepersonal_home=str(args.deepersonal_home.resolve()),
         cwd=str(workspace),
         profile="sdk",
         provider=args.provider,

@@ -114,7 +114,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     }
   })
 
-  it('preserves program palettes and keeps ANSI text and cursors readable across DSH themes', async () => {
+  it('preserves program palettes and keeps ANSI text and cursors readable across DEEPERSONAL themes', async () => {
     onTestFailed(() => saveFailureShot(page, 'terminal-colors'))
     await page.emulateMedia({ colorScheme: 'light' })
     await openTerminal(page)
@@ -305,9 +305,9 @@ describe.skipIf(process.platform === 'win32')('Web sidebar terminal', () => {
     const pid = Number((await screen.innerText()).match(/DEEPERSONAL_PID:(\d+)/u)?.[1])
     const firstProcess = processIdentity(0)
     expect(alive(firstProcess)).toBe(true)
-    await command(page, 'dsh_terminal_completion_probe(){ printf "completed_from_shell\\n"; }')
+    await command(page, 'deepersonal_terminal_completion_probe(){ printf "completed_from_shell\\n"; }')
     await page.keyboard.press('Control+l')
-    await page.keyboard.insertText('dsh_terminal_completion_pro')
+    await page.keyboard.insertText('deepersonal_terminal_completion_pro')
     await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')
     await expect.poll(async () => await screen.innerText()).toContain('completed_from_shell')

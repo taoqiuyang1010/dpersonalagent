@@ -464,7 +464,7 @@ describe('DeepSeekHarness', () => {
     await expect(captured.run([{ type: 'text', text: 'after' }])).rejects.toThrow(TransportClosedError)
   })
 
-  it('constructs the public dsh-backed client lazily', async () => {
+  it('constructs the public deepersonal-backed client lazily', async () => {
     const harness = new DeepSeekHarness()
     expect(harness.client).toBeInstanceOf(HarnessClient)
     await harness.close()
@@ -476,7 +476,7 @@ describe('HarnessClient', () => {
     const client = processClient(fakeLaunch(
       { FAKE_HANG_INIT: '1' },
       {
-        description: 'dsh profile "profile-without-sdk-server"',
+        description: 'deepersonal profile "profile-without-sdk-server"',
         initializeTimeoutMs: 50,
         disposeEofGraceMs: 100,
         // Wide SIGKILL confirmation: the hang-init child may still be
@@ -487,7 +487,7 @@ describe('HarnessClient', () => {
     ))
     cleanups.push(() => client.close())
     await expect(client.initialize({ cwd: process.cwd(), provider: 'p', model: 'm' }))
-      .rejects.toThrow(/initialize timed out after 50ms waiting for dsh profile "profile-without-sdk-server"/)
+      .rejects.toThrow(/initialize timed out after 50ms waiting for deepersonal profile "profile-without-sdk-server"/)
     await client.close()
   })
 
@@ -558,15 +558,15 @@ describe('HarnessClient', () => {
     expect(String(failure)).toContain('no trailing newline')
   })
 
-  it('fails when the configured dsh CLI module does not exist', async () => {
-    const client = new HarnessClient({ dshBin: join(tmpdir(), 'dsh-no-such-runtime-bin') })
+  it('fails when the configured deepersonal CLI module does not exist', async () => {
+    const client = new HarnessClient({ deepersonalBin: join(tmpdir(), 'deepersonal-no-such-runtime-bin') })
     cleanups.push(() => client.close())
     await expect(client.request('initialize', {}, 1_000)).rejects.toThrow(TransportClosedError)
   })
 
   it('reports a generic process spawn failure to internal transports', async () => {
     const client = processClient(fakeLaunch({}, {
-      command: join(tmpdir(), 'dsh-no-such-process-command'),
+      command: join(tmpdir(), 'deepersonal-no-such-process-command'),
       args: [],
     }))
     cleanups.push(() => client.close())

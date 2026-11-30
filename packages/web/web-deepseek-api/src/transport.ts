@@ -7,7 +7,7 @@
 import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthorization } from '@deepersonal/deepseek-auth'
 import { WebError } from '@deepersonal/web'
 
-const USER_AGENT = 'deepseek-harness/0.0.1'
+const USER_AGENT = 'deepersonal/0.0.1'
 
 /** One credential an operation can send, bound to the endpoint it is sent to. */
 export type DeepSeekWebAuthSource =

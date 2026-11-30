@@ -78,7 +78,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    binDir = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-e2e-'))
+    binDir = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-e2e-'))
     await writeFile(join(binDir, 'dws'), DWS)
     await chmod(join(binDir, 'dws'), 0o755)
     // Stand-in skills keep the row from downloading the release's skills archive.

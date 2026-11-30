@@ -19,11 +19,11 @@ import { BrowserAuth } from '../src/browser-auth.ts'
 
 /** Loader-composed credentials, WebServer, Connection, and Token on an OS-assigned port. */
 async function composed(): Promise<{ ctx: Context; origin: string; auth: BrowserAuth }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-token-plugin-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-token-plugin-'))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()
-    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-token-plugin-')) {
+    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('deepersonal-token-plugin-')) {
       throw new Error(`refusing unexpected fixture cleanup path: ${root}`)
     }
     await rm(root, { recursive: true, force: true })
@@ -129,7 +129,7 @@ it('answers a sign-in that carries 17 other ports\' Cookies by expiring the earl
   // Counted down from the OS-assigned listener port, so none of them is the listener's own authority.
   const listenerPort = Number(new URL(origin).port)
   const others = Array.from({ length: 17 }, (_, index) => {
-    const name = `dsh-auth-${createHash('sha256').update(`127.0.0.1:${String(listenerPort - 1 - index)}`).digest('base64url')}`
+    const name = `deepersonal-auth-${createHash('sha256').update(`127.0.0.1:${String(listenerPort - 1 - index)}`).digest('base64url')}`
     const claim = Buffer.from(JSON.stringify({ issuedAt: 1_795_000_000_000 + index }), 'utf8').toString('base64url')
     return { name, pair: `${name}=v1.${claim}.unverified` }
   })

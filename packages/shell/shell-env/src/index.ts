@@ -1,7 +1,7 @@
 /**
  * Tool-independent shell environment plugin: owns the `ctx.shellEnv` registry of
  * trusted, per-execution `DEEPERSONAL_*` variables consumed by the model-facing shell
- * tools (`dsh-tool-bash`, `dsh-tool-pwsh`). Built-in shell facts are owned by
+ * tools (`deepersonal-tool-bash`, `deepersonal-tool-pwsh`). Built-in shell facts are owned by
  * the registry itself while plugins can register additional, enumerable facts
  * with effect-scoped disposal.
  *
@@ -12,8 +12,8 @@ import { dirname } from 'node:path'
 import { Service, type Context } from '@deepersonal/cordis'
 import z from '@deepersonal/schemastery'
 import { DEEPERSONAL_ENV_PREFIX } from '@deepersonal/shell'
-import type { DshEnvironment, DshEnvironmentKey } from '@deepersonal/shell'
-import { DEEPERSONAL_HOME_ENV, resolveDshHome } from '@deepersonal/home-paths'
+import type { DeepersonalEnvironment, DeepersonalEnvironmentKey } from '@deepersonal/shell'
+import { DEEPERSONAL_HOME_ENV, resolveDeepersonalHome } from '@deepersonal/home-paths'
 import { ShellEnvError } from './error.ts'
 import type { ToolExecution } from '@deepersonal/tools'
 // Declares `Context.profileContext`, the launcher-provided profile the built-ins read.
@@ -33,12 +33,12 @@ export const inject: string[] = []
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
   /** Deepersonal home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
 }
 
 /** Runtime configuration schema for the shell-env plugin. */
 export const Config: z<Config> = z.object({
-  dshHome: z.string(),
+  deepersonalHome: z.string(),
 })
 
 /** Model-visible metadata for one managed `DEEPERSONAL_*` environment variable. */
@@ -56,13 +56,13 @@ export interface BashEnvContributor {
   /** Stable contributor name used in diagnostics and duplicate detection. */
   name: string
   /** Complete set of `DEEPERSONAL_*` keys this contributor may return. */
-  variables: Readonly<Record<DshEnvironmentKey, BashEnvVariable>>
+  variables: Readonly<Record<DeepersonalEnvironmentKey, BashEnvVariable>>
   /**
    * Resolve this contributor's available values for one tool execution.
    * @param execution - the shell tool execution and its optional calling agent.
    * @returns a partial map containing only keys declared in {@link variables}.
    */
-  resolve(execution: ToolExecution): Readonly<Partial<Record<DshEnvironmentKey, string>>>
+  resolve(execution: ToolExecution): Readonly<Partial<Record<DeepersonalEnvironmentKey, string>>>
 }
 
 /** An enumerable declaration returned by {@link ShellEnvRegistry.list}. */
@@ -70,7 +70,7 @@ export interface BashEnvVariableInfo extends BashEnvVariable {
   /** Contributor that owns the variable. */
   contributor: string
   /** Declared `DEEPERSONAL_*` environment variable name. */
-  key: DshEnvironmentKey
+  key: DeepersonalEnvironmentKey
 }
 
 const DEEPERSONAL_SHELL_KEY = `${DEEPERSONAL_ENV_PREFIX}SHELL` as const
@@ -79,7 +79,7 @@ const DEEPERSONAL_PROFILE_KEY = `${DEEPERSONAL_ENV_PREFIX}PROFILE` as const
 const DEEPERSONAL_PROFILE_DIR_KEY = `${DEEPERSONAL_ENV_PREFIX}PROFILE_DIR` as const
 const DEEPERSONAL_INSTALL_DIR_KEY = `${DEEPERSONAL_ENV_PREFIX}INSTALL_DIR` as const
 const DEEPERSONAL_NODE_EXECUTABLE_KEY = `${DEEPERSONAL_ENV_PREFIX}NODE_EXECUTABLE` as const
-const RESERVED_BASH_ENV_KEYS = new Set<DshEnvironmentKey>([
+const RESERVED_BASH_ENV_KEYS = new Set<DeepersonalEnvironmentKey>([
   DEEPERSONAL_HOME_ENV,
   DEEPERSONAL_SHELL_KEY,
   DEEPERSONAL_SESSION_ID_KEY,
@@ -100,8 +100,8 @@ const BASH_ENV_KEY_SUFFIX = /^[A-Z][A-Z0-9_]*$/
  */
 export class ShellEnvRegistry extends Service {
   private readonly contributors = new Map<string, BashEnvContributor>()
-  private readonly keyOwners = new Map<DshEnvironmentKey, string>()
-  private readonly dshHome: string
+  private readonly keyOwners = new Map<DeepersonalEnvironmentKey, string>()
+  private readonly deepersonalHome: string
 
   /**
    * Create and install the `ctx.shellEnv` service.
@@ -110,7 +110,7 @@ export class ShellEnvRegistry extends Service {
    */
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'shellEnv')
-    this.dshHome = resolveDshHome(config.dshHome)
+    this.deepersonalHome = resolveDeepersonalHome(config.deepersonalHome)
   }
 
   /**
@@ -128,7 +128,7 @@ export class ShellEnvRegistry extends Service {
         throw new Error(`bash env contributor "${contributor.name}" is already registered`)
       }
 
-      const variables = Object.entries(contributor.variables) as [DshEnvironmentKey, BashEnvVariable][]
+      const variables = Object.entries(contributor.variables) as [DeepersonalEnvironmentKey, BashEnvVariable][]
       for (const [key, variable] of variables) {
         if (!key.startsWith(DEEPERSONAL_ENV_PREFIX)
           || !BASH_ENV_KEY_SUFFIX.test(key.slice(DEEPERSONAL_ENV_PREFIX.length))) {
@@ -161,9 +161,9 @@ export class ShellEnvRegistry extends Service {
    * @param execution - the current tool execution.
    * @returns an immutable environment overlay containing built-ins and current contributions.
    */
-  collect(execution: ToolExecution): DshEnvironment {
-    const values: Record<DshEnvironmentKey, string> = {
-      [DEEPERSONAL_HOME_ENV]: this.dshHome,
+  collect(execution: ToolExecution): DeepersonalEnvironment {
+    const values: Record<DeepersonalEnvironmentKey, string> = {
+      [DEEPERSONAL_HOME_ENV]: this.deepersonalHome,
       [DEEPERSONAL_SHELL_KEY]: '1',
     }
     // A single-executable application runs its embedded entry instead of a script argument. The
@@ -183,7 +183,7 @@ export class ShellEnvRegistry extends Service {
     for (const contributor of [...this.contributors.values()].sort((left, right) => left.name.localeCompare(right.name))) {
       const resolved = contributor.resolve(execution)
       for (const [rawKey, value] of Object.entries(resolved)) {
-        const key = rawKey as DshEnvironmentKey
+        const key = rawKey as DeepersonalEnvironmentKey
         if (!Object.hasOwn(contributor.variables, key)) {
           throw new ShellEnvError(`bash env contributor "${contributor.name}" returned undeclared key "${key}"`, 'SHELL_ENV_CONTRIBUTION_INVALID')
         }
@@ -211,7 +211,7 @@ export class ShellEnvRegistry extends Service {
       .flatMap(contributor => Object.entries(contributor.variables).map(([key, variable]) => ({
         contributor: contributor.name,
         description: variable.description,
-        key: key as DshEnvironmentKey,
+        key: key as DeepersonalEnvironmentKey,
       })))
       .sort((left, right) => left.key.localeCompare(right.key))
   }

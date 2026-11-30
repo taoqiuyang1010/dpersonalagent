@@ -33,7 +33,7 @@ function fixture(): string {
   write(root, 'python/sdk-runtime/package.json', { name: '@deepersonal/python-runtime' })
   write(root, 'packages/core/core/package.json', { name: core })
   write(root, 'packages/core/core/src/index.ts', 'export {}\n')
-  write(root, 'packages/bundle/base/package.json', { name: base, dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
+  write(root, 'packages/bundle/base/package.json', { name: base, deepersonal: { bundle: { patch: './deepersonal.patch.yml' } } })
   write(root, patch, [{ insert: [{ name: core }] }])
   write(root, preset, [{ insert: [{ name: '@deepersonal/agent-preset', config: { id: 'standard', plugins: [{ name: core }] } }] }])
   write(root, 'packages/preset/agent-preset/package.json', { name: '@deepersonal/agent-preset' })
@@ -119,7 +119,7 @@ describe('default product isolation', () => {
     write(root, 'packages/experimental/layer/package.json', {
       name: layer, ...legacy ? { icon: './icon.svg' } : {},
       exports: { ...legacy ? {} : { './icon': './icon.svg' }, './locale/*.json': './locale/*.json' },
-      dependencies: { [experimental]: 'workspace:^' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+      dependencies: { [experimental]: 'workspace:^' }, deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
     })
     write(root, 'packages/experimental/layer/deepersonal.patch.yml', [{ insert: [{ name: experimental }] }])
     manifest(root, 'apps/cli/package.json', { dependencies: { [core]: 'workspace:^', [layer]: 'workspace:^' } })
@@ -144,7 +144,7 @@ describe('default product isolation', () => {
       const layer = '@deepersonal/optional-layer'
       write(root, 'packages/bundle/optional-layer/package.json', {
         name: layer, icon: './icon.svg', exports: { './locale/*.json': './locale/*.json' },
-        dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+        deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
       })
       write(root, 'packages/bundle/optional-layer/src/index.ts', 'export {}')
       write(root, 'packages/bundle/optional-layer/deepersonal.patch.yml', [])
@@ -170,7 +170,7 @@ describe('default product isolation', () => {
       + `export const OPTIONAL_BUNDLES = ['${experimental}']\n`)
     const failures = verifyDefaultProductIsolation(root).failures.join('\n')
     expect(failures).toContain(`optional bundle ${experimental} must be a runtime dependency of apps/cli`)
-    expect(failures).toContain(`optional bundle ${experimental} must declare dsh.bundle.patch`)
+    expect(failures).toContain(`optional bundle ${experimental} must declare deepersonal.bundle.patch`)
     expect(failures).toContain(`optional bundle ${experimental} must declare icon or export ./icon`)
     expect(failures).toContain(`optional bundle ${experimental} must export ./locale/*.json display metadata`)
 
@@ -371,16 +371,16 @@ describe('default product isolation', () => {
     const root = fixture()
     write(root, profile, `export const PROFILE_TEMPLATES = { web: { bundles: ['${experimental}'] } }\n`
       + `export const DEFAULT_PROFILE_BUNDLES = ['${base}']\n`)
-    manifest(root, 'apps/cli/package.json', { dsh: { configTrees: [{ path: './config' }] } })
-    write(root, 'apps/cli/config/extra.dsh.yml', [{ name: experimental }])
+    manifest(root, 'apps/cli/package.json', { deepersonal: { configTrees: [{ path: './config' }] } })
+    write(root, 'apps/cli/config/extra.deepersonal.yml', [{ name: experimental }])
     const failures = verifyDefaultProductIsolation(root).failures.join('\n')
     expect(failures).toContain(`${profile} -> ${experimental}`)
-    expect(failures).toContain('apps/cli/config/extra.dsh.yml')
+    expect(failures).toContain('apps/cli/config/extra.deepersonal.yml')
   })
 
   it.each([false, true])('rejects a declared config tree without composition files when its directory exists: %s', (existing) => {
     const root = fixture()
-    manifest(root, 'apps/cli/package.json', { dsh: { configTrees: [{ path: './config' }] } })
+    manifest(root, 'apps/cli/package.json', { deepersonal: { configTrees: [{ path: './config' }] } })
     if (existing) write(root, 'apps/cli/config/README.i18n.yaml', 'en: test\n')
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain('apps/cli/config')
@@ -397,8 +397,8 @@ describe('default product isolation', () => {
   it('checks desktop configuration reached through a source URL', () => {
     const root = fixture()
     write(root, 'apps/desktop-host/package.json', { name: '@fixture/desktop-host', private: true })
-    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.dsh.patch.yml', import.meta.url)")
-    write(root, 'apps/desktop-host/config/desktop.dsh.patch.yml', [{ insert: [{ name: experimental }] }])
+    write(root, 'apps/desktop-host/src/index.ts', "new URL('../config/desktop.deepersonal.patch.yml', import.meta.url)")
+    write(root, 'apps/desktop-host/config/desktop.deepersonal.patch.yml', [{ insert: [{ name: experimental }] }])
 
     expect(verifyDefaultProductIsolation(root).failures.join('\n')).toContain(experimental)
   })
@@ -406,7 +406,7 @@ describe('default product isolation', () => {
   it('checks group contents after an id-only patch changes the composed Web tree', () => {
     const root = fixture()
     const web = '@deepersonal/web-app'
-    write(root, 'packages/bundle/web-app/package.json', { name: web, dsh: { bundle: { patch: './deepersonal.patch.yml' } } })
+    write(root, 'packages/bundle/web-app/package.json', { name: web, deepersonal: { bundle: { patch: './deepersonal.patch.yml' } } })
     write(root, patch, [{ insert: [{ id: 'feature-group', group: true, config: [{ name: core }] }] }])
     write(root, 'packages/bundle/web-app/deepersonal.patch.yml', [
       { id: 'feature-group', config: [{ name: experimental }] },

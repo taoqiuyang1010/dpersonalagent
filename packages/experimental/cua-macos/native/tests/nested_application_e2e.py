@@ -39,7 +39,7 @@ def main():
         assert not generation.exists(), 'The unique signed fixture unexpectedly shares an existing generation'
         cleanup.callback(lambda: (cache / (key + '.lock')).unlink(missing_ok=True))
         cleanup.callback(lambda: shutil.rmtree(generation) if generation.exists() else None)
-        copied_helper = generation / application.name / 'Contents/MacOS/dsh-cua-native'
+        copied_helper = generation / application.name / 'Contents/MacOS/deepersonal-cua-native'
         cleanup.callback(unregister_helper, copied_helper)
         runtime = [root / 'a', root / 'b']
 

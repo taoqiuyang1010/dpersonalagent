@@ -62,12 +62,12 @@ it.skipIf(process.platform !== 'win32')('resets only the allocated checkout with
 
 it('routes manual packaging to the dedicated runner with explicit preset and signing selection', () => {
   expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch'])
-  expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-dsh', 'build-number', 'manual'] } } })
+  expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-deepersonal', 'build-number', 'manual'] } } })
   expect(workflow.jobs.package).not.toHaveProperty('name')
-  expect(job['runs-on']).toBe('dsh-win-package-trial')
+  expect(job['runs-on']).toBe('deepersonal-win-package-trial')
   expect(JSON.stringify(job.env)).not.toContain('runner.')
   expect(job.steps.find(step => step.name === 'Configure persistent pnpm store')?.env?.DEEPERSONAL_DESKTOP_PACKAGE_CACHE_DIR)
-    .toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
+    .toBe('${{ runner.tool_cache }}/deepersonal-desktop-package-cache')
   expect(workflow.concurrency).toEqual({ group: 'windows-desktop-package', 'cancel-in-progress': false })
   expect(workflow.permissions).toEqual({ contents: 'read' })
   expect(Object.keys(workflow.on.workflow_dispatch!.inputs).sort()).toEqual([
@@ -80,7 +80,7 @@ it('routes manual packaging to the dedicated runner with explicit preset and sig
   expect(workflow.on.workflow_dispatch!.inputs.version_mode!.default).toBe('default')
   expect(workflow.on.workflow_dispatch!.inputs.source_ref!.default).toBe('master')
   expect(workflow.on.workflow_dispatch!.inputs.update_channel!.default).toBe('nightly')
-  expect(job.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-dsh' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
+  expect(job.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-deepersonal' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
   expect(job.env.PACKAGE_SOURCE_REF).toBe('${{ inputs.source_ref }}')
   expect(job.env.DEEPERSONAL_DESKTOP_UPDATE_CHANNEL).toBe('${{ inputs.update_channel }}')
   expect(job.env.DEEPERSONAL_PACKAGING_PRESET).toBe('${{ inputs.preset }}')

@@ -56,7 +56,7 @@ export async function oauthWorld(interactive = true, webHost = '127.0.0.1') {
   const server = createServer((request, response) => {
     void handle(request, response).catch(() => { response.writeHead(500).end() })
   })
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-mcp-oauth-'))
+  const dir = await mkdtemp(join(tmpdir(), 'deepersonal-mcp-oauth-'))
   onTestFinished(async () => {
     for (const release of releases) release()
     try {

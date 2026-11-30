@@ -60,8 +60,8 @@ export type MarketSource =
 
 /** Runtime requirements of one version. */
 export interface MarketEngines {
-  /** SemVer range of DSH versions the version runs on; absent means any DSH version. */
-  readonly dsh?: string
+  /** SemVer range of DEEPERSONAL versions the version runs on; absent means any DEEPERSONAL version. */
+  readonly deepersonal?: string
 }
 
 /** One installable version of a plugin. */

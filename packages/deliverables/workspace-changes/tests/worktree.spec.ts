@@ -34,7 +34,7 @@ function agentFor(ctx: Context, session: Session): Agent {
 
 it('snapshots the worktree the Session entered, lists paths relative to it, and leaves the original checkout out', async () => {
   // Production headers record canonical paths; anchors compare as recorded, so the fixture does too.
-  const main = await realpath(await scratchDir('dsh-workspace-changes-worktree-', cleanups))
+  const main = await realpath(await scratchDir('deepersonal-workspace-changes-worktree-', cleanups))
   git(main, 'init', '-q', '-b', 'main')
   await writeFile(join(main, 'a.txt'), 'main\n')
   git(main, 'add', '-A')

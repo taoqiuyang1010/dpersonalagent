@@ -1,4 +1,4 @@
-// Real AgentLoop fixture adapted from kermanx/dsh-progress-check (MIT).
+// Real AgentLoop fixture adapted from kermanx/deepersonal-progress-check (MIT).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -126,7 +126,7 @@ export async function setup(
   adapter = new Adapter(),
   restore?: { root: string; sessionId: SessionId },
 ) {
-  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'dsh-timeline-test-')))
+  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'deepersonal-timeline-test-')))
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(Jsonl, { root, compression: 'none' })

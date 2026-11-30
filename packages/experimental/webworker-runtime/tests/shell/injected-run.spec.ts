@@ -17,7 +17,7 @@ import type {
   ShellDirent, ShellFileSystem, ShellRunOutcome, ShellStats,
 } from '@deepersonal/experimental-webworker-runtime/src/shell/types.ts'
 
-const WORKSPACE = '/dsh/workspace'
+const WORKSPACE = '/deepersonal/workspace'
 
 /** One call a program made on the injected filesystem. */
 interface Call {

@@ -1,4 +1,4 @@
-/** Creator mode adds its DSH customization intent to the actual model prompt. */
+/** Creator mode adds its DEEPERSONAL customization intent to the actual model prompt. */
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
@@ -48,7 +48,7 @@ it('sends the Creator customization intent without taking actions for an ordinar
       const catalog = agent.session.snapshotEvents().flatMap(event =>
         event.type === 'user/message' && event.data.source.kind === 'skill-catalog'
           ? event.data.source.entries.map(entry => entry.name) : [])
-      expect(catalog).toContain('dsh-doc')
+      expect(catalog).toContain('deepersonal-doc')
       expect(catalog).not.toContain('official-plugins')
       expect(catalog).not.toContain('personalized-pages')
       expect(agent.session.snapshotEvents().filter(event => event.type === 'tool/call')).toEqual([])

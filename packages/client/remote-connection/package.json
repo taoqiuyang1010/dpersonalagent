@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/client/remote-connection"
   },
   "type": "module",
@@ -37,7 +37,7 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "deepersonal": {
     "client": {
       "platform": "web",
       "inject": [

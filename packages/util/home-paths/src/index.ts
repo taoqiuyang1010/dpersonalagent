@@ -67,7 +67,7 @@ export async function canonicalizeWatchPath(path: string): Promise<string> {
  * Resolve the default Deepersonal home using Node's platform path rules.
  * @returns the absolute default harness home path.
  */
-export function defaultDshHome(): string {
+export function defaultDeepersonalHome(): string {
   return join(homedir(), DEEPERSONAL_HOME_DIR_NAME)
 }
 
@@ -132,8 +132,8 @@ function rootDisplay(resolvedRoot: string, defaultRoot: string, defaultLabel: st
  * @param env - environment mapping used to read `DEEPERSONAL_HOME`.
  * @returns the normalized absolute harness home path.
  */
-export function resolveDshHome(configured?: string, env: Record<string, string | undefined> = process.env): string {
-  return resolveRoot(configured, env, DEEPERSONAL_HOME_ENV, defaultDshHome)
+export function resolveDeepersonalHome(configured?: string, env: Record<string, string | undefined> = process.env): string {
+  return resolveRoot(configured, env, DEEPERSONAL_HOME_ENV, defaultDeepersonalHome)
 }
 
 /**
@@ -154,12 +154,12 @@ export function resolveAgentsHome(configured?: string, env: Record<string, strin
 
 /**
  * Join path segments onto the resolved Deepersonal home. It addresses the
- * existing top-level entries; a new path uses {@link dshPath} with its category.
+ * existing top-level entries; a new path uses {@link deepersonalPath} with its category.
  * @param segments - path segments appended to the Harness home; an empty list returns the home itself.
  * @returns the normalized absolute joined path.
  */
-export function dshHomePath(...segments: string[]): string {
-  return join(resolveDshHome(), ...segments)
+export function deepersonalHomePath(...segments: string[]): string {
+  return join(resolveDeepersonalHome(), ...segments)
 }
 
 /**
@@ -168,9 +168,9 @@ export function dshHomePath(...segments: string[]): string {
  * @param segments - additional path segments after the first child, if any.
  * @returns the normalized absolute cache path.
  */
-export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {}, ...segments: string[]): string {
-  if (typeof optionsOrSegment === 'string') return dshPath('cache', optionsOrSegment, ...segments)
-  return dshPath({ category: 'cache', dshHome: optionsOrSegment.dshHome }, ...segments)
+export function deepersonalCachePath(optionsOrSegment: { deepersonalHome?: string } | string = {}, ...segments: string[]): string {
+  if (typeof optionsOrSegment === 'string') return deepersonalPath('cache', optionsOrSegment, ...segments)
+  return deepersonalPath({ category: 'cache', deepersonalHome: optionsOrSegment.deepersonalHome }, ...segments)
 }
 
 /**
@@ -178,7 +178,7 @@ export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {
  * kinds. A new file kept under `$DEEPERSONAL_HOME` belongs to exactly one category, and
  * the category directory name equals the category. Existing top-level entries,
  * such as `sessions/`, `profiles/`, and `.credentials.yaml`, keep their current
- * locations; the [home path categories proposal](../../../../.deepersonal-agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md)
+ * locations; the [home path categories proposal](../../../../.deepersonal-agents/notes/proposed/architecture/2026-11-04-deepersonal-home-path-categories.md)
  * lists every path and its category:
  *
  * - `config`: files a person writes or edits to configure the harness.
@@ -190,14 +190,14 @@ export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {
  * - `backup`: backup archives the harness writes; deleting them never affects
  *   a running harness or the records they copy.
  */
-export type DshHomeCategory = 'config' | 'data' | 'state' | 'cache' | 'backup'
+export type DeepersonalHomeCategory = 'config' | 'data' | 'state' | 'cache' | 'backup'
 
 /** A category directory under an explicitly configured Harness home. */
-export interface DshPathLocation {
+export interface DeepersonalPathLocation {
   /** Category directory to join under. */
-  category: DshHomeCategory
-  /** Explicit harness-home override, resolved by {@link resolveDshHome}; omission uses `$DEEPERSONAL_HOME`, then `~/.deepersonal`. */
-  dshHome?: string | undefined
+  category: DeepersonalHomeCategory
+  /** Explicit harness-home override, resolved by {@link resolveDeepersonalHome}; omission uses `$DEEPERSONAL_HOME`, then `~/.deepersonal`. */
+  deepersonalHome?: string | undefined
 }
 
 /**
@@ -208,9 +208,9 @@ export interface DshPathLocation {
  * @param segments - path segments appended to the category directory; an empty list returns the directory itself.
  * @returns the normalized absolute path.
  */
-export function dshPath(location: DshHomeCategory | DshPathLocation, ...segments: string[]): string {
-  const { category, dshHome } = typeof location === 'string' ? { category: location, dshHome: undefined } : location
-  return join(resolveDshHome(dshHome), category, ...segments)
+export function deepersonalPath(location: DeepersonalHomeCategory | DeepersonalPathLocation, ...segments: string[]): string {
+  const { category, deepersonalHome } = typeof location === 'string' ? { category: location, deepersonalHome: undefined } : location
+  return join(resolveDeepersonalHome(deepersonalHome), category, ...segments)
 }
 
 /**
@@ -218,11 +218,11 @@ export function dshPath(location: DshHomeCategory | DshPathLocation, ...segments
  *
  * It never returns an absolute machine path: the default home is labelled
  * `~/.deepersonal`, and any configured home is labelled `$DEEPERSONAL_HOME`.
- * @param resolvedHome - the absolute path returned by {@link resolveDshHome}.
+ * @param resolvedHome - the absolute path returned by {@link resolveDeepersonalHome}.
  * @returns `~/.deepersonal` for the default home, otherwise `$DEEPERSONAL_HOME`.
  */
-export function dshHomeDisplay(resolvedHome: string): string {
-  return rootDisplay(resolvedHome, defaultDshHome(), DEFAULT_DEEPERSONAL_HOME_DISPLAY, DEEPERSONAL_HOME_ENV)
+export function deepersonalHomeDisplay(resolvedHome: string): string {
+  return rootDisplay(resolvedHome, defaultDeepersonalHome(), DEFAULT_DEEPERSONAL_HOME_DISPLAY, DEEPERSONAL_HOME_ENV)
 }
 
 /**

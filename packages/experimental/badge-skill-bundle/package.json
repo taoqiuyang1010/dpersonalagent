@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/experimental-badge-skill-bundle",
-  "description": "Let agents add a “powered by dsh” badge to documents, pull requests, and other outputs.",
+  "description": "Let agents add a “powered by deepersonal” badge to documents, pull requests, and other outputs.",
   "version": "0.2.3-alpha.2",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/experimental/badge-skill-bundle"
   },
   "type": "module",
@@ -36,7 +36,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     }

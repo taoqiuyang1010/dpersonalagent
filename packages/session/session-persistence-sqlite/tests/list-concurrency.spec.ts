@@ -20,7 +20,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 })
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-route-list-concurrency-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-route-list-concurrency-'))
   const ctx = new Context()
   onTestFinished(async () => {
     interception.read = undefined

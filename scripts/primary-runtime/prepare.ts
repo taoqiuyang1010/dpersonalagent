@@ -92,7 +92,7 @@ export async function downloadNodeRuntime(target: PrimaryRuntimeTarget, destinat
   const artifact = lock.targets[target]
   const filename = `node-v${lock.nodeVersion}-${artifact.nodeArchive}`
   const archive = await downloadPrimaryRuntimeAsset(`https://nodejs.org/dist/v${lock.nodeVersion}/${filename}`, artifact.nodeSha256, cache)
-  const staging = mkdtempSync(join(tmpdir(), 'dsh-node-'))
+  const staging = mkdtempSync(join(tmpdir(), 'deepersonal-node-'))
   try {
     if (target === 'win-x64') await extractZip(archive, { dir: staging })
     else await extractTar({ file: archive, cwd: staging })
@@ -201,7 +201,7 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
   const paths = { runtime: resolve(options.output), downloads: resolve(options.cache) }
   mkdirSync(paths.runtime, { recursive: true })
   mkdirSync(paths.downloads, { recursive: true })
-  const staging = mkdtempSync(join(tmpdir(), 'dsh-primary-'))
+  const staging = mkdtempSync(join(tmpdir(), 'deepersonal-primary-'))
   try {
     const output = join(staging, 'payload')
     const dependencies = join(output, 'dependencies')
@@ -291,7 +291,7 @@ if (import.meta.main) {
   const output = resolve(values.output)
   await preparePrimaryRuntime({
     target: values.target as PrimaryRuntimeTarget, output,
-    cache: values.cache ?? join(tmpdir(), 'dsh-primary-runtime-downloads'), version,
+    cache: values.cache ?? join(tmpdir(), 'deepersonal-primary-runtime-downloads'), version,
     pythonOnly: values['python-only'],
   })
   smokePrimaryRuntime(join(output, 'primary-runtime'))

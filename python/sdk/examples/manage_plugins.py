@@ -22,8 +22,8 @@ def main() -> None:
     if os.environ.get("DEEPERSONAL_PRIMARY_RUNTIME") is None:
         download_primary_runtime()
     with ThreadPoolExecutor(max_workers=2) as worker:
-        harness = DeepSeekHarness(dsh_home=str(args.deepersonal_home.resolve()), cwd=str(args.workspace.resolve()),
-                                  dsh_bin=None if args.deepersonal_bin is None else str(args.deepersonal_bin.resolve()),
+        harness = DeepSeekHarness(deepersonal_home=str(args.deepersonal_home.resolve()), cwd=str(args.workspace.resolve()),
+                                  deepersonal_bin=None if args.deepersonal_bin is None else str(args.deepersonal_bin.resolve()),
                                   approval_requests=True,
                                   env={"DEEPERSONAL_PERMISSION_MODE": "workspace-write"})
         try:

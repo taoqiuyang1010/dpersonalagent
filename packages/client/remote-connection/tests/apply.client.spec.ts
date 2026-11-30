@@ -133,7 +133,7 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
 
 describe('remote connection settings registration', () => {
   it('keeps the Remote mounted without registering settings or polling in Desktop', async () => {
-    vi.stubGlobal('dshDesktop', { protocolVersion: 1 })
+    vi.stubGlobal('deepersonalDesktop', { protocolVersion: 1 })
     onTestFinished(() => { vi.unstubAllGlobals() })
     const call = vi.fn<ConnectionHandle['rpc']['call']>()
     const { ctx, slots } = await bench(call)
@@ -756,7 +756,7 @@ it('aborts a pending pairing read and decision when the shared plugin unloads', 
   const { ctx, slots, fiber } = await bench(call)
   const pin = new AbortController()
   onTestFinished(() => { pin.abort() })
-  ctx.resources.pin('dsh-resource://device-pairing/requests', pin.signal)
+  ctx.resources.pin('deepersonal-resource://device-pairing/requests', pin.signal)
   const face = approvalFace(slots)
   const decision = face.decide('request-one' as PairingRequestId, 'deny')
   await vi.waitFor(() => { expect(signals).toHaveLength(2) })

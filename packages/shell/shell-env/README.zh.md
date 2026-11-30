@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-shell-env` 提供每次模型 shell 调用——bash 或 pwsh——所运行的受信 `DEEPERSONAL_*` 环境：内置事实如 `DEEPERSONAL_HOME`、`DEEPERSONAL_SHELL=1`、agent（智能体）的 `DEEPERSONAL_SESSION_ID`，以及所启动 profile 的 `DEEPERSONAL_PROFILE` 与 `DEEPERSONAL_PROFILE_DIR`。插件作者可以注册自己的事实，带声明键、按每次执行收集，并随插件释放；重复所有权或未声明的运行时键会明确报错，而不是静默覆盖。注册表不会改变模型看到的其他任何内容——shell 工具拥有各自的 schema 与提示词。任何挂载了模型 shell 工具的组合都适合选择它；配置只决定 Harness 主目录。
+`deepersonal-shell-env` 提供每次模型 shell 调用——bash 或 pwsh——所运行的受信 `DEEPERSONAL_*` 环境：内置事实如 `DEEPERSONAL_HOME`、`DEEPERSONAL_SHELL=1`、agent（智能体）的 `DEEPERSONAL_SESSION_ID`，以及所启动 profile 的 `DEEPERSONAL_PROFILE` 与 `DEEPERSONAL_PROFILE_DIR`。插件作者可以注册自己的事实，带声明键、按每次执行收集，并随插件释放；重复所有权或未声明的运行时键会明确报错，而不是静默覆盖。注册表不会改变模型看到的其他任何内容——shell 工具拥有各自的 schema 与提示词。任何挂载了模型 shell 工具的组合都适合选择它；配置只决定 Harness 主目录。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在任何挂载模型 shell 工具（`dsh-tool-bash` 或 `dsh-tool-pwsh`）的组合中加载本插件：此后每次前台或后台 shell 调用都会运行在新收集的受管环境中，而不是进程继承来的任意 `DEEPERSONAL_*` 值。
+在任何挂载模型 shell 工具（`deepersonal-tool-bash` 或 `deepersonal-tool-pwsh`）的组合中加载本插件：此后每次前台或后台 shell 调用都会运行在新收集的受管环境中，而不是进程继承来的任意 `DEEPERSONAL_*` 值。
 
 ### 每次 shell 调用都会收到什么
 
-每次调用都会收到 `DEEPERSONAL_HOME`（Harness 主目录的绝对路径）、`DEEPERSONAL_SHELL=1`，agent 调用还会收到 `DEEPERSONAL_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DEEPERSONAL_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DEEPERSONAL_PROFILE`（profile 名）、`DEEPERSONAL_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 dsh 安装目录解析）与 `DEEPERSONAL_INSTALL_DIR`（作为安装锚点的 `@deepersonal/app` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
+每次调用都会收到 `DEEPERSONAL_HOME`（Harness 主目录的绝对路径）、`DEEPERSONAL_SHELL=1`，agent 调用还会收到 `DEEPERSONAL_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DEEPERSONAL_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DEEPERSONAL_PROFILE`（profile 名）、`DEEPERSONAL_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 deepersonal 安装目录解析）与 `DEEPERSONAL_INSTALL_DIR`（作为安装锚点的 `@deepersonal/app` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
 
 ### 添加你自己的环境事实
 
@@ -54,13 +54,13 @@ contributor 必须声明它返回的每个键；返回未声明或非字符串�
 
 ### 选择 Harness 主目录
 
-唯一配置字段决定暴露为 `DEEPERSONAL_HOME` 的主目录；默认解析顺序为 `dshHome` 配置、环境变量 `$DEEPERSONAL_HOME`，然后是 `~/.deepersonal`。
+唯一配置字段决定暴露为 `DEEPERSONAL_HOME` 的主目录；默认解析顺序为 `deepersonalHome` 配置、环境变量 `$DEEPERSONAL_HOME`，然后是 `~/.deepersonal`。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `dshHome` | `$DEEPERSONAL_HOME`，然后 `~/.deepersonal` | 暴露为 `DEEPERSONAL_HOME` 的 Harness 主目录绝对路径 |
+| `deepersonalHome` | `$DEEPERSONAL_HOME`，然后 `~/.deepersonal` | 暴露为 `DEEPERSONAL_HOME` 的 Harness 主目录绝对路径 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-shell-env)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-shell-env)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 ### 可能出什么问题
 
@@ -107,14 +107,14 @@ contributor 必须声明它返回的每个键；返回未声明或非字符串�
 - [tool-bash](../tool-bash/README.zh.md)——消费本环境的 bash 工具。
 - [tool-pwsh](../tool-pwsh/README.zh.md)——消费本环境的 pwsh 工具。
 - [home paths 包](../../util/home-paths/README.zh.md)——`DEEPERSONAL_HOME` 如何解析。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-shell-env)——每个受支持配置字段及其源声明。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-shell-env)——每个受支持配置字段及其源声明。
 
 -----
 
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 shell 工具（`dsh-tool-bash`、`dsh-tool-pwsh`）间接产生影响；这些工具把本注册表的受管 `DEEPERSONAL_*` 事实暴露在每次 shell 工具调用中。
+通过 shell 工具（`deepersonal-tool-bash`、`deepersonal-tool-pwsh`）间接产生影响；这些工具把本注册表的受管 `DEEPERSONAL_*` 事实暴露在每次 shell 工具调用中。
 
 #### KV Cache 影响
 

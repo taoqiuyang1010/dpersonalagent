@@ -159,7 +159,7 @@ async function main(): Promise<void> {
   await ctx.plugin(DesktopAuthentication, { readSecret: () => secret }).await()
   if (!canPublish()) return
   const admission = ctx.connection.authentication.authenticate({
-    headers: { cookie: `dsh-desktop-session=${secret}` },
+    headers: { cookie: `deepersonal-desktop-session=${secret}` },
   })
   if ('rejection' in admission) throw new Error('Desktop authentication provider did not accept its startup credential')
   const url = `${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}/`

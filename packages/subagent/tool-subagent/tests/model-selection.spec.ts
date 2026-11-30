@@ -42,7 +42,7 @@ function parentWithRoute(
   return { id, options, session: Session.create(id) } as unknown as Agent
 }
 
-describe('dsh-tool-subagent model selection', () => {
+describe('deepersonal-tool-subagent model selection', () => {
   it.each([
     { routes: [{ provider: '', model: 'model' }] },
     { routes: [{ provider: 'provider', model: '' }] },

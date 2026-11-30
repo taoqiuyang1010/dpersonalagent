@@ -9,7 +9,7 @@ description: "交付的组合不再固定搜索提供方，因此使用 DeepSeek
 
 ## 变更
 
-过去，共享的基础组合把 `web.searchProvider` 设为 `deepseek-search-api`，因此每次搜索都是一次 DeepSeek Search API 请求。现在基础组合不设置 `searchProvider`，由 `dsh-web` 按模型提供方路由选择。为 `deepseek-official` 或 `deepseek-account` 路由上的模型请求发起的搜索使用 `deepseek-official` 搜索提供方：它向 `web-search-deepseek` 的端点发送一次辅助 Messages 请求，不按次收费，按模型 token 计费，并向会话日志追加一个 `web/deepseek-search-llm-request` 事件。其他路由上的搜索，以及不服务于模型请求的搜索，仍使用 `deepseek-search-api`。
+过去，共享的基础组合把 `web.searchProvider` 设为 `deepseek-search-api`，因此每次搜索都是一次 DeepSeek Search API 请求。现在基础组合不设置 `searchProvider`，由 `deepersonal-web` 按模型提供方路由选择。为 `deepseek-official` 或 `deepseek-account` 路由上的模型请求发起的搜索使用 `deepseek-official` 搜索提供方：它向 `web-search-deepseek` 的端点发送一次辅助 Messages 请求，不按次收费，按模型 token 计费，并向会话日志追加一个 `web/deepseek-search-llm-request` 事件。其他路由上的搜索，以及不服务于模型请求的搜索，仍使用 `deepseek-search-api`。
 
 Messages 搜索的端点不跟随模型提供方的基础地址：它是 `web-search-deepseek.baseURL`，其次是 `$DEEPERSONAL_DEEPSEEK_SEARCH_BASE_URL`，再次是 `https://api.deepseek.com/anthropic/v1`；在账号会话之外，它收到的是 `web-search-deepseek.apiKeyEnv`（默认 `DEEPERSONAL_DEEPSEEK_API_KEY`）下的密钥。因此，DeepSeek 模型提供方指向网关的部署会把该密钥发往官方端点，搜索会失败，直到执行第 2 步或第 3 步。
 

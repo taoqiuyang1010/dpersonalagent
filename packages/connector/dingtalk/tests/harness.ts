@@ -1,5 +1,5 @@
 /**
- * A Host for DingTalk plugin specs: scripted dws processes, a temporary DSH home, bin directory, and skills directory,
+ * A Host for DingTalk plugin specs: scripted dws processes, a temporary DEEPERSONAL home, bin directory, and skills directory,
  * and a recording Plugins page registry.
  */
 
@@ -134,7 +134,7 @@ export function byArguments(replies: Record<string, CliReply>): (process: Script
  * @returns the absolute bin directory.
  */
 export async function createBinDir(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-bin-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-bin-'))
   await writeFile(join(directory, executableFileName(process.platform)), '')
   await chmod(join(directory, executableFileName(process.platform)), 0o755)
   return directory
@@ -145,7 +145,7 @@ export async function createBinDir(): Promise<string> {
  * @returns the absolute skills directory.
  */
 export async function createSkillsDir(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-skills-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-skills-'))
   await mkdir(join(directory, 'dingtalk-shared'))
   await writeFile(join(directory, 'dingtalk-shared', 'SKILL.md'), '---\nname: dingtalk-shared\ndescription: fixture guide\n---\n\n# Fixture guide\n')
   return directory
@@ -182,7 +182,7 @@ export async function createHost(): Promise<DingtalkHost> {
   await ctx.plugin(ScriptedSubprocess)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
-  const home = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-home-'))
+  const home = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-home-'))
   vi.stubEnv('DEEPERSONAL_HOME', home)
   const host: DingtalkHost = {
     ctx, subprocess: ctx.subprocess as ScriptedSubprocess, home, binDir: await createBinDir(), skillsDir: await createSkillsDir(),

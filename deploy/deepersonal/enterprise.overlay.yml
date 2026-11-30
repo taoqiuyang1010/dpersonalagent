@@ -1,0 +1,22 @@
+# Enterprise client overlay: route deepersonal model calls through the Java gateway.
+# Apply with: deepersonal --profile headless --patch deploy/deepersonal/enterprise.overlay.yml
+# The launcher must provide DEEPERSONAL_ENTERPRISE_BASE_URL, DEEPERSONAL_ENTERPRISE_TOKEN, and
+# DEEPERSONAL_ENTERPRISE_MODEL_ID; deploy/deepersonal/login.ps1 fills them from the Java API.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      enterprise:
+        displayName: Enterprise Gateway
+        api: openai-completions
+        baseURL: !!js process.env.DEEPERSONAL_ENTERPRISE_BASE_URL ?? 'http://localhost:8080/v1'
+        apiKeyEnv: DEEPERSONAL_ENTERPRISE_TOKEN
+        compat:
+          maxTokensField: max_tokens
+          supportsUsageInStreaming: true
+        models: !!js JSON.parse(process.env.DEEPERSONAL_ENTERPRISE_MODELS ?? '[]')
+
+- id: agent-default-model
+  config:
+    provider: enterprise
+    model: !!js process.env.DEEPERSONAL_ENTERPRISE_MODEL_ID ?? 'deepseek-chat'

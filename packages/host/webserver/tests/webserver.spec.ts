@@ -78,7 +78,7 @@ afterEach(async () => {
 
 /** Materialize the generated TLS fixture into a temp root this file cleans up. */
 async function tlsFixture(): Promise<TlsFixture> {
-  tlsRoot ??= await mkdtemp(join(tmpdir(), 'dsh-webserver-tls-'))
+  tlsRoot ??= await mkdtemp(join(tmpdir(), 'deepersonal-webserver-tls-'))
   return materializeTlsFixture(tlsRoot)
 }
 
@@ -94,7 +94,7 @@ async function loadComposition(
   host = '127.0.0.1',
   tls?: Partial<TlsConfig> | null,
 ): Promise<Context> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-webserver-loader-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-webserver-loader-'))
   const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [
     "- name: '@deepersonal/host-webserver'",
@@ -192,7 +192,7 @@ async function upgrade(listenerPort: number | undefined, path: string): Promise<
     `GET ${path} HTTP/1.1`,
     `Host: 127.0.0.1:${String(port)}`,
     'Connection: Upgrade',
-    'Upgrade: dsh-test',
+    'Upgrade: deepersonal-test',
     '',
     '',
   ].join('\r\n'))
@@ -237,7 +237,7 @@ function tlsUpgrade(port: number | undefined, path: string, ca: string): Promise
     port: boundPort(port),
     path,
     ca,
-    headers: { Connection: 'Upgrade', Upgrade: 'dsh-test' },
+    headers: { Connection: 'Upgrade', Upgrade: 'deepersonal-test' },
   })
   request.on('upgrade', (response, socket) => {
     resolve({ status: response.statusCode ?? 0, socket })
@@ -259,7 +259,7 @@ describe('real Loader composition', () => {
     expect(response.status).toBe(status)
     expect(response.headers.get('cache-control')).toBe('no-store')
     const upgraded = await rawExchange(ctx.webServer.port,
-      'GET /private HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      'GET /private HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n')
     expect(upgraded).toMatch(new RegExp(`^HTTP/1.1 ${String(status)} `, 'u'))
     expect(upgraded).toContain('\r\nCache-Control: no-store\r\n')
     expect(handler).not.toHaveBeenCalled()
@@ -371,10 +371,10 @@ describe('real Loader composition', () => {
     server.registerUpgrade({ path: '/private', handler(_req, socket, _head, incoming) {
       admitted = incoming
       stages.push('handler')
-      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n')
     } })
     server.registerUpgrade({ path: '/denied', auth: 'deny', handler() { throw new Error('must not dispatch') } })
-    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n`)
+    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n`)
     expect(await exchange('/private')).toContain('503 Service Unavailable')
     expect(await exchange('/denied')).toContain('403 Forbidden')
     expect(await exchange('/missing')).toBe('')
@@ -440,10 +440,10 @@ describe('real Loader composition', () => {
   it('dispatches anonymous upgrades without a provider and contains selector and handler failures', async () => {
     const ctx = await loadComposition()
     const server = ctx.webServer
-    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n`)
+    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n`)
     server.registerUpgrade({ path: '/public', auth: 'anonymous', handler(_req, socket, _head, peer) {
       expect(peer).toBeUndefined()
-      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n')
     } })
     expect(await exchange('/public')).toContain('101 Switching Protocols')
     server.registerUpgrade({ path: '/selector', auth() { throw new Error('upgrade selector failed') }, handler() {} })
@@ -810,7 +810,7 @@ describe('real Loader composition', () => {
       path: '/events',
       handler: (_req, socket) => {
         socket.once('close', () => { upgradedServerClosed = true })
-        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n')
       },
     })
     expect(() => server.registerUpgrade({ auth: 'anonymous', path: '/events', handler: () => {} }))
@@ -836,7 +836,7 @@ describe('real Loader composition', () => {
       'GET /upgrade-error HTTP/1.1',
       `Host: 127.0.0.1:${String(port)}`,
       'Connection: Upgrade',
-      'Upgrade: dsh-test',
+      'Upgrade: deepersonal-test',
       '',
       '',
     ].join('\r\n'))
@@ -1272,7 +1272,7 @@ describe('real Loader composition', () => {
       path: '/events',
       handler: (_req, socket) => {
         socket.once('close', () => { upgradeClosed = true })
-        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: deepersonal-test\r\n\r\n')
       },
     })
     server.register({ auth: 'anonymous', kind: 'exact', path: '/probe', handler: (_req, res) => { res.writeHead(200); res.end('EXACT') } })

@@ -5,7 +5,7 @@
  */
 
 /** Virtual filesystem root; `process.cwd()` and every absolute path start here. */
-export const DEEPERSONAL_ROOT = '/dsh'
+export const DEEPERSONAL_ROOT = '/deepersonal'
 
 /** `$DEEPERSONAL_HOME`: durable-state directory inside the image. */
 export const DEEPERSONAL_HOME = `${DEEPERSONAL_ROOT}/home`

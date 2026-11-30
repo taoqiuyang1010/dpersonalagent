@@ -55,7 +55,7 @@ describe('ForgeChangesService', () => {
     const address = forge.address(target)
     expect(address).toBe(changesAddress(target))
     expect(forge.parse(address)).toEqual(target)
-    expect(forge.parse('dsh-resource://other/x')).toBeUndefined()
+    expect(forge.parse('deepersonal-resource://other/x')).toBeUndefined()
     expect(forge.kinds).toEqual({ changes: 'forge-changes' })
     forge.open(target, { lens: 'fixture/exports' })
     forge.open(target)

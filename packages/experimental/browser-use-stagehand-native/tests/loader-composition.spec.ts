@@ -75,7 +75,7 @@ afterEach(async () => {
 
 it('loads browser tools from deepersonal.yml, logs browser results, and admits the screenshot', async () => {
   resetFixture()
-  root = await mkdtemp(join(tmpdir(), 'dsh-stagehand-composition-'))
+  root = await mkdtemp(join(tmpdir(), 'deepersonal-stagehand-composition-'))
   const modules = new Map<string, unknown>([
     ['@deepersonal/llm', LlmRuntime],
     ['@deepersonal/session', SessionStore],
@@ -93,7 +93,7 @@ it('loads browser tools from deepersonal.yml, logs browser results, and admits t
   const configPath = join(root, 'deepersonal.yml')
   await writeFile(configPath, [...modules.keys()].flatMap(name => [
     `- name: '${name}'`,
-    ...name === '@deepersonal/attachment-local' ? ['  config:', `    dshHome: ${JSON.stringify(root)}`] : [],
+    ...name === '@deepersonal/attachment-local' ? ['  config:', `    deepersonalHome: ${JSON.stringify(root)}`] : [],
     ...name === '@deepersonal/experimental-browser-use-stagehand-native' ? ['  config:', '    mode: launch', '    model:', '      modelName: openai/gpt-5.4-mini', '      apiKey: fixture-model-key'] : [],
   ]).join('\n') + '\n')
   const context = ctx = new Context()

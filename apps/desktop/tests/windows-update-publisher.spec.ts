@@ -34,7 +34,7 @@ const builderRequire = createRequire(require.resolve('app-builder-lib/package.js
 const { parseDn } = builderRequire('builder-util-runtime') as { parseDn: (value: string) => Map<string, string> }
 
 async function withCertificate(subject: unknown, action: (file: string, signTool: string) => Promise<void>): Promise<void> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-update-publisher-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-update-publisher-'))
   try {
     const certificate = join(directory, 'publisher.cer')
     const signTool = join(directory, 'signtool.exe')
@@ -90,7 +90,7 @@ describe('Windows update publisher', () => {
         DEEPERSONAL_DESKTOP_AUTO_UPDATE_ENV: 'production',
       }, 'win32', 'x64')
       expect(config.win.forceCodeSigning).toBe(true)
-      expect(config.artifactName).toBe('deepseek-harness-${version}-${os}-${arch}.${ext}')
+      expect(config.artifactName).toBe('deepersonal-${version}-${os}-${arch}.${ext}')
       expect(typeof config.win.signtoolOptions.sign).toBe('function')
       const manager = new WindowsSignToolManager({ platformSpecificBuildOptions: config.win, getCscLink: () => undefined })
       expect(await manager.computedPublisherName.value).toEqual(['CN=Publisher,O=Company,C=CN'])

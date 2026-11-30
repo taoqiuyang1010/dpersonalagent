@@ -37,7 +37,7 @@ export async function apply(ctx, config) {
   const signedOut = new AbortController()
   ctx.provide('deepseekAccount', {
     resolveRequestCredential: async endpoint => endpoint.startsWith('https://api.deepseek.com/')
-      ? { headers: { 'x-dsh-auth-token': ACCOUNT_TOKEN }, revoked: signedOut.signal, reject: async () => {} }
+      ? { headers: { 'x-deepersonal-auth-token': ACCOUNT_TOKEN }, revoked: signedOut.signal, reject: async () => {} }
       : undefined,
   })
   let restoreFetch = () => {}
@@ -45,7 +45,7 @@ export async function apply(ctx, config) {
     label: 'web-search-billing-fixture',
     requestListener: (request, response) => {
       if (request.method === 'POST' && request.url === '/v1/tools/search') {
-        if (request.headers['x-dsh-auth-token'] !== ACCOUNT_TOKEN || request.headers.authorization !== undefined) {
+        if (request.headers['x-deepersonal-auth-token'] !== ACCOUNT_TOKEN || request.headers.authorization !== undefined) {
           response.writeHead(401, { 'content-type': 'application/json' })
           response.end(JSON.stringify({ error: { message: 'expected only the account token' } }))
           return

@@ -29,30 +29,30 @@ Use these helpers wherever a package must agree with the rest of the harness abo
 ### Resolving the home
 
 ```ts
-import { resolveDshHome, dshHomePath, dshCachePath } from '@deepersonal/home-paths'
+import { resolveDeepersonalHome, deepersonalHomePath, deepersonalCachePath } from '@deepersonal/home-paths'
 
-const home = resolveDshHome()                // configured path, else $DEEPERSONAL_HOME, else ~/.deepersonal
-const settings = dshHomePath('settings')     // join one child onto the resolved home
-const cache = dshCachePath('models')         // $DEEPERSONAL_HOME/cache/models, default ~/.deepersonal/cache/models
+const home = resolveDeepersonalHome()                // configured path, else $DEEPERSONAL_HOME, else ~/.deepersonal
+const settings = deepersonalHomePath('settings')     // join one child onto the resolved home
+const cache = deepersonalCachePath('models')         // $DEEPERSONAL_HOME/cache/models, default ~/.deepersonal/cache/models
 ```
 
 An explicit configured path has the highest precedence, then `$DEEPERSONAL_HOME`, then the default `~/.deepersonal`. An empty or whitespace-only `$DEEPERSONAL_HOME` is treated as unset, so a blank override never resolves the home to the current working directory.
 
-`dshCachePath(...segments)` derives paths from the resolved home's `cache` directory. With no segments it returns the cache directory itself. Pass an initial options object, `dshCachePath({ dshHome: home }, ...segments)`, to use an explicit configured home with the same precedence and tilde expansion. It returns an absolute path without creating directories.
+`deepersonalCachePath(...segments)` derives paths from the resolved home's `cache` directory. With no segments it returns the cache directory itself. Pass an initial options object, `deepersonalCachePath({ deepersonalHome: home }, ...segments)`, to use an explicit configured home with the same precedence and tilde expansion. It returns an absolute path without creating directories.
 
 <a id="choosing-a-category"></a>
 ### Choosing a category for a new path
 
 ```ts
-import { dshPath } from '@deepersonal/home-paths'
+import { deepersonalPath } from '@deepersonal/home-paths'
 
-const index = dshPath('state', 'my-plugin', 'index.json')             // $DEEPERSONAL_HOME/state/my-plugin/index.json
-const models = dshPath({ category: 'cache', dshHome: '~/other-dsh' }, 'my-plugin') // ~/other-dsh/cache/my-plugin
+const index = deepersonalPath('state', 'my-plugin', 'index.json')             // $DEEPERSONAL_HOME/state/my-plugin/index.json
+const models = deepersonalPath({ category: 'cache', deepersonalHome: '~/other-deepersonal' }, 'my-plugin') // ~/other-deepersonal/cache/my-plugin
 ```
 
-A new file under the home uses `dshPath(category, ...segments)` and passes its owner's directory name, normally the package name without the `@deepersonal/` prefix, as the first segment. Use `config` for files a person writes to configure the harness, `data` for records whose loss loses user work, sign-ins, or installed software, `state` for logs, indexes, ids, and other records the harness can lose without losing user work, `cache` for content it can rebuild or download again, and `backup` for backup archives, which users can delete at any time without affecting the harness. Loader `!!js` config expressions receive the same function, for example `root: !!js dshPath('data', 'my-plugin')`. `dshPath` returns an absolute path without creating directories.
+A new file under the home uses `deepersonalPath(category, ...segments)` and passes its owner's directory name, normally the package name without the `@deepersonal/` prefix, as the first segment. Use `config` for files a person writes to configure the harness, `data` for records whose loss loses user work, sign-ins, or installed software, `state` for logs, indexes, ids, and other records the harness can lose without losing user work, `cache` for content it can rebuild or download again, and `backup` for backup archives, which users can delete at any time without affecting the harness. Loader `!!js` config expressions receive the same function, for example `root: !!js deepersonalPath('data', 'my-plugin')`. `deepersonalPath` returns an absolute path without creating directories.
 
-Existing entries keep their current locations: conventional top-level entries such as `sessions/`, `profiles/`, `skills/`, `AGENTS.md`, `.env`, and `.credentials.yaml` stay at the top level, and the [home path categories proposal](../../../.deepersonal-agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md) lists the category of every other existing path.
+Existing entries keep their current locations: conventional top-level entries such as `sessions/`, `profiles/`, `skills/`, `AGENTS.md`, `.env`, and `.credentials.yaml` stay at the top level, and the [home path categories proposal](../../../.deepersonal-agents/notes/proposed/architecture/2026-11-04-deepersonal-home-path-categories.md) lists the category of every other existing path.
 
 ### Resolving the shared agents root
 
@@ -63,7 +63,7 @@ const agents = resolveAgentsHome()   // configured path, else $DEEPERSONAL_AGENT
 agentsHomeDisplay(agents)            // ~/.deepersonal-agents, or $DEEPERSONAL_AGENTS_HOME for any configured root
 ```
 
-`resolveAgentsHome` applies the same precedence, blank-value handling, and tilde expansion as `resolveDshHome`. The root is deliberately outside `$DEEPERSONAL_HOME` because other agent tools share it; `dsh-agent-instructions` reads its user-global `AGENTS.md`, and `dsh-skill-filesystem` scans its `skills/` directory.
+`resolveAgentsHome` applies the same precedence, blank-value handling, and tilde expansion as `resolveDeepersonalHome`. The root is deliberately outside `$DEEPERSONAL_HOME` because other agent tools share it; `deepersonal-agent-instructions` reads its user-global `AGENTS.md`, and `deepersonal-skill-filesystem` scans its `skills/` directory.
 
 ### Displaying a home
 
@@ -95,7 +95,7 @@ The package is built on one principle: harness user data lives under one root, a
 
 ### Resolution rules
 
-`resolveDshHome` reads the explicit override, then `$DEEPERSONAL_HOME`, then falls back to the operating-system home joined with `.deepersonal`. `resolveAgentsHome` reads the same three levels for `$DEEPERSONAL_AGENTS_HOME` and `~/.deepersonal-agents`. The chosen value is tilde-expanded and normalized to an absolute path; `dshHomePath` and `dshPath` join child segments with Node's platform path rules. `dshHomeDisplay` and `agentsHomeDisplay` compare the resolved path against the default root and return the symbolic label, so a configured root never leaks its absolute path.
+`resolveDeepersonalHome` reads the explicit override, then `$DEEPERSONAL_HOME`, then falls back to the operating-system home joined with `.deepersonal`. `resolveAgentsHome` reads the same three levels for `$DEEPERSONAL_AGENTS_HOME` and `~/.deepersonal-agents`. The chosen value is tilde-expanded and normalized to an absolute path; `deepersonalHomePath` and `deepersonalPath` join child segments with Node's platform path rules. `deepersonalHomeDisplay` and `agentsHomeDisplay` compare the resolved path against the default root and return the symbolic label, so a configured root never leaks its absolute path.
 
 ### Canonicalization mechanics
 

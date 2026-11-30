@@ -40,7 +40,7 @@ describe('WeCom plugin', () => {
 
   const runtimeContext = async () => renderContextSections(await ctx.systemPrompt.assemble())
 
-  it('publishes one wecom entry skill over the configured guides, with a body that carries the DSH guidance', async () => {
+  it('publishes one wecom entry skill over the configured guides, with a body that carries the DEEPERSONAL guidance', async () => {
     await start()
     await ctx.plugin(Wecom, { binDir, skillsDir })
 
@@ -54,7 +54,7 @@ describe('WeCom plugin', () => {
   })
 
   it('reports the guides as downloading and then failed when no skills URL answers, and lists no skill', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-wecom-home-'))
+    const home = await mkdtemp(join(tmpdir(), 'deepersonal-wecom-home-'))
     vi.stubEnv('DEEPERSONAL_HOME', home)
     try {
       await start({ skillsUrls: ['https://127.0.0.1:9'], skillsTimeoutMs: 5_000 })

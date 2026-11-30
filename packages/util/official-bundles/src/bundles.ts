@@ -1,4 +1,4 @@
-/** The bundle package names the dsh installation selects, offers, installs on demand, or retires. */
+/** The bundle package names the deepersonal installation selects, offers, installs on demand, or retires. */
 
 /** Installation-owned defaults used when a shipped profile is first opened. */
 export interface ProfileTemplate {
@@ -44,11 +44,11 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   '@deepersonal/personalized-recommendations',
 ])
 
-/** The bundle list a `dsh plugin` init uses for a name with no shipped template. */
+/** The bundle list a `deepersonal plugin` init uses for a name with no shipped template. */
 export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@deepersonal/base']
 
 /**
- * The bundles the dsh installation ships for a person to switch on: each a
+ * The bundles the deepersonal installation ships for a person to switch on: each a
  * runtime dependency of the installation that declares `deepersonal.bundle.patch`,
  * an `icon`, and `./locale/*.json` display metadata, selected by no shipped
  * template, and offered switched off by the plugin manager when listed
@@ -75,7 +75,7 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepersonal/deepseek-chat-import',
 ]
 
-/** Public DSH release members available through the ordinary on-demand bundle installer. */
+/** Public DEEPERSONAL release members available through the ordinary on-demand bundle installer. */
 export const ON_DEMAND_BUNDLES: readonly string[] = [
   '@deepersonal/subagent-claude-code',
   '@deepersonal/subagent-codex',

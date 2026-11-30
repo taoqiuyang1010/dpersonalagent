@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url'
 import { checkPnpm } from './pnpm-smoke.mjs'
 
 const runtime = process.argv[2]
-assert.ok(runtime, 'Pass the filtered resources/dsh directory')
+assert.ok(runtime, 'Pass the filtered resources/deepersonal directory')
 const root = resolve(runtime)
 const descriptor = JSON.parse(readFileSync(join(root, 'desktop-runtime.json'), 'utf8'))
 assert.equal(process.versions.node, descriptor.release.nodeVersion, 'Run with the Electron Node runtime version')
@@ -19,7 +19,7 @@ assert.equal(process.platform, descriptor.platform)
 assert.equal(process.arch, descriptor.arch)
 const resourcesRuntime = process.argv[3] ?? join(dirname(root), 'runtime')
 const requireRuntime = createRequire(join(root, 'package.json'))
-const scratch = mkdtempSync(join(tmpdir(), 'dsh-runtime-payload-'))
+const scratch = mkdtempSync(join(tmpdir(), 'deepersonal-runtime-payload-'))
 
 /** Spawn only a fixed Node program and await the terminal's drained exit event. */
 async function checkPty() {

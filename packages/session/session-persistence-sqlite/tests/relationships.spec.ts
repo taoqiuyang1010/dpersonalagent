@@ -9,7 +9,7 @@ import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from
 import { sqliteLogs, tailSegment } from './fixtures/store.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-v4-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-v4-'))
   // One event per frame lets a test rewrite a single stored event by its frame.
   const path = join(root, 'sessions.sqlite'), logs = sqliteLogs(path, root, { frameEvents: 1 }), id = SessionId('v4')
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })

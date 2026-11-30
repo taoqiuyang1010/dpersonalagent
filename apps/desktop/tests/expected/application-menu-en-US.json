@@ -7,7 +7,7 @@
     "type": "separator"
   },
   {
-    "id": "dsh-settings-open",
+    "id": "deepersonal-settings-open",
     "label": "Settings…",
     "enabled": false
   },
@@ -18,7 +18,7 @@
     "label": "Check for Updates…"
   },
   {
-    "label": "Manage dsh Command…"
+    "label": "Manage deepersonal Command…"
   },
   {
     "type": "separator"

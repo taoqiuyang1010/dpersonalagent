@@ -31,8 +31,8 @@
 import type { SyncedConfigValues } from '@deepersonal/client-config/types'
 import type {} from '@deepersonal/cordis'
 import type {
-  DshClientManifest, ClientModuleMetaFactory,
-  DshClientModuleManifest,
+  DeepersonalClientManifest, ClientModuleMetaFactory,
+  DeepersonalClientModuleManifest,
 } from '@deepersonal/package-manifest'
 import type { ScriptRealm } from '@deepersonal/client-script-realm/client'
 export type { ClientBundleRequire } from '@deepersonal/package-manifest'
@@ -179,19 +179,19 @@ export function optionalStringArray(subject: string, field: string, value: unkno
  * @returns the validated declaration, or undefined when the field is absent.
  * @throws {Error} when the field is present but any member is malformed.
  */
-export function parseDshClient(pkgName: string, value: unknown): DshClientManifest | undefined {
+export function parseDeepersonalClient(pkgName: string, value: unknown): DeepersonalClientManifest | undefined {
   if (value === undefined) return undefined
   if (typeof value !== 'object' || value === null) {
-    throw new Error(`client-modules: ${pkgName} has a non-object dsh.client declaration`)
+    throw new Error(`client-modules: ${pkgName} has a non-object deepersonal.client declaration`)
   }
   const decl = value as Record<string, unknown>
   if (typeof decl.platform !== 'string') {
-    throw new Error(`client-modules: ${pkgName} dsh.client.platform must be a string`)
+    throw new Error(`client-modules: ${pkgName} deepersonal.client.platform must be a string`)
   }
   const inject = optionalStringArray(pkgName, 'deepersonal.client.inject', decl.inject)
   const external = optionalStringArray(pkgName, 'deepersonal.client.external', decl.external)
   if (decl.immediately !== undefined && typeof decl.immediately !== 'boolean') {
-    throw new Error(`client-modules: ${pkgName} dsh.client.immediately must be a boolean`)
+    throw new Error(`client-modules: ${pkgName} deepersonal.client.immediately must be a boolean`)
   }
   return {
     platform: decl.platform,
@@ -359,14 +359,14 @@ export function readRelease(wire: unknown): WebBootRelease | undefined {
 }
 
 /** Registration face of one shared browser artifact manifest. */
-export type ClientBundleRegistration = DshClientModuleManifest
+export type ClientBundleRegistration = DeepersonalClientModuleManifest
 
 /** Inputs passed by the web entry when it creates the client module system. */
 export interface ClientModuleCreateOptions {
   /** Raw Host-injected boot graph; the modules bundle owns validation and projection. */
   boot: unknown
   /** Initially delivered manifests; registration does not evaluate their JavaScript or metadata. */
-  staticModules: readonly DshClientModuleManifest[]
+  staticModules: readonly DeepersonalClientModuleManifest[]
   /** Execution hook for the module system’s Main Realm; defaults to the page script transport. */
   loadBundle?: (url: string) => Promise<void>
   /** Package-asset reference hook behind {@link ClientBundleRequire.asset}. Defaults to returning the reference. */
@@ -394,7 +394,7 @@ export interface ClientModuleLoaderTarget {
 }
 
 /** Window API of the web boot protocol: the host-injected graph and registration facade. */
-export interface DshWindow {
+export interface DeepersonalWindow {
   /** Host-composed entry graph, injected before the shell bundle runs; wire-boundary raw until {@link parseBootManifest}. */
   __DEEPERSONAL_BOOT__?: unknown
   /** HTML-installed facade: a pending registration queue, then the live module-system target. */
@@ -499,7 +499,7 @@ export interface ClientModuleSystemOptions {
   /** Boot graph validated by {@link parseBootManifest}, owned by the resulting module system. */
   manifest: BootManifest
   /** Initially delivered manifests; registration does not evaluate their JavaScript or metadata. */
-  staticModules: readonly DshClientModuleManifest[]
+  staticModules: readonly DeepersonalClientModuleManifest[]
   /** Stable HTML-installed registration facade to switch from queue to live mode. */
   registrationTarget: ClientModuleLoaderTarget
   /** Already-materialized modules bundle consumed while creating the system. */

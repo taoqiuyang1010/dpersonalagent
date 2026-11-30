@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-MCP connector plugins such as Linear and Notion register their OAuth server with `ctx.mcpAccounts` to show its account on the Plugins page. The service registers the account with the [connector account registry](../../client/ui-connector-account/README.md) and maps the [MCP manager](../mcp-manager/README.md)'s view of the server to the section: its status, the authorization in progress, and the buttons that apply. Connecting, cancelling, signing out, and retrying run through the manager on the Host. Each connector supplies only the text that names its service. The Web and Desktop compositions load it through [`dsh-web-app`](../../bundle/web-app/README.md).
+MCP connector plugins such as Linear and Notion register their OAuth server with `ctx.mcpAccounts` to show its account on the Plugins page. The service registers the account with the [connector account registry](../../client/ui-connector-account/README.md) and maps the [MCP manager](../mcp-manager/README.md)'s view of the server to the section: its status, the authorization in progress, and the buttons that apply. Connecting, cancelling, signing out, and retrying run through the manager on the Host. Each connector supplies only the text that names its service. The Web and Desktop compositions load it through [`deepersonal-web-app`](../../bundle/web-app/README.md).
 
 ## Table of Contents
 
@@ -57,7 +57,7 @@ The returned disposer withdraws the account from every page.
 | Closed | Unavailable | Retry, which restarts the server |
 | Waiting for credentials, disabled, or failed | Unavailable | Retry only when a restart recovers the failure |
 
-After a failed authorization, a disconnected or unavailable section also shows that authorization did not complete. The line under every section says that authorization completes in a browser on the computer running DSH. A connection and a sign-out report the connector's notice in the browser that started them.
+After a failed authorization, a disconnected or unavailable section also shows that authorization did not complete. The line under every section says that authorization completes in a browser on the computer running DEEPERSONAL. A connection and a sign-out report the connector's notice in the browser that started them.
 
 -----
 

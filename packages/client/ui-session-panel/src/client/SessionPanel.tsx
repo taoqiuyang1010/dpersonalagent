@@ -195,7 +195,7 @@ function useSectionReorder(moveSection: (id: string, target: string, placement: 
             return
           }
           event.dataTransfer.effectAllowed = 'move'
-          event.dataTransfer.setData('application/x-dsh-session-panel-section', id)
+          event.dataTransfer.setData('application/x-deepersonal-session-panel-section', id)
           setDragged(id)
           preview.start(event)
         },

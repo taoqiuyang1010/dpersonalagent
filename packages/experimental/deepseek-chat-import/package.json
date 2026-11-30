@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/experimental/deepseek-chat-import"
   },
   "type": "module",
@@ -113,7 +113,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     },

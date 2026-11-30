@@ -64,7 +64,7 @@ async function fixture() {
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(AgentLoop, { agents: [] })
-  await ctx.plugin(ShellEnv, { dshHome: process.cwd() })
+  await ctx.plugin(ShellEnv, { deepersonalHome: process.cwd() })
   await ctx.plugin(LookupShell)
   const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('reference-observer') })
   const controller = new AbortController()
@@ -95,7 +95,7 @@ describe('PR reference lookup', () => {
     await vi.waitFor(() => { expect(f.records()).toEqual([{ action: 'reference', url: pullUrl(9) }]) })
     expect(resolve).toHaveBeenCalledWith(expect.objectContaining({
       command: 'env gh pr view 9 --repo octo/demo --json url --jq .url', workdir: process.cwd(), timeoutMs: 1_234,
-      dshEnv: f.ctx.shellEnv.collect(f.exec),
+      deepersonalEnv: f.ctx.shellEnv.collect(f.exec),
     }))
     f.ctx.forgeSession.dismiss(f.agent.session, pullUrl(9))
     f.emit()
@@ -233,7 +233,7 @@ describe('PR reference lookup', () => {
 
       p.settle({ isError: true, error: { message: 'code run failed' }, content: [] })
       await vi.waitFor(() => { expect(f.execute).toHaveBeenCalledTimes(2) })
-      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.dshEnv])).toEqual([
+      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.deepersonalEnv])).toEqual([
         ['env gh pr view 9 --repo octo/demo --json url --jq .url', '/tmp/first', f.ctx.shellEnv.collect(first)],
         ['env gh pr view 7 --repo octo/other --json url --jq .url', '/tmp/second', f.ctx.shellEnv.collect(second)],
       ])

@@ -23,11 +23,11 @@ function jsonRpcFrames(launched: LaunchedAcpTestAgent): Record<string, unknown>[
 }
 
 it('keeps account model-listing diagnostics on stderr during API-key session creation', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'dsh-acp-stdout-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'deepersonal-acp-stdout-'))
   const token = 'acp-catalog-fixture-token'
   const requests: Array<{ method: string | undefined; path: string | undefined; token: string | string[] | undefined }> = []
   const server = createServer((request, response) => {
-    requests.push({ method: request.method, path: request.url, token: request.headers['x-dsh-auth-token'] })
+    requests.push({ method: request.method, path: request.url, token: request.headers['x-deepersonal-auth-token'] })
     request.resume()
     if (request.method !== 'GET' || request.url !== '/models') {
       response.writeHead(500).end('unexpected request')
@@ -114,7 +114,7 @@ it('keeps account model-listing diagnostics on stderr during API-key session cre
 })
 
 it('keeps MCP resource-listing diagnostics off stdout for a tools-only client server', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'dsh-acp-stdout-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'deepersonal-acp-stdout-'))
   const llm = await startMockLlmServer({
     sequence: ['tool_call_success', 'success'],
     toolName: 'list_mcp_resources',

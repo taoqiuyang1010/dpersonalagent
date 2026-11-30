@@ -16,7 +16,7 @@ import { logPath } from '../src/format.ts'
 import { brandString } from '@deepersonal/brand'
 
 it('waits for injected consumer teardown, persists its final event, and releases listeners and leases', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-jsonl-teardown-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-jsonl-teardown-'))
   const ctx = new Context()
   const entered = Promise.withResolvers<undefined>()
   const release = Promise.withResolvers<undefined>()

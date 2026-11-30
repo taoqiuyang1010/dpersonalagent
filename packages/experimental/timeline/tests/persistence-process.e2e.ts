@@ -10,7 +10,7 @@ import { Adapter, setup } from './fixture.ts'
 
 describe('Timeline persistence across built Host processes', () => {
   it('refuses a competing process and restores acknowledged saves after the writer is killed', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-timeline-process-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-timeline-process-'))
     const sessionId = SessionId('timeline-process-recovery')
     const start = (mode: string) => {
       const child = spawn(process.execPath, [fileURLToPath(new URL('./host-process.mjs', import.meta.url)), mode, root, sessionId], {

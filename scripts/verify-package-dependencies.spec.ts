@@ -98,7 +98,7 @@ async function sourceFacts(
   manifest: Partial<PackageDependencyManifest> = {},
   role: PackageDependencyRole = 'client-host',
 ): Promise<PackageDependencyFacts> {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-source-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-dependency-source-'))
   roots.push(root)
   const subject = pkg('@f/probe', 'packages/g/probe/package.json', manifest)
   for (const [path, source] of Object.entries(files)) {
@@ -110,14 +110,14 @@ async function sourceFacts(
 }
 
 function generatedHostFixture(mode: 'schema' | 'object'): { root: string; manifestPath: string; source: string } {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-generated-host-dependencies-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-generated-host-dependencies-'))
   roots.push(root)
   const manifestPath = 'packages/client/probe/package.json'
   const source = `/** @typert ${mode} */\nexport interface Payload { value: string }\n`
   const manifest = {
     name: '@fixture/generated',
     type: 'module',
-    dsh: { client: {} },
+    deepersonal: { client: {} },
     exports: {
       '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
       './typert': { types: './lib/typert.host.d.ts', default: './lib/typert.host.js' },
@@ -187,7 +187,7 @@ function workspaceFixture(manifests: Readonly<Record<string, PackageDependencyMa
   rootManifest: PackageDependencyManifest
   packages: WorkspacePackageManifest[]
 } {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-root-type-packages-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-root-type-packages-'))
   roots.push(root)
   for (const [path, manifest] of Object.entries(manifests)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -259,14 +259,14 @@ describe('package dependency scope', () => {
     expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepersonal/timeout']).toEqual(['deadline', 'timeoutOf'])
   })
 
-  it('discovers the Client directory, dsh.client declarations, and configured Host packages', () => {
+  it('discovers the Client directory, deepersonal.client declarations, and configured Host packages', () => {
     const packages = [
       pkg('@f/static', 'packages/client/static/package.json'),
-      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { dsh: { client: {} } }),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { deepersonal: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { deepersonal: { client: {} } }),
       pkg('@f/export-only', 'packages/api/export-only/package.json', { exports: { './client': './lib/client.js' } }),
       pkg('@f/forced-client', 'packages/api/forced/package.json'),
-      pkg('@f/excluded', 'packages/api/excluded/package.json', { dsh: { client: {} } }),
+      pkg('@f/excluded', 'packages/api/excluded/package.json', { deepersonal: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
 
@@ -289,7 +289,7 @@ describe('package dependency scope', () => {
   it('rejects stale, redundant, overlapping, and unknown configuration', () => {
     const packages = [
       pkg('@f/client', 'packages/client/client/package.json'),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { deepersonal: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
     const found = discoverPackageDependencyScope(packages, policy({
@@ -302,7 +302,7 @@ describe('package dependency scope', () => {
       expect.stringContaining('clientFaceInclude redundantly names automatically discovered package @f/dual'),
       expect.stringContaining('@f/host appears in both clientFaceInclude and clientFaceExclude'),
       expect.stringContaining('clientFaceExclude cannot exempt packages/client package @f/client'),
-      expect.stringContaining('clientFaceExclude names @f/host, which declares no dsh.client entry'),
+      expect.stringContaining('clientFaceExclude names @f/host, which declares no deepersonal.client entry'),
       expect.stringContaining('hostPackages redundantly names Client-faced package @f/dual'),
       expect.stringContaining('clientFaceInclude names unknown package @f/missing'),
     ]))
@@ -356,7 +356,7 @@ describe('package dependency scope', () => {
 
 /** Write a temporary repository whose files are JSON-encoded unless given as strings. */
 function writeWorkspace(files: Readonly<Record<string, string | object>>): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-workspace-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-dependency-workspace-'))
   roots.push(root)
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -373,7 +373,7 @@ describe('experimental packages and Host build entries', () => {
       'packages/client/ui-probe/package.json': { name: '@deepersonal/client-ui-probe', ...CORDIS_PEER },
       'packages/experimental/client-ui-probe/package.json': {
         name: '@deepersonal/experimental-client-ui-probe',
-        dsh: { client: {} },
+        deepersonal: { client: {} },
         peerDependencies: { [CORDIS]: 'workspace:~', '@deepersonal/client-ui-probe': 'workspace:*' },
         devDependencies: { [CORDIS]: 'workspace:~', '@deepersonal/client-ui-probe': 'workspace:*' },
       },
@@ -412,7 +412,7 @@ describe('experimental packages and Host build entries', () => {
     const root = writeWorkspace({
       'packages/g/inspect/package.json': {
         name: '@deepersonal/inspect-probe',
-        dsh: { client: {} },
+        deepersonal: { client: {} },
         dependencies: { ws: '^8.0.0' },
         ...CORDIS_PEER,
       },
@@ -722,7 +722,7 @@ describe('face-aware source classification', () => {
       const root = writeWorkspace({
         'packages/client/ui-probe/package.json': {
           name: '@deepersonal/client-ui-probe',
-          dsh: { client: { platform: 'web' } },
+          deepersonal: { client: { platform: 'web' } },
           exports: {
             '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
             './client': { types: './lib/types/client/index.d.ts', default: './lib/client.js' },
@@ -748,7 +748,7 @@ describe('face-aware source classification', () => {
   })
 
   it('fails when a managed Host package has no Host entry', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-missing-host-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-package-missing-host-'))
     roots.push(root)
     const subject = pkg('@f/host', 'packages/g/host/package.json')
 
@@ -757,10 +757,10 @@ describe('face-aware source classification', () => {
   })
 
   it('classifies Host values, required services, and Client build inputs separately', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-faces-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-package-faces-'))
     roots.push(root)
     const subject = pkg('@f/dual', 'packages/g/dual/package.json', {
-      dsh: { client: { inject: ['@f/injected'] } },
+      deepersonal: { client: { inject: ['@f/injected'] } },
     })
     const files = {
       'packages/g/dual/src/index.ts': [
@@ -936,7 +936,7 @@ describe('dependency sections', () => {
   })
 
   it('validates every third-party range before writing any manifest in a repair batch', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-batch-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-dependency-batch-'))
     roots.push(root)
     const valid = { ...facts({ name: '@deepersonal/first' }), manifestPath: 'first.json' }
     const base = facts({ name: '@deepersonal/second' })
@@ -1202,7 +1202,7 @@ describe('dependency sections', () => {
   })
 
   it('repairs owned relationships without changing unrelated dependencies', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-dependencies-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-package-dependencies-'))
     roots.push(root)
     const manifestPath = 'package.json'
     const manifest: PackageDependencyManifest = {

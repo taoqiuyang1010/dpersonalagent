@@ -4,7 +4,7 @@ import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Service, type Context } from '@deepersonal/cordis'
-import { boot, getDshRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepersonal/app-boot'
+import { boot, getDeepersonalRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepersonal/app-boot'
 import { OFFICIAL_ON_DEMAND_CATALOG } from '@deepersonal/official-bundles'
 import { remoteErrorOf } from '@deepersonal/typert-protocol'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
@@ -44,7 +44,7 @@ async function fixture(config: Config = {}) {
       mkdirSync(join(path, file, '..'), { recursive: true })
       writeFileSync(join(path, file), contents)
     }
-    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './deepersonal.patch.yml' } } }))
+    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', deepersonal: { bundle: { patch: './deepersonal.patch.yml' } } }))
   }
   bundle('core', { 'deepersonal.patch.yml': JSON.stringify([{ insert: [{ id: 'manager', name: 'cordis:manager', config }, { id: 'connection', name: 'cordis:connection' }] }]) })
   bundle('documented', {
@@ -74,7 +74,7 @@ async function fixture(config: Config = {}) {
   onTestFinished(() => { registry.mockRestore() })
   const connection = RecordingConnection.current as RecordingConnection
   const image = (query: string) => (connection.routes.get('/api/plugin-manager/detail-file') as (request: Request) => Promise<Response>)(
-    new Request(`http://dsh.local/api/plugin-manager/detail-file?${query}`))
+    new Request(`http://deepersonal.local/api/plugin-manager/detail-file?${query}`))
   return { manager: ctx.pluginManager, image, connection }
 }
 
@@ -118,7 +118,7 @@ it('serves images beside a bundle document without caching and refuses other pat
 
 it('reads an offered official bundle from the npm CDNs at its offered version, npmmirror first when asked', async () => {
   const name = OFFICIAL_ON_DEMAND_CATALOG[0]!.packageName
-  const version = getDshRuntimeVersion()
+  const version = getDeepersonalRuntimeVersion()
   const fetch = vi.fn((url: string) => Promise.resolve(url === `https://registry.npmmirror.com/${name}/${version}/files/README.md`
     ? new Response('# Official')
     : url.includes('/files/') ? new Response('missing', { status: 404 }) : Promise.reject(new Error(`unexpected ${url}`))))
@@ -136,7 +136,7 @@ it('reads an offered official bundle from the npm CDNs at its offered version, n
 
 it.each([undefined, { npmFileSources: [] }])('asks the CDNs in configured order unless npmmirror is asked first (%o)', async (options) => {
   const name = OFFICIAL_ON_DEMAND_CATALOG[0]!.packageName
-  const version = getDshRuntimeVersion()
+  const version = getDeepersonalRuntimeVersion()
   const fetch = vi.fn(() => Promise.resolve(new Response('missing', { status: 404 })))
   vi.stubGlobal('fetch', fetch)
   const { manager } = await fixture({ detailNpmFileSources: ['unpkg', 'npmmirror'] })

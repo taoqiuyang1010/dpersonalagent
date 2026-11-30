@@ -1,0 +1,8 @@
+version: 1
+scenario: subagent-deepersonal-sdk-diagnostic
+profile: sdk
+composition: sdk-deepersonal-sdk-diagnostic
+recording: live
+header:
+  class: sdk-deepersonal-sdk-diagnostic
+  pin: true

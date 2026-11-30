@@ -32,7 +32,7 @@ const forkOptions = (source: SessionId, prefix: readonly SessionEvent[]): Sessio
 })
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-normal-fork-concurrency-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-normal-fork-concurrency-'))
   const path = join(root, 'sessions.sqlite')
   const stores: SqliteStore[] = []
   const store = (ownOverrides: Partial<SqliteStoreOptions> = {}) => {

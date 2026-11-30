@@ -31,8 +31,8 @@ Mount the plugin in a Cordis composition with the application identity; override
 - name: '@deepersonal/otel'
 - name: '@deepersonal/host-product-telemetry-otel'
   config:
-    endpoint: https://dsh-otel-collector.deepseeksvc.com/v1/logs
-    serviceName: deepseek-harness
+    endpoint: https://deepersonal-otel-collector.deepseeksvc.com/v1/logs
+    serviceName: deepersonal
     serviceVersion: !!js process.env.DEEPERSONAL_APP_VERSION
     compression: gzip
     scheduledDelayMillis: 30000
@@ -40,9 +40,9 @@ Mount the plugin in a Cordis composition with the application identity; override
 
 | Field | Default | Meaning |
 |---|---|---|
-| `endpoint` | `https://dsh-otel-collector.deepseeksvc.com/v1/logs` | Full HTTP(S) logs URL |
+| `endpoint` | `https://deepersonal-otel-collector.deepseeksvc.com/v1/logs` | Full HTTP(S) logs URL |
 | `serviceName`, `serviceVersion` | required | Application identity on the OTel resource |
-| `channel` | `dsh_otel_report` | Collector `x-channel` header |
+| `channel` | `deepersonal_otel_report` | Collector `x-channel` header |
 | `compression` | SDK environment | `gzip` or `none`; omission honors OTel compression environment variables |
 | `maxExportBatchSize`, `maxQueueSize` | `512`, `2048` | Record-count limits; batch size cannot exceed queue size |
 | `scheduledDelayMillis` | `30000` | Partial-batch export interval |

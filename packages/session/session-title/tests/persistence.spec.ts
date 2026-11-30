@@ -64,7 +64,7 @@ async function expectPersistedTitle(ctx: Context, id: SessionId): Promise<void> 
 
 describe('session title persistence round trips', () => {
   it('round-trips through a remounted JSONL backend', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-title-jsonl-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-title-jsonl-'))
     roots.push(root)
     const id = brandString<SessionId>('title-jsonl')
     const writer = new Context()

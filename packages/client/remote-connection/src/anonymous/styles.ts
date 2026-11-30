@@ -1,6 +1,6 @@
 /** Plugin-owned styles embedded in the anonymous script, with the same lifetime as its element. */
 export const pairingStyles = `
-dsh-device-pairing {
+deepersonal-device-pairing {
   display: block;
   min-width: 0;
 }

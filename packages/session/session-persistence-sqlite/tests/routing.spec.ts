@@ -70,7 +70,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-segment-routing-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-segment-routing-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   const storage = new Adapter(ctx, root)

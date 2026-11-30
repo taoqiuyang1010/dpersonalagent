@@ -114,7 +114,7 @@ export class ScriptedSubprocess extends SubprocessRuntime {
  * @returns the absolute bin directory.
  */
 export async function createBinDir(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-wecom-bin-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-wecom-bin-'))
   await writeFile(join(directory, executableFileName(process.platform)), '')
   await chmod(join(directory, executableFileName(process.platform)), 0o755)
   return directory
@@ -152,7 +152,7 @@ export async function createHost(skills: Partial<UpstreamSkillsConfig> = {}): Pr
   await ctx.plugin(SystemPrompt)
   const host: WecomHost = {
     ctx, subprocess: ctx.subprocess as ScriptedSubprocess, binDir: await createBinDir(),
-    skillsDir: await mkdtemp(join(tmpdir(), 'dsh-wecom-skills-')), pages: [], withdrawn: 0,
+    skillsDir: await mkdtemp(join(tmpdir(), 'deepersonal-wecom-skills-')), pages: [], withdrawn: 0,
   }
   ctx.provide('connectorAccounts', {
     register: (page: WecomPage) => {

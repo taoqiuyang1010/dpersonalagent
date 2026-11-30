@@ -74,7 +74,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    binDir = await mkdtemp(join(tmpdir(), 'dsh-feishu-e2e-'))
+    binDir = await mkdtemp(join(tmpdir(), 'deepersonal-feishu-e2e-'))
     await writeFile(join(binDir, 'lark-cli'), LARK_CLI)
     await chmod(join(binDir, 'lark-cli'), 0o755)
     const overlay = join(binDir, 'feishu.overlay.yml')

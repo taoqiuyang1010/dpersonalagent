@@ -12,7 +12,7 @@ English | [中文](guide.zh.md)
 The base profile bundle gains the row `upstream-skills` (`@deepersonal/upstream-skills`), a Host Service that injects `skills`. A composition that keeps the `skill` row is not affected. A `deepersonal.yml`, patch, or overlay that disables the `skill` row and leaves `upstream-skills` enabled keeps the new row pending, and every boot prints two more lines on stderr:
 
 ```text
-dsh: warning: 1 entry did not activate
+deepersonal: warning: 1 entry did not activate
 upstream-skills (@deepersonal/upstream-skills): pending (waiting for service: skills)
 ```
 

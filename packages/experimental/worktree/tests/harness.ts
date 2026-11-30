@@ -53,7 +53,7 @@ export function testAgent(ctx: Context, cwd: string, name = 'worktree-test'): Ag
 }
 
 export async function repository(parent = tmpdir()): Promise<string> {
-  const path = await realpath(await mkdtemp(join(parent, 'dsh-worktree-')))
+  const path = await realpath(await mkdtemp(join(parent, 'deepersonal-worktree-')))
   try {
     await git(path, 'init', '-b', 'main')
     await git(path, 'config', 'core.autocrlf', 'false')

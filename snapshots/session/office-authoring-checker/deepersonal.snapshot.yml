@@ -14,7 +14,7 @@
 - id: session-persistence-jsonl
   name: '@deepersonal/session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js deepersonalHomePath('sessions')
     compression: none
 
 - id: sandbox
@@ -50,7 +50,7 @@
     - id: office-kit
       name: '@deepersonal/office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js deepersonalHomePath('office-kit', 'outputs')
 
     - id: tool-office
       name: '@deepersonal/tool-office'

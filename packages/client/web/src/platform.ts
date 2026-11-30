@@ -19,7 +19,7 @@ export const PLATFORM_MODULES = [
  * exports; the manifest's factory returns those exports, without this one, and its `meta` describes the
  * library's compiled stylesheets.
  */
-export const STATIC_MODULE_MANIFEST_EXPORT = '__$dsh_client_module_manifest'
+export const STATIC_MODULE_MANIFEST_EXPORT = '__$deepersonal_client_module_manifest'
 
 /** Client-bundle specifiers whose factories the parser preloads before the shell starts. */
 export const PRELOADED_CLIENT_EXTERNALS = [

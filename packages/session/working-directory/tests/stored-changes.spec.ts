@@ -12,7 +12,7 @@ import { renderContextSnapshot } from '@deepersonal/system-prompt'
 import { brandString } from '@deepersonal/brand'
 
 async function fixture() {
-  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-stored-changes-')))
+  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-stored-changes-')))
   const project = join(scratch, 'repo')
   const inside = join(project, 'packages', 'foo')
   const worktree = join(project, '.deepersonal-agents', 'worktrees', 'topic')

@@ -18,7 +18,7 @@ import * as workerFs from '@deepersonal/experimental-webworker-runtime/src/node/
 installAsyncContextHooks()
 installTimerGlobals()
 
-const ROOT = '/dsh/watch-context'
+const ROOT = '/deepersonal/watch-context'
 let vfs: MemoryVfs
 
 beforeEach(() => {

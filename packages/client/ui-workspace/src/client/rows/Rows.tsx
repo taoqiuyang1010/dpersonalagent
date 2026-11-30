@@ -34,7 +34,7 @@ const DRAG_PREVIEW_PROPERTIES = [
 ] as const
 
 /** Drag data type carrying a dragged Session row's id. */
-const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
+const SESSION_DRAG_TYPE: SessionDragType = 'application/x-deepersonal-session'
 
 /** The standard locale seat, prop-passed from the browser root. */
 type RowTranslate = WorkspaceBrowserProps['t']

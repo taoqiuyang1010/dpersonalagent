@@ -15,7 +15,7 @@ afterEach(async () => {
 })
 
 async function tempDir(name: string): Promise<string> {
-  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `dsh-${name}-`)))
+  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `deepersonal-${name}-`)))
   tempDirs.push(dir)
   return await realpath(dir)
 }
@@ -160,7 +160,7 @@ async function setupLocal(home: string, config: Partial<SkillFileSystem.Config> 
   const ctx = new Context()
   await ctx.plugin(SkillRegistry)
   await ctx.plugin(SkillFileSystem, {
-    dshHome: join(home, '.deepersonal'),
+    deepersonalHome: join(home, '.deepersonal'),
     agentsHome: join(home, '.deepersonal-agents'),
     watch: false,
     ...config,
@@ -178,7 +178,7 @@ async function waitFor<T>(read: () => Promise<T>, accept: (value: T) => boolean)
   }
 }
 
-describe('dsh-skill-filesystem plugin exports', () => {
+describe('deepersonal-skill-filesystem plugin exports', () => {
   it('declares stable plugin metadata', () => {
     expect(SkillFileSystem.name).toBe('skill-filesystem')
     expect(SkillFileSystem.inject).toEqual(['skills'])
@@ -193,10 +193,10 @@ describe('FileSystemSkillProvider', () => {
     await mkdir(join(project, '.git'), { recursive: true })
 
     await writeSkill(join(home, '.deepersonal-agents/skills'), 'same', 'user agents skill')
-    await writeSkill(join(home, '.deepersonal/skills'), 'same', 'user dsh skill')
+    await writeSkill(join(home, '.deepersonal/skills'), 'same', 'user deepersonal skill')
     await writeSkill(custom, 'same', 'custom skill')
     await writeSkill(join(project, '.deepersonal-agents/skills'), 'same', 'project agents skill')
-    await writeSkill(join(project, '.deepersonal/skills'), 'same', 'project dsh skill')
+    await writeSkill(join(project, '.deepersonal/skills'), 'same', 'project deepersonal skill')
     await writeSkill(custom, 'custom-only', 'custom only')
     await writeSkill(join(home, '.deepersonal/skills/.system'), 'hidden-system', 'hidden system')
 
@@ -212,8 +212,8 @@ describe('FileSystemSkillProvider', () => {
       'same',
     ])
     expect(skills.find(skill => skill.name === 'custom-only')?.description).toBe('custom only')
-    expect(skills.find(skill => skill.name === 'same')?.description).toBe('project dsh skill')
-    expect(skills.find(skill => skill.name === 'same')?.source).toBe('project-dsh')
+    expect(skills.find(skill => skill.name === 'same')?.description).toBe('project deepersonal skill')
+    expect(skills.find(skill => skill.name === 'same')?.source).toBe('project-deepersonal')
     expect(skills.find(skill => skill.name === 'hidden-system')).toBeUndefined()
     expect(skills.find(skill => skill.name === 'bundled-only')).toMatchObject({ source: 'bundled' })
     expect((await ctx.skills.get('bundled-only'))?.content).toBe('Use the skill.')
@@ -457,7 +457,7 @@ describe('FileSystemSkillProvider', () => {
         }
       })
     }
-    const fiber = ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+    const fiber = ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
     await fiber
 
     try {
@@ -511,11 +511,11 @@ describe('FileSystemSkillProvider', () => {
       size: 0,
     })
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
 
     expect((await ctx.skills.list({ cwd: nestedCwd })).map(skill => [skill.name, skill.source])).toEqual([
       ['backend-root', 'project-agents'],
-      ['text-skill', 'user-dsh'],
+      ['text-skill', 'user-deepersonal'],
     ])
     expect(fs.listDirCalls).toBeGreaterThan(0)
     expect(await ctx.skills.get('binary-skill')).toBeUndefined()
@@ -528,7 +528,7 @@ describe('FileSystemSkillProvider', () => {
     bundledFs.failResolvePaths.add(bundled)
     await bundledCtx.plugin(SkillRegistry)
     await bundledCtx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       bundledSkillDir: bundled,
     })
@@ -615,7 +615,7 @@ describe('FileSystemSkillProvider', () => {
     const fs = ctx.fs as TestFileSystem
     await ctx.plugin(SkillRegistry)
     await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: false,
     })
@@ -680,7 +680,7 @@ describe('FileSystemSkillProvider', () => {
     const fs = ctx.fs as TestFileSystem
     await ctx.plugin(SkillRegistry)
     await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: false,
     })
@@ -730,7 +730,7 @@ describe('FileSystemSkillProvider', () => {
     await ctx.plugin(TestFileSystem)
     const fs = ctx.fs as TestFileSystem
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['abortable-skill'])
 
     fs.statSignals = []
@@ -763,7 +763,7 @@ describe('FileSystemSkillProvider', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchStabilityThresholdMs: 20,
@@ -871,7 +871,7 @@ describe('FileSystemSkillProvider', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       customSkillDirs: [join(first, '.deepersonal-agents/skills')],
       watch: true,
@@ -893,7 +893,7 @@ describe('FileSystemSkillProvider', () => {
     const noWatch = new Context()
     await noWatch.plugin(SkillRegistry)
     await noWatch.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: false,
       watchMaxProjects: 1,
@@ -912,7 +912,7 @@ describe('FileSystemSkillProvider', () => {
     let provider!: SkillFileSystem.FileSystemSkillProvider
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.deepersonal'),
+        deepersonalHome: join(home, '.deepersonal'),
         agentsHome: join(home, '.deepersonal-agents'),
         customSkillDirs: [nonDirectoryRoot],
         watch: true,
@@ -945,7 +945,7 @@ describe('FileSystemSkillProvider', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchFollowSymlinks: true,
@@ -975,7 +975,7 @@ describe('FileSystemSkillProvider', () => {
   })
 
   it('uses default home root resolution without exposing builtin skills', async () => {
-    const previousDshHome = process.env.DEEPERSONAL_HOME
+    const previousDeepersonalHome = process.env.DEEPERSONAL_HOME
     const previousAgentsHome = process.env.DEEPERSONAL_AGENTS_HOME
     const previousBundledSkillDir = process.env.DEEPERSONAL_BUNDLED_SKILL_DIR
     const envHome = await tempDir('skill-env-home')
@@ -1007,7 +1007,7 @@ describe('FileSystemSkillProvider', () => {
       expect((await isolated.skills.list()).map(skill => skill.name)).toEqual(['custom-isolated-skill'])
       await isolated.fiber.dispose()
 
-      process.env.DEEPERSONAL_HOME = join(envHome, 'empty-dsh')
+      process.env.DEEPERSONAL_HOME = join(envHome, 'empty-deepersonal')
       delete process.env.DEEPERSONAL_BUNDLED_SKILL_DIR
       process.env.DEEPERSONAL_AGENTS_HOME = join(envHome, 'empty-agents')
       const empty = new Context()
@@ -1019,12 +1019,12 @@ describe('FileSystemSkillProvider', () => {
       expect(new SkillFileSystem.FileSystemSkillProvider(empty, {
         signal: new AbortController().signal,
         invalidate() {},
-      }, { dshHome: join(envHome, 'empty-dsh') }).name).toBe('filesystem')
+      }, { deepersonalHome: join(envHome, 'empty-deepersonal') }).name).toBe('filesystem')
     } finally {
-      if (previousDshHome === undefined) {
+      if (previousDeepersonalHome === undefined) {
         delete process.env.DEEPERSONAL_HOME
       } else {
-        process.env.DEEPERSONAL_HOME = previousDshHome
+        process.env.DEEPERSONAL_HOME = previousDeepersonalHome
       }
       if (previousAgentsHome === undefined) {
         delete process.env.DEEPERSONAL_AGENTS_HOME

@@ -30,7 +30,7 @@ import {
   type RuntimeResolution,
 } from '@deepersonal/app-boot'
 import { PROFILE_TEMPLATES } from '@deepersonal/official-bundles'
-import { resolveDshHome } from '@deepersonal/home-paths'
+import { resolveDeepersonalHome } from '@deepersonal/home-paths'
 import { installProxyFromEnvironment } from '@deepersonal/http-proxy'
 import { DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepersonal/launch-environment'
 import { provideCmdline, type AppReady } from '@deepersonal/cmdline'
@@ -69,7 +69,7 @@ function createAppReady(): { service: AppReady; commit(): void } {
  * @returns the absolute patch-file path.
  */
 export function homePatchPath(): string {
-  return join(resolveDshHome(), PROFILE_PATCH_FILENAME)
+  return join(resolveDeepersonalHome(), PROFILE_PATCH_FILENAME)
 }
 
 /** Absolute path of this deepersonal installation's package.json (both anchors: src/ and lib/ sit one level under apps/cli). */
@@ -106,7 +106,7 @@ export const PROFILE_ROOT_FILENAME = 'deepersonal.yml'
 export function initializeProfileFromDefault(
   name: string,
   fromDefaultProfile: string,
-  home: string = resolveDshHome(),
+  home: string = resolveDeepersonalHome(),
 ): void {
   const dir = resolveProfileDir(name, home)
   const template = Object.hasOwn(PROFILE_TEMPLATES, fromDefaultProfile)
@@ -327,7 +327,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       dir: composed.profile.dir, patchPath: composed.profile.patchPath,
       installAnchor: options.resolvedProfile?.installAnchor ?? INSTALL_ANCHOR,
       startedBundles: composed.profile.layers.map(layer => layer.packageName),
-      cwd: process.cwd(), home: resolveDshHome(),
+      cwd: process.cwd(), home: resolveDeepersonalHome(),
       overlayPaths: composed.overlayPaths, telemetryDisabledEnv: process.env.DEEPERSONAL_TELEMETRY_DISABLED,
     }
     const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) => {

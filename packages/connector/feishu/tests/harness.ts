@@ -110,7 +110,7 @@ export class ScriptedSubprocess extends SubprocessRuntime {
  * @returns the absolute bin directory.
  */
 export async function createBinDir(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-feishu-bin-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-feishu-bin-'))
   await writeFile(join(directory, executableFileName(process.platform)), '')
   await chmod(join(directory, executableFileName(process.platform)), 0o755)
   return directory

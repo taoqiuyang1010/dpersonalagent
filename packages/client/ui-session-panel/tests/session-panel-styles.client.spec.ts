@@ -146,19 +146,19 @@ describe('SessionPanel.module.css section reordering', () => {
   it('plays the entrance and the exit only on a panel that carries the mark, and moves the transcript over the same time and curve', () => {
     const motion = '160ms cubic-bezier(0.4, 0, 0.2, 1)'
     expect(declarationsOf('.panel')['animation']).toBeUndefined()
-    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `dsh-session-panel-enter ${motion}` })
+    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `deepersonal-session-panel-enter ${motion}` })
     // The exit holds its last frame until the panel is removed, and a leaving panel takes no presses.
     expect(declarationsOf(".panel[data-session-panel-motion='exit']")).toEqual({
-      'animation': `dsh-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
+      'animation': `deepersonal-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
     })
     expect(declarationsOf(':global([data-conversation-content]):has(.dockProbe[data-session-panel-moving])'))
       .toEqual({ '--deepersonal-chat-end-reserve-transition': motion })
     // The two keyframes mirror each other: transparent at the scrollport's end edge, the panel's own edge inset away,
     // so the slide never puts the panel past that edge.
     const frames = (name: string): string => (new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '').replace(/\s+/g, ' ').trim()
-    expect(frames('dsh-session-panel-enter'))
+    expect(frames('deepersonal-session-panel-enter'))
       .toBe('from { opacity: 0; transform: translateX(var(--panel-edge)); } to { opacity: 1; transform: translateX(0); }')
-    expect(frames('dsh-session-panel-exit'))
+    expect(frames('deepersonal-session-panel-exit'))
       .toBe('from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(var(--panel-edge)); }')
   })
 

@@ -10,11 +10,11 @@ import * as ClientStore from '@deepersonal/client-store'
 import * as UiSlots from '@deepersonal/client-ui-slots'
 import * as UiPrimitives from '@deepersonal/client-ui-primitives'
 import * as UiDockkit from '@deepersonal/client-ui-dockkit'
-import type { DshClientModuleManifest } from '@deepersonal/package-manifest'
+import type { DeepersonalClientModuleManifest } from '@deepersonal/package-manifest'
 import { STATIC_MODULE_MANIFEST_EXPORT, type PlatformModule } from './platform.ts'
 
 /** Read the manifest a `staticLinked` library exports beside its ordinary exports. */
-function compiledModule(id: string, namespace: object): DshClientModuleManifest {
+function compiledModule(id: string, namespace: object): DeepersonalClientModuleManifest {
   const manifest: unknown = Reflect.get(namespace, STATIC_MODULE_MANIFEST_EXPORT)
   if (typeof manifest !== 'object' || manifest === null
     || !('id' in manifest) || manifest.id !== id
@@ -22,10 +22,10 @@ function compiledModule(id: string, namespace: object): DshClientModuleManifest 
     || ('meta' in manifest && manifest.meta !== undefined && typeof manifest.meta !== 'function')) {
     throw new Error(`web boot: ${id} must be built with staticLinked before shell assembly`)
   }
-  return manifest as DshClientModuleManifest
+  return manifest as DeepersonalClientModuleManifest
 }
 
-function platform(id: string, exports: Record<string, unknown>): DshClientModuleManifest {
+function platform(id: string, exports: Record<string, unknown>): DeepersonalClientModuleManifest {
   return { id, factory: () => exports }
 }
 
@@ -33,7 +33,7 @@ function platform(id: string, exports: Record<string, unknown>): DshClientModule
  * Supply shared third-party identities and package-generated manifests through one protocol.
  * @returns Initial module registrations; JavaScript and metadata factories are not evaluated here.
  */
-export function getStaticModules(): readonly DshClientModuleManifest[] {
+export function getStaticModules(): readonly DeepersonalClientModuleManifest[] {
   return Object.values({
     'react': platform('react', React),
     'react/jsx-runtime': platform('react/jsx-runtime', ReactJsxRuntime),
@@ -46,5 +46,5 @@ export function getStaticModules(): readonly DshClientModuleManifest[] {
     '@deepersonal/client-ui-slots': compiledModule('@deepersonal/client-ui-slots', UiSlots),
     '@deepersonal/client-ui-primitives': compiledModule('@deepersonal/client-ui-primitives', UiPrimitives),
     '@deepersonal/client-ui-dockkit': compiledModule('@deepersonal/client-ui-dockkit', UiDockkit),
-  } satisfies Record<PlatformModule, DshClientModuleManifest>)
+  } satisfies Record<PlatformModule, DeepersonalClientModuleManifest>)
 }

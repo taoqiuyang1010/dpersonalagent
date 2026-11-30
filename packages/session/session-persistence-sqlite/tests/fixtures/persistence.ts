@@ -14,7 +14,7 @@ import SessionStore from '@deepersonal/session'
  * @returns storage root and factories for independently owned providers.
  */
 export async function persistenceFixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-persistence-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-persistence-'))
   const contexts: Context[] = []
   onTestFinished(async () => {
     let failures: unknown[]

@@ -8,7 +8,7 @@ import { RepositoryCleaner } from './clean.ts'
 const roots: string[] = []
 
 function fixture(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-clean-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-clean-'))
   roots.push(root)
   return root
 }
@@ -102,7 +102,7 @@ describe('RepositoryCleaner', () => {
 
     await new RepositoryCleaner(root).clean()
 
-    expect(readdirSync(join(hoisted, '@deepersonal'))).toEqual(['dsh-live'])
+    expect(readdirSync(join(hoisted, '@deepersonal'))).toEqual(['deepersonal-live'])
     expect(readdirSync(hoisted)).toEqual(['@deepersonal'])
     expect(readdirSync(join(root, 'node_modules/@deepersonal'))).toEqual([])
     expect(existsSync(join(hoisted, '@deepersonal/live/package.json'))).toBe(true)

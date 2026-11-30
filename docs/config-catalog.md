@@ -10,7 +10,7 @@ Both language versions of this file are GENERATED from source (`scripts/gen-conf
 Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `deepersonal.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/acp -->
-<a id="deepseek-aidsh-acp"></a>
+<a id="deepseek-aideepersonal-acp"></a>
 
 ## `@deepersonal/acp`
 
@@ -34,7 +34,7 @@ export interface AcpConfig {
 <!-- END GENERATED config-catalog:@deepersonal/acp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/action-cards -->
-<a id="deepseek-aidsh-action-cards"></a>
+<a id="deepseek-aideepersonal-action-cards"></a>
 
 ## `@deepersonal/action-cards`
 
@@ -56,7 +56,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/action-cards -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-default-model -->
-<a id="deepseek-aidsh-agent-default-model"></a>
+<a id="deepseek-aideepersonal-agent-default-model"></a>
 
 ## `@deepersonal/agent-default-model`
 
@@ -77,7 +77,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-default-model -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-instructions -->
-<a id="deepseek-aidsh-agent-instructions"></a>
+<a id="deepseek-aideepersonal-agent-instructions"></a>
 
 ## `@deepersonal/agent-instructions`
 
@@ -112,7 +112,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-instructions -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-loop -->
-<a id="deepseek-aidsh-agent-loop"></a>
+<a id="deepseek-aideepersonal-agent-loop"></a>
 
 ## `@deepersonal/agent-loop`
 
@@ -144,7 +144,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-loop -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-preset -->
-<a id="deepseek-aidsh-agent-preset"></a>
+<a id="deepseek-aideepersonal-agent-preset"></a>
 
 ## `@deepersonal/agent-preset`
 
@@ -159,7 +159,7 @@ export type Config = PresetDefinition
 <!-- END GENERATED config-catalog:@deepersonal/agent-preset -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-preset-registry -->
-<a id="deepseek-aidsh-agent-preset-registry"></a>
+<a id="deepseek-aideepersonal-agent-preset-registry"></a>
 
 ## `@deepersonal/agent-preset-registry`
 
@@ -179,7 +179,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-preset-registry -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-team -->
-<a id="deepseek-aidsh-agent-team"></a>
+<a id="deepseek-aideepersonal-agent-team"></a>
 
 ## `@deepersonal/agent-team`
 
@@ -198,7 +198,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/agent-tool-presentation -->
-<a id="deepseek-aidsh-agent-tool-presentation"></a>
+<a id="deepseek-aideepersonal-agent-tool-presentation"></a>
 
 ## `@deepersonal/agent-tool-presentation`
 
@@ -224,7 +224,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/agent-tool-presentation -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-gateway -->
-<a id="deepseek-aidsh-api-gateway"></a>
+<a id="deepseek-aideepersonal-api-gateway"></a>
 
 ## `@deepersonal/api-gateway`
 
@@ -250,7 +250,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/api-gateway -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-job-controller -->
-<a id="deepseek-aidsh-api-job-controller"></a>
+<a id="deepseek-aideepersonal-api-job-controller"></a>
 
 ## `@deepersonal/api-job-controller`
 
@@ -269,7 +269,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/api-job-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-session-controller -->
-<a id="deepseek-aidsh-api-session-controller"></a>
+<a id="deepseek-aideepersonal-api-session-controller"></a>
 
 ## `@deepersonal/api-session-controller`
 
@@ -288,7 +288,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/api-session-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-settings-controller -->
-<a id="deepseek-aidsh-api-settings-controller"></a>
+<a id="deepseek-aideepersonal-api-settings-controller"></a>
 
 ## `@deepersonal/api-settings-controller`
 
@@ -304,7 +304,7 @@ export interface SettingsControllerInternals {
 <!-- END GENERATED config-catalog:@deepersonal/api-settings-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-terminal-controller -->
-<a id="deepseek-aidsh-api-terminal-controller"></a>
+<a id="deepseek-aideepersonal-api-terminal-controller"></a>
 
 ## `@deepersonal/api-terminal-controller`
 
@@ -355,7 +355,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/api-terminal-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-workspace-controller -->
-<a id="deepseek-aidsh-api-workspace-controller"></a>
+<a id="deepseek-aideepersonal-api-workspace-controller"></a>
 
 ## `@deepersonal/api-workspace-controller`
 
@@ -374,7 +374,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/api-workspace-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/api-workspace-files -->
-<a id="deepseek-aidsh-api-workspace-files"></a>
+<a id="deepseek-aideepersonal-api-workspace-files"></a>
 
 ## `@deepersonal/api-workspace-files`
 
@@ -419,7 +419,7 @@ export interface SearchLimits {
 <!-- END GENERATED config-catalog:@deepersonal/api-workspace-files -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/attachment-local -->
-<a id="deepseek-aidsh-attachment-local"></a>
+<a id="deepseek-aideepersonal-attachment-local"></a>
 
 ## `@deepersonal/attachment-local`
 
@@ -429,7 +429,7 @@ export interface SearchLimits {
 /** Local attachment backend configuration. */
 export interface Config {
   /** Explicit harness home; omitted follows `DEEPERSONAL_HOME`, then `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
   /** Maximum encoded bytes accepted for one submitted image. Default: 50 MiB. */
   maxImageBytes?: number
   /** Maximum image count accepted in one submitted message. Default: 20. */
@@ -460,7 +460,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/attachment-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/bash-local -->
-<a id="deepseek-aidsh-bash-local"></a>
+<a id="deepseek-aideepersonal-bash-local"></a>
 
 ## `@deepersonal/bash-local`
 
@@ -488,12 +488,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/bash-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/bash-sandbox -->
-<a id="deepseek-aidsh-bash-sandbox"></a>
+<a id="deepseek-aideepersonal-bash-sandbox"></a>
 
 ## `@deepersonal/bash-sandbox`
 
 - `inject`: `subprocess` · `sandbox` · `sandboxPolicy`
-- `refs`: [`LocalConfig`](#deepseek-aidsh-bash-local)
+- `refs`: [`LocalConfig`](#deepseek-aideepersonal-bash-local)
 - `source`: [`packages/shell/bash-sandbox/src/index.ts:36`](../packages/shell/bash-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -509,7 +509,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@deepersonal/bash-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/cli-account -->
-<a id="deepseek-aidsh-cli-account"></a>
+<a id="deepseek-aideepersonal-cli-account"></a>
 
 ## `@deepersonal/cli-account`
 
@@ -526,7 +526,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/cli-account -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-connection -->
-<a id="deepseek-aidsh-client-connection"></a>
+<a id="deepseek-aideepersonal-client-connection"></a>
 
 ## `@deepersonal/client-connection`
 
@@ -569,7 +569,7 @@ export interface ConnectionRecoveryConfig {
 <!-- END GENERATED config-catalog:@deepersonal/client-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-hmr -->
-<a id="deepseek-aidsh-client-hmr"></a>
+<a id="deepseek-aideepersonal-client-hmr"></a>
 
 ## `@deepersonal/client-hmr`
 
@@ -586,7 +586,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/client-hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-product-analytics -->
-<a id="deepseek-aidsh-client-product-analytics"></a>
+<a id="deepseek-aideepersonal-client-product-analytics"></a>
 
 ## `@deepersonal/client-product-analytics`
 
@@ -610,7 +610,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/client-product-analytics -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-remote-connection -->
-<a id="deepseek-aidsh-client-remote-connection"></a>
+<a id="deepseek-aideepersonal-client-remote-connection"></a>
 
 ## `@deepersonal/client-remote-connection`
 
@@ -648,7 +648,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/client-remote-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-shortcuts -->
-<a id="deepseek-aidsh-client-shortcuts"></a>
+<a id="deepseek-aideepersonal-client-shortcuts"></a>
 
 ## `@deepersonal/client-shortcuts`
 
@@ -668,7 +668,7 @@ export interface ShortcutsConfig {
 <!-- END GENERATED config-catalog:@deepersonal/client-shortcuts -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-account-notifications -->
-<a id="deepseek-aidsh-client-ui-account-notifications"></a>
+<a id="deepseek-aideepersonal-client-ui-account-notifications"></a>
 
 ## `@deepersonal/client-ui-account-notifications`
 
@@ -688,7 +688,7 @@ export interface AccountNotificationsConfig {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-account-notifications -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-context-menu -->
-<a id="deepseek-aidsh-client-ui-context-menu"></a>
+<a id="deepseek-aideepersonal-client-ui-context-menu"></a>
 
 ## `@deepersonal/client-ui-context-menu`
 
@@ -708,7 +708,7 @@ export interface ContextMenuConfig {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-context-menu -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-plugin-manager -->
-<a id="deepseek-aidsh-client-ui-plugin-manager"></a>
+<a id="deepseek-aideepersonal-client-ui-plugin-manager"></a>
 
 ## `@deepersonal/client-ui-plugin-manager`
 
@@ -728,7 +728,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-settings-account -->
-<a id="deepseek-aidsh-client-ui-settings-account"></a>
+<a id="deepseek-aideepersonal-client-ui-settings-account"></a>
 
 ## `@deepersonal/client-ui-settings-account`
 
@@ -774,7 +774,7 @@ export type OnboardingProcess = 'compact' | 'standard' | 'detailed'
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-settings-account -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-settings-models -->
-<a id="deepseek-aidsh-client-ui-settings-models"></a>
+<a id="deepseek-aideepersonal-client-ui-settings-models"></a>
 
 ## `@deepersonal/client-ui-settings-models`
 
@@ -794,7 +794,7 @@ export interface ModelsConfig {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-settings-models -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-sidebar-documentpreview -->
-<a id="deepseek-aidsh-client-ui-sidebar-documentpreview"></a>
+<a id="deepseek-aideepersonal-client-ui-sidebar-documentpreview"></a>
 
 ## `@deepersonal/client-ui-sidebar-documentpreview`
 
@@ -838,7 +838,7 @@ export interface ExcelLimits {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-sidebar-documentpreview -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-theme -->
-<a id="deepseek-aidsh-client-ui-theme"></a>
+<a id="deepseek-aideepersonal-client-ui-theme"></a>
 
 ## `@deepersonal/client-ui-theme`
 
@@ -870,7 +870,7 @@ export type ThemePreference = typeof THEME_PREFERENCES[number]
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-theme -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/client-ui-trajectory -->
-<a id="deepseek-aidsh-client-ui-trajectory"></a>
+<a id="deepseek-aideepersonal-client-ui-trajectory"></a>
 
 ## `@deepersonal/client-ui-trajectory`
 
@@ -887,7 +887,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/client-ui-trajectory -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/compaction-basic -->
-<a id="deepseek-aidsh-compaction-basic"></a>
+<a id="deepseek-aideepersonal-compaction-basic"></a>
 
 ## `@deepersonal/compaction-basic`
 
@@ -936,7 +936,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 <!-- END GENERATED config-catalog:@deepersonal/compaction-basic -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/compaction-tool-result-pruner -->
-<a id="deepseek-aidsh-compaction-tool-result-pruner"></a>
+<a id="deepseek-aideepersonal-compaction-tool-result-pruner"></a>
 
 ## `@deepersonal/compaction-tool-result-pruner`
 
@@ -957,7 +957,7 @@ export interface ToolResultPruneConfig {
 <!-- END GENERATED config-catalog:@deepersonal/compaction-tool-result-pruner -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/cordis-host-runner -->
-<a id="deepseek-aidsh-cordis-host-runner"></a>
+<a id="deepseek-aideepersonal-cordis-host-runner"></a>
 
 ## `@deepersonal/cordis-host-runner`
 
@@ -976,7 +976,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/cordis-host-runner -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/credentials-local -->
-<a id="deepseek-aidsh-credentials-local"></a>
+<a id="deepseek-aideepersonal-credentials-local"></a>
 
 ## `@deepersonal/credentials-local`
 
@@ -988,7 +988,7 @@ export interface Config {
   /** Credentials document path; defaults to `.credentials.yaml` under the harness home. */
   path?: string
   /** Harness home used when `path` is omitted; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
   /** Watch the document and hot-publish external edits; defaults to true. */
   watch?: boolean
   /** Watcher write-settle window in milliseconds; defaults to 100. */
@@ -998,7 +998,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/credentials-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/cua-macos -->
-<a id="deepseek-aidsh-cua-macos"></a>
+<a id="deepseek-aideepersonal-cua-macos"></a>
 
 ## `@deepersonal/cua-macos`
 
@@ -1032,7 +1032,7 @@ export type SourceSigning = 'ad-hoc' | {
 <!-- END GENERATED config-catalog:@deepersonal/cua-macos -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/cua-mcp -->
-<a id="deepseek-aidsh-cua-mcp"></a>
+<a id="deepseek-aideepersonal-cua-mcp"></a>
 
 ## `@deepersonal/cua-mcp`
 
@@ -1061,7 +1061,7 @@ export type ConsentMode = 'allow' | 'elicit'
 <!-- END GENERATED config-catalog:@deepersonal/cua-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/cua-windows -->
-<a id="deepseek-aidsh-cua-windows"></a>
+<a id="deepseek-aideepersonal-cua-windows"></a>
 
 ## `@deepersonal/cua-windows`
 
@@ -1081,7 +1081,7 @@ export interface Config extends CuaConfig {
 <!-- END GENERATED config-catalog:@deepersonal/cua-windows -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/deepseek-account -->
-<a id="deepseek-aidsh-deepseek-account"></a>
+<a id="deepseek-aideepersonal-deepseek-account"></a>
 
 ## `@deepersonal/deepseek-account`
 
@@ -1126,7 +1126,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/deepseek-account -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/deepseek-chat-import -->
-<a id="deepseek-aidsh-deepseek-chat-import"></a>
+<a id="deepseek-aideepersonal-deepseek-chat-import"></a>
 
 ## `@deepersonal/deepseek-chat-import`
 
@@ -1149,7 +1149,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/deepseek-chat-import -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/dingtalk -->
-<a id="deepseek-aidsh-dingtalk"></a>
+<a id="deepseek-aideepersonal-dingtalk"></a>
 
 ## `@deepersonal/dingtalk`
 
@@ -1172,7 +1172,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/dingtalk -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-api-speech-to-text -->
-<a id="deepseek-aidsh-experimental-api-speech-to-text"></a>
+<a id="deepseek-aideepersonal-experimental-api-speech-to-text"></a>
 
 ## `@deepersonal/experimental-api-speech-to-text`
 
@@ -1191,7 +1191,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-api-speech-to-text -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-browser-use-chrome-devtools-mcp -->
-<a id="deepseek-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
+<a id="deepseek-aideepersonal-experimental-browser-use-chrome-devtools-mcp"></a>
 
 ## `@deepersonal/experimental-browser-use-chrome-devtools-mcp`
 
@@ -1206,7 +1206,7 @@ export type Config = BrowserMcpConfig
 <!-- END GENERATED config-catalog:@deepersonal/experimental-browser-use-chrome-devtools-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-browser-use-playwright-mcp -->
-<a id="deepseek-aidsh-experimental-browser-use-playwright-mcp"></a>
+<a id="deepseek-aideepersonal-experimental-browser-use-playwright-mcp"></a>
 
 ## `@deepersonal/experimental-browser-use-playwright-mcp`
 
@@ -1221,7 +1221,7 @@ export type Config = BrowserMcpConfig
 <!-- END GENERATED config-catalog:@deepersonal/experimental-browser-use-playwright-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-browser-use-stagehand-native -->
-<a id="deepseek-aidsh-experimental-browser-use-stagehand-native"></a>
+<a id="deepseek-aideepersonal-experimental-browser-use-stagehand-native"></a>
 
 ## `@deepersonal/experimental-browser-use-stagehand-native`
 
@@ -1261,7 +1261,7 @@ export interface StagehandModelConfig {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-browser-use-stagehand-native -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-claude-code-mods -->
-<a id="deepseek-aidsh-experimental-claude-code-mods"></a>
+<a id="deepseek-aideepersonal-experimental-claude-code-mods"></a>
 
 ## `@deepersonal/experimental-claude-code-mods`
 
@@ -1288,7 +1288,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-claude-code-mods -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-client-ui-cot-translation -->
-<a id="deepseek-aidsh-experimental-client-ui-cot-translation"></a>
+<a id="deepseek-aideepersonal-experimental-client-ui-cot-translation"></a>
 
 ## `@deepersonal/experimental-client-ui-cot-translation`
 
@@ -1316,7 +1316,7 @@ export interface CotTranslationPreferences {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-client-ui-cot-translation -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-client-ui-forge -->
-<a id="deepseek-aidsh-experimental-client-ui-forge"></a>
+<a id="deepseek-aideepersonal-experimental-client-ui-forge"></a>
 
 ## `@deepersonal/experimental-client-ui-forge`
 
@@ -1398,7 +1398,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-client-ui-forge -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-computer-use-cua-driver-mcp -->
-<a id="deepseek-aidsh-experimental-computer-use-cua-driver-mcp"></a>
+<a id="deepseek-aideepersonal-experimental-computer-use-cua-driver-mcp"></a>
 
 ## `@deepersonal/experimental-computer-use-cua-driver-mcp`
 
@@ -1422,7 +1422,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-computer-use-cua-driver-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-forge -->
-<a id="deepseek-aidsh-experimental-forge"></a>
+<a id="deepseek-aideepersonal-experimental-forge"></a>
 
 ## `@deepersonal/experimental-forge`
 
@@ -1444,7 +1444,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-forge -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-forge-github -->
-<a id="deepseek-aidsh-experimental-forge-github"></a>
+<a id="deepseek-aideepersonal-experimental-forge-github"></a>
 
 ## `@deepersonal/experimental-forge-github`
 
@@ -1485,7 +1485,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-forge-github -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-forge-session -->
-<a id="deepseek-aidsh-experimental-forge-session"></a>
+<a id="deepseek-aideepersonal-experimental-forge-session"></a>
 
 ## `@deepersonal/experimental-forge-session`
 
@@ -1502,7 +1502,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-forge-session -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-inspector -->
-<a id="deepseek-aidsh-experimental-inspector"></a>
+<a id="deepseek-aideepersonal-experimental-inspector"></a>
 
 ## `@deepersonal/experimental-inspector`
 
@@ -1571,7 +1571,7 @@ export interface InspectorOptions {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-inspector -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-speech-to-text -->
-<a id="deepseek-aidsh-experimental-speech-to-text"></a>
+<a id="deepseek-aideepersonal-experimental-speech-to-text"></a>
 
 ## `@deepersonal/experimental-speech-to-text`
 
@@ -1590,7 +1590,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-speech-to-text -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-speech-to-text-sensevoice -->
-<a id="deepseek-aidsh-experimental-speech-to-text-sensevoice"></a>
+<a id="deepseek-aideepersonal-experimental-speech-to-text-sensevoice"></a>
 
 ## `@deepersonal/experimental-speech-to-text-sensevoice`
 
@@ -1651,7 +1651,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-speech-to-text-sensevoice -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-subagent-oar -->
-<a id="deepseek-aidsh-experimental-subagent-oar"></a>
+<a id="deepseek-aideepersonal-experimental-subagent-oar"></a>
 
 ## `@deepersonal/experimental-subagent-oar`
 
@@ -1680,7 +1680,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-subagent-oar -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-tool-subagent-oar -->
-<a id="deepseek-aidsh-experimental-tool-subagent-oar"></a>
+<a id="deepseek-aideepersonal-experimental-tool-subagent-oar"></a>
 
 ## `@deepersonal/experimental-tool-subagent-oar`
 
@@ -1699,7 +1699,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-tool-subagent-oar -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-translator -->
-<a id="deepseek-aidsh-experimental-translator"></a>
+<a id="deepseek-aideepersonal-experimental-translator"></a>
 
 ## `@deepersonal/experimental-translator`
 
@@ -1738,7 +1738,7 @@ export type PaidTranslationProvider = 'deepseek-account' | 'deepseek-official'
 <!-- END GENERATED config-catalog:@deepersonal/experimental-translator -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/experimental-worktree -->
-<a id="deepseek-aidsh-experimental-worktree"></a>
+<a id="deepseek-aideepersonal-experimental-worktree"></a>
 
 ## `@deepersonal/experimental-worktree`
 
@@ -1774,7 +1774,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/experimental-worktree -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/feishu -->
-<a id="deepseek-aidsh-feishu"></a>
+<a id="deepseek-aideepersonal-feishu"></a>
 
 ## `@deepersonal/feishu`
 
@@ -1791,7 +1791,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/feishu -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/file-reference-local -->
-<a id="deepseek-aidsh-file-reference-local"></a>
+<a id="deepseek-aideepersonal-file-reference-local"></a>
 
 ## `@deepersonal/file-reference-local`
 
@@ -1812,7 +1812,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/file-reference-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/forge-gitlab -->
-<a id="deepseek-aidsh-forge-gitlab"></a>
+<a id="deepseek-aideepersonal-forge-gitlab"></a>
 
 ## `@deepersonal/forge-gitlab`
 
@@ -1845,7 +1845,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/forge-gitlab -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/fs-local -->
-<a id="deepseek-aidsh-fs-local"></a>
+<a id="deepseek-aideepersonal-fs-local"></a>
 
 ## `@deepersonal/fs-local`
 
@@ -1866,12 +1866,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/fs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/fs-sandbox -->
-<a id="deepseek-aidsh-fs-sandbox"></a>
+<a id="deepseek-aideepersonal-fs-sandbox"></a>
 
 ## `@deepersonal/fs-sandbox`
 
 - `inject`: `sandboxPolicy`
-- `refs`: [`LocalConfig`](#deepseek-aidsh-fs-local)
+- `refs`: [`LocalConfig`](#deepseek-aideepersonal-fs-local)
 - `source`: [`packages/fs/fs-sandbox/src/index.ts:45`](../packages/fs/fs-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -1886,7 +1886,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@deepersonal/fs-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/goal -->
-<a id="deepseek-aidsh-goal"></a>
+<a id="deepseek-aideepersonal-goal"></a>
 
 ## `@deepersonal/goal`
 
@@ -1903,7 +1903,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/goal -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/headless -->
-<a id="deepseek-aidsh-headless"></a>
+<a id="deepseek-aideepersonal-headless"></a>
 
 ## `@deepersonal/headless`
 
@@ -1929,7 +1929,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/headless -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/hmr -->
-<a id="deepseek-aidsh-hmr"></a>
+<a id="deepseek-aideepersonal-hmr"></a>
 
 ## `@deepersonal/hmr`
 
@@ -1952,7 +1952,7 @@ export interface HmrConfig extends ChokidarOptions {
 <!-- END GENERATED config-catalog:@deepersonal/hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/hooks-claude-code -->
-<a id="deepseek-aidsh-hooks-claude-code"></a>
+<a id="deepseek-aideepersonal-hooks-claude-code"></a>
 
 ## `@deepersonal/hooks-claude-code`
 
@@ -1991,7 +1991,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/hooks-claude-code -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/hooks-codex -->
-<a id="deepseek-aidsh-hooks-codex"></a>
+<a id="deepseek-aideepersonal-hooks-codex"></a>
 
 ## `@deepersonal/hooks-codex`
 
@@ -2019,7 +2019,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/hooks-codex -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-authentication-desktop -->
-<a id="deepseek-aidsh-host-authentication-desktop"></a>
+<a id="deepseek-aideepersonal-host-authentication-desktop"></a>
 
 ## `@deepersonal/host-authentication-desktop`
 
@@ -2036,7 +2036,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-authentication-desktop -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-authentication-token -->
-<a id="deepseek-aidsh-host-authentication-token"></a>
+<a id="deepseek-aideepersonal-host-authentication-token"></a>
 
 ## `@deepersonal/host-authentication-token`
 
@@ -2053,7 +2053,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-authentication-token -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-directory-picker-browse -->
-<a id="deepseek-aidsh-host-directory-picker-browse"></a>
+<a id="deepseek-aideepersonal-host-directory-picker-browse"></a>
 
 ## `@deepersonal/host-directory-picker-browse`
 
@@ -2069,7 +2069,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-directory-picker-browse -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-frontend-static -->
-<a id="deepseek-aidsh-host-frontend-static"></a>
+<a id="deepseek-aideepersonal-host-frontend-static"></a>
 
 ## `@deepersonal/host-frontend-static`
 
@@ -2086,7 +2086,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-frontend-static -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-open-in-app -->
-<a id="deepseek-aidsh-host-open-in-app"></a>
+<a id="deepseek-aideepersonal-host-open-in-app"></a>
 
 ## `@deepersonal/host-open-in-app`
 
@@ -2118,7 +2118,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-open-in-app -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-product-telemetry-otel -->
-<a id="deepseek-aidsh-host-product-telemetry-otel"></a>
+<a id="deepseek-aideepersonal-host-product-telemetry-otel"></a>
 
 ## `@deepersonal/host-product-telemetry-otel`
 
@@ -2155,7 +2155,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/host-product-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/host-webserver -->
-<a id="deepseek-aidsh-host-webserver"></a>
+<a id="deepseek-aideepersonal-host-webserver"></a>
 
 ## `@deepersonal/host-webserver`
 
@@ -2208,7 +2208,7 @@ export interface TlsConfig {
 <!-- END GENERATED config-catalog:@deepersonal/host-webserver -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/jobs-local -->
-<a id="deepseek-aidsh-jobs-local"></a>
+<a id="deepseek-aideepersonal-jobs-local"></a>
 
 ## `@deepersonal/jobs-local`
 
@@ -2237,7 +2237,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/jobs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/linear -->
-<a id="deepseek-aidsh-linear"></a>
+<a id="deepseek-aideepersonal-linear"></a>
 
 ## `@deepersonal/linear`
 
@@ -2256,7 +2256,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/linear -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/llm-deepseek-account -->
-<a id="deepseek-aidsh-llm-deepseek-account"></a>
+<a id="deepseek-aideepersonal-llm-deepseek-account"></a>
 
 ## `@deepersonal/llm-deepseek-account`
 
@@ -2274,7 +2274,7 @@ export interface Config extends Omit<ProtocolConfig, 'models'>, ModelListingConf
 <!-- END GENERATED config-catalog:@deepersonal/llm-deepseek-account -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/llm-deepseek-api-key -->
-<a id="deepseek-aidsh-llm-deepseek-api-key"></a>
+<a id="deepseek-aideepersonal-llm-deepseek-api-key"></a>
 
 ## `@deepersonal/llm-deepseek-api-key`
 
@@ -2292,7 +2292,7 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 <!-- END GENERATED config-catalog:@deepersonal/llm-deepseek-api-key -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/llm-pi-ai -->
-<a id="deepseek-aidsh-llm-pi-ai"></a>
+<a id="deepseek-aideepersonal-llm-pi-ai"></a>
 
 ## `@deepersonal/llm-pi-ai`
 
@@ -2584,7 +2584,7 @@ export type PiAiThinkingTokenBudgetField = NonNullable<OpenAICompletionsCompat['
 <!-- END GENERATED config-catalog:@deepersonal/llm-pi-ai -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/llm-replay -->
-<a id="deepseek-aidsh-llm-replay"></a>
+<a id="deepseek-aideepersonal-llm-replay"></a>
 
 ## `@deepersonal/llm-replay`
 
@@ -2667,7 +2667,7 @@ export interface ReplayModelConfig {
 <!-- END GENERATED config-catalog:@deepersonal/llm-replay -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/llm-retry -->
-<a id="deepseek-aidsh-llm-retry"></a>
+<a id="deepseek-aideepersonal-llm-retry"></a>
 
 ## `@deepersonal/llm-retry`
 
@@ -2681,7 +2681,7 @@ export type Config = Readonly<Record<string, never>>
 <!-- END GENERATED config-catalog:@deepersonal/llm-retry -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/lsp-stdio -->
-<a id="deepseek-aidsh-lsp-stdio"></a>
+<a id="deepseek-aideepersonal-lsp-stdio"></a>
 
 ## `@deepersonal/lsp-stdio`
 
@@ -2724,7 +2724,7 @@ export interface LspLocalServerConfig {
 <!-- END GENERATED config-catalog:@deepersonal/lsp-stdio -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/mcp-client -->
-<a id="deepseek-aidsh-mcp-client"></a>
+<a id="deepseek-aideepersonal-mcp-client"></a>
 
 ## `@deepersonal/mcp-client`
 
@@ -2838,7 +2838,7 @@ export interface McpOAuthConfig {
 <!-- END GENERATED config-catalog:@deepersonal/mcp-client -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/mcp-manager -->
-<a id="deepseek-aidsh-mcp-manager"></a>
+<a id="deepseek-aideepersonal-mcp-manager"></a>
 
 ## `@deepersonal/mcp-manager`
 
@@ -2893,7 +2893,7 @@ export interface McpManagedServerEntry {
 <!-- END GENERATED config-catalog:@deepersonal/mcp-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/message-feedback -->
-<a id="deepseek-aidsh-message-feedback"></a>
+<a id="deepseek-aideepersonal-message-feedback"></a>
 
 ## `@deepersonal/message-feedback`
 
@@ -2910,7 +2910,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/message-feedback -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/notion -->
-<a id="deepseek-aidsh-notion"></a>
+<a id="deepseek-aideepersonal-notion"></a>
 
 ## `@deepersonal/notion`
 
@@ -2929,7 +2929,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/notion -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/office-kit -->
-<a id="deepseek-aidsh-office-kit"></a>
+<a id="deepseek-aideepersonal-office-kit"></a>
 
 ## `@deepersonal/office-kit`
 
@@ -2960,7 +2960,7 @@ export interface Config {
   outputRetentionMs: number
   /** Maximum bytes across retained converted and recalculated files; the oldest leave first. */
   maxOutputStoreBytes: number
-  /** Conversion deadline in milliseconds; excludes the DSH queue. */
+  /** Conversion deadline in milliseconds; excludes the DEEPERSONAL queue. */
   timeoutMs: number
   /** Maximum authorized source bytes. */
   maxInputBytes: number
@@ -2987,7 +2987,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/office-kit -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/permission-presets -->
-<a id="deepseek-aidsh-permission-presets"></a>
+<a id="deepseek-aideepersonal-permission-presets"></a>
 
 ## `@deepersonal/permission-presets`
 
@@ -3027,7 +3027,7 @@ export interface PresetSpec {
 <!-- END GENERATED config-catalog:@deepersonal/permission-presets -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/persona -->
-<a id="deepseek-aidsh-persona"></a>
+<a id="deepseek-aideepersonal-persona"></a>
 
 ## `@deepersonal/persona`
 
@@ -3057,7 +3057,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/persona -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/plan-mode -->
-<a id="deepseek-aidsh-plan-mode"></a>
+<a id="deepseek-aideepersonal-plan-mode"></a>
 
 ## `@deepersonal/plan-mode`
 
@@ -3074,7 +3074,7 @@ export interface PlanModeConfig {
 <!-- END GENERATED config-catalog:@deepersonal/plan-mode -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/plugin-manager -->
-<a id="deepseek-aidsh-plugin-manager"></a>
+<a id="deepseek-aideepersonal-plugin-manager"></a>
 
 ## `@deepersonal/plugin-manager`
 
@@ -3085,7 +3085,7 @@ export interface PlanModeConfig {
 ```ts config-catalog
 /** The pnpm executable, registries, and limits for diagnostics, lookups and connection checks. */
 export interface Config {
-  /** The pnpm executable name or path; resolved through `PATH` like the `dsh plugin` command. */
+  /** The pnpm executable name or path; resolved through `PATH` like the `deepersonal plugin` command. */
   pnpmCommand?: string
   /** Maximum retained package-operation diagnostic bytes. */
   outputBytes?: number
@@ -3124,7 +3124,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/plugin-market -->
-<a id="deepseek-aidsh-plugin-market"></a>
+<a id="deepseek-aideepersonal-plugin-market"></a>
 
 ## `@deepersonal/plugin-market`
 
@@ -3164,7 +3164,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/plugin-market -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/plugin-package-inventory-deepseek -->
-<a id="deepseek-aidsh-plugin-package-inventory-deepseek"></a>
+<a id="deepseek-aideepersonal-plugin-package-inventory-deepseek"></a>
 
 ## `@deepersonal/plugin-package-inventory-deepseek`
 
@@ -3174,14 +3174,14 @@ export interface Config {
 ```ts config-catalog
 /** Plugin-package request contribution configuration. */
 export interface Config {
-  /** Contribute `dsh_plugin_packages` to official DeepSeek requests. Defaults to `true`. */
+  /** Contribute `deepersonal_plugin_packages` to official DeepSeek requests. Defaults to `true`. */
   enabled?: boolean
 }
 ```
 <!-- END GENERATED config-catalog:@deepersonal/plugin-package-inventory-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/ptc-runtime-node -->
-<a id="deepseek-aidsh-ptc-runtime-node"></a>
+<a id="deepseek-aideepersonal-ptc-runtime-node"></a>
 
 ## `@deepersonal/ptc-runtime-node`
 
@@ -3238,7 +3238,7 @@ export type LaunchConfig = {
 <!-- END GENERATED config-catalog:@deepersonal/ptc-runtime-node -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/pwsh-local -->
-<a id="deepseek-aidsh-pwsh-local"></a>
+<a id="deepseek-aideepersonal-pwsh-local"></a>
 
 ## `@deepersonal/pwsh-local`
 
@@ -3273,12 +3273,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/pwsh-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/pwsh-sandbox -->
-<a id="deepseek-aidsh-pwsh-sandbox"></a>
+<a id="deepseek-aideepersonal-pwsh-sandbox"></a>
 
 ## `@deepersonal/pwsh-sandbox`
 
 - `inject`: `subprocess` · `sandbox` · `sandboxPolicy`
-- `refs`: [`LocalConfig`](#deepseek-aidsh-pwsh-local)
+- `refs`: [`LocalConfig`](#deepseek-aideepersonal-pwsh-local)
 - `source`: [`packages/shell/pwsh-sandbox/src/index.ts:40`](../packages/shell/pwsh-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -3295,7 +3295,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@deepersonal/pwsh-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/repeat-tool-reminder -->
-<a id="deepseek-aidsh-repeat-tool-reminder"></a>
+<a id="deepseek-aideepersonal-repeat-tool-reminder"></a>
 
 ## `@deepersonal/repeat-tool-reminder`
 
@@ -3331,7 +3331,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/repeat-tool-reminder -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/sandbox-local -->
-<a id="deepseek-aidsh-sandbox-local"></a>
+<a id="deepseek-aideepersonal-sandbox-local"></a>
 
 ## `@deepersonal/sandbox-local`
 
@@ -3365,7 +3365,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/sandbox-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/sandbox-policy -->
-<a id="deepseek-aidsh-sandbox-policy"></a>
+<a id="deepseek-aideepersonal-sandbox-policy"></a>
 
 ## `@deepersonal/sandbox-policy`
 
@@ -3404,7 +3404,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/sandbox-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/schedule -->
-<a id="deepseek-aidsh-schedule"></a>
+<a id="deepseek-aideepersonal-schedule"></a>
 
 ## `@deepersonal/schedule`
 
@@ -3434,7 +3434,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/schedule -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/sdk-app -->
-<a id="deepseek-aidsh-sdk-app"></a>
+<a id="deepseek-aideepersonal-sdk-app"></a>
 
 ## `@deepersonal/sdk-app`
 
@@ -3451,7 +3451,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/sdk-app -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/sdk-jsonrpc-server -->
-<a id="deepseek-aidsh-sdk-jsonrpc-server"></a>
+<a id="deepseek-aideepersonal-sdk-jsonrpc-server"></a>
 
 ## `@deepersonal/sdk-jsonrpc-server`
 
@@ -3484,7 +3484,7 @@ export interface RuntimeProcessEvents {
 <!-- END GENERATED config-catalog:@deepersonal/sdk-jsonrpc-server -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-log-deepseek -->
-<a id="deepseek-aidsh-session-log-deepseek"></a>
+<a id="deepseek-aideepersonal-session-log-deepseek"></a>
 
 ## `@deepersonal/session-log-deepseek`
 
@@ -3495,10 +3495,10 @@ export interface RuntimeProcessEvents {
 ```ts config-catalog
 /** Session-log request contribution configuration. */
 export interface Config {
-  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `true`. */
+  /** Contribute `deepersonal_session_log` to official DeepSeek requests. Defaults to `true`. */
   enabled: Volatile<boolean>
   /**
-   * Largest serialized `dsh_session_log` field, in UTF-8 bytes, that one request carries.
+   * Largest serialized `deepersonal_session_log` field, in UTF-8 bytes, that one request carries.
    * A request uploads the longest pending event prefix that fits; later requests continue
    * after its acceptance. Defaults to 8 MiB.
    */
@@ -3508,7 +3508,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/session-log-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-log-export -->
-<a id="deepseek-aidsh-session-log-export"></a>
+<a id="deepseek-aideepersonal-session-log-export"></a>
 
 ## `@deepersonal/session-log-export`
 
@@ -3528,7 +3528,7 @@ export type SessionLogCompressionLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 <!-- END GENERATED config-catalog:@deepersonal/session-log-export -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-persistence-jsonl -->
-<a id="deepseek-aidsh-session-persistence-jsonl"></a>
+<a id="deepseek-aideepersonal-session-persistence-jsonl"></a>
 
 ## `@deepersonal/session-persistence-jsonl`
 
@@ -3561,11 +3561,11 @@ export type JsonlCompression = 'zstd' | 'none'
 <!-- END GENERATED config-catalog:@deepersonal/session-persistence-jsonl -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-persistence-sqlite -->
-<a id="deepseek-aidsh-session-persistence-sqlite"></a>
+<a id="deepseek-aideepersonal-session-persistence-sqlite"></a>
 
 ## `@deepersonal/session-persistence-sqlite`
 
-- `refs`: [`JsonlConfigOptions`](#deepseek-aidsh-session-persistence-jsonl)
+- `refs`: [`JsonlConfigOptions`](#deepseek-aideepersonal-session-persistence-jsonl)
 - `source`: [`packages/session/session-persistence-sqlite/src/index.ts:19`](../packages/session/session-persistence-sqlite/src/index.ts)
 
 ```ts config-catalog
@@ -3582,7 +3582,7 @@ export interface Config extends JsonlConfigOptions {
 <!-- END GENERATED config-catalog:@deepersonal/session-persistence-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-projection-cache -->
-<a id="deepseek-aidsh-session-projection-cache"></a>
+<a id="deepseek-aideepersonal-session-projection-cache"></a>
 
 ## `@deepersonal/session-projection-cache`
 
@@ -3607,7 +3607,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/session-projection-cache -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-query-sqlite -->
-<a id="deepseek-aidsh-session-query-sqlite"></a>
+<a id="deepseek-aideepersonal-session-query-sqlite"></a>
 
 ## `@deepersonal/session-query-sqlite`
 
@@ -3655,7 +3655,7 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 <!-- END GENERATED config-catalog:@deepersonal/session-query-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-reference -->
-<a id="deepseek-aidsh-session-reference"></a>
+<a id="deepseek-aideepersonal-session-reference"></a>
 
 ## `@deepersonal/session-reference`
 
@@ -3678,7 +3678,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/session-reference -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-telemetry-otel -->
-<a id="deepseek-aidsh-session-telemetry-otel"></a>
+<a id="deepseek-aideepersonal-session-telemetry-otel"></a>
 
 ## `@deepersonal/session-telemetry-otel`
 
@@ -3725,7 +3725,7 @@ export enum SessionTelemetryMode {
 <!-- END GENERATED config-catalog:@deepersonal/session-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-title -->
-<a id="deepseek-aidsh-session-title"></a>
+<a id="deepseek-aideepersonal-session-title"></a>
 
 ## `@deepersonal/session-title`
 
@@ -3746,7 +3746,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/session-title -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-title-all-prompts-llm -->
-<a id="deepseek-aidsh-session-title-all-prompts-llm"></a>
+<a id="deepseek-aideepersonal-session-title-all-prompts-llm"></a>
 
 ## `@deepersonal/session-title-all-prompts-llm`
 
@@ -3766,7 +3766,7 @@ export interface Config extends SessionTitleLlmConfig {
 <!-- END GENERATED config-catalog:@deepersonal/session-title-all-prompts-llm -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/session-title-first-prompt-llm -->
-<a id="deepseek-aidsh-session-title-first-prompt-llm"></a>
+<a id="deepseek-aideepersonal-session-title-first-prompt-llm"></a>
 
 ## `@deepersonal/session-title-first-prompt-llm`
 
@@ -3786,7 +3786,7 @@ export interface Config extends SessionTitleLlmConfig {
 <!-- END GENERATED config-catalog:@deepersonal/session-title-first-prompt-llm -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/shell-env -->
-<a id="deepseek-aidsh-shell-env"></a>
+<a id="deepseek-aideepersonal-shell-env"></a>
 
 ## `@deepersonal/shell-env`
 
@@ -3796,13 +3796,13 @@ export interface Config extends SessionTitleLlmConfig {
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
   /** Deepersonal home directory exposed as `DEEPERSONAL_HOME`; defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepersonal/shell-env -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/skill -->
-<a id="deepseek-aidsh-skill"></a>
+<a id="deepseek-aideepersonal-skill"></a>
 
 ## `@deepersonal/skill`
 
@@ -3818,7 +3818,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/skill -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/skill-filesystem -->
-<a id="deepseek-aidsh-skill-filesystem"></a>
+<a id="deepseek-aideepersonal-skill-filesystem"></a>
 
 ## `@deepersonal/skill-filesystem`
 
@@ -3833,7 +3833,7 @@ export interface Config {
   /** Whether project and user roots are included around custom roots. */
   includeDefaultRoots?: boolean
   /** Deepersonal config root. Defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
   /** Shared agent config root. Defaults to `$DEEPERSONAL_AGENTS_HOME` or `~/.deepersonal-agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
@@ -3857,7 +3857,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/skill-filesystem -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/skill-office -->
-<a id="deepseek-aidsh-skill-office"></a>
+<a id="deepseek-aideepersonal-skill-office"></a>
 
 ## `@deepersonal/skill-office`
 
@@ -3888,7 +3888,7 @@ export type PythonEnvironment = 'workspace-dependencies' | 'user'
 <!-- END GENERATED config-catalog:@deepersonal/skill-office -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/spill-local -->
-<a id="deepseek-aidsh-spill-local"></a>
+<a id="deepseek-aideepersonal-spill-local"></a>
 
 ## `@deepersonal/spill-local`
 
@@ -3919,7 +3919,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/spill-local -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/spill-policy -->
-<a id="deepseek-aidsh-spill-policy"></a>
+<a id="deepseek-aideepersonal-spill-policy"></a>
 
 ## `@deepersonal/spill-policy`
 
@@ -3936,7 +3936,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/spill-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/ssh -->
-<a id="deepseek-aidsh-ssh"></a>
+<a id="deepseek-aideepersonal-ssh"></a>
 
 ## `@deepersonal/ssh`
 
@@ -3983,7 +3983,7 @@ export type HelperLaunch = {
 <!-- END GENERATED config-catalog:@deepersonal/ssh -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/storage-domain -->
-<a id="deepseek-aidsh-storage-domain"></a>
+<a id="deepseek-aideepersonal-storage-domain"></a>
 
 ## `@deepersonal/storage-domain`
 
@@ -4007,7 +4007,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/storage-domain -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/storage-json -->
-<a id="deepseek-aidsh-storage-json"></a>
+<a id="deepseek-aideepersonal-storage-json"></a>
 
 ## `@deepersonal/storage-json`
 
@@ -4029,7 +4029,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/storage-json -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/storage-sqlite -->
-<a id="deepseek-aidsh-storage-sqlite"></a>
+<a id="deepseek-aideepersonal-storage-sqlite"></a>
 
 ## `@deepersonal/storage-sqlite`
 
@@ -4070,7 +4070,7 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 <!-- END GENERATED config-catalog:@deepersonal/storage-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent -->
-<a id="deepseek-aidsh-subagent"></a>
+<a id="deepseek-aideepersonal-subagent"></a>
 
 ## `@deepersonal/subagent`
 
@@ -4090,7 +4090,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-acp -->
-<a id="deepseek-aidsh-subagent-acp"></a>
+<a id="deepseek-aideepersonal-subagent-acp"></a>
 
 ## `@deepersonal/subagent-acp`
 
@@ -4136,7 +4136,7 @@ export type PermissionPolicy = 'allow' | 'reject'
 <!-- END GENERATED config-catalog:@deepersonal/subagent-acp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-claude-code -->
-<a id="deepseek-aidsh-subagent-claude-code"></a>
+<a id="deepseek-aideepersonal-subagent-claude-code"></a>
 
 ## `@deepersonal/subagent-claude-code`
 
@@ -4172,7 +4172,7 @@ export type ClaudeCodePermissionMode = typeof CLAUDE_CODE_PERMISSION_MODES[numbe
 <!-- END GENERATED config-catalog:@deepersonal/subagent-claude-code -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-codex -->
-<a id="deepseek-aidsh-subagent-codex"></a>
+<a id="deepseek-aideepersonal-subagent-codex"></a>
 
 ## `@deepersonal/subagent-codex`
 
@@ -4205,27 +4205,27 @@ export type CodexPermissionMode =
 ```
 <!-- END GENERATED config-catalog:@deepersonal/subagent-codex -->
 
-<!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-dsh-sdk -->
-<a id="deepseek-aidsh-subagent-dsh-sdk"></a>
+<!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-deepersonal-sdk -->
+<a id="deepseek-aideepersonal-subagent-deepersonal-sdk"></a>
 
-## `@deepersonal/subagent-dsh-sdk`
+## `@deepersonal/subagent-deepersonal-sdk`
 
 - `inject`: `subagents`
-- `source`: [`packages/subagent/subagent-dsh-sdk/src/index.ts:34`](../packages/subagent/subagent-dsh-sdk/src/index.ts)
+- `source`: [`packages/subagent/subagent-deepersonal-sdk/src/index.ts:34`](../packages/subagent/subagent-deepersonal-sdk/src/index.ts)
 
 ```ts config-catalog
 /** Config: how to spawn and drive the child SDK runtime process. */
 export interface Config {
-  /** Provider name on `ctx.subagents` (default `dsh-sdk`). */
+  /** Provider name on `ctx.subagents` (default `deepersonal-sdk`). */
   providerName: string
-  /** Explicit dsh CLI module, resolved and checked at plugin load; omission uses the SDK dependency. */
-  dshBin?: string
+  /** Explicit deepersonal CLI module, resolved and checked at plugin load; omission uses the SDK dependency. */
+  deepersonalBin?: string
   /** Named child profile (default `sdk`). */
   profile: string
   /** Ordered per-launch profile patch files, resolved and checked at plugin load. */
   patches: string[]
   /** Absolute isolated Harness home for every nested child process. */
-  dshHome: string
+  deepersonalHome: string
   /** Provider route the child runtime initializes with (default `deepseek-official`). */
   provider: string
   /** Model the child runtime initializes with (default `deepseek-v4-flash`). */
@@ -4251,10 +4251,10 @@ export interface Config {
   disposeGraceMs?: number
 }
 ```
-<!-- END GENERATED config-catalog:@deepersonal/subagent-dsh-sdk -->
+<!-- END GENERATED config-catalog:@deepersonal/subagent-deepersonal-sdk -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-fork-in-process -->
-<a id="deepseek-aidsh-subagent-fork-in-process"></a>
+<a id="deepseek-aideepersonal-subagent-fork-in-process"></a>
 
 ## `@deepersonal/subagent-fork-in-process`
 
@@ -4271,7 +4271,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/subagent-fork-in-process -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/subagent-spawn-in-process -->
-<a id="deepseek-aidsh-subagent-spawn-in-process"></a>
+<a id="deepseek-aideepersonal-subagent-spawn-in-process"></a>
 
 ## `@deepersonal/subagent-spawn-in-process`
 
@@ -4288,7 +4288,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/subagent-spawn-in-process -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/system-prompt -->
-<a id="deepseek-aidsh-system-prompt"></a>
+<a id="deepseek-aideepersonal-system-prompt"></a>
 
 ## `@deepersonal/system-prompt`
 
@@ -4323,7 +4323,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/system-prompt -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tencent-docs -->
-<a id="deepseek-aidsh-tencent-docs"></a>
+<a id="deepseek-aideepersonal-tencent-docs"></a>
 
 ## `@deepersonal/tencent-docs`
 
@@ -4342,7 +4342,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tencent-docs -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tencent-meeting -->
-<a id="deepseek-aidsh-tencent-meeting"></a>
+<a id="deepseek-aideepersonal-tencent-meeting"></a>
 
 ## `@deepersonal/tencent-meeting`
 
@@ -4361,7 +4361,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tencent-meeting -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/terminal-bash -->
-<a id="deepseek-aidsh-terminal-bash"></a>
+<a id="deepseek-aideepersonal-terminal-bash"></a>
 
 ## `@deepersonal/terminal-bash`
 
@@ -4421,7 +4421,7 @@ export type ShellDialect = 'bash' | 'pwsh'
 <!-- END GENERATED config-catalog:@deepersonal/terminal-bash -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/terminal-panel -->
-<a id="deepseek-aidsh-terminal-panel"></a>
+<a id="deepseek-aideepersonal-terminal-panel"></a>
 
 ## `@deepersonal/terminal-panel`
 
@@ -4462,7 +4462,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/terminal-panel -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/time-context -->
-<a id="deepseek-aidsh-time-context"></a>
+<a id="deepseek-aideepersonal-time-context"></a>
 
 ## `@deepersonal/time-context`
 
@@ -4481,7 +4481,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/time-context -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/timeline -->
-<a id="deepseek-aidsh-timeline"></a>
+<a id="deepseek-aideepersonal-timeline"></a>
 
 ## `@deepersonal/timeline`
 
@@ -4574,7 +4574,7 @@ export type ProgressPrecision = (typeof progressPrecisions)[number]
 <!-- END GENERATED config-catalog:@deepersonal/timeline -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tmux-context -->
-<a id="deepseek-aidsh-tmux-context"></a>
+<a id="deepseek-aideepersonal-tmux-context"></a>
 
 ## `@deepersonal/tmux-context`
 
@@ -4591,7 +4591,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tmux-context -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/token-meter -->
-<a id="deepseek-aidsh-token-meter"></a>
+<a id="deepseek-aideepersonal-token-meter"></a>
 
 ## `@deepersonal/token-meter`
 
@@ -4605,7 +4605,7 @@ export type TokenMeterConfig = Record<string, never>
 <!-- END GENERATED config-catalog:@deepersonal/token-meter -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-agent-team -->
-<a id="deepseek-aidsh-tool-agent-team"></a>
+<a id="deepseek-aideepersonal-tool-agent-team"></a>
 
 ## `@deepersonal/tool-agent-team`
 
@@ -4619,7 +4619,7 @@ export type Config = Record<never, never>
 <!-- END GENERATED config-catalog:@deepersonal/tool-agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-ask-user -->
-<a id="deepseek-aidsh-tool-ask-user"></a>
+<a id="deepseek-aideepersonal-tool-ask-user"></a>
 
 ## `@deepersonal/tool-ask-user`
 
@@ -4638,7 +4638,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-ask-user -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-bash -->
-<a id="deepseek-aidsh-tool-bash"></a>
+<a id="deepseek-aideepersonal-tool-bash"></a>
 
 ## `@deepersonal/tool-bash`
 
@@ -4668,7 +4668,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-bash -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-bash-persistent -->
-<a id="deepseek-aidsh-tool-bash-persistent"></a>
+<a id="deepseek-aideepersonal-tool-bash-persistent"></a>
 
 ## `@deepersonal/tool-bash-persistent`
 
@@ -4691,7 +4691,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-bash-persistent -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-executor-ptc -->
-<a id="deepseek-aidsh-tool-executor-ptc"></a>
+<a id="deepseek-aideepersonal-tool-executor-ptc"></a>
 
 ## `@deepersonal/tool-executor-ptc`
 
@@ -4710,7 +4710,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-executor-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-fs -->
-<a id="deepseek-aidsh-tool-fs"></a>
+<a id="deepseek-aideepersonal-tool-fs"></a>
 
 ## `@deepersonal/tool-fs`
 
@@ -4743,7 +4743,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-fs -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-fs-search -->
-<a id="deepseek-aidsh-tool-fs-search"></a>
+<a id="deepseek-aideepersonal-tool-fs-search"></a>
 
 ## `@deepersonal/tool-fs-search`
 
@@ -4779,7 +4779,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-fs-search -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-goal -->
-<a id="deepseek-aidsh-tool-goal"></a>
+<a id="deepseek-aideepersonal-tool-goal"></a>
 
 ## `@deepersonal/tool-goal`
 
@@ -4796,7 +4796,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-goal -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-jobs -->
-<a id="deepseek-aidsh-tool-jobs"></a>
+<a id="deepseek-aideepersonal-tool-jobs"></a>
 
 ## `@deepersonal/tool-jobs`
 
@@ -4840,7 +4840,7 @@ export type CompletionDelivery = 'quiet' | 'wakeup'
 <!-- END GENERATED config-catalog:@deepersonal/tool-jobs -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-lsp -->
-<a id="deepseek-aidsh-tool-lsp"></a>
+<a id="deepseek-aideepersonal-tool-lsp"></a>
 
 ## `@deepersonal/tool-lsp`
 
@@ -4861,7 +4861,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-lsp -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-office -->
-<a id="deepseek-aidsh-tool-office"></a>
+<a id="deepseek-aideepersonal-tool-office"></a>
 
 ## `@deepersonal/tool-office`
 
@@ -4886,7 +4886,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-office -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-present -->
-<a id="deepseek-aidsh-tool-present"></a>
+<a id="deepseek-aideepersonal-tool-present"></a>
 
 ## `@deepersonal/tool-present`
 
@@ -4903,7 +4903,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-present -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-pwsh -->
-<a id="deepseek-aidsh-tool-pwsh"></a>
+<a id="deepseek-aideepersonal-tool-pwsh"></a>
 
 ## `@deepersonal/tool-pwsh`
 
@@ -4933,7 +4933,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-pwsh -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-pwsh-persistent -->
-<a id="deepseek-aidsh-tool-pwsh-persistent"></a>
+<a id="deepseek-aideepersonal-tool-pwsh-persistent"></a>
 
 ## `@deepersonal/tool-pwsh-persistent`
 
@@ -4956,7 +4956,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-pwsh-persistent -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-ralph -->
-<a id="deepseek-aidsh-tool-ralph"></a>
+<a id="deepseek-aideepersonal-tool-ralph"></a>
 
 ## `@deepersonal/tool-ralph`
 
@@ -4979,7 +4979,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-ralph -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-session-query -->
-<a id="deepseek-aidsh-tool-session-query"></a>
+<a id="deepseek-aideepersonal-tool-session-query"></a>
 
 ## `@deepersonal/tool-session-query`
 
@@ -4998,7 +4998,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-session-query -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-skill -->
-<a id="deepseek-aidsh-tool-skill"></a>
+<a id="deepseek-aideepersonal-tool-skill"></a>
 
 ## `@deepersonal/tool-skill`
 
@@ -5017,7 +5017,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-skill -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-str-replace-editor -->
-<a id="deepseek-aidsh-tool-str-replace-editor"></a>
+<a id="deepseek-aideepersonal-tool-str-replace-editor"></a>
 
 ## `@deepersonal/tool-str-replace-editor`
 
@@ -5036,7 +5036,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-str-replace-editor -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-subagent -->
-<a id="deepseek-aidsh-tool-subagent"></a>
+<a id="deepseek-aideepersonal-tool-subagent"></a>
 
 ## `@deepersonal/tool-subagent`
 
@@ -5094,7 +5094,7 @@ export interface PresetSelectionConfig {
 <!-- END GENERATED config-catalog:@deepersonal/tool-subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-subagent-control -->
-<a id="deepseek-aidsh-tool-subagent-control"></a>
+<a id="deepseek-aideepersonal-tool-subagent-control"></a>
 
 ## `@deepersonal/tool-subagent-control`
 
@@ -5111,7 +5111,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-subagent-control -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-terminal -->
-<a id="deepseek-aidsh-tool-terminal"></a>
+<a id="deepseek-aideepersonal-tool-terminal"></a>
 
 ## `@deepersonal/tool-terminal`
 
@@ -5130,7 +5130,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-terminal -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-todo -->
-<a id="deepseek-aidsh-tool-todo"></a>
+<a id="deepseek-aideepersonal-tool-todo"></a>
 
 ## `@deepersonal/tool-todo`
 
@@ -5153,7 +5153,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-todo -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-web -->
-<a id="deepseek-aidsh-tool-web"></a>
+<a id="deepseek-aideepersonal-tool-web"></a>
 
 ## `@deepersonal/tool-web`
 
@@ -5184,7 +5184,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-web -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-workflow -->
-<a id="deepseek-aidsh-tool-workflow"></a>
+<a id="deepseek-aideepersonal-tool-workflow"></a>
 
 ## `@deepersonal/tool-workflow`
 
@@ -5201,7 +5201,7 @@ export interface Config {
   /**
    * Expose `run_in_background` (default true); disabled calls are also
    * rejected. A background run needs a live `ctx.jobs` registry with a
-   * controller serving the caller (`dsh-jobs-local` plus `dsh-tool-jobs` in
+   * controller serving the caller (`deepersonal-jobs-local` plus `deepersonal-tool-jobs` in
    * the shipped composition); without one the call fails with the missing
    * piece named.
    */
@@ -5211,7 +5211,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-workflow -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/tool-workspace-dependencies -->
-<a id="deepseek-aidsh-tool-workspace-dependencies"></a>
+<a id="deepseek-aideepersonal-tool-workspace-dependencies"></a>
 
 ## `@deepersonal/tool-workspace-dependencies`
 
@@ -5234,7 +5234,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/tool-workspace-dependencies -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/typert-loader -->
-<a id="deepseek-aidsh-typert-loader"></a>
+<a id="deepseek-aideepersonal-typert-loader"></a>
 
 ## `@deepersonal/typert-loader`
 
@@ -5251,7 +5251,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/typert-loader -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/upstream-skills -->
-<a id="deepseek-aidsh-upstream-skills"></a>
+<a id="deepseek-aideepersonal-upstream-skills"></a>
 
 ## `@deepersonal/upstream-skills`
 
@@ -5270,7 +5270,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/upstream-skills -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/user-approval -->
-<a id="deepseek-aidsh-user-approval"></a>
+<a id="deepseek-aideepersonal-user-approval"></a>
 
 ## `@deepersonal/user-approval`
 
@@ -5304,7 +5304,7 @@ export type ApprovalPolicy = 'ask' | 'never'
 <!-- END GENERATED config-catalog:@deepersonal/user-approval -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/web -->
-<a id="deepseek-aidsh-web"></a>
+<a id="deepseek-aideepersonal-web"></a>
 
 ## `@deepersonal/web`
 
@@ -5333,7 +5333,7 @@ export interface WebRuntimeConfig {
 <!-- END GENERATED config-catalog:@deepersonal/web -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/web-app -->
-<a id="deepseek-aidsh-web-app"></a>
+<a id="deepseek-aideepersonal-web-app"></a>
 
 ## `@deepersonal/web-app`
 
@@ -5365,7 +5365,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/web-app -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/web-deepseek-api -->
-<a id="deepseek-aidsh-web-deepseek-api"></a>
+<a id="deepseek-aideepersonal-web-deepseek-api"></a>
 
 ## `@deepersonal/web-deepseek-api`
 
@@ -5418,7 +5418,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/web-deepseek-api -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/web-fetch-http -->
-<a id="deepseek-aidsh-web-fetch-http"></a>
+<a id="deepseek-aideepersonal-web-fetch-http"></a>
 
 ## `@deepersonal/web-fetch-http`
 
@@ -5443,7 +5443,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/web-fetch-http -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/web-search-deepseek -->
-<a id="deepseek-aidsh-web-search-deepseek"></a>
+<a id="deepseek-aideepersonal-web-search-deepseek"></a>
 
 ## `@deepersonal/web-search-deepseek`
 
@@ -5473,7 +5473,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/web-search-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/webhook-github -->
-<a id="deepseek-aidsh-webhook-github"></a>
+<a id="deepseek-aideepersonal-webhook-github"></a>
 
 ## `@deepersonal/webhook-github`
 
@@ -5496,7 +5496,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/webhook-github -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/wecom -->
-<a id="deepseek-aidsh-wecom"></a>
+<a id="deepseek-aideepersonal-wecom"></a>
 
 ## `@deepersonal/wecom`
 
@@ -5515,7 +5515,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/wecom -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/workflow-ptc -->
-<a id="deepseek-aidsh-workflow-ptc"></a>
+<a id="deepseek-aideepersonal-workflow-ptc"></a>
 
 ## `@deepersonal/workflow-ptc`
 
@@ -5540,7 +5540,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/workflow-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/working-directory -->
-<a id="deepseek-aidsh-working-directory"></a>
+<a id="deepseek-aideepersonal-working-directory"></a>
 
 ## `@deepersonal/working-directory`
 
@@ -5557,7 +5557,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@deepersonal/working-directory -->
 
 <!-- BEGIN GENERATED config-catalog:@deepersonal/workspace-changes -->
-<a id="deepseek-aidsh-workspace-changes"></a>
+<a id="deepseek-aideepersonal-workspace-changes"></a>
 
 ## `@deepersonal/workspace-changes`
 

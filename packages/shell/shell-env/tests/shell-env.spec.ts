@@ -43,15 +43,15 @@ function execution(sessionId?: string): ToolExecution {
 describe('ShellEnvRegistry', () => {
   it('collects unconditional shell facts and the current agent session id', () => {
     const ctx = new Context()
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
 
     expect(registry.collect(execution())).toEqual({
-      DEEPERSONAL_HOME: resolve('./test-dsh-home'),
+      DEEPERSONAL_HOME: resolve('./test-deepersonal-home'),
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SHELL: '1',
     })
     expect(registry.collect(execution('session-a'))).toEqual({
-      DEEPERSONAL_HOME: resolve('./test-dsh-home'),
+      DEEPERSONAL_HOME: resolve('./test-deepersonal-home'),
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SESSION_ID: 'session-a',
       DEEPERSONAL_SHELL: '1',
@@ -71,12 +71,12 @@ describe('ShellEnvRegistry', () => {
   it('collects the launcher-provided profile name, directory, and installation directory when a profile context exists', () => {
     const ctx = new Context()
     ctx.provide('profileContext', {
-      name: 'web', dir: '/profiles/web', patchPath: '/profiles/web/deepersonal.patch.yml', installAnchor: '/dsh/package.json',
+      name: 'web', dir: '/profiles/web', patchPath: '/profiles/web/deepersonal.patch.yml', installAnchor: '/deepersonal/package.json',
       cwd: '/work', home: '/home', startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
     })
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
     expect(registry.collect(execution())).toMatchObject({
-      DEEPERSONAL_INSTALL_DIR: '/dsh', DEEPERSONAL_PROFILE: 'web', DEEPERSONAL_PROFILE_DIR: '/profiles/web',
+      DEEPERSONAL_INSTALL_DIR: '/deepersonal', DEEPERSONAL_PROFILE: 'web', DEEPERSONAL_PROFILE_DIR: '/profiles/web',
     })
     for (const key of ['DEEPERSONAL_PROFILE', 'DEEPERSONAL_INSTALL_DIR', 'DEEPERSONAL_NODE_EXECUTABLE']) {
       expect(() => registry.register({
@@ -88,9 +88,9 @@ describe('ShellEnvRegistry', () => {
   })
 
   it('resolves DEEPERSONAL_HOME from the ambient override or the user-home default', () => {
-    vi.stubEnv('DEEPERSONAL_HOME', './ambient-dsh-home')
+    vi.stubEnv('DEEPERSONAL_HOME', './ambient-deepersonal-home')
     const fromEnvironment = new ShellEnvRegistry(new Context())
-    expect(fromEnvironment.collect(execution()).DEEPERSONAL_HOME).toBe(resolve('./ambient-dsh-home'))
+    expect(fromEnvironment.collect(execution()).DEEPERSONAL_HOME).toBe(resolve('./ambient-deepersonal-home'))
 
     vi.stubEnv('DEEPERSONAL_HOME', undefined)
     const fromDefault = new ShellEnvRegistry(new Context())
@@ -99,7 +99,7 @@ describe('ShellEnvRegistry', () => {
 
   it('collects declared contributor variables and omits unavailable values', () => {
     const ctx = new Context()
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
     registry.register({
       name: 'optional-session-fact',
       variables: {
@@ -134,7 +134,7 @@ describe('ShellEnvRegistry', () => {
 
   it('rejects duplicate variable ownership at registration time', () => {
     const ctx = new Context()
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
     registry.register({
       name: 'first',
       variables: { DEEPERSONAL_SHARED: { description: 'First owner.' } },
@@ -149,7 +149,7 @@ describe('ShellEnvRegistry', () => {
   })
 
   it('rejects duplicate contributor names and malformed declarations', () => {
-    const registry = new ShellEnvRegistry(new Context(), { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(new Context(), { deepersonalHome: './test-deepersonal-home' })
     registry.register({
       name: 'declared',
       variables: { DEEPERSONAL_DECLARED: { description: 'Declared fact.' } },
@@ -168,7 +168,7 @@ describe('ShellEnvRegistry', () => {
     })).toThrow(/name must be non-empty/)
     expect(() => registry.register({
       name: 'invalid-key',
-      variables: { dsh_invalid: { description: 'Invalid key.' } } as unknown as Record<'DEEPERSONAL_INVALID', { description: string }>,
+      variables: { deepersonal_invalid: { description: 'Invalid key.' } } as unknown as Record<'DEEPERSONAL_INVALID', { description: string }>,
       resolve: () => ({}),
     })).toThrow(/invalid key/)
     expect(() => registry.register({
@@ -185,7 +185,7 @@ describe('ShellEnvRegistry', () => {
 
   it('rejects undeclared variables returned by a contributor', () => {
     const ctx = new Context()
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
     registry.register({
       name: 'drifted-provider',
       variables: { DEEPERSONAL_DECLARED: { description: 'Declared fact.' } },
@@ -197,7 +197,7 @@ describe('ShellEnvRegistry', () => {
   })
 
   it('rejects non-string values returned by a contributor', () => {
-    const registry = new ShellEnvRegistry(new Context(), { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(new Context(), { deepersonalHome: './test-deepersonal-home' })
     registry.register({
       name: 'wrong-value-type',
       variables: { DEEPERSONAL_STRING: { description: 'String fact.' } },
@@ -210,7 +210,7 @@ describe('ShellEnvRegistry', () => {
 
   it('removes an effect-scoped contributor when its plugin is disposed', async () => {
     const ctx = new Context()
-    const registry = new ShellEnvRegistry(ctx, { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(ctx, { deepersonalHome: './test-deepersonal-home' })
     const fiber = await ctx.plugin({
       inject: ['shellEnv'],
       apply(inner: Context) {
@@ -228,7 +228,7 @@ describe('ShellEnvRegistry', () => {
   })
 
   it('returns an explicit contributor disposer', () => {
-    const registry = new ShellEnvRegistry(new Context(), { dshHome: './test-dsh-home' })
+    const registry = new ShellEnvRegistry(new Context(), { deepersonalHome: './test-deepersonal-home' })
     const dispose = registry.register({
       name: 'explicit-disposal',
       variables: { DEEPERSONAL_EXPLICIT_DISPOSAL: { description: 'Explicitly disposed fact.' } },

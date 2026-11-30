@@ -16,7 +16,7 @@ import { HarnessSdkJsonRpcServer } from '../src/server.ts'
 import { brandString } from '@deepersonal/brand'
 
 async function setup(beforeServer?: (ctx: Context) => void) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-wait-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sdk-wait-'))
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(AgentLoop, { agents: [] })

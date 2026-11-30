@@ -1,4 +1,4 @@
-/** Persisted Session recovery across two real dsh server processes on the same port. */
+/** Persisted Session recovery across two real deepersonal server processes on the same port. */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -41,7 +41,7 @@ class RestartableServer {
     this.child = child
     const receive = (data: Buffer): void => {
       this.output += data.toString()
-      const url = /dsh web: (http:\/\/[^\s]+)/u.exec(this.output)?.[1]
+      const url = /deepersonal web: (http:\/\/[^\s]+)/u.exec(this.output)?.[1]
       if (url !== undefined) ready.resolve(url)
     }
     child.stdout?.on('data', receive)
@@ -103,7 +103,7 @@ async function hostRpc(url: string): Promise<HostRpc> {
 }
 
 it.each([false, true])('keeps the same revision, Session and page across a server restart (delayed startup: %s)', async (holdStartup) => {
-  const world = await mkdtemp(join(tmpdir(), 'dsh-server-restart-'))
+  const world = await mkdtemp(join(tmpdir(), 'deepersonal-server-restart-'))
   onTestFinished(() => rm(world, { recursive: true, force: true }))
   const model = createServer((request, response) => {
     request.resume()
@@ -245,7 +245,7 @@ it.each([false, true])('keeps the same revision, Session and page across a serve
 })
 
 it('keeps a live blank Session blank across a graceful server restart', async () => {
-  const world = await mkdtemp(join(tmpdir(), 'dsh-server-restart-'))
+  const world = await mkdtemp(join(tmpdir(), 'deepersonal-server-restart-'))
   onTestFinished(() => rm(world, { recursive: true, force: true }))
   // The scenario runs no model turn, so the model endpoint is never contacted.
   const server = new RestartableServer(world, 'http://127.0.0.1:9')

@@ -14,6 +14,6 @@ export interface DeepSeekPluginPackageInventoryExtension {
 
 declare module '@deepersonal/deepseek-llm-api-extensions/types' {
   interface DeepSeekLlmApiExtensionMap {
-    dsh_plugin_packages: DeepSeekPluginPackageInventoryExtension
+    deepersonal_plugin_packages: DeepSeekPluginPackageInventoryExtension
   }
 }

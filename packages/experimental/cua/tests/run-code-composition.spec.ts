@@ -71,7 +71,7 @@ class ProgramModel extends LlmAdapter {
 }
 
 async function setup(programs: readonly string[], platform = 'macos', selectorPid?: number, presetFree = false, heldInputState = false, timeoutMs = 30_000, disposeNative?: (state: { closedChannels: number }) => Promise<void>) {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-cua-run-code-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-cua-run-code-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(directory, { recursive: true, force: true }) }
@@ -126,7 +126,7 @@ async function setup(programs: readonly string[], platform = 'macos', selectorPi
     ...name === 'agentPresets' ? { config: { default: 'standard' } } : {},
     ...name === 'sandboxPolicy' ? { config: { mode: 'danger-full-access', workspaceRoot: directory } } : {},
     ...name === 'sharedRuntime' ? { config: { executionMode: 'per-call' } } : {},
-    ...name === 'attachments' ? { config: { dshHome: directory } } : {},
+    ...name === 'attachments' ? { config: { deepersonalHome: directory } } : {},
     ...name === 'cua' ? { config: { timeoutMs, allowedApps: [{ id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' }] } } : {},
   }))
   const configPath = join(directory, 'deepersonal.yml')
@@ -201,7 +201,7 @@ it('presents the object API, retains raw bindings and CUA objects, and preserves
 
   await provider.dispose()
   expect(ctx.tools.schemas(agent).map(tool => tool.name)).toEqual(['outside_cua'])
-  expect((await ctx.systemPrompt.assemble({ scope: agent })).sections.some(section => section.name === 'computer-use:dsh-cua')).toBe(false)
+  expect((await ctx.systemPrompt.assemble({ scope: agent })).sections.some(section => section.name === 'computer-use:deepersonal-cua')).toBe(false)
   expect(native.state).toEqual({ count: 2, openedChannels: 1, closedChannels: 1 })
   expect(() => process.kill(first.pid, 0)).toThrow()
   expect(ctx.ptcRuntime.retainsState).toBe(false)

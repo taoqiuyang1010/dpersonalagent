@@ -18,7 +18,7 @@ import { TestSessionQuery } from './test-session-query.ts'
 import { brandString } from '@deepersonal/brand'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-child-directory-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-child-directory-'))
   const origin = join(root, 'origin')
   const first = join(origin, 'first')
   const second = join(origin, 'second')

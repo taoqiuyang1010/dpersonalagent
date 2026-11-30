@@ -98,7 +98,7 @@ afterEach(async () => {
 })
 
 async function tempDir(name: string): Promise<string> {
-  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `dsh-${name}-`)))
+  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `deepersonal-${name}-`)))
   tempDirs.push(dir)
   return dir
 }
@@ -133,7 +133,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(alias, '.deepersonal'),
+      deepersonalHome: join(alias, '.deepersonal'),
       agentsHome: join(alias, '.deepersonal-agents'),
       watch: true,
     })
@@ -175,7 +175,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -208,7 +208,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchUsePolling: true,
@@ -249,7 +249,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -296,7 +296,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -324,7 +324,7 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.deepersonal'),
+      deepersonalHome: join(home, '.deepersonal'),
       agentsHome: join(home, '.deepersonal-agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -361,7 +361,7 @@ describe('skill-filesystem watcher failures', () => {
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.deepersonal'),
+        deepersonalHome: join(home, '.deepersonal'),
         agentsHome: join(home, '.deepersonal-agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -398,7 +398,7 @@ describe('skill-filesystem watcher failures', () => {
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.deepersonal'),
+        deepersonalHome: join(home, '.deepersonal'),
         agentsHome: join(home, '.deepersonal-agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -429,7 +429,7 @@ describe('skill-filesystem watcher failures', () => {
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.deepersonal'),
+        deepersonalHome: join(home, '.deepersonal'),
         agentsHome: join(home, '.deepersonal-agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -459,7 +459,7 @@ describe('skill-filesystem watcher failures', () => {
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.deepersonal'),
+        deepersonalHome: join(home, '.deepersonal'),
         agentsHome: join(home, '.deepersonal-agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -482,7 +482,7 @@ describe('skill-filesystem watcher failures', () => {
     expect(control.emitter.listenerCount('error')).toBe(1)
 
     expect(() => control.emitter.emit('error', Object.assign(
-      new Error("EPERM: operation not permitted, stat 'C:\\Temp\\dsh\\.credentials.yaml'"),
+      new Error("EPERM: operation not permitted, stat 'C:\\Temp\\deepersonal\\.credentials.yaml'"),
       { code: 'EPERM', syscall: 'stat' },
     ))).not.toThrow()
   })

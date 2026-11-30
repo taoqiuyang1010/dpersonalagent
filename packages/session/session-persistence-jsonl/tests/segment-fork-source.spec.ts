@@ -20,7 +20,7 @@ const marker: SessionEvent<'session/end-seed'> = { type: 'session/end-seed', seq
 const options = { inheritedEventCount: SessionLogOffset(1), parentSource: { sessionId: parentId,
   endSeq: SessionLogOffset(1), events: [first, marker] } }
 async function fixture(storage: 'sqlite' | 'jsonl' = 'sqlite') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-event-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-fork-event-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())

@@ -10,16 +10,16 @@ export type {
   ClientModuleMetaFactory,
   ClientBundleRequire,
   ClientModuleFactory,
-  DshClientModuleManifest,
+  DeepersonalClientModuleManifest,
 } from './client-module.ts'
 
 export type {
-  DshBundleManifest,
-  DshClientManifest,
-  DshEnginesManifest,
-  DshManifest,
-  DshPackageManifest,
-  DshProfileManifest,
+  DeepersonalBundleManifest,
+  DeepersonalClientManifest,
+  DeepersonalEnginesManifest,
+  DeepersonalManifest,
+  DeepersonalPackageManifest,
+  DeepersonalProfileManifest,
   LocalizedText,
   PluginLocalizedMeta,
 } from './types.ts'

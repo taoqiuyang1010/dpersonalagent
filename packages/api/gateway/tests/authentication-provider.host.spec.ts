@@ -21,7 +21,7 @@ import { parseRemoteStreamServerMessage, type RemoteStreamServerMessage } from '
 import OperatorConnectFixture from './operator-connect-fixture.ts'
 
 it('uses the provider-owned Peer for HTTP and streams, then closes only its scope on unload', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-provider-transport-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-provider-transport-'))
   const ctx = new Context()
   const clients: { socket: WebSocket; closed: Promise<void>; errors: Error[] }[] = []
   onTestFinished(async () => {
@@ -30,7 +30,7 @@ it('uses the provider-owned Peer for HTTP and streams, then closes only its scop
       await closed
     }))
     await ctx.fiber.dispose()
-    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-provider-transport-')) {
+    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('deepersonal-provider-transport-')) {
       throw new Error(`refusing unexpected fixture cleanup path: ${root}`)
     }
     await rm(root, { recursive: true, force: true })

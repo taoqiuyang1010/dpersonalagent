@@ -12,7 +12,7 @@ import { SessionPersistenceCorruptionError } from '@deepersonal/session-persiste
 import { sqliteLogs, forkTrace } from './fixtures/store.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-recovery-'))
   const path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root)
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })

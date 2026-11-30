@@ -32,7 +32,7 @@ vi.mock('node:timers/promises', async importOriginal => ({
   setTimeout: vi.fn(),
 }))
 
-const CHANNEL = 'dsh-0-2-1-alpha-1'
+const CHANNEL = 'deepersonal-0-2-1-alpha-1'
 const ABSENT: CommandResult = { status: 1, stdout: '', stderr: 'npm error code E404' }
 const SUCCESS: CommandResult = { status: 0, stdout: '', stderr: '' }
 const CONFLICT: CommandResult = { status: 1, stdout: '', stderr: 'npm error code E409 Failed to save packument' }
@@ -45,7 +45,7 @@ interface PackedFixture {
 }
 
 function packedRelease(versions: readonly string[]): { directory: string; packages: PackedFixture[] } {
-  const directory = mkdtempSync(join(tmpdir(), 'dsh-publish-channel-'))
+  const directory = mkdtempSync(join(tmpdir(), 'deepersonal-publish-channel-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   const packages = versions.map((version, index) => {
     const name = `@deepersonal/release-fixture-${String(index)}`
@@ -115,10 +115,10 @@ describe('release publication channels', () => {
   it.each([
     ['vendor', '1.0.6', undefined],
     ['vendor', '1.0.6-alpha.1', 'next'],
-    ['dsh', '0.2.1', undefined],
-    ['dsh', '0.2.1-alpha.1', 'alpha'],
-    ['dsh', '0.2.1-canary.1', 'canary'],
-    ['dsh', '0.2.1-rc.1', 'next'],
+    ['deepersonal', '0.2.1', undefined],
+    ['deepersonal', '0.2.1-alpha.1', 'alpha'],
+    ['deepersonal', '0.2.1-canary.1', 'canary'],
+    ['deepersonal', '0.2.1-rc.1', 'next'],
   ] as const)('uses the default %s channel for %s when no override is supplied', async (family, version, tag) => {
     const fixture = packedRelease([version])
     const [entry] = fixture.packages
@@ -154,11 +154,11 @@ describe('release publication channels', () => {
     ]))
   })
 
-  it('uses an explicit channel instead of the dsh prerelease default', async () => {
+  it('uses an explicit channel instead of the deepersonal prerelease default', async () => {
     const fixture = packedRelease(['0.2.1-alpha.1'])
     registry()
 
-    await publishRelease('dsh', fixture.directory, CHANNEL)
+    await publishRelease('deepersonal', fixture.directory, CHANNEL)
 
     expect(attemptEchoed).toHaveBeenCalledExactlyOnceWith('npm', ['publish', fixture.packages[0]!.path, '--tag', CHANNEL])
   })
@@ -324,7 +324,7 @@ it('verifies helper sources from the repository root when publication is invoked
   const sourceDigest = cuaHelperSourceDigest(root)
   const cwd = vi.spyOn(process, 'cwd').mockReturnValue(join(root, 'scripts'))
   try {
-    await publishRelease('dsh', fixture.directory)
+    await publishRelease('deepersonal', fixture.directory)
     expect(verifyCuaHelperTarball).toHaveBeenCalledExactlyOnceWith(fixture.packages[0]!.path, { sourceDigest })
     expect(attemptEchoed).toHaveBeenCalledOnce()
   } finally { cwd.mockRestore() }

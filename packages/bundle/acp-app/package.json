@@ -1,13 +1,13 @@
 {
   "name": "@deepersonal/acp-app",
-  "description": "The dsh ACP profile bundle: automation-only JSON-RPC stdio and process lifecycle over dsh-base",
+  "description": "The deepersonal ACP profile bundle: automation-only JSON-RPC stdio and process lifecycle over deepersonal-base",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/bundle/acp-app"
   },
   "type": "module",
@@ -33,7 +33,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     }

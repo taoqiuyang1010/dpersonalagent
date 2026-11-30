@@ -412,7 +412,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
 
   it('spans the first root workspace with its insertion marker during a native drag', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-first-workspace-drop'))
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-sidebar-drag-'))
+    const directory = await mkdtemp(join(tmpdir(), 'deepersonal-sidebar-drag-'))
     try {
       const extra = await scaffold.ctx.workspaceRegistry.create(directory, 'Sidebar drag workspace')
       try {

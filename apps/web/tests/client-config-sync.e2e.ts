@@ -36,7 +36,7 @@ function parseObservation(text: string): Observation {
 
 it('renders volatile Config without secrets or ordinary fields and updates it in place from a profile edit', async () => {
   // An installed package carries its own dependencies: the copy links the Schemastery its Host face imports.
-  const installed = await mkdtemp(join(tmpdir(), 'dsh-client-config-sync-'))
+  const installed = await mkdtemp(join(tmpdir(), 'deepersonal-client-config-sync-'))
   onTestFinished(() => rm(installed, { recursive: true, force: true }))
   await cp(FIXTURE, installed, { recursive: true })
   await mkdir(join(installed, 'node_modules', '@deepersonal'), { recursive: true })

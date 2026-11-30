@@ -82,7 +82,7 @@ export const inject = [
  * @param config - Host-synced credential-onboarding choice, followed live until the official-DeepSeek step mounts.
  */
 export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): void {
-  const nativeShell = 'dshDesktop' in globalThis
+  const nativeShell = 'deepersonalDesktop' in globalThis
   // Whether the official-DeepSeek step opens on its own; the native shell owns its own onboarding.
   const automatic: ObservableSnapshot<boolean> = {
     getSnapshot: () => !nativeShell && (config.credentialOnboarding.get() ?? ABSENT_CREDENTIAL_ONBOARDING),

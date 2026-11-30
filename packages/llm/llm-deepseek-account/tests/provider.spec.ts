@@ -18,7 +18,7 @@ const FLASH = {
   api_capabilities: { anthropic_messages: { system_prompt_update: 'in-history' } },
 }
 const PRO = { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro', context_window: 1_048_576, max_output_tokens: 393_216, input_modalities: ['text'], ...MESSAGES }
-const requires = (version: string) => ({ client_requirements: { 'deepseek-harness': { min_version: version } } })
+const requires = (version: string) => ({ client_requirements: { 'deepersonal': { min_version: version } } })
 
 const contexts: Context[] = []
 const servers: Server[] = []
@@ -78,7 +78,7 @@ it('keeps discovery and disposal independent across the two credential routes', 
   expect(await ctx.llm.listModels('deepseek-account')).toEqual([])
   token = 'second-account-token'
   expect(await ctx.llm.listModels('deepseek-account')).toHaveLength(2)
-  expect(server.requests.map(request => request.headers['x-dsh-auth-token'])).toEqual(['fixture-account-token', 'second-account-token'])
+  expect(server.requests.map(request => request.headers['x-deepersonal-auth-token'])).toEqual(['fixture-account-token', 'second-account-token'])
   await account.dispose()
   expect(ctx.llm.listProviders().map(row => row.id)).toEqual(['deepseek-official'])
   await official.dispose()
@@ -97,12 +97,12 @@ it('resolves listed capabilities with this build\'s model knowledge', async () =
   })
   await expect(ctx.llm.resolveModelInfo('deepseek-account', 'deepseek-v4-pro')).resolves.not.toHaveProperty('systemPromptUpdate')
   expect(server.requests).toHaveLength(1)
-  expect(server.requests[0]?.headers['user-agent']).toMatch(/^deepseek-harness\//)
+  expect(server.requests[0]?.headers['user-agent']).toMatch(/^deepersonal\//)
 })
 
 it('advertises the badges its listing declares', async () => {
   const badge = { text: { en: 'New', zh: '新' }, tone: 'success' }
-  const server = await listing(json({ data: [{ ...FLASH, client_metadata: { 'deepseek-harness': { badge } } }, PRO] }))
+  const server = await listing(json({ data: [{ ...FLASH, client_metadata: { 'deepersonal': { badge } } }, PRO] }))
   const ctx = await host(server.origin)
   await ctx.plugin(DeepSeekAuth)
   await ctx.plugin(Account, { baseURL: server.baseURL })
@@ -114,7 +114,7 @@ it('advertises the badges its listing declares', async () => {
 it('publishes an account badge removal after the default idle refresh interval', async () => {
   let badge: { text: string } | undefined = { text: 'New' }
   const server = await listing((request, response) => {
-    json({ data: [{ ...FLASH, client_metadata: { 'deepseek-harness': { badge } } }] })(request, response)
+    json({ data: [{ ...FLASH, client_metadata: { 'deepersonal': { badge } } }] })(request, response)
   })
   const ctx = await host(server.origin)
   const refreshed = Promise.withResolvers<undefined>()
@@ -178,7 +178,7 @@ it('hides and refuses listed models this build cannot serve before any inference
 it('applies model overrides and reports stale ones on the provider directory until they resolve', async () => {
   let token = 'first-account'
   const server = await listing((request, response) => {
-    const rows = request.headers['x-dsh-auth-token'] === 'first-account' ? [FLASH] : [FLASH, { ...PRO, id: 'deepseek-v5', ...requires('0.0.1') }]
+    const rows = request.headers['x-deepersonal-auth-token'] === 'first-account' ? [FLASH] : [FLASH, { ...PRO, id: 'deepseek-v5', ...requires('0.0.1') }]
     json({ data: rows })(request, response)
   })
   const ctx = await host(server.origin, () => token)
@@ -228,7 +228,7 @@ it('connects its route id and deployment, so other DeepSeek consumers send the a
   const route = await ctx.plugin(Account, { baseURL: 'https://account.deepseek.test/anthropic' })
   expect(ctx.deepseekAuth.routeKind('deepseek-account')).toBe('account')
   expect(await ctx.deepseekAuth.authorize(search)).toMatchObject({
-    kind: 'account', endpoint: 'https://account.deepseek.test/v1/tools/search', headers: { 'x-dsh-auth-token': 'fixture-account-token' },
+    kind: 'account', endpoint: 'https://account.deepseek.test/v1/tools/search', headers: { 'x-deepersonal-auth-token': 'fixture-account-token' },
   })
   await route.dispose()
   expect(ctx.deepseekAuth.routeKind('deepseek-account')).toBeUndefined()

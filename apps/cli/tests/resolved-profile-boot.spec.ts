@@ -38,7 +38,7 @@ describe('runProfile with an application-owned profile', () => {
   it.each(
     ['composition', 'boot', 'watch', 'cleanup', 'tree-cleanup', 'both-cleanups'] as const,
   )('releases startup resources after a %s failure', async (stage) => {
-    const home = mkdtempSync(join(tmpdir(), 'dsh-profile-startup-failure-'))
+    const home = mkdtempSync(join(tmpdir(), 'deepersonal-profile-startup-failure-'))
     homes.push(home)
     mkdirSync(join(home, 'runtime'))
     writeFileSync(join(home, 'runtime/package.json'), '{"name":"test-runtime","version":"1.0.0"}')
@@ -89,7 +89,7 @@ describe('runProfile with an application-owned profile', () => {
   })
 
   it('uses shared layers, runtime resolution, and shutdown', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'dsh-resolved-profile-'))
+    const home = mkdtempSync(join(tmpdir(), 'deepersonal-resolved-profile-'))
     homes.push(home)
     mkdirSync(join(home, 'runtime'))
     writeFileSync(join(home, 'runtime/package.json'), '{"name":"test-runtime","version":"1.0.0","exports":"./index.cjs"}')
@@ -190,7 +190,7 @@ describe('profile User-Agent suffix', () => {
   })
 
   it('names the profile before any plugin loads', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'dsh-profile-user-agent-'))
+    const home = mkdtempSync(join(tmpdir(), 'deepersonal-profile-user-agent-'))
     homes.push(home)
     mkdirSync(join(home, 'runtime'))
     writeFileSync(join(home, 'runtime/package.json'), '{"name":"test-runtime","version":"1.0.0"}')
@@ -211,6 +211,6 @@ describe('profile User-Agent suffix', () => {
       environment: createLaunchEnvironmentSnapshot([]), profile: 'my web', patchFiles: [], args: [],
       resolvedProfile: { profile, installAnchor: join(home, 'runtime/package.json') },
     })).rejects.toBe(failure)
-    expect(seen).toBe('dsh-profile/my%20web')
+    expect(seen).toBe('deepersonal-profile/my%20web')
   })
 })

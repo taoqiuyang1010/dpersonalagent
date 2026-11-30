@@ -10,40 +10,40 @@ import type { DesktopFileDrag } from '@deepersonal/util-file-drag'
 
 /** IPC channel names kept private to the desktop application bundle. */
 export const DESKTOP_IPC = {
-  fileSave: 'dsh-desktop:file-save',
-  clipboardImageRead: 'dsh-desktop:clipboard-image-read',
-  shortcutsInput: 'dsh-desktop:shortcuts-input',
-  shortcutsCloseWindow: 'dsh-desktop:shortcuts-close-window',
-  shortcutsGet: 'dsh-desktop:shortcuts-get',
-  shortcutsEdit: 'dsh-desktop:shortcuts-edit',
-  shortcutsChanged: 'dsh-desktop:shortcuts-changed',
-  shortcutsRecording: 'dsh-desktop:shortcuts-recording',
-  boot: 'dsh-desktop:boot',
-  enterWorkspace: 'dsh-desktop:enter-workspace',
-  onboardingActive: 'dsh-desktop:onboarding-active',
-  onboardingApiKey: 'dsh-desktop:onboarding-api-key',
-  bootFailed: 'dsh-desktop:boot-failed',
-  browserAcquire: 'dsh-desktop:browser-acquire',
-  browserRelease: 'dsh-desktop:browser-release',
-  browserOpenRequested: 'dsh-desktop:browser-open-requested',
-  directoryPick: 'dsh-desktop:directory-pick',
-  fileDragPrepare: 'dsh-desktop:file-drag-prepare',
-  fileDragCancel: 'dsh-desktop:file-drag-cancel',
-  fileDragStart: 'dsh-desktop:file-drag-start',
-  fileDragRelease: 'dsh-desktop:file-drag-release',
-  deviceInfo: 'dsh-desktop:device-info',
-  localeBootstrap: 'dsh-desktop:locale-bootstrap',
-  localeChanged: 'dsh-desktop:locale-changed',
-  updatesChannelGet: 'dsh-desktop:updates-channel-get',
-  updatesChannelSet: 'dsh-desktop:updates-channel-set',
-  updatesChannelChanged: 'dsh-desktop:updates-channel-changed',
-  updatesStatus: 'dsh-desktop:updates-status',
-  updatesOpen: 'dsh-desktop:updates-open',
-  updatesPresentation: 'dsh-desktop:updates-presentation',
-  nativeThemeSet: 'dsh-desktop:native-theme-set',
-  windowFullscreen: 'dsh-desktop:window-fullscreen',
-  windowsAppearance: 'dsh-desktop:windows-appearance',
-  windowsMenu: 'dsh-desktop:windows-menu',
+  fileSave: 'deepersonal-desktop:file-save',
+  clipboardImageRead: 'deepersonal-desktop:clipboard-image-read',
+  shortcutsInput: 'deepersonal-desktop:shortcuts-input',
+  shortcutsCloseWindow: 'deepersonal-desktop:shortcuts-close-window',
+  shortcutsGet: 'deepersonal-desktop:shortcuts-get',
+  shortcutsEdit: 'deepersonal-desktop:shortcuts-edit',
+  shortcutsChanged: 'deepersonal-desktop:shortcuts-changed',
+  shortcutsRecording: 'deepersonal-desktop:shortcuts-recording',
+  boot: 'deepersonal-desktop:boot',
+  enterWorkspace: 'deepersonal-desktop:enter-workspace',
+  onboardingActive: 'deepersonal-desktop:onboarding-active',
+  onboardingApiKey: 'deepersonal-desktop:onboarding-api-key',
+  bootFailed: 'deepersonal-desktop:boot-failed',
+  browserAcquire: 'deepersonal-desktop:browser-acquire',
+  browserRelease: 'deepersonal-desktop:browser-release',
+  browserOpenRequested: 'deepersonal-desktop:browser-open-requested',
+  directoryPick: 'deepersonal-desktop:directory-pick',
+  fileDragPrepare: 'deepersonal-desktop:file-drag-prepare',
+  fileDragCancel: 'deepersonal-desktop:file-drag-cancel',
+  fileDragStart: 'deepersonal-desktop:file-drag-start',
+  fileDragRelease: 'deepersonal-desktop:file-drag-release',
+  deviceInfo: 'deepersonal-desktop:device-info',
+  localeBootstrap: 'deepersonal-desktop:locale-bootstrap',
+  localeChanged: 'deepersonal-desktop:locale-changed',
+  updatesChannelGet: 'deepersonal-desktop:updates-channel-get',
+  updatesChannelSet: 'deepersonal-desktop:updates-channel-set',
+  updatesChannelChanged: 'deepersonal-desktop:updates-channel-changed',
+  updatesStatus: 'deepersonal-desktop:updates-status',
+  updatesOpen: 'deepersonal-desktop:updates-open',
+  updatesPresentation: 'deepersonal-desktop:updates-presentation',
+  nativeThemeSet: 'deepersonal-desktop:native-theme-set',
+  windowFullscreen: 'deepersonal-desktop:window-fullscreen',
+  windowsAppearance: 'deepersonal-desktop:windows-appearance',
+  windowsMenu: 'deepersonal-desktop:windows-menu',
 } as const
 
 /** Desktop release update state rendered by desktop-owned UI. */
@@ -90,7 +90,7 @@ export interface DesktopUpdatePresentation {
 }
 
 /** Product documents cannot supply update versions, package URLs, or installation authorization. */
-export interface DshDesktopProductApi {
+export interface DeepersonalDesktopProductApi {
   readonly fileActions: DesktopFileActions
   readonly protocolVersion: 1
   readonly browser: DesktopBrowserBridge
@@ -111,7 +111,7 @@ export interface DshDesktopProductApi {
 }
 
 /** Scheme of Desktop-owned application documents. */
-export const SCHEME = 'dsh-app'
+export const SCHEME = 'deepersonal-app'
 
 /**
  * Reject IPC outside the allowed Desktop document origins.
@@ -120,9 +120,9 @@ export const SCHEME = 'dsh-app'
  */
 export function assertDesktopSender(event: IpcMainInvokeEvent, hostnames: readonly string[]): void {
   const senderFrame = event.senderFrame
-  if (senderFrame === null) throw new Error('dsh desktop: rejected IPC without a sender frame')
+  if (senderFrame === null) throw new Error('deepersonal desktop: rejected IPC without a sender frame')
   const url = new URL(senderFrame.url)
   if (url.protocol !== `${SCHEME}:` || !hostnames.includes(url.hostname)) {
-    throw new Error('dsh desktop: rejected IPC from an unowned renderer')
+    throw new Error('deepersonal desktop: rejected IPC from an unowned renderer')
   }
 }

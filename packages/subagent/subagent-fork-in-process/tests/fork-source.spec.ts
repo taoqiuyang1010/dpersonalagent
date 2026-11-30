@@ -18,7 +18,7 @@ import { startTestActivation } from '../../subagent/tests/local-activation.ts'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 
 async function fixture(script: ConstructorParameters<typeof MockAdapter>[0] = [textResponse('parent reply'), textResponse('child reply')]) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-fork-source-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())

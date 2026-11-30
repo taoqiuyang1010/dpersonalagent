@@ -27,7 +27,7 @@ let replayDir: string
 let scaffold: WebScaffold
 
 beforeAll(async () => {
-  replayDir = await mkdtemp(join(tmpdir(), 'dsh-composer-history-'))
+  replayDir = await mkdtemp(join(tmpdir(), 'deepersonal-composer-history-'))
   const replayOverride = join(replayDir, 'replay.override.json')
   const doc: ReplayOverrideDoc = PROMPTS.map((_, index) => ({ kind: 'chunks', chunks: reply(`Reply ${String(index + 1)}`) }))
   await writeFile(replayOverride, JSON.stringify(doc))

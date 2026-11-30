@@ -27,10 +27,10 @@ class DeepSeekHarnessConfig:
     max_tokens: int | None = None
     cwd: str | None = None
     runtime_cwd: str | None = None
-    dsh_bin: str | None = None
+    deepersonal_bin: str | None = None
     profile: str = "sdk"
     patches: tuple[str, ...] = ()
-    dsh_home: str | None = None
+    deepersonal_home: str | None = None
     env: dict[str, str] = field(default_factory=dict)
     initialize_timeout_seconds: float = 30.0
     request_timeout_seconds: float | None = None
@@ -128,10 +128,10 @@ class DeepSeekHarness:
 
         self._client = HarnessClient(
             HarnessConfig(
-                dsh_bin=self.config.deepersonal_bin,
+                deepersonal_bin=self.config.deepersonal_bin,
                 profile=self.config.profile,
                 patches=self.config.patches,
-                dsh_home=self.config.deepersonal_home,
+                deepersonal_home=self.config.deepersonal_home,
                 cwd=runtime_cwd,
                 env=env,
                 initialize_timeout_seconds=self.config.initialize_timeout_seconds,

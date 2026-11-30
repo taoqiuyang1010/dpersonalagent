@@ -43,7 +43,7 @@ The static `deepersonal.patch.yml` inserts the `plugin-market` service row, disa
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through the `pluginMarket` service: with the bundle switched on, the Creator preset gains the read-only `plugin_market` tool documented in [`dsh-plugin-market`](../../boot/plugin-market/README.md#model-experience).
+Indirectly, through the `pluginMarket` service: with the bundle switched on, the Creator preset gains the read-only `plugin_market` tool documented in [`deepersonal-plugin-market`](../../boot/plugin-market/README.md#model-experience).
 
 #### KV Cache effect
 

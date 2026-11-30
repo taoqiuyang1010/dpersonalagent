@@ -22,7 +22,7 @@ it.skipIf(process.env.DEEPERSONAL_OAR_NATIVE_PERMISSIONS !== '1').for([
   { mode: 'acceptEdits', writes: true },
   { mode: 'plan', writes: false },
 ])('enforces Claude $mode through the patched dependency', { timeout: 90_000, retry: 0 }, async ({ mode, writes }, test) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-oar-permission-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-oar-permission-'))
   const workspace = join(root, 'workspace')
   const config = join(root, 'claude-config')
   await mkdir(workspace)

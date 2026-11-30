@@ -94,7 +94,7 @@ const serve = (body: Buffer) => (response: ServerResponse) => {
 const asset = (prefix: string, name = ASSET) => `/${prefix}/v${VERSION}/${name}`
 
 beforeAll(async () => {
-  fixtures = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-release-'))
+  fixtures = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-release-'))
   skillsDir = await createSkillsDir()
   server = createServer((request, response) => {
     const route = routes[request.url ?? '']
@@ -118,7 +118,7 @@ let binDir: string
 beforeEach(async () => {
   ctx = new Context()
   routes = {}
-  home = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-home-'))
+  home = await mkdtemp(join(tmpdir(), 'deepersonal-dingtalk-home-'))
   binDir = await createBinDir()
   vi.stubEnv('DEEPERSONAL_HOME', home)
 })

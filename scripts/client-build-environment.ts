@@ -16,7 +16,7 @@ const CLIENT_BUILD_ENV_PREFIX = 'DEEPERSONAL_CLIENT_'
 /** Non-public selector used by build orchestration to request a named client profile. */
 export const CLIENT_BUILD_PROFILE_SELECTOR = 'DEEPERSONAL_BUILD_CLIENT_PROFILE'
 
-/** Public client environment required by official DSH artifacts. */
+/** Public client environment required by official DEEPERSONAL artifacts. */
 const OFFICIAL_CLIENT_BUILD_ENVIRONMENT = {
   DEEPERSONAL_CLIENT_BUILD_PROFILE: 'official',
   DEEPERSONAL_CLIENT_TITLE: 'Deepersonal',

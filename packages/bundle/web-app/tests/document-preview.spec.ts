@@ -24,8 +24,8 @@ const kit = vi.hoisted(() => ({ create: vi.fn<(options?: ConverterOptions) => Pr
 vi.mock('@deepseek-ai/libreoffice-kit', () => ({ createConverter: kit.create }))
 
 it('loads the shipped Office rows with separately patched settings and authorized PDF output', async () => {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-office-')))
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'dsh-web-office-outputs-'))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-web-office-')))
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'deepersonal-web-office-outputs-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() }

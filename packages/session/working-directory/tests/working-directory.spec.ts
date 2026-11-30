@@ -12,7 +12,7 @@ import { renderContextSnapshot, renderPrompt } from '@deepersonal/system-prompt'
 import { brandString } from '@deepersonal/brand'
 
 async function fixture(config?: (root: string) => WorkingDirectoryConfig) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-working-directory-')))
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx, { systemPrompt: { includeRuntimeContext: false } })

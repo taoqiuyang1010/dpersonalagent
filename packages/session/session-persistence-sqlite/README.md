@@ -48,7 +48,7 @@ The database lives at `<root>/.segments/sessions.sqlite`. Application callers co
 | `listConcurrency` | `3` | Concurrent filesystem reads for legacy metadata and routing records. |
 | `frameEvents` | `64` | Maximum events per stored frame, the unit of compression and of decoding. Larger frames compress slightly better and cost more to decode for a tail read; stored frames keep their written size. |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-session-persistence-sqlite) documents all accepted fields.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-session-persistence-sqlite) documents all accepted fields.
 
 ### Opening existing history
 

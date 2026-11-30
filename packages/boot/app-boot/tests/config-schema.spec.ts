@@ -35,7 +35,7 @@ const importModule = vi.fn(async (name: string): Promise<unknown> => {
 })
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'dsh-config-schema-'))
+  dir = mkdtempSync(join(tmpdir(), 'deepersonal-config-schema-'))
   profile = { skippedBundles: [], name: 'test', dir, patchPath: join(dir, 'deepersonal.patch.yml'), patches: [], layers: [] }
   resolution = { profilesDir: dir, profileDir: dir, localPackageNames: [], entries: [], linkedRoots: [] }
   const loader = ModuleLoader.fromInternal()
@@ -451,7 +451,7 @@ describe('collectConfigSchemas', () => {
     Object.defineProperty(process, 'platform', { ...platform, value: 'win32' })
     try {
       const result = await collectConfigSchemas(profile, [
-        row('cordis:include', { path: 'C:/dsh-missing/extra.yml', initial: [row('good')] }),
+        row('cordis:include', { path: 'C:/deepersonal-missing/extra.yml', initial: [row('good')] }),
       ], resolution)
       expect(result['x-cordis'].diagnostics).toEqual([])
       expect(result['x-cordis'].entries.map(entry => [entry.path, entry.status])).toEqual([['/0', 'absent'], ['/0/include/0', 'schema']])

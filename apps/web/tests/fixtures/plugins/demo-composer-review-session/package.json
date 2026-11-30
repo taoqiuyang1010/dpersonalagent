@@ -6,7 +6,7 @@
   "main": "index.js",
   "exports": { ".": "./index.js", "./client": "./client.js" },
   "dependencies": { "@deepersonal/schemastery": "*" },
-  "dsh": {
+  "deepersonal": {
     "bundle": { "patch": "./deepersonal.patch.yml" },
     "client": { "platform": "web" }
   }

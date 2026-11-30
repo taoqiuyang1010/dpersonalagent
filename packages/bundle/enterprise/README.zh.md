@@ -1,5 +1,5 @@
 ---
-description: "企业客户端组合包：把 dsh 模型调用接到 Java 网关，面向连接控制面的用户与维护者。"
+description: "企业客户端组合包：把 deepersonal 模型调用接到 Java 网关，面向连接控制面的用户与维护者。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-把 dsh 的模型调用接到 Java 企业网关。组合包覆盖基础层 `llm-pi-ai` 配置，增加一条
+把 deepersonal 的模型调用接到 Java 企业网关。组合包覆盖基础层 `llm-pi-ai` 配置，增加一条
 `openai-completions` 路由，把默认 Agent 模型切到该路由，并挂载 `enterprise-auth`：
 它负责登录、把访问令牌写入凭据服务，并在过期前刷新。
 
@@ -17,13 +17,13 @@ kind: "package-bundle"
 
 ### 安装
 
-本组合包假设使用基于 `dsh-base` 的 profile：基础层已经挂载了本 patch 要覆盖的
+本组合包假设使用基于 `deepersonal-base` 的 profile：基础层已经挂载了本 patch 要覆盖的
 `llm-pi-ai` 行。
 
 在当前工作区执行：
 
 ```powershell
-dsh plugin add D:\deepseek-harness\packages\bundle\enterprise
+deepersonal plugin add D:\deepersonal\packages\bundle\enterprise
 ```
 
 启动前设置这些环境变量：
@@ -45,8 +45,8 @@ dsh plugin add D:\deepseek-harness\packages\bundle\enterprise
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-. .\deploy\dsh\login.ps1 -Login admin -Password admin123
-dsh --profile headless "Reply with one short sentence."
+. .\deploy\deepersonal\login.ps1 -Login admin -Password admin123
+deepersonal --profile headless "Reply with one short sentence."
 ```
 
 ## 已知限制与后续工作

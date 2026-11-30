@@ -28,7 +28,7 @@ function write(path: string, content: string): void {
 }
 
 function buildFixture(environment: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-release-build-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-build-'))
   roots.push(root)
   write(join(root, 'package.json'), `${JSON.stringify({ version: environment.DEEPERSONAL_CLIENT_VERSION ?? '0.0.1' })}\n`)
   write(join(root, 'apps/web/dist/index.html'), '<main></main>')
@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe('release families', () => {
   it('publishes all current experimental packages', () => {
-    const members = releaseFamily('dsh').members(resolve(import.meta.dirname, '../..'))
+    const members = releaseFamily('deepersonal').members(resolve(import.meta.dirname, '../..'))
 
     expect(members
       .filter(member => member.directory.startsWith('packages/experimental/'))
@@ -112,16 +112,16 @@ describe('release families', () => {
   })
 
   it('excludes private applications from the publish set', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-release-private-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-private-'))
     roots.push(root)
     write(join(root, 'apps/public/package.json'), '{"name":"@deepersonal/public","version":"0.0.1"}\n')
     write(join(root, 'apps/private/package.json'), '{"name":"@deepersonal/private","version":"0.0.1","private":true}\n')
 
-    expect(releaseFamily('dsh').members(root).map(entry => entry.name)).toEqual(['@deepersonal/public'])
+    expect(releaseFamily('deepersonal').members(root).map(entry => entry.name)).toEqual(['@deepersonal/public'])
   })
 
   it('publishes unlisted experimental packages while retaining private exclusions', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-release-experimental-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-experimental-'))
     roots.push(root)
     write(join(root, 'packages/experimental/prototype/package.json'), JSON.stringify({
       name: '@deepersonal/experimental-prototype',
@@ -134,54 +134,54 @@ describe('release families', () => {
       private: true,
     }))
 
-    expect(releaseFamily('dsh').members(root).map(entry => entry.name)).toEqual([
+    expect(releaseFamily('deepersonal').members(root).map(entry => entry.name)).toEqual([
       '@deepersonal/experimental-prototype',
     ])
   })
 
-  it('bumps private dsh workspaces without adding release tags', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-release-version-'))
+  it('bumps private deepersonal workspaces without adding release tags', () => {
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-version-'))
     roots.push(root)
     write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
     write(join(root, 'apps/desktop/package.json'), '{"version":"0.0.1","private":true}\n')
     write(join(root, 'packages/experimental/prototype/package.json'), '{"version":"0.0.1","private":true}\n')
     write(join(root, 'packages/core/unselected/package.json'), '{"version":"0.0.1"}\n')
 
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const published = member('packages/core/published', '@deepersonal/published')
-    const { planned } = planShared(dsh, root, [published], '0.0.2')
+    const { planned } = planShared(deepersonal, root, [published], '0.0.2')
 
     expect(planned.map(entry => ({ path: entry.manifestPath, tag: entry.tag }))).toEqual([
       { path: 'package.json', tag: undefined },
-      { path: 'packages/core/published/package.json', tag: 'dsh-v0.0.2' },
+      { path: 'packages/core/published/package.json', tag: 'deepersonal-v0.0.2' },
       { path: 'apps/desktop/package.json', tag: undefined },
       { path: 'packages/experimental/prototype/package.json', tag: undefined },
     ])
   })
 
   it.each(['0.0.2-alpha.1', '0.0.2-canary.1', '0.0.2-rc.1'])(
-    'accepts the explicit dsh prerelease version %s',
+    'accepts the explicit deepersonal prerelease version %s',
     (version) => {
-      const root = mkdtempSync(join(tmpdir(), 'dsh-release-prerelease-'))
+      const root = mkdtempSync(join(tmpdir(), 'deepersonal-release-prerelease-'))
       roots.push(root)
       write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
 
-      const dsh = releaseFamily('dsh')
+      const deepersonal = releaseFamily('deepersonal')
       const published = member('packages/core/published', '@deepersonal/published')
-      const plan = planShared(dsh, root, [published], version)
+      const plan = planShared(deepersonal, root, [published], version)
 
       expect(plan.version).toBe(version)
-      expect(plan.planned[1]?.tag).toBe(`dsh-v${version}`)
+      expect(plan.planned[1]?.tag).toBe(`deepersonal-v${version}`)
     },
   )
 
-  it('names one tag for the whole dsh family and one per vendored package', () => {
-    const dsh = releaseFamily('dsh')
+  it('names one tag for the whole deepersonal family and one per vendored package', () => {
+    const deepersonal = releaseFamily('deepersonal')
     const vendor = releaseFamily('vendor')
     const cli = member('apps/cli', '@deepersonal/app')
     const cordis = { ...member('vendor/cordis', '@deepersonal/cordis'), version: '4.0.1' }
 
-    expect(dsh.tagFor(cli)).toBe('dsh-v0.0.1')
+    expect(deepersonal.tagFor(cli)).toBe('deepersonal-v0.0.1')
     expect(vendor.tagFor(cordis)).toBe('vendor-cordis-v4.0.1')
     // The prefix is constructed, not recovered from a tag: a version with a
     // hyphen would defeat any suffix-stripping.
@@ -189,24 +189,24 @@ describe('release families', () => {
     expect(vendor.tagFor({ ...cordis, version: '4.0.0-rc.7' })).toBe('vendor-cordis-v4.0.0-rc.7')
   })
 
-  it('assigns alpha and canary dist-tags only to dsh releases', () => {
-    const dsh = releaseFamily('dsh')
+  it('assigns alpha and canary dist-tags only to deepersonal releases', () => {
+    const deepersonal = releaseFamily('deepersonal')
     const vendor = releaseFamily('vendor')
 
-    expect(dsh.distTagForVersion('0.0.2-alpha.1')).toBe('alpha')
-    expect(dsh.distTagForVersion('0.0.2-canary.1')).toBe('canary')
-    expect(dsh.distTagForVersion('0.0.2-rc.1')).toBe('next')
-    expect(dsh.distTagForVersion('0.0.2')).toBeUndefined()
+    expect(deepersonal.distTagForVersion('0.0.2-alpha.1')).toBe('alpha')
+    expect(deepersonal.distTagForVersion('0.0.2-canary.1')).toBe('canary')
+    expect(deepersonal.distTagForVersion('0.0.2-rc.1')).toBe('next')
+    expect(deepersonal.distTagForVersion('0.0.2')).toBeUndefined()
     expect(vendor.distTagForVersion('4.0.1-alpha.1')).toBe('next')
     expect(vendor.distTagForVersion('4.0.1-canary.1')).toBe('next')
   })
 
   it('rejects a family whose members disagree on the shared version', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [member('apps/cli', '@deepersonal/app'), { ...member('apps/web', '@deepersonal/web-frontend'), version: '0.0.2' }]
 
-    expect(() => { dsh.verifyVersions(members) }).toThrow(/must share one version/)
-    expect(() => { dsh.verifyVersions([members[0]!]) }).not.toThrow()
+    expect(() => { deepersonal.verifyVersions(members) }).toThrow(/must share one version/)
+    expect(() => { deepersonal.verifyVersions([members[0]!]) }).not.toThrow()
   })
 
   it('accepts independent vendored versions and rejects an unpublishable one', () => {
@@ -220,8 +220,8 @@ describe('release families', () => {
     expect(() => { vendor.verifyVersions([{ ...members[0]!, version: 'latest' }]) }).toThrow(/unpublishable version/)
   })
 
-  it('requires a current official client build only for dsh artifacts', () => {
-    const dsh = releaseFamily('dsh')
+  it('requires a current official client build only for deepersonal artifacts', () => {
+    const deepersonal = releaseFamily('deepersonal')
     const vendor = releaseFamily('vendor')
     const officialEnvironment = officialClientBuildEnvironment(resolve(import.meta.dirname, '../..'))
     vi.stubEnv('DEEPERSONAL_CLIENT_COMMIT_HASH', officialEnvironment.DEEPERSONAL_CLIENT_COMMIT_HASH)
@@ -230,58 +230,58 @@ describe('release families', () => {
     const missing = join(defaultBuild, 'missing')
     write(join(missing, 'package.json'), `${JSON.stringify({ version: officialEnvironment.DEEPERSONAL_CLIENT_VERSION })}\n`)
 
-    expect(() => { dsh.verifyBuildArtifacts(official) }).not.toThrow()
-    expect(() => { dsh.verifyBuildArtifacts(defaultBuild) }).toThrow(/DEEPERSONAL_CLIENT_TITLE/)
-    expect(() => { dsh.verifyBuildArtifacts(missing) }).toThrow(/record.*missing/)
+    expect(() => { deepersonal.verifyBuildArtifacts(official) }).not.toThrow()
+    expect(() => { deepersonal.verifyBuildArtifacts(defaultBuild) }).toThrow(/DEEPERSONAL_CLIENT_TITLE/)
+    expect(() => { deepersonal.verifyBuildArtifacts(missing) }).toThrow(/record.*missing/)
     expect(() => { vendor.verifyBuildArtifacts(missing) }).not.toThrow()
 
     write(join(official, 'packages/client/example/lib/client.js'), 'module.exports = { changed: true }\n')
-    expect(() => { dsh.verifyBuildArtifacts(official) }).toThrow(/artifacts differ/)
+    expect(() => { deepersonal.verifyBuildArtifacts(official) }).toThrow(/artifacts differ/)
   })
 
   it('publishes a dependency before its consumer, and orders ties by name', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/consumer', '@deepersonal/consumer', { dependencies: { '@deepersonal/library': 'workspace:^' } }),
       member('packages/a/library', '@deepersonal/library'),
       member('packages/a/zebra', '@deepersonal/zebra'),
     ]
 
-    expect(dsh.publishOrder(members).order.map(entry => entry.name)).toEqual([
+    expect(deepersonal.publishOrder(members).order.map(entry => entry.name)).toEqual([
       '@deepersonal/library',
       '@deepersonal/consumer',
       '@deepersonal/zebra',
     ])
   })
 
-  it('publishes on-demand catalog members before dsh without adding installed dependencies', () => {
-    const dsh = member('apps/cli', '@deepersonal/app')
+  it('publishes on-demand catalog members before deepersonal without adding installed dependencies', () => {
+    const deepersonal = member('apps/cli', '@deepersonal/app')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
-    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
-    expect(dsh.manifest).toEqual({})
+    const plan = releaseFamily('deepersonal').publishOrder([deepersonal, ...providers])
+    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), deepersonal.name])
+    expect(deepersonal.manifest).toEqual({})
     expect(plan.droppedPeerEdges).toEqual([])
   })
 
   it('rejects an advertised provider missing from the public release family', () => {
-    expect(() => releaseFamily('dsh').publishOrder([member('apps/cli', '@deepersonal/app')]))
+    expect(() => releaseFamily('deepersonal').publishOrder([member('apps/cli', '@deepersonal/app')]))
       .toThrow('Official catalog prerequisite')
   })
 
-  it('keeps catalog prerequisites ahead of a dsh peer declaration', () => {
-    const dsh = member('apps/cli', '@deepersonal/app')
+  it('keeps catalog prerequisites ahead of a deepersonal peer declaration', () => {
+    const deepersonal = member('apps/cli', '@deepersonal/app')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name, {
       peerDependencies: { '@deepersonal/app': 'workspace:*' },
     }))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
-    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
-    expect(plan.droppedPeerEdges).toEqual(ON_DEMAND_BUNDLES.toSorted().map(name => ({ consumer: name, peer: dsh.name })))
+    const plan = releaseFamily('deepersonal').publishOrder([deepersonal, ...providers])
+    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), deepersonal.name])
+    expect(plan.droppedPeerEdges).toEqual(ON_DEMAND_BUNDLES.toSorted().map(name => ({ consumer: name, peer: deepersonal.name })))
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'requires exact packed DSH %s while preserving external ranges', (section) => {
+    'requires exact packed DEEPERSONAL %s while preserving external ranges', (section) => {
       const pkg = member('packages/example/provider', '@deepersonal/provider')
-      const family = releaseFamily('dsh')
+      const family = releaseFamily('deepersonal')
       const manifest = { name: pkg.name, version: pkg.version, [section]: { '@deepersonal/tools': pkg.version, external: '^4.0.0' } }
       expect(() => { family.validatePackedManifest(pkg, manifest) }).not.toThrow()
       for (const range of ['workspace:*', '^0.0.1', '~0.0.1', '0.0.2', '*']) {
@@ -301,31 +301,31 @@ describe('release families', () => {
   })
 
   it('reports a runtime dependency cycle instead of emitting an arbitrary order', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/left', '@deepersonal/left', { dependencies: { '@deepersonal/right': 'workspace:^' } }),
       member('packages/a/right', '@deepersonal/right', { dependencies: { '@deepersonal/left': 'workspace:^' } }),
     ]
 
-    expect(() => { dsh.publishOrder(members) }).toThrow(/dependency cycle/)
+    expect(() => { deepersonal.publishOrder(members) }).toThrow(/dependency cycle/)
   })
 
   it('publishes a peer before its consumer', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/consumer', '@deepersonal/consumer', { peerDependencies: { '@deepersonal/zebra': 'workspace:^' } }),
       member('packages/a/zebra', '@deepersonal/zebra'),
     ]
 
     // Name order alone would place the consumer first; the peer edge moves it.
-    expect(dsh.publishOrder(members).order.map(entry => entry.name)).toEqual([
+    expect(deepersonal.publishOrder(members).order.map(entry => entry.name)).toEqual([
       '@deepersonal/zebra',
       '@deepersonal/consumer',
     ])
   })
 
   it('orders around a peer cycle rather than refusing to publish, and reports the edge it dropped', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/left', '@deepersonal/left', { peerDependencies: { '@deepersonal/right': 'workspace:^' } }),
       member('packages/a/right', '@deepersonal/right', { peerDependencies: { '@deepersonal/left': 'workspace:^' } }),
@@ -333,7 +333,7 @@ describe('release families', () => {
 
     // Sibling packages declare each other as peers, and npm treats an unmet peer
     // as a warning, so this pair has to publish rather than fail the release.
-    const plan = dsh.publishOrder(members)
+    const plan = deepersonal.publishOrder(members)
     expect(plan.order.map(entry => entry.name)).toEqual([
       '@deepersonal/right',
       '@deepersonal/left',
@@ -345,7 +345,7 @@ describe('release families', () => {
   })
 
   it('honours an install edge even when a peer cycle surrounds it', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/base', '@deepersonal/base', { peerDependencies: { '@deepersonal/consumer': 'workspace:^' } }),
       member('packages/a/consumer', '@deepersonal/consumer', {
@@ -356,7 +356,7 @@ describe('release families', () => {
 
     // The install edge is absolute: base publishes first, and the peer edge that
     // would reverse it is the one dropped.
-    const plan = dsh.publishOrder(members)
+    const plan = deepersonal.publishOrder(members)
     expect(plan.order.map(entry => entry.name)).toEqual([
       '@deepersonal/base',
       '@deepersonal/consumer',
@@ -367,7 +367,7 @@ describe('release families', () => {
   })
 
   it('refuses an order that would publish a consumer before a dependency it installs', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/alpha', '@deepersonal/alpha', { peerDependencies: { '@deepersonal/bravo': 'workspace:^' } }),
       member('packages/a/bravo', '@deepersonal/bravo', { peerDependencies: { '@deepersonal/charlie': 'workspace:^' } }),
@@ -378,11 +378,11 @@ describe('release families', () => {
     // would order this, and the traversal drops the install edge instead. That
     // order would publish charlie before the alpha it installs, so it is refused
     // here rather than published.
-    expect(() => { dsh.publishOrder(members) }).toThrow(/no publish order honours @deepersonal\/charlie -> @deepersonal\/alpha/)
+    expect(() => { deepersonal.publishOrder(members) }).toThrow(/no publish order honours @deepersonal\/charlie -> @deepersonal\/alpha/)
   })
 
   it('ignores devDependencies when ordering', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const members = [
       member('packages/a/alpha', '@deepersonal/alpha', { devDependencies: { '@deepersonal/zebra': 'workspace:^' } }),
       member('packages/a/zebra', '@deepersonal/zebra'),
@@ -390,40 +390,40 @@ describe('release families', () => {
 
     // A dev dependency is absent from the published package, so it must not move
     // the consumer behind it.
-    expect(dsh.publishOrder(members).order.map(entry => entry.name)).toEqual([
+    expect(deepersonal.publishOrder(members).order.map(entry => entry.name)).toEqual([
       '@deepersonal/alpha',
       '@deepersonal/zebra',
     ])
   })
 
   it('accepts the harness payload and keeps upstream payloads for vendored packages', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const vendor = releaseFamily('vendor')
     const harness = member('packages/a/library', '@deepersonal/library')
     const vendored = member('vendor/cordis', '@deepersonal/cordis')
 
-    expect(() => { dsh.validatePayload(harness, ['package/lib/index.js', 'package/lib/index.js.map', 'package/src/index.ts']) }).not.toThrow()
+    expect(() => { deepersonal.validatePayload(harness, ['package/lib/index.js', 'package/lib/index.js.map', 'package/src/index.ts']) }).not.toThrow()
     expect(() => { vendor.validatePayload(vendored, ['package/lib/index.js', 'package/src/index.ts']) }).not.toThrow()
     expect(() => { vendor.validatePayload(vendored, []) }).toThrow(/empty tarball/)
   })
 
   it('requires the installed package payload the staging hook supplies', () => {
-    const dsh = releaseFamily('dsh')
+    const deepersonal = releaseFamily('deepersonal')
     const installed = member('apps/cli', '@deepersonal/app')
 
-    expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/src/bin.ts']) })
+    expect(() => { deepersonal.validatePayload(installed, ['package/lib/index.js', 'package/src/bin.ts']) })
       .toThrow(/@deepersonal\/app packed no documentation/)
-    expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/docs/guide.md', 'package/src/bin.ts']) })
+    expect(() => { deepersonal.validatePayload(installed, ['package/lib/index.js', 'package/docs/guide.md', 'package/src/bin.ts']) })
       .toThrow(/@deepersonal\/app packed no upgrade guide index/)
     const docs = ['package/docs/guide.md', 'package/docs/upgrade-guide/README.md']
-    expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', ...docs]) })
+    expect(() => { deepersonal.validatePayload(installed, ['package/lib/index.js', ...docs]) })
       .toThrow(/@deepersonal\/app packed no source/)
-    expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', ...docs, 'package/src/bin.ts']) })
+    expect(() => { deepersonal.validatePayload(installed, ['package/lib/index.js', ...docs, 'package/src/bin.ts']) })
       .not.toThrow()
   })
 
   it('drives the installed entry only for the family that publishes one', () => {
-    expect(releaseFamily('dsh').installedEntry).toEqual({ packageName: '@deepersonal/app', binPath: 'lib/bin.js' })
+    expect(releaseFamily('deepersonal').installedEntry).toEqual({ packageName: '@deepersonal/app', binPath: 'lib/bin.js' })
     expect(releaseFamily('vendor').installedEntry).toBeUndefined()
   })
 

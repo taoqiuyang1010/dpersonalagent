@@ -443,7 +443,7 @@
       "@deepersonal/util-values": ["./packages/util/values/src"],
       "@deepersonal/util-code-language": ["./packages/util/code-language/src"],
       // util/ folders are role-named without the util- prefix their npm names carry,
-      // so these aliases stay hand-written like dsh-util-crypto above.
+      // so these aliases stay hand-written like deepersonal-util-crypto above.
       "@deepersonal/util-time": ["./packages/util/time/src"],
       "@deepersonal/util-file-drag": ["./packages/util/file-drag/src"],
       "@deepersonal/util-ripgrep": ["./packages/util/ripgrep/src"],
@@ -616,7 +616,7 @@
       "@deepersonal/subagent-acp": ["./packages/subagent/subagent-acp/src"],
       "@deepersonal/subagent-claude-code": ["./packages/subagent/subagent-claude-code/src"],
       "@deepersonal/subagent-codex": ["./packages/subagent/subagent-codex/src"],
-      "@deepersonal/subagent-dsh-sdk": ["./packages/subagent/subagent-dsh-sdk/src"],
+      "@deepersonal/subagent-deepersonal-sdk": ["./packages/subagent/subagent-deepersonal-sdk/src"],
       "@deepersonal/subagent-fork-in-process": ["./packages/subagent/subagent-fork-in-process/src"],
       "@deepersonal/subagent-spawn-in-process": ["./packages/subagent/subagent-spawn-in-process/src"],
       "@deepersonal/subprocess": ["./packages/subprocess/subprocess/src"],

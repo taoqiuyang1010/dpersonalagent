@@ -1,13 +1,13 @@
 {
   "name": "@deepersonal/agent-tool-presentation",
-  "description": "Deprecated tool presentation selector; use dsh-tool-executor-native or dsh-tool-executor-ptc directly",
+  "description": "Deprecated tool presentation selector; use deepersonal-tool-executor-native or deepersonal-tool-executor-ptc directly",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/core/agent-tool-presentation"
   },
   "type": "module",

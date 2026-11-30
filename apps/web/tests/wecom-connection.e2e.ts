@@ -56,7 +56,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: WeCom plugin authorizati
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    binDir = await mkdtemp(join(tmpdir(), 'dsh-wecom-e2e-'))
+    binDir = await mkdtemp(join(tmpdir(), 'deepersonal-wecom-e2e-'))
     await writeFile(join(binDir, 'wecom-cli'), WECOM_CLI)
     await chmod(join(binDir, 'wecom-cli'), 0o755)
     await mkdir(join(binDir, 'skills'))

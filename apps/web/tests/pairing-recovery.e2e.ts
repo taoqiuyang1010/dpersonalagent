@@ -9,12 +9,12 @@ import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapsh
 import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
 
 it.each(['zh', 'en'])('recovers and replaces a request from the same browser and IP after repeated failures in %s', async (language) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-pairing-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-pairing-recovery-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const overlay = join(root, 'pairing.yml')
   await writeFile(overlay, '- id: remote-connection\n  config:\n    pairing:\n      requestIntervalMs: 1\n      pollIntervalMs: 100\n      requestTimeoutMs: 1000\n      maxRetries: 2\n      retryMaxDelayMs: 400\n')
   const scaffold = await launchWebScaffold({
-    publicMount: { prefix: '/tools/dsh/' },
+    publicMount: { prefix: '/tools/deepersonal/' },
     extraOverlayPath: [fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)), overlay],
   })
   onTestFinished(() => scaffold.close())
@@ -64,7 +64,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       await oldReadSettled.promise
       await applicant.unrouteAll({ behavior: 'wait' })
       expect(await applicant.evaluate(() => '__DEEPERSONAL_BOOT__' in window)).toBe(false)
-      expect((await applicant.context().cookies()).filter(cookie => /^dsh-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
+      expect((await applicant.context().cookies()).filter(cookie => /^deepersonal-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
       expect(await approvals.innerText()).toContain('127.0.0.1')
 
       await applicant.context().setOffline(true)

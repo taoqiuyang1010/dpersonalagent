@@ -5,7 +5,7 @@
   "icon": "./icon.svg",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/experimental/liveshare"
   },
   "type": "module",
@@ -155,7 +155,7 @@
     "react-dom": "^18.2.0",
     "@deepersonal/error": "workspace:*"
   },
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml",
       "listedByDefault": false

@@ -74,7 +74,7 @@ async function fixture(options: {
   /** Point the deployment's default directory inside the checkout the fixture creates. */
   defaultInWorktree?: boolean
 } = {}) {
-  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'dsh-worktree-archive-')))
+  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-worktree-archive-')))
   cleanups.push(() => rm(temporary, { recursive: true, force: true }))
   const root = await repository(temporary)
   const ctx = new Context()

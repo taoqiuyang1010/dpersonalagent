@@ -65,7 +65,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    binDir = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-e2e-'))
+    binDir = await mkdtemp(join(tmpdir(), 'deepersonal-tencent-meeting-e2e-'))
     await writeFile(join(binDir, 'tmeet'), TMEET)
     await chmod(join(binDir, 'tmeet'), 0o755)
     await mkdir(join(binDir, 'skills'))

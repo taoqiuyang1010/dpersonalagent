@@ -16,7 +16,7 @@ import * as Token from '@deepersonal/host-authentication-token'
 import * as WebApp from '../src/index.ts'
 
 it('opens its tokenized URL only after the complete authenticated page is reachable', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-token-browser-open-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-token-browser-open-'))
   const ctx = new Context()
   const originalOpen = WebApp.internals.openBrowser
   const originalResolve = WebApp.internals.resolveDistIndex
@@ -25,7 +25,7 @@ it('opens its tokenized URL only after the complete authenticated page is reacha
     WebApp.internals.openBrowser = originalOpen
     WebApp.internals.resolveDistIndex = originalResolve
     vi.unstubAllEnvs()
-    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-token-browser-open-')) {
+    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('deepersonal-token-browser-open-')) {
       throw new Error(`refusing unexpected fixture cleanup path: ${root}`)
     }
     await rm(root, { recursive: true, force: true })

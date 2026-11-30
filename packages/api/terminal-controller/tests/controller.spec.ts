@@ -580,7 +580,7 @@ describe('shell resolution', () => {
 })
 
 it.skipIf(process.platform === 'win32')('runs a real interactive shell with completion, TERM and live window dimensions', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'dsh-web-terminal-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'deepersonal-web-terminal-'))
   const ctx = new Context()
   const runtime = await ctx.plugin(LocalSubprocessRuntime)
   try {
@@ -772,7 +772,7 @@ describe('Agent terminals', () => {
     expect(sandbox.confine).toHaveBeenCalledWith(['/bin/bash', '--noprofile', '--norc', '-i'], confined, expect.any(AbortSignal))
     expect(subprocess.spawnTerminal).toHaveBeenCalledWith(expect.objectContaining({
       argv: ['sandbox-run', '/bin/bash', '--noprofile', '--norc', '-i'], cwd: '/workspace',
-      env: { DEEPERSONAL_SESSION_ID: 'session', HISTFILE: `/tmp/dsh-agent-history-${terminal.id}` },
+      env: { DEEPERSONAL_SESSION_ID: 'session', HISTFILE: `/tmp/deepersonal-agent-history-${terminal.id}` },
     }))
     expect(terminal.id).toMatch(/^[\w-]{1,128}$/u)
     expect(terminal.info).toMatchObject({ title: 'dev server', origin: 'agent', control: 'agent', sandboxMode: 'workspace-write', state: 'running' })
@@ -780,7 +780,7 @@ describe('Agent terminals', () => {
     expect(subprocess.spawn).not.toHaveBeenCalled()
     await terminal.close()
     expect(subprocess.spawn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      argv: ['rm', '-f', '--', `/tmp/dsh-agent-history-${terminal.id}`], cwd: '/',
+      argv: ['rm', '-f', '--', `/tmp/deepersonal-agent-history-${terminal.id}`], cwd: '/',
     }))
   })
 
@@ -820,7 +820,7 @@ describe('Agent terminals', () => {
     expect(subprocess.spawn).toHaveBeenCalledOnce()
     const [cleanup] = subprocess.spawn.mock.calls[0]!
     expect(cleanup.argv.slice(0, 3)).toEqual(['rm', '-f', '--'])
-    expect(cleanup.argv[3]).toMatch(/^\/tmp\/dsh-agent-history-/u)
+    expect(cleanup.argv[3]).toMatch(/^\/tmp\/deepersonal-agent-history-/u)
     expect(controller.list(agent.id)).toEqual([])
   })
 
@@ -1016,7 +1016,7 @@ it('wakes a waiting roster consumer and keeps other watchers when one stops', as
 })
 
 it.skipIf(process.platform === 'win32')('runs a command typed by the agent in a real shell and renders its output', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'dsh-agent-terminal-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'deepersonal-agent-terminal-'))
   const ctx = new Context()
   await ctx.plugin(LocalSubprocessRuntime)
   ctx.provide('sandboxPolicy', { defaultMode: 'danger-full-access', workspaceRoot: cwd } as never)

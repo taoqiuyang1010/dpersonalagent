@@ -31,7 +31,7 @@ export const inject = [
  */
 export async function apply(ctx: Context, input: PluginConfig): Promise<void> {
   const standalone = [...(ctx.get('loader')?.entries() ?? [])].some(
-    entry => !entry.disabled && entry.options.name.replace(/^cordis:/u, '') === '@magolor/dsh-timeline',
+    entry => !entry.disabled && entry.options.name.replace(/^cordis:/u, '') === '@magolor/deepersonal-timeline',
   )
   if (standalone) throw new TimelineError('Disable the standalone Timeline plugin before enabling experimental Timeline.', 'TIMELINE_PLUGIN_CONFLICT')
   let browserLanguage: OutputLanguage | undefined

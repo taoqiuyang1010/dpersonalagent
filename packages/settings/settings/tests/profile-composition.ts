@@ -17,7 +17,7 @@ export async function profileComposition(ctx: Context, home: string, baseFile: s
   const bundle = join(dir, 'node_modules', 'test-profile-bundle')
   await mkdir(bundle, { recursive: true })
   await writeFile(join(home, 'package.json'), '{"name":"test-installation"}\n')
-  await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'test-profile-bundle', version: '1.0.0', dsh: { bundle: { patch: 'deepersonal.patch.yml' } } }))
+  await writeFile(join(bundle, 'package.json'), JSON.stringify({ name: 'test-profile-bundle', version: '1.0.0', deepersonal: { bundle: { patch: 'deepersonal.patch.yml' } } }))
   const rows = parseEntryYaml(await readFile(baseFile, 'utf8')) as EntryOptions[]
   for (const row of rows) row.id ??= row.name.replace('@deepersonal/', '')
   await writeFile(join(bundle, 'deepersonal.patch.yml'), stringifyEntryYaml([{ insert: rows }]))

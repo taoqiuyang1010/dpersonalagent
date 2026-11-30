@@ -41,7 +41,7 @@ const silentReader = { readFrom: (fromByte: number) => ({ text: '', nextOffset: 
 
 const testToolSignal = new AbortController().signal
 
-const spillDir = mkdtempSync(join(tmpdir(), 'dsh-tool-bash-spec-'))
+const spillDir = mkdtempSync(join(tmpdir(), 'deepersonal-tool-bash-spec-'))
 
 afterAll(() => {
   rmSync(spillDir, { recursive: true, force: true })
@@ -342,7 +342,7 @@ describe('bash tool', () => {
 
   it('surfaces spawn failures as isError', async () => {
     const ctx = await setup()
-    const result = await call(ctx, 'bash', { command: 'true', description: 'test command', workdir: '/nonexistent-dsh' })
+    const result = await call(ctx, 'bash', { command: 'true', description: 'test command', workdir: '/nonexistent-deepersonal' })
     expect(result.isError).toBe(true)
     expect(text(result)).toMatch(/ENOENT/)
   })
@@ -1330,7 +1330,7 @@ describe('tool-owned UI presentation (presentCall / presentResult)', () => {
 })
 
 describe('the model-facing bash tool builds its request from named args only (no {...args} forward)', () => {
-  const recordingDshHome = join(spillDir, 'dsh-home')
+  const recordingDeepersonalHome = join(spillDir, 'deepersonal-home')
 
   /**
    * Records every {@link ShellExecRequest} the consumer hands to `resolve()`, so a
@@ -1341,7 +1341,7 @@ describe('the model-facing bash tool builds its request from named args only (no
    * future refactor that blindly forwards `...args` — which would silently thread
    * model input into the post-scrub `env` merge or per-run capture budget — NOT
    * to defend a trust boundary
-   * (the credential scrub in dsh-bash-local is the security control; see the
+   * (the credential scrub in deepersonal-bash-local is the security control; see the
    * bash-stdin-env Agent Note). Foreground `run()` returns a canned result; `start()`
    * hands back an already-settled fake handle so the task registration completes.
    */
@@ -1358,7 +1358,7 @@ describe('the model-facing bash tool builds its request from named args only (no
         ...request.signal ? { signal: request.signal } : {},
         ...request.stdin !== undefined ? { stdin: request.stdin } : {},
         ...request.env !== undefined ? { env: request.env } : {},
-        ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+        ...request.deepersonalEnv !== undefined ? { deepersonalEnv: request.deepersonalEnv } : {},
         sandboxPolicy: request.sandboxPolicy,
       }
     }
@@ -1388,7 +1388,7 @@ describe('the model-facing bash tool builds its request from named args only (no
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(LocalJobRegistry)
     await ctx.plugin(ToolJobs)
-    await ctx.plugin(BashEnvPlugin, { dshHome: recordingDshHome })
+    await ctx.plugin(BashEnvPlugin, { deepersonalHome: recordingDeepersonalHome })
     await ctx.plugin(RecordingBashExecutor)
     await ctx.plugin(ToolBash)
     return { ctx, bash: ctx.shell as RecordingBashExecutor }
@@ -1413,8 +1413,8 @@ describe('the model-facing bash tool builds its request from named args only (no
       agent,
     })
 
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DEEPERSONAL_HOME: recordingDshHome,
+    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+      DEEPERSONAL_HOME: recordingDeepersonalHome,
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SESSION_ID: 'request-fg',
       DEEPERSONAL_SHELL: '1',
@@ -1440,8 +1440,8 @@ describe('the model-facing bash tool builds its request from named args only (no
     })
 
     expect(bash.requests[0]?.env).toBeUndefined()
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DEEPERSONAL_HOME: recordingDshHome,
+    expect(bash.requests[0]?.deepersonalEnv).toEqual({
+      DEEPERSONAL_HOME: recordingDeepersonalHome,
       DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
       DEEPERSONAL_SESSION_ID: 'request-bg',
       DEEPERSONAL_SHELL: '1',
@@ -1463,15 +1463,15 @@ describe('the model-facing bash tool builds its request from named args only (no
       })
     }
 
-    expect(bash.requests.map(request => request.dshEnv)).toEqual([
+    expect(bash.requests.map(request => request.deepersonalEnv)).toEqual([
       {
-        DEEPERSONAL_HOME: recordingDshHome,
+        DEEPERSONAL_HOME: recordingDeepersonalHome,
         DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
         DEEPERSONAL_SESSION_ID: 'request-parent',
         DEEPERSONAL_SHELL: '1',
       },
       {
-        DEEPERSONAL_HOME: recordingDshHome,
+        DEEPERSONAL_HOME: recordingDeepersonalHome,
         DEEPERSONAL_NODE_EXECUTABLE: process.execPath,
         DEEPERSONAL_SESSION_ID: 'request-child',
         DEEPERSONAL_SHELL: '1',
@@ -1541,7 +1541,7 @@ describe('resolved launch directory metadata', () => {
     { background: true, workdir: 'relative' },
   ])('records the executor directory for background=$background and workdir=$workdir', async ({ background, workdir }) => {
     const ctx = await setupWithJobs()
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-bash-cwd-meta-'))
+    const directory = mkdtempSync(join(tmpdir(), 'deepersonal-bash-cwd-meta-'))
     const current = join(directory, 'current')
     const ensure = vi.spyOn(ctx.workingDirectory, 'ensure').mockResolvedValue(current)
     const resolve = ctx.shell.resolve.bind(ctx.shell)

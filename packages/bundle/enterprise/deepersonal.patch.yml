@@ -1,8 +1,8 @@
-# The dsh-enterprise bundle patch: route model calls through the Java gateway.
+# The deepersonal-enterprise bundle patch: route model calls through the Java gateway.
 #
 # Install this package as a profile bundle, or apply this file directly with
 # `--patch` while developing. The launcher supplies the three environment
-# values; deploy/dsh/login.ps1 exports them from the Java API.
+# values; deploy/deepersonal/login.ps1 exports them from the Java API.
 
 - insert:
     - id: enterprise-auth

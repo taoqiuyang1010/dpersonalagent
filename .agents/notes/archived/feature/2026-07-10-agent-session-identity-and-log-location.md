@@ -17,7 +17,7 @@ The model-facing bash package owns a `ctx.shellEnv` registry. A contributor decl
 
 The registry rebuilds a trusted overlay for every foreground and background bash `ToolExecution`:
 
-- `DEEPERSONAL_HOME` is always the absolute configured Harness home. The standalone [`@deepersonal/home-paths`](../../../../packages/util/home-paths/README.md) utility owns its precedence: explicit `dshHome`, then ambient `$DEEPERSONAL_HOME`, then `~/.deepersonal`.
+- `DEEPERSONAL_HOME` is always the absolute configured Harness home. The standalone [`@deepersonal/home-paths`](../../../../packages/util/home-paths/README.md) utility owns its precedence: explicit `deepersonalHome`, then ambient `$DEEPERSONAL_HOME`, then `~/.deepersonal`.
 - `DEEPERSONAL_SHELL=1` is always present and identifies a model bash child managed by Deepersonal.
 - `DEEPERSONAL_SESSION_ID` is present when the execution has an agent and equals `agent.session.header.id`.
 
@@ -25,7 +25,7 @@ A transcript-location fact is deliberately absent. An earlier form of this decis
 
 Plugins that need shell-visible facts depend on the registry and register their own keys; they do not modify `process.env`.
 
-The bash seam exports `DEEPERSONAL_ENV_PREFIX` as the single namespace source and derives `DshEnvironmentKey` from its `typeof`. Tool-bash derives built-in names and model guidance from that constant, while executors use it for ambient filtering. The seam carries the managed overlay separately as `ShellExecRequest.deepersonalEnv` / `ShellExecSpec.deepersonalEnv`: ordinary `env` remains the general in-process plugin surface used by hooks, while `dshEnv` is typed to managed keys. The local executor removes every inherited ambient managed key, applies its ordinary scrub/terminal environment/explicit `env`, and finally merges the trusted `dshEnv` snapshot, so an `env` entry can never displace a managed value. This guarantees that a missing value means absent now rather than inherited from an outer or previous harness. The model-facing tool still ignores model-supplied `env`/`stdin` arguments.
+The bash seam exports `DEEPERSONAL_ENV_PREFIX` as the single namespace source and derives `DeepersonalEnvironmentKey` from its `typeof`. Tool-bash derives built-in names and model guidance from that constant, while executors use it for ambient filtering. The seam carries the managed overlay separately as `ShellExecRequest.deepersonalEnv` / `ShellExecSpec.deepersonalEnv`: ordinary `env` remains the general in-process plugin surface used by hooks, while `deepersonalEnv` is typed to managed keys. The local executor removes every inherited ambient managed key, applies its ordinary scrub/terminal environment/explicit `env`, and finally merges the trusted `deepersonalEnv` snapshot, so an `env` entry can never displace a managed value. This guarantees that a missing value means absent now rather than inherited from an outer or previous harness. The model-facing tool still ignores model-supplied `env`/`stdin` arguments.
 
 The bash tool description teaches only the durable convention: current harness environment facts are available through managed `$DEEPERSONAL_*` variables and may be inspected when needed. It does not enumerate persistence-specific keys or add a permanent system-prompt section. Tool schemas are already logged in request headers and tool output is logged as `tool/result`, so no new session event is required.
 
@@ -39,11 +39,11 @@ Peer products separate stable identity from physical storage. Codex injects stab
 
 A fresh session receives its id before the first turn, so its first bash call can read `DEEPERSONAL_SESSION_ID`. Resume reuses the loaded header and therefore the same id. Fork and spawn create new session ids. Parent and child calls resolve from their own `ToolExecution.agent`; each command receives an immutable snapshot even when calls overlap. The registry is effect-scoped and HMR-safe.
 
-`dshHome` is session-independent deployment context. Agent-core resolves one value through `@deepersonal/home-paths` and routes it to both tool-bash and local skill discovery; standalone consumers call the same resolver. If top-level `dshHome` and `skills.local.deepersonalHome` are both supplied and resolve differently, composition fails instead of exposing contradictory homes. Persistence may change independently without freezing its facts into the session prefix.
+`deepersonalHome` is session-independent deployment context. Agent-core resolves one value through `@deepersonal/home-paths` and routes it to both tool-bash and local skill discovery; standalone consumers call the same resolver. If top-level `deepersonalHome` and `skills.local.deepersonalHome` are both supplied and resolve differently, composition fails instead of exposing contradictory homes. Persistence may change independently without freezing its facts into the session prefix.
 
 ## Testing
 
-Unit coverage pins registry declaration validation, effect disposal, per-execution collection, the `dshHome` precedence, and the local executor's `DEEPERSONAL_*` scrub/rebuild order. Request-recording tests cover foreground/background snapshots, no-agent calls, ignored model `env`, and parent/child isolation. Both hook bridge suites pin the constant degraded transcript dialects.
+Unit coverage pins registry declaration validation, effect disposal, per-execution collection, the `deepersonalHome` precedence, and the local executor's `DEEPERSONAL_*` scrub/rebuild order. Request-recording tests cover foreground/background snapshots, no-agent calls, ignored model `env`, and parent/child isolation. Both hook bridge suites pin the constant degraded transcript dialects.
 
 A keyless full-loop integration drives the real agent loop, JSONL persistence, tool-bash, and bash-local on the first turn. The child prints `DEEPERSONAL_HOME`, `DEEPERSONAL_SHELL`, session id, and an inherited stale sentinel; the test verifies current values, absence of the stale variable, and the eventual persisted header. Snapshot coverage pins the generic bash description in the recorded request header. No with-key test is required because the contract is deterministic local execution rather than model choice.
 

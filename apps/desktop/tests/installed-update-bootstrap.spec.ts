@@ -12,7 +12,7 @@ const versions = ['0.1.6-nightly.20260914.1', '0.1.6-nightly.20260914.2'] as con
 const source = { version: '0.1.5-rc.2', commit: 'a'.repeat(40), dirtyFiles: [] }
 
 async function fixture<T>(body: (directory: string) => Promise<T>): Promise<T> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-update-bootstrap-'))
+  const directory = await mkdtemp(join(tmpdir(), 'deepersonal-update-bootstrap-'))
   try { return await body(directory) }
   finally { await rm(directory, { recursive: true, force: true }) }
 }
@@ -39,7 +39,7 @@ console.log(JSON.stringify({ paths: app.paths, home: process.env.DEEPERSONAL_HOM
 `)
       const results = []
       for (const version of versions) {
-        await writeFile(join(bootstrap, 'package.json'), JSON.stringify({ type: 'module', version, dshDesktopAppId: run.appId }))
+        await writeFile(join(bootstrap, 'package.json'), JSON.stringify({ type: 'module', version, deepersonalDesktopAppId: run.appId }))
         const { stdout, stderr } = await promisify(execFile)(process.execPath, [join(bootstrap, 'qualification-bootstrap.mjs')], {
           windowsHide: true, env: { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH,
             DEEPERSONAL_HOME: 'must-not-be-used', DEEPERSONAL_DESKTOP_UPDATE_JOURNAL_DIR: 'must-not-be-used' },
@@ -47,10 +47,10 @@ console.log(JSON.stringify({ paths: app.paths, home: process.env.DEEPERSONAL_HOM
         expect(stderr).toBe('')
         results.push(JSON.parse(stdout))
       }
-      const root = join(directory, 'application-data/dsh-update-qualification', run.id)
+      const root = join(directory, 'application-data/deepersonal-update-qualification', run.id)
       expect(results).toEqual([0, 1].map(() => ({ paths: { userData: join(root, 'user-data'), sessionData: join(root, 'user-data') },
-        home: join(root, 'dsh-home'), journals: join(root, 'journals') })))
-      expect((await readdir(root)).sort()).toEqual(['dsh-home', 'journals', 'user-data'])
+        home: join(root, 'deepersonal-home'), journals: join(root, 'journals') })))
+      expect((await readdir(root)).sort()).toEqual(['deepersonal-home', 'journals', 'user-data'])
       await expect(prepareInstalledUpdateBootstrap(join(run.root, 'run.json'))).rejects.toMatchObject({ code: 'EEXIST' })
     })
   })
@@ -60,7 +60,7 @@ console.log(JSON.stringify({ paths: app.paths, home: process.env.DEEPERSONAL_HOM
       const env = { DEEPERSONAL_HOME: 'existing' }
       const app = { getPath: () => directory, setPath: (): never => { throw new Error('unexpected path change') } }
       expect(() => configureInstalledUpdateIdentity(app, { id: 'a'.repeat(24), versions },
-        { version: versions[0], dshDesktopAppId: 'com.deepseek.dsh' }, env)).toThrow('identity')
+        { version: versions[0], deepersonalDesktopAppId: 'com.deepseek.deepersonal' }, env)).toThrow('identity')
       expect(await readdir(directory)).toEqual([])
       expect(env).toEqual({ DEEPERSONAL_HOME: 'existing' })
     })

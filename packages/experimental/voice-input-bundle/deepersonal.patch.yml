@@ -6,7 +6,7 @@
     - id: speech-to-text-sensevoice
       name: '@deepersonal/experimental-speech-to-text-sensevoice'
       config:
-        dataRoot: !!js dshHomePath('speech-to-text', 'sensevoice')
+        dataRoot: !!js deepersonalHomePath('speech-to-text', 'sensevoice')
     - id: api-speech-to-text
       name: '@deepersonal/experimental-api-speech-to-text'
     - id: ui-voice-input

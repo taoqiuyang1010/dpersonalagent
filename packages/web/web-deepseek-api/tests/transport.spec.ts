@@ -49,7 +49,7 @@ function accountSource(
     const token = await resolveToken(endpoint)
     if (token === undefined || token.length === 0) return undefined
     return {
-      kind: 'account' as const, endpoint, headers: { 'x-dsh-auth-token': token }, reject: () => rejectToken(token),
+      kind: 'account' as const, endpoint, headers: { 'x-deepersonal-auth-token': token }, reject: () => rejectToken(token),
       ...revoked === undefined ? {} : { revoked },
     }
   }
@@ -98,7 +98,7 @@ describe('DeepSeek web credential order', () => {
     expect(request?.url).toBe(`${ACCOUNT_BASE}/search`)
     expect(resolveToken).toHaveBeenCalledExactlyOnceWith(request?.url)
     expect(resolve).not.toHaveBeenCalled()
-    expect(request?.headers['x-dsh-auth-token']).toBe('account-token')
+    expect(request?.headers['x-deepersonal-auth-token']).toBe('account-token')
     expect(request?.headers).not.toHaveProperty('x-api-key')
     expect(request?.headers).not.toHaveProperty('authorization')
   })
@@ -113,7 +113,7 @@ describe('DeepSeek web credential order', () => {
     expect(sent()).toHaveLength(1)
     expect(request?.url).toBe(`${API_BASE}/search`)
     expect(request?.headers).toMatchObject({ authorization: 'Bearer resolved-key' })
-    expect(request?.headers).not.toHaveProperty('x-dsh-auth-token')
+    expect(request?.headers).not.toHaveProperty('x-deepersonal-auth-token')
     expect(resolve).toHaveBeenCalledOnce()
     expect(configured).not.toHaveBeenCalled()
     expect(resolveToken).not.toHaveBeenCalled()
@@ -122,14 +122,14 @@ describe('DeepSeek web credential order', () => {
   it('sends the account token when the key first in order is absent', async () => {
     const { sent } = captureFetch()
     await search([keySource(keyRef(async () => undefined)), accountSource(async () => 'account-token')])
-    expect(sent().map(row => [row.url, row.headers['x-dsh-auth-token'], row.headers.authorization]))
+    expect(sent().map(row => [row.url, row.headers['x-deepersonal-auth-token'], row.headers.authorization]))
       .toEqual([[`${ACCOUNT_BASE}/search`, 'account-token', undefined]])
   })
 
   it.each([undefined, ''])('sends the key to its own base when the account first in order resolves %j', async (token) => {
     const { sent } = captureFetch()
     await search([accountSource(async () => token), keySource()])
-    expect(sent().map(row => [row.url, row.headers.authorization, row.headers['x-dsh-auth-token']]))
+    expect(sent().map(row => [row.url, row.headers.authorization, row.headers['x-deepersonal-auth-token']]))
       .toEqual([[`${API_BASE}/search`, 'Bearer ds-key', undefined]])
   })
 

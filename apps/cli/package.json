@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "apps/cli"
   },
   "type": "module",
@@ -23,8 +23,8 @@
     "src"
   ],
   "scripts": {
-    "prepack": "tsx ../../scripts/stage-dsh-docs.ts",
-    "postpack": "tsx ../../scripts/stage-dsh-docs.ts --clean"
+    "prepack": "tsx ../../scripts/stage-deepersonal-docs.ts",
+    "postpack": "tsx ../../scripts/stage-deepersonal-docs.ts --clean"
   },
   "license": "MIT",
   "dependencies": {

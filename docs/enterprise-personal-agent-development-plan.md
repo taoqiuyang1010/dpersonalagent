@@ -4,17 +4,17 @@ English | [中文](enterprise-personal-agent-development-plan.zh.md)
 
 This plan turns [the three-tier design](enterprise-personal-agent.md) into an executable development plan for the client, the Java server, and the Vue 3 administration console. It fixes the build tools, core dependencies, project layout, coding conventions, test gates, and milestone split; exact versions are pinned by the Maven BOM and the pnpm lockfile, and the baselines below mark the upgrade boundary.
 
-Vue 3 and Vuetify apply to the administration console only. The DSH client remains the shipped React-based Web and desktop client, and enterprise screens there are DSH client plugins; replacing that UI with Vue would be a product rewrite outside this plan. The server stays Java 17 with Spring Boot, Maven, MyBatis, and MySQL 8.
+Vue 3 and Vuetify apply to the administration console only. The DEEPERSONAL client remains the shipped React-based Web and desktop client, and enterprise screens there are DEEPERSONAL client plugins; replacing that UI with Vue would be a product rewrite outside this plan. The server stays Java 17 with Spring Boot, Maven, MyBatis, and MySQL 8.
 
 ## Three-end stack
 
 | End | Language and runtime | Build | UI and framework |
 |---|---|---|---|
-| Client | TypeScript on Node 24 | pnpm, tsdown, Cordis plugins | DSH Web client (React) plus enterprise client plugins |
+| Client | TypeScript on Node 24 | pnpm, tsdown, Cordis plugins | DEEPERSONAL Web client (React) plus enterprise client plugins |
 | Server | Java 17, Spring Boot 4.2 | Maven Wrapper 3.9, multi-module | Spring MVC, SSE, MyBatis, MySQL 8 |
 | Admin console | TypeScript on Node 24 | pnpm, Vite 8 | Vue 3.5, Vuetify 4.3, Java API |
 
-The client and the admin console share one pnpm workspace but never share a UI stack: the client composes Cordis plugins into a dsh profile, while the admin console composes Vue plugins, Pinia stores, and router modules into a Vite application.
+The client and the admin console share one pnpm workspace but never share a UI stack: the client composes Cordis plugins into a deepersonal profile, while the admin console composes Vue plugins, Pinia stores, and router modules into a Vite application.
 
 ## Client development
 
@@ -22,12 +22,12 @@ The client and the admin console share one pnpm workspace but never share a UI s
 
 | Package | Configuration | Tests |
 |---|---|---|
-| `dsh-identity-enterprise` | `serverUrl`, `issuer`, `clientId`, `redirectPort` | Mocked OIDC discovery, login state, refresh failure |
-| `dsh-llm-enterprise-catalog` | `refreshSeconds`, `etagStore` | Cache hit, `304`, removed model |
-| `dsh-llm-enterprise-gateway` | `serverUrl`, `requestTimeoutMs` | SSE chunk mapping, cancellation, usage |
-| `dsh-telemetry-enterprise` | `batchSize`, `flushIntervalMs`, `outboxLimitBytes`, `captureContent` | Redaction, outbox recovery, retry and split |
-| `dsh-credentials-keychain` | `serviceName` | OS keychain round trip per platform |
-| `dsh-enterprise` | Profile rows | Profile load, row override, unload |
+| `deepersonal-identity-enterprise` | `serverUrl`, `issuer`, `clientId`, `redirectPort` | Mocked OIDC discovery, login state, refresh failure |
+| `deepersonal-llm-enterprise-catalog` | `refreshSeconds`, `etagStore` | Cache hit, `304`, removed model |
+| `deepersonal-llm-enterprise-gateway` | `serverUrl`, `requestTimeoutMs` | SSE chunk mapping, cancellation, usage |
+| `deepersonal-telemetry-enterprise` | `batchSize`, `flushIntervalMs`, `outboxLimitBytes`, `captureContent` | Redaction, outbox recovery, retry and split |
+| `deepersonal-credentials-keychain` | `serviceName` | OS keychain round trip per platform |
+| `deepersonal-enterprise` | Profile rows | Profile load, row override, unload |
 
 Each package declares `@deepersonal/cordis` as a peer dependency, registers services with `ctx.effect()`, and exposes validated configuration at mount time. The bundle package carries no behavior of its own; it only composes the rows.
 
@@ -61,7 +61,7 @@ server/
   mvnw
   mvnw.cmd
   .mvn/wrapper/
-  server-common/src/main/java/com/<company>/dsh/server/common/{error,tenant,crypto,id,web}/
+  server-common/src/main/java/com/<company>/deepersonal/server/common/{error,tenant,crypto,id,web}/
   server-identity/src/main/java/.../identity/{api,application,domain,infrastructure}/
   server-directory/src/main/java/.../directory/{api,application,domain,infrastructure}/
   server-model/src/main/java/.../model/{api,application,domain,infrastructure}/
@@ -74,7 +74,7 @@ server/
   server-app/src/main/resources/{application.yml,application-local.yml}
 ```
 
-`...` expands to `com/<company>/dsh/server`. Every module keeps the four layers `api`, `application`, `domain`, and `infrastructure`; `server-gateway` replaces `infrastructure` with `provider`, and `server-telemetry` splits into `ingest`, `aggregate`, and `retention`. Mapper XML and Flyway migrations stay in the owning module, and `server-app` only wires them.
+`...` expands to `com/<company>/deepersonal/server`. Every module keeps the four layers `api`, `application`, `domain`, and `infrastructure`; `server-gateway` replaces `infrastructure` with `provider`, and `server-telemetry` splits into `ingest`, `aggregate`, and `retention`. Mapper XML and Flyway migrations stay in the owning module, and `server-app` only wires them.
 
 The parent POM inherits `spring-boot-starter-parent` 4.2.0 and imports the Spring Boot BOM; each module compiles with `--release 17`, and only `server-app` produces an executable jar. Module dependencies flow inward to `server-common`; ArchUnit enforces that no module reaches into another module's persistence layer.
 
@@ -241,13 +241,13 @@ The SPA authenticates with `POST /api/admin/auth/login`; Java returns a fifteen-
 - Mapper XML and Flyway migrations belong to the module that owns the table; migration versions are timestamped (`V20261128120000__...sql`) so modules never collide.
 - Vue features are singular domain slices (`models`, `users`, `monitoring`); cross-feature access goes through `src/api` or `src/components`, never through another feature's `views` or `components`.
 - `src/api/generated` is written only by `openapi-typescript`; a hand edit is rejected in review, and the generator runs before typecheck.
-- Package names are `@dsh-admin/web`; server artifacts are `server-<module>` under the `server-parent` aggregator.
+- Package names are `@deepersonal/admin-web`; server artifacts are `server-<module>` under the `server-parent` aggregator.
 
 ## Theme and visual style
 
-The per-surface contracts are owned by [the admin console theme](enterprise-admin-visual-theme.md) and [the client theme](enterprise-client-visual-theme.md). This section summarizes the admin token set; the client inherits DSH's `--dsw-*` theme and adds enterprise chrome through client plugins.
+The per-surface contracts are owned by [the admin console theme](enterprise-admin-visual-theme.md) and [the client theme](enterprise-client-visual-theme.md). This section summarizes the admin token set; the client inherits DEEPERSONAL's `--dsw-*` theme and adds enterprise chrome through client plugins.
 
-The console uses a restrained enterprise visual language that matches the DSH product family without reusing its React components. Information density comes first: neutral surfaces, one accent color, hairline separators, no decorative gradients, and type emphasis through size and ink rather than weight. The default theme is light; a dark theme is available and must be verified with every new screen.
+The console uses a restrained enterprise visual language that matches the DEEPERSONAL product family without reusing its React components. Information density comes first: neutral surfaces, one accent color, hairline separators, no decorative gradients, and type emphasis through size and ink rather than weight. The default theme is light; a dark theme is available and must be verified with every new screen.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -314,7 +314,7 @@ Text uses `Inter`, `PingFang SC`, `Microsoft YaHei`, `system-ui`, and `sans-seri
 ### Brand and implementation
 
 - `VITE_BRAND_NAME`, `VITE_BRAND_LOGO`, and `VITE_BRAND_PRIMARY` configure the deployment; the default is a neutral "Enterprise Console", not the upstream product name.
-- The product may describe itself as built on DSH, but it does not use Deepersonal names or logos in a way that implies official endorsement, following the repository brand guidelines.
+- The product may describe itself as built on DEEPERSONAL, but it does not use Deepersonal names or logos in a way that implies official endorsement, following the repository brand guidelines.
 - Light and dark themes are defined once in `src/plugins/vuetify.ts`; radius, hairline, and typography map to CSS variables there, and feature components consume variables only.
 - A theme change requires screenshots at 1280 px and 1920 px in both themes; a new screen without a dark-mode check is not complete.
 
@@ -341,8 +341,8 @@ Text uses `Inter`, `PingFang SC`, `Microsoft YaHei`, `system-ui`, and `sans-seri
 
 - `docker compose up -d mysql redis` starts MySQL 8.4 and the optional Redis instance.
 - `./mvnw -pl server-app -am spring-boot:run` starts the server with the default profile.
-- `pnpm --filter @dsh-admin/web dev` starts the Vuetify SPA on Vite; `/api` proxies to Java.
-- `pnpm dsh --profile enterprise` starts the client against the local server.
+- `pnpm --filter @deepersonal/admin-web dev` starts the Vuetify SPA on Vite; `/api` proxies to Java.
+- `pnpm deepersonal --profile enterprise` starts the client against the local server.
 - `pnpm run gen:api` runs after any controller or schema change, before committing.
 
 ## Delivery plan

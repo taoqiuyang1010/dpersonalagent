@@ -33,7 +33,7 @@ async function fixture() {
   return { root: fixture.root, ctx, storage }
 }
 async function raw(publish: () => Promise<void> = async () => {}, failedClose = false) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-failures-')), path = join(root, 'events.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-failures-')), path = join(root, 'events.sqlite')
   const report = vi.fn()
   const logs = sqliteLogs(path, root, { publish, report })
   onTestFinished(async () => {
@@ -136,7 +136,7 @@ it.each(['{}', '[]', 'null', '4', JSON.stringify({ version: 4.5 }), JSON.stringi
 )
 
 it('classifies a non-database SQLite file', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-segment-corrupt-db-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-segment-corrupt-db-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const path = join(root, 'sessions.sqlite')
   await writeFile(path, 'not a database')

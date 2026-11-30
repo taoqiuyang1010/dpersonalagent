@@ -1,4 +1,4 @@
-// Scheduler and auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
+// Scheduler and auxiliary-call mechanism adapted from kermanx/deepersonal-progress-check (MIT).
 import assert from 'node:assert/strict'
 import type { Context } from '@deepersonal/cordis'
 import type {} from '@deepersonal/cordis-plugin-loader'

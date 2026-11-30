@@ -11,7 +11,7 @@ import { build, type Rolldown, type TsdownBundle, type UserConfig } from 'tsdown
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { clientBundle, requestedExternals, staticLinked } from '../packages/client/tsdown.client.ts'
 import { STATIC_MODULE_MANIFEST_EXPORT } from '../packages/client/web/src/platform.ts'
-import type { DshClientModuleManifest } from '@deepersonal/package-manifest'
+import type { DeepersonalClientModuleManifest } from '@deepersonal/package-manifest'
 
 type ResolveId = (source: string) => null | { id: string; external: boolean }
 
@@ -54,7 +54,7 @@ function clientConfigs(dir = REQUESTING_PACKAGE_DIR) {
 
 describe('client bundle build faces', () => {
   it('names both configs and the loader registration after the package directory manifest', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-client-manifest-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-client-manifest-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@deepersonal/client-fixture' }))
     const configs = clientBundle(root, ['lib/types/index.js'])({ env: { DEEPERSONAL_BUILD_FACE: 'client' } })
@@ -70,7 +70,7 @@ describe('client bundle build faces', () => {
   })
 
   it('rejects a package directory without a named manifest', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-client-manifest-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-client-manifest-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     expect(() => clientBundle(root, ['lib/types/index.js']))
       .toThrow(/cannot read .*package\.json; pass the package directory/)
@@ -129,7 +129,7 @@ async function clientChunkOutput(root: string, config: UserConfig, fileName: str
 }
 
 /** A built `staticLinked` index module. */
-type StaticArtifact = { readonly [STATIC_MODULE_MANIFEST_EXPORT]: DshClientModuleManifest }
+type StaticArtifact = { readonly [STATIC_MODULE_MANIFEST_EXPORT]: DeepersonalClientModuleManifest }
 
 /** Exports of the counter fixture library. */
 interface CounterExports {
@@ -151,7 +151,7 @@ describe('statically linked client build modes', () => {
     { label: 'defaults to production', mode: undefined, expectedMode: 'production', frozen: false },
     { label: 'retains explicit development', mode: 'development', expectedMode: 'development', frozen: true },
   ])('$label when compiling conditional branches', async ({ mode, expectedMode, frozen }) => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-static-client-mode-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-static-client-mode-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     const entry = join(root, 'lib/types/client/index.js')
     mkdirSync(dirname(entry), { recursive: true })
@@ -191,7 +191,7 @@ describe('statically linked client build modes', () => {
 
 describe('static Client dependency delivery', () => {
   function fixture(source: string): string {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-static-delivery-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-static-delivery-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     mkdirSync(join(root, 'lib/types'), { recursive: true })
     writeFileSync(join(root, 'package.json'), JSON.stringify({ name: REQUESTING_PACKAGE, type: 'module' }))
@@ -332,7 +332,7 @@ function dynamicImportFixture(prefix: string): string {
 
 describe('client bundle dynamic imports', () => {
   it.each([false, true])('emits metadata only for chunks containing styles (styles=%s)', async (withStyles) => {
-    const root = dynamicImportFixture('dsh-client-optional-meta-')
+    const root = dynamicImportFixture('deepersonal-client-optional-meta-')
     if (withStyles) {
       mkdirSync(join(root, 'src/client'), { recursive: true })
       writeFileSync(join(root, 'src/client/global.css'), '.fixture { display: flex; }\n')
@@ -345,11 +345,11 @@ describe('client bundle dynamic imports', () => {
       write: false, clean: false, exports: false, report: false, logLevel: 'silent',
     })
     try {
-      const registrations: DshClientModuleManifest[] = []
-      const target = { __ModuleLoader__: { load: (manifest: DshClientModuleManifest) => { registrations.push(manifest) } } }
+      const registrations: DeepersonalClientModuleManifest[] = []
+      const target = { __ModuleLoader__: { load: (manifest: DeepersonalClientModuleManifest) => { registrations.push(manifest) } } }
       for (const bundle of builds) for (const chunk of bundle.chunks) {
         if (chunk.type !== 'chunk') continue
-        expect(chunk.code).not.toContain('__dshChunkStyles_')
+        expect(chunk.code).not.toContain('__deepersonalChunkStyles_')
         runInNewContext(chunk.code, { window: target })
       }
       expect(registrations).toHaveLength(2)
@@ -371,7 +371,7 @@ describe('client bundle dynamic imports', () => {
   })
 
   it('keeps a dual Client browser chunk disjoint from its Node output', async () => {
-    const root = dynamicImportFixture('dsh-dual-client-chunk-')
+    const root = dynamicImportFixture('deepersonal-dual-client-chunk-')
     const configs = clientBundle(root, ['lib/types/index.js'], { dualClient: true })(
       { env: { DEEPERSONAL_BUILD_FACE: 'client' } },
     )
@@ -393,7 +393,7 @@ describe('client bundle dynamic imports', () => {
   })
 
   it('compiles import() to the module loader asynchronous operation', async () => {
-    const root = dynamicImportFixture('dsh-client-dynamic-import-')
+    const root = dynamicImportFixture('deepersonal-client-dynamic-import-')
     const config = clientConfigs()[0]
     if (config === undefined) throw new Error('client config missing')
 
@@ -411,7 +411,7 @@ function clientSourceMapPath(packagePath: string): string {
 function purityResolveId(dir = REQUESTING_PACKAGE_DIR): ResolveId {
   const configs = clientConfigs(dir)
   const plugins = (configs[0] as { plugins: { name: string; resolveId?: unknown }[] }).plugins
-  const gate = plugins.find(p => p.name === 'dsh-client-bundle-purity')
+  const gate = plugins.find(p => p.name === 'deepersonal-client-bundle-purity')
   if (gate?.resolveId === undefined) throw new Error('purity plugin missing from client config')
   return gate.resolveId as ResolveId
 }
@@ -419,7 +419,7 @@ function purityResolveId(dir = REQUESTING_PACKAGE_DIR): ResolveId {
 function cssModulePlugin(): CssModulePlugin {
   const configs = clientConfigs()
   const plugins = (configs[0] as { plugins: CssModulePlugin[] }).plugins
-  const plugin = plugins.find(candidate => candidate.name === 'dsh-css-modules-inline')
+  const plugin = plugins.find(candidate => candidate.name === 'deepersonal-css-modules-inline')
   if (plugin?.resolveId === undefined || plugin.load === undefined) {
     throw new Error('CSS Modules plugin missing from client config')
   }
@@ -429,7 +429,7 @@ function cssModulePlugin(): CssModulePlugin {
 function sourceMapPlugin(): SourceMapPlugin {
   const configs = clientConfigs()
   const plugins = (configs[0] as { plugins: SourceMapPlugin[] }).plugins
-  const plugin = plugins.find(candidate => candidate.name === 'dsh-tsc-sourcemap')
+  const plugin = plugins.find(candidate => candidate.name === 'deepersonal-tsc-sourcemap')
   if (plugin?.load === undefined) throw new Error('tsc sourcemap plugin missing from client config')
   return plugin
 }
@@ -568,7 +568,7 @@ describe('client bundle experimental input isolation', () => {
   const experimentalDir = packageDir('experimental/client-ui-voice-input')
 
   function fixture() {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-client-inputs-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-client-inputs-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     const owner = join(root, 'client')
     const entry = join(owner, 'lib/types/client/index.js')
@@ -608,7 +608,7 @@ describe('client bundle experimental input isolation', () => {
 
   function checkCompilerModule(module: string, imports?: string[]): void {
     const plugins = config('dynamic').plugins as InputIsolationPlugin[]
-    const plugin = plugins.find(plugin => plugin.name === 'dsh-client-input-isolation')
+    const plugin = plugins.find(plugin => plugin.name === 'deepersonal-client-input-isolation')
     if (plugin === undefined) throw new Error('client input isolation plugin missing')
     plugin.generateBundle.call({
       getModuleInfo: () => imports === undefined ? null : { importedIds: imports, dynamicallyImportedIds: [] },
@@ -661,7 +661,7 @@ describe('client bundle experimental input isolation', () => {
     delete outputOptions.sourcemapPathTransform
     const unguarded: UserConfig = {
       ...guarded,
-      plugins: plugins.filter(plugin => plugin.name !== 'dsh-client-input-isolation'),
+      plugins: plugins.filter(plugin => plugin.name !== 'deepersonal-client-input-isolation'),
       outputOptions,
     }
 
@@ -762,7 +762,7 @@ describe('client bundle module requests', () => {
 
   it('rejects a malformed declaration instead of reading past it', () => {
     expect(() => requestedExternals('@deepersonal/client-fixture', { external: 'react' }))
-      .toThrow(/dsh\.client\.external must be a string array/)
+      .toThrow(/deepersonal\.client\.external must be a string array/)
   })
 })
 
@@ -774,7 +774,7 @@ describe('client bundle debug artifacts', () => {
   })
 
   it('chains emitted tsc maps when the production Client build consumes lib/types', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-client-sourcemap-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-client-sourcemap-'))
     try {
       const entry = join(root, 'lib', 'types', 'client', 'index.js')
       const source = join(root, 'src', 'client', 'index.ts')
@@ -803,7 +803,7 @@ describe('client bundle debug artifacts', () => {
 
     const source = transform('../src/client/GoalBar.tsx', clientSourceMapPath('client/ui-goal'))
     expect(source).toBe('../../../packages/client/ui-goal/src/client/GoalBar.tsx')
-    const resolved = new URL(source, 'https://dsh.test/plugins/@deepersonal/client-ui-goal/client.js.map')
+    const resolved = new URL(source, 'https://deepersonal.test/plugins/@deepersonal/client-ui-goal/client.js.map')
     expect(resolved.pathname).toBe('/packages/client/ui-goal/src/client/GoalBar.tsx')
   })
 
@@ -828,7 +828,7 @@ describe('client bundle debug artifacts', () => {
     const sourceMapPath = clientSourceMapPath('client/connection')
     const workspaceSource = transform('../src/rpc.ts', sourceMapPath)
     expect(workspaceSource).toBe('../../../packages/client/connection/src/rpc.ts')
-    const resolved = new URL(workspaceSource, 'https://dsh.test/plugins/@deepersonal/client-connection/client.js.map')
+    const resolved = new URL(workspaceSource, 'https://deepersonal.test/plugins/@deepersonal/client-connection/client.js.map')
     expect(resolved.pathname).toBe('/packages/client/connection/src/rpc.ts')
 
     const dependencySource = '../../../../node_modules/.pnpm/zod@4.6.6/node_modules/zod/index.js'

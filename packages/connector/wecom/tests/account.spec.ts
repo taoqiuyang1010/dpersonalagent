@@ -164,7 +164,7 @@ describe('WeCom guides the plugin downloads', () => {
   let archive: () => Promise<Response>
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-wecom-home-'))
+    home = await mkdtemp(join(tmpdir(), 'deepersonal-wecom-home-'))
     vi.stubEnv('DEEPERSONAL_HOME', home)
     vi.stubGlobal('fetch', () => archive())
   })

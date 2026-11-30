@@ -1,1 +1,1 @@
-dsh: SERVER: CLI mock provider failed
+deepersonal: SERVER: CLI mock provider failed

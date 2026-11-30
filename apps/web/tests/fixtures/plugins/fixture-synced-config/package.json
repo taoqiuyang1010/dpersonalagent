@@ -11,7 +11,7 @@
   "dependencies": {
     "@deepersonal/schemastery": "*"
   },
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     },

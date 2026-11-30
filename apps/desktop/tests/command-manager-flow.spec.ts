@@ -39,7 +39,7 @@ async function fixture(options: {
   elevate?: boolean
   messages?: DesktopMessages
 } = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-command-dialog-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-command-dialog-'))
   onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
   const resources = join(root, 'resources')
   const bin = join(resources, 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin')
@@ -52,9 +52,9 @@ async function fixture(options: {
   await writeFile(join(worker, 'package.json'), '{"type":"module"}\n')
   const state = {
     fingerprint: 'a'.repeat(64), managed: options.managed ?? false, available: true, kind: options.managed ? 'symlink' : 'file',
-    destination: join(root, process.platform === 'win32' ? 'deepersonal.cmd' : 'dsh'),
-    directory: root, launcher: join(root, 'desktop-dsh'),
-    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'deepersonal.cmd' : 'dsh') : join(root, 'other-dsh'),
+    destination: join(root, process.platform === 'win32' ? 'deepersonal.cmd' : 'deepersonal'),
+    directory: root, launcher: join(root, 'desktop-deepersonal'),
+    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'deepersonal.cmd' : 'deepersonal') : join(root, 'other-deepersonal'),
   }
   if (process.platform === 'darwin') {
     const shell = join(root, 'lookup-shell')

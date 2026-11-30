@@ -33,7 +33,7 @@ body {
   --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l4);
 }
 
-[data-dsh-automatic-focus]:focus,
-[data-dsh-automatic-focus]:focus:focus-visible {
+[data-deepersonal-automatic-focus]:focus,
+[data-deepersonal-automatic-focus]:focus:focus-visible {
   outline: none;
 }

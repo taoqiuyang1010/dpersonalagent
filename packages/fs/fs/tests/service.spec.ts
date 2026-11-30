@@ -1,7 +1,7 @@
 /**
  * Tests for the filesystem Service Definition: registration, duplicate-service
  * behavior and disposal. The provider primitives and
- * policy live in `dsh-fs-local` and `dsh-fs-observation-policy`; this seam owns only the
+ * policy live in `deepersonal-fs-local` and `deepersonal-fs-observation-policy`; this seam owns only the
  * abstract service contract, so a minimal fake backend exercises it.
  */
 

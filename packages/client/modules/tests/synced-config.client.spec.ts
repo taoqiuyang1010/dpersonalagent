@@ -56,11 +56,11 @@ it('reads intersection members, tolerates non-object values, and rejects lossy J
 
 /** A resolvable built browser package under a temporary node_modules. */
 function writePackage(name: string): void {
-  dir ??= realpathSync(mkdtempSync(join(tmpdir(), 'dsh-synced-config-')))
+  dir ??= realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-synced-config-')))
   const root = join(dir, 'node_modules', ...name.split('/'))
   mkdirSync(join(root, 'lib'), { recursive: true })
   writeFileSync(join(root, 'package.json'), JSON.stringify({
-    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, dsh: { client: { platform: 'web' } },
+    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, deepersonal: { client: { platform: 'web' } },
   }))
   writeFileSync(join(root, 'lib', 'client.js'), 'module.exports = {}\n')
 }

@@ -20,7 +20,7 @@ const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 async function setup(mode: SandboxMode = 'danger-full-access', real = false) {
-  const { path: root, remove } = await scratch('dsh-forge-diff-helpers-')
+  const { path: root, remove } = await scratch('deepersonal-forge-diff-helpers-')
   cleanups.push(remove)
   const repo = await repository(root)
   const record = sandboxRecord()

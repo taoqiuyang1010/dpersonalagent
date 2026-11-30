@@ -1,19 +1,19 @@
 - button "返回 实验性插件": 实验性插件
 - status
-- switch "启用 DSH 徽章技能"
-- heading "DSH 徽章技能" [level=3]
+- switch "启用 DEEPERSONAL 徽章技能"
+- heading "DEEPERSONAL 徽章技能" [level=3]
 - text: v{{version}} 实验性
 - paragraph:
   - code: "@deepersonal/experimental-badge-skill-bundle"
-- paragraph: 让 Agent 为文档、PR 等产出添加「powered by dsh」徽章。
+- paragraph: 让 Agent 为文档、PR 等产出添加「powered by deepersonal」徽章。
 - region "详细介绍":
   - paragraph:
-    - img "DSH 徽章技能功能预览"
+    - img "DEEPERSONAL 徽章技能功能预览"
 - heading "包含的组件" [level=4]
 - text: 共 1 个 · 1 已停用
 - list:
   - listitem:
-    - text: DSH 提供官方 powered-by-DSH 徽章技能。
+    - text: DEEPERSONAL 提供官方 powered-by-DEEPERSONAL 徽章技能。
     - code: skill-badge
     - code: "@deepersonal/skill-badge"
     - text: 已关闭

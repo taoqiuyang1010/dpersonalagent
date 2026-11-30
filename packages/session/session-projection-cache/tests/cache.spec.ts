@@ -142,7 +142,7 @@ const contexts: Context[] = []
 const roots: string[] = []
 
 async function harness(options: HarnessOptions = {}) {
-  const root = options.root ?? await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+  const root = options.root ?? await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -329,7 +329,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('drops a stored row whose unit this process never registered', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const meta = headerOf(brandString<SessionId>('carried'), 9)
     await seedRecord(root, meta.id, {
@@ -352,7 +352,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('never keeps a stored row of another lifecycle under the same Session id', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('recreated')
     // Same id and cut as the Session created below, but another creation time.
@@ -437,7 +437,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('contains a durable write failure: logs a warning, event path unharmed, next write self-heals', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const ctx = new Context()
     contexts.push(ctx)
@@ -486,7 +486,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves rows with differing watermarks as one block at the lowest served watermark', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'watermark-lower', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['primary'] } },
@@ -513,7 +513,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a seeded lifecycle by header alone while the fold face still refuses another cut', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('cut-identity')
     await seedRecord(
@@ -549,7 +549,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a seeded lifecycle\'s predecessor title by header alone', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('seeded-predecessor')
     await seedRecord(
@@ -580,7 +580,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a creation-time checkpoint at the before-first-event cursor', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'before-first-event', {
       'cache-test/marks': { ver: 1, seq: -1, val: null },
@@ -592,7 +592,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('refuses a checkpoint folded from another Session format generation', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('format-identity')
     await seedRecord(
@@ -612,7 +612,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('keeps host-only checkpoint state out of cached wire snapshots', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'host-state', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['wire'] } },
@@ -631,7 +631,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves lifecycle-matching rows as a cached block and refuses unrelated ones', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'listed', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['t'] } },
@@ -649,7 +649,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('views every served wire row of one record in one cached block', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'multi-row', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['a'] } },
@@ -666,7 +666,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('returns undefined when the stored record version is not accepted', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     // Version 2 is neither current nor declared compatible, so the document
     // is discarded at open and the record reads as absent.
@@ -690,7 +690,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a pre-lineage record (accepted old version) to an unseeded caller only', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     // A document stamped with an accepted older version whose identity
     // predates the lineage fields: absent lineage reads as unseeded.
@@ -723,7 +723,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('refuses an accepted predecessor record without a Session format generation', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('pre-format-identity')
     const path = recordPath(root, id)
@@ -741,7 +741,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('returns undefined when every stored row is version-mismatched', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     // A current document whose rows all fail the live unit's stateVersion:
     // the listing view is empty, so no block is served.
@@ -754,7 +754,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('binds identity on cwd too: a matching cwd serves, a moved session does not', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'homed', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(2), val: { marks: ['w'] } },
@@ -774,7 +774,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('returns undefined for a malformed record document (refold from the log on the caller side)', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const path = recordPath(root, brandString<SessionId>('malformed'))
     await mkdir(dirname(path), { recursive: true })
@@ -809,7 +809,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
   }
 
   it('hydratePrepared seeds from a matching row and retries from the exact log on a malformed one', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     // Records land on disk before the domain opens, so the in-memory table
     // picks them up at init.
@@ -849,7 +849,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
   })
 
   it('coldSnapshot traverses the full log but applies only the events after each cached watermark', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     // A cached row covering the prefix through seq 2 (three applies folded).
     await seedRecord(root, 'cold-snap', {
@@ -895,7 +895,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
   })
 
   it('coldSnapshot write-back is fail-soft: a failed durable write logs and never throws', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     const ctx = new Context()
     contexts.push(ctx)
@@ -922,7 +922,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
 
 describe('SessionProjectionCache summary reads', () => {
   it('serves the summary block from stored rows and excludes the marked unit', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-projcache-'))
     roots.push(root)
     await seedRecord(root, 'summary-watermark', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(5), val: { marks: ['primary'] } },

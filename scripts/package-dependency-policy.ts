@@ -147,6 +147,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Whether a package manifest declares a dynamically loaded Client entry. */
-export function hasClientDeclaration(dshField: unknown): boolean {
-  return isRecord(dshField) && Object.hasOwn(dshField, 'client')
+export function hasClientDeclaration(deepersonalField: unknown): boolean {
+  return isRecord(deepersonalField) && Object.hasOwn(deepersonalField, 'client')
 }

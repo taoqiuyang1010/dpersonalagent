@@ -58,7 +58,7 @@ describe('dispatchDeepSeekWeb redirect policy', () => {
   it('rejects a redirect of an account-token request before contacting Location', async () => {
     targetRequests.length = 0
     const endpoint = `${redirectOrigin}/307`
-    const authorization = { kind: 'account', endpoint, headers: { 'x-dsh-auth-token': 'redirect-test-token' } } as const
+    const authorization = { kind: 'account', endpoint, headers: { 'x-deepersonal-auth-token': 'redirect-test-token' } } as const
     await expect(dispatchDeepSeekWeb({ sources: [{
       kind: 'account', endpoint, configured: async () => true, resolve: async () => authorization,
     }] }, {

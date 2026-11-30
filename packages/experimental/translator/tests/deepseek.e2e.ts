@@ -16,7 +16,7 @@ import { brandString } from '@deepersonal/brand'
 const enabled = process.env.DEEPERSONAL_TRANSLATION_DEEPSEEK_LIVE === '1' && (process.env.DEEPERSONAL_DEEPSEEK_API_KEY?.length ?? 0) > 0
 
 it.skipIf(!enabled)('translates a small independent billed query with exact Flash and thinking off', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-paid-translation-live-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-paid-translation-live-'))
   const previousHome = process.env.DEEPERSONAL_HOME
   process.env.DEEPERSONAL_HOME = root
   let close: (() => Promise<void>) | undefined

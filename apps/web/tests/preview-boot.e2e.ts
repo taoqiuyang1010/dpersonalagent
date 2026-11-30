@@ -157,7 +157,7 @@ function requirePreviewPages(): void {
  */
 function requireVfsAssets(): PreviewAssets {
   const fixtureDefinitions = previewFixtures(REPO_ROOT)
-  const directory = mkdtempSync(join(tmpdir(), 'dsh-preview-boot-'))
+  const directory = mkdtempSync(join(tmpdir(), 'deepersonal-preview-boot-'))
   const overrides = new Map<string, string>()
   const writeAsset = (relativePath: string, bytes: Uint8Array | string): void => {
     const path = join(directory, relativePath)
@@ -412,7 +412,7 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
           'skills/list', { request: { sessionId } },
         )
       }
-      await createDirectory('/dsh/workspace/.deepersonal-agents/skills', 'runtime-created')
+      await createDirectory('/deepersonal/workspace/.deepersonal-agents/skills', 'runtime-created')
       // Settings and credentials both answer over the Remote carrier, so this
       // half of the sweep posts the generated endpoints directly like the
       // session read above.
@@ -543,7 +543,7 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
 
     await page.getByRole('button', { name: 'Parent workspace guide:1–8', exact: true }).click()
     const preview = page.locator('[data-rightbar-col]')
-    await expect.poll(() => preview.locator('[data-textpreview-path]').textContent()).toBe('/dsh/workspace/PREVIEW.md')
+    await expect.poll(() => preview.locator('[data-textpreview-path]').textContent()).toBe('/deepersonal/workspace/PREVIEW.md')
     await preview.getByRole('heading', { name: 'Preview Workspace', exact: true }).waitFor({ state: 'visible' })
     expect(await preview.locator('[data-dockkit-tab-title]').allTextContents()).toEqual(['PREVIEW.md'])
 
@@ -910,7 +910,7 @@ async function exercisePairingScript(browser: Browser, origin: string, script: s
   page.on('pageerror', (error) => { errors.push(error) })
   try {
     await page.route(`${origin}/pairing-script-check`, route => route.fulfill({
-      contentType: 'text/html', body: '<!doctype html><html><body><dsh-device-pairing></dsh-device-pairing></body></html>',
+      contentType: 'text/html', body: '<!doctype html><html><body><deepersonal-device-pairing></deepersonal-device-pairing></body></html>',
     }))
     await page.route(`${origin}/pairing/request`, route => route.fulfill({ json: {
       ...(route.request().postDataJSON() as { id: string; secret: string }), code: 'ABCD2345',

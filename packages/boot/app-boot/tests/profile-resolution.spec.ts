@@ -141,18 +141,18 @@ function fixture(name = '@deepersonal/core'): {
   installed: string
   profile: Profile
 } {
-  // root plays $DEEPERSONAL_HOME; the running dsh lives in a global install outside the profiles tree.
+  // root plays $DEEPERSONAL_HOME; the running deepersonal lives in a global install outside the profiles tree.
   // Node reports resolved module paths through the native realpath: /private/var for a macOS tmpdir under /var,
   // and the long directory name for a Windows tmpdir spelled with an 8.3 short name.
-  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-profile-resolution-')))
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'deepersonal-profile-resolution-')))
   roots.push(root)
-  const installDir = join(root, 'global', 'node_modules', '@deepersonal', 'dsh')
+  const installDir = join(root, 'global', 'node_modules', '@deepersonal', 'deepersonal')
   const installed = join(installDir, 'node_modules', name)
   const installAnchor = pkg(installDir, '@deepersonal/app', 0, { [name]: '*' })
   pkg(installed, name, 1)
   const profileDir = join(root, 'profiles', 'web')
   file(join(profileDir, 'package.json'), JSON.stringify({
-    name: 'dsh-profile-web', private: true, dependencies: { 'missing-local': '*' },
+    name: 'deepersonal-profile-web', private: true, dependencies: { 'missing-local': '*' },
   }))
   return {
     root,
@@ -534,7 +534,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('keeps a profile-local package ahead of the resolution', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       dependencies: { '@deepersonal/core': '*', 'linked-local': '*' },
     }))
@@ -573,7 +573,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const installedRealName = join(dirname(f.installAnchor), 'node_modules', 'real-name')
     pkg(installedRealName, 'real-name', 7)
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       dependencies: { alias: 'npm:real-name' },
     }))
@@ -614,7 +614,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('keeps package imports aliases on the resolution route', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       imports: { '#@deepersonal/core': '@deepersonal/core' },
     }))
@@ -639,7 +639,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('imports package aliases through the resolution and reports the original importer', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       imports: { '#library': '@deepersonal/core', '#missing': '@deepersonal/core/missing' },
     }))
@@ -656,7 +656,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('leaves relative package imports targets and their diagnostics to Node', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       imports: { '#missing-relative': './missing.cjs' },
     }))
@@ -679,7 +679,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('keeps local and native-after-resolution package imports targets in native order', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       imports: { '#local': 'local-import', '#ancestor': 'ancestor-import' },
     }))
@@ -714,7 +714,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('does not inherit package imports across node_modules', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, imports: { '#@deepersonal/core': '@deepersonal/core' },
+      name: 'deepersonal-profile-web', private: true, imports: { '#@deepersonal/core': '@deepersonal/core' },
     }))
     const nested = join(f.profile.dir, 'node_modules', 'manifestless', 'entry.cjs')
     file(nested, '')
@@ -729,7 +729,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('falls through a missing local CommonJS subpath to the resolution', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       dependencies: { '@deepersonal/core': '*' },
     }))
@@ -758,7 +758,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('treats null exports as legacy CommonJS package resolution', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web',
+      name: 'deepersonal-profile-web',
       private: true,
       dependencies: { '@deepersonal/core': '*' },
     }))
@@ -1005,7 +1005,7 @@ describe('runtime resolution', { concurrent: false }, () => {
       dir: profileDir,
       patchPath: join(profileDir, 'deepersonal.patch.yml'),
     }
-    file(join(profileDir, 'package.json'), JSON.stringify({ name: 'dsh-profile-web', private: true }))
+    file(join(profileDir, 'package.json'), JSON.stringify({ name: 'deepersonal-profile-web', private: true }))
     file(join(profileDir, 'node_modules', '@deepersonal/core', 'package.json'), JSON.stringify({
       name: '@deepersonal/core', version: '2.0.0',
     }))
@@ -1076,11 +1076,11 @@ describe('runtime resolution', { concurrent: false }, () => {
     expect(await importFrom('left-pad', parent)).toMatchObject({ marker: 9 })
   })
 
-  it.each(['profile', 'plugin'] as const)('uses the installation DSH package from a %s while a stale shared link remains', async (importer) => {
+  it.each(['profile', 'plugin'] as const)('uses the installation DEEPERSONAL package from a %s while a stale shared link remains', async (importer) => {
     const name = '@deepersonal/core'
     const f = fixture(name)
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, dependencies: { [name]: '*' },
+      name: 'deepersonal-profile-web', private: true, dependencies: { [name]: '*' },
       imports: { '#library': name },
     }))
     const parentDir = importer === 'profile' ? f.profile.dir : join(f.profile.dir, 'node_modules', 'my-plugin')
@@ -1090,7 +1090,7 @@ describe('runtime resolution', { concurrent: false }, () => {
         name: 'my-plugin', type: 'module', dependencies: { [name]: '*' }, imports: { '#library': name },
       }))
     }
-    const target = join(f.root, 'old-dsh', 'node_modules', name)
+    const target = join(f.root, 'old-deepersonal', 'node_modules', name)
     pkg(target, name, 9)
     const shared = join(f.root, 'profiles', 'node_modules', name)
     mkdirSync(dirname(shared), { recursive: true })
@@ -1115,9 +1115,9 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('treats a profile symlink into .deepersonal-module-fallback as an ordinary local package', async () => {
     const f = fixture()
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, dependencies: { '@deepersonal/core': '*' },
+      name: 'deepersonal-profile-web', private: true, dependencies: { '@deepersonal/core': '*' },
     }))
-    const target = join(f.root, 'old-dsh', 'node_modules', '@deepersonal', 'dsh-core')
+    const target = join(f.root, 'old-deepersonal', 'node_modules', '@deepersonal', 'deepersonal-core')
     pkg(target, '@deepersonal/core', 9)
     const owned = join(f.profile.dir, '.deepersonal-module-fallback', 'node_modules', '@deepersonal/core')
     const projected = join(f.profile.dir, 'node_modules', '@deepersonal/core')
@@ -1151,7 +1151,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const middleDir = join(selected, 'node_modules', middle)
     const leafDir = join(middleDir, 'node_modules', leaf)
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, dependencies: { [plugin]: '*' },
+      name: 'deepersonal-profile-web', private: true, dependencies: { [plugin]: '*' },
     }))
     pkg(pluginDir, plugin, 1, { [dependency]: '*' })
     pkg(selected, dependency, 2, { [middle]: '*' })
@@ -1202,7 +1202,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const plugin = 'shared-plugin'
     for (const [bundle, marker] of [['bundle-a', 1], ['bundle-b', 2]] as const) {
       file(join(modules, bundle, 'package.json'), JSON.stringify({
-        name: bundle, version: '1.0.0', dependencies: { [plugin]: '*' }, dsh: { bundle: { patch: './deepersonal.patch.yml' } },
+        name: bundle, version: '1.0.0', dependencies: { [plugin]: '*' }, deepersonal: { bundle: { patch: './deepersonal.patch.yml' } },
       }))
       file(join(modules, bundle, 'deepersonal.patch.yml'), '[]\n')
       pkg(join(modules, bundle, 'node_modules', plugin), plugin, marker)
@@ -1213,12 +1213,12 @@ describe('runtime resolution', { concurrent: false }, () => {
     symlinkSync(join(modules, 'bundle-a', 'node_modules', plugin), owned, process.platform === 'win32' ? 'junction' : 'dir')
     symlinkSync(owned, join(modules, plugin), process.platform === 'win32' ? 'junction' : 'dir')
     file(join(profileDir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true,
+      name: 'deepersonal-profile-web', private: true,
       dependencies: { 'bundle-a': '*', 'bundle-b': '*' },
-      dsh: { profile: { bundles: ['bundle-b'] } },
+      deepersonal: { profile: { bundles: ['bundle-b'] } },
     }))
 
-    const profile = loadProfile('dsh', 'web', f.installAnchor, f.root)
+    const profile = loadProfile('deepersonal', 'web', f.installAnchor, f.root)
     expect(profile.layers.map(layer => layer.packageName)).toEqual(['bundle-b'])
     expect(existsSync(join(profileDir, '.deepersonal-module-fallback'))).toBe(false)
     expect(existsSync(join(modules, plugin))).toBe(false)
@@ -1241,7 +1241,7 @@ describe('runtime resolution', { concurrent: false }, () => {
       packageName: 'my-bundle', packageDir: bundle,
       patchPaths: [join(bundle, 'deepersonal.patch.yml')], patches: [],
     })
-    const target = join(f.root, 'old-dsh', 'node_modules', 'bridge')
+    const target = join(f.root, 'old-deepersonal', 'node_modules', 'bridge')
     const owned = join(f.profile.dir, '.deepersonal-module-fallback', 'node_modules', 'bridge')
     const projected = join(f.profile.dir, 'node_modules', 'bridge')
     pkg(target, 'bridge', 9)
@@ -1271,7 +1271,7 @@ describe('runtime resolution', { concurrent: false }, () => {
       patchPaths: [join(bundleDir, 'deepersonal.patch.yml')], patches: [],
     })
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, dependencies: { 'my-plugin': '*', 'my-bundle': '*' },
+      name: 'deepersonal-profile-web', private: true, dependencies: { 'my-plugin': '*', 'my-bundle': '*' },
     }))
     const logical: Record<LookupLayer, string> = {
       private: join(pluginDir, 'node_modules', name),
@@ -1327,7 +1327,7 @@ describe('runtime resolution', { concurrent: false }, () => {
   })
 
   it('uses shared packages in the canonicalized profiles tree before its ancestors', async () => {
-    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-profile-resolution-symlink-')))
+    const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'deepersonal-profile-resolution-symlink-')))
     roots.push(root)
     const carrier = join(root, 'carrier')
     const profilesDir = join(root, 'home', 'profiles')
@@ -1596,7 +1596,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const first = await resolutionOf(f)
     const registration = installRuntimeInterception(first)
     registrations.push(registration)
-    const alias = join(f.root, 'dsh-core-alias')
+    const alias = join(f.root, 'deepersonal-core-alias')
     symlinkSync(f.installed, alias, process.platform === 'win32' ? 'junction' : 'dir')
     registration.replace({
       ...first,
@@ -2093,7 +2093,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const f = fixture()
     const installDir = dirname(f.installAnchor)
     pkg(installDir, '@deepersonal/app', 0, { '@deepersonal/core': '*', '@deepersonal/util': '*' })
-    pkg(join(installDir, 'node_modules', '@deepersonal', 'dsh-util'), '@deepersonal/util', 2)
+    pkg(join(installDir, 'node_modules', '@deepersonal', 'deepersonal-util'), '@deepersonal/util', 2)
     const linkedRoot = join(f.root, 'work', 'my-plugin')
     const writeManifest = (peers: Record<string, string> | undefined): void => {
       file(join(linkedRoot, 'package.json'), JSON.stringify({
@@ -2110,11 +2110,11 @@ describe('runtime resolution', { concurrent: false }, () => {
     writeManifest(peerDependencies)
     file(join(linkedRoot, 'index.js'), 'export const marker = 30\n')
     file(join(linkedRoot, 'index.cjs'), 'module.exports = { marker: 30 }\n')
-    // The devDependency copy a type checker needs, the plugin's own third-party version, and a dsh package
+    // The devDependency copy a type checker needs, the plugin's own third-party version, and a deepersonal package
     // declared as a plain dependency.
-    pkg(join(linkedRoot, 'node_modules', '@deepersonal', 'dsh-core'), '@deepersonal/core', 21)
+    pkg(join(linkedRoot, 'node_modules', '@deepersonal', 'deepersonal-core'), '@deepersonal/core', 21)
     pkg(join(linkedRoot, 'node_modules', 'zod'), 'zod', 22)
-    pkg(join(linkedRoot, 'node_modules', '@deepersonal', 'dsh-util'), '@deepersonal/util', 23)
+    pkg(join(linkedRoot, 'node_modules', '@deepersonal', 'deepersonal-util'), '@deepersonal/util', 23)
     pkg(join(f.root, 'work', 'node_modules', 'left-pad'), 'left-pad', 24)
     // A transitive dependency in pnpm's isolated layout, with a sibling of its own.
     const helper = join(linkedRoot, 'node_modules', '.pnpm', 'helper@1.0.0', 'node_modules', 'helper')
@@ -2126,7 +2126,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     mkdirSync(modules, { recursive: true })
     symlinkSync(linkedRoot, join(modules, 'my-plugin'), linkType)
     file(join(f.profile.dir, 'package.json'), JSON.stringify({
-      name: 'dsh-profile-web', private: true, dependencies: { 'my-plugin': '*' },
+      name: 'deepersonal-profile-web', private: true, dependencies: { 'my-plugin': '*' },
     }))
     return { f, linkedRoot, helper, writeManifest }
   }
@@ -2137,7 +2137,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     function unsavedFixture(): ReturnType<typeof linkedPluginFixture> {
       const result = linkedPluginFixture()
       file(join(result.f.profile.dir, 'package.json'), JSON.stringify({
-        name: 'dsh-profile-web', private: true, dependencies: {},
+        name: 'deepersonal-profile-web', private: true, dependencies: {},
       }))
       return result
     }
@@ -2572,9 +2572,9 @@ describe('runtime resolution', { concurrent: false }, () => {
     // A cache-busting query on the importer, as hot module replacement re-imports it, changes nothing.
     expect(resolveFrom('@deepersonal/core', `${parent}?t=1`)).toBe(pathToFileURL(join(f.installed, 'index.js')).href)
     expect(resolveFrom('zod', `${parent}?t=1`)).toBe(pathToFileURL(join(linkedRoot, 'node_modules', 'zod', 'index.js')).href)
-    // Plain dependencies keep the plugin's own copies, including a dsh package declared as one.
+    // Plain dependencies keep the plugin's own copies, including a deepersonal package declared as one.
     await expectResolution('zod', join(linkedRoot, 'node_modules', 'zod'), 22)
-    await expectResolution('@deepersonal/util', join(linkedRoot, 'node_modules', '@deepersonal', 'dsh-util'), 23)
+    await expectResolution('@deepersonal/util', join(linkedRoot, 'node_modules', '@deepersonal', 'deepersonal-util'), 23)
     // An undeclared name without an entry follows the real ancestor chain.
     await expectResolution('left-pad', join(f.root, 'work', 'node_modules', 'left-pad'), 24)
     // Package imports and self-references keep their Node semantics inside the linked package.
@@ -2596,10 +2596,10 @@ describe('runtime resolution', { concurrent: false }, () => {
   it('continues above a linked plugin after a CommonJS subpath miss in an occupied peer', async () => {
     const { f, linkedRoot } = linkedPluginFixture()
     file(join(f.installed, 'package.json'), JSON.stringify({ name: '@deepersonal/core', version: '1.0.0', main: './index.cjs' }))
-    const above = join(f.root, 'work', 'node_modules', '@deepersonal', 'dsh-core')
+    const above = join(f.root, 'work', 'node_modules', '@deepersonal', 'deepersonal-core')
     file(join(above, 'package.json'), JSON.stringify({ name: '@deepersonal/core', version: '3.0.0' }))
     file(join(above, 'sub.cjs'), 'module.exports = { marker: 3 }\n')
-    file(join(linkedRoot, 'node_modules', '@deepersonal', 'dsh-core', 'sub.cjs'), 'module.exports = { marker: 21 }\n')
+    file(join(linkedRoot, 'node_modules', '@deepersonal', 'deepersonal-core', 'sub.cjs'), 'module.exports = { marker: 21 }\n')
     const registration = installRuntimeInterception(await resolutionOf(f))
     registrations.push(registration)
     const require = createRequire(join(linkedRoot, 'entry.cjs'))
@@ -2640,7 +2640,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     const { f, linkedRoot, writeManifest } = linkedPluginFixture({})
     const registration = installRuntimeInterception(await resolutionOf(f))
     registrations.push(registration)
-    const devCopy = join(linkedRoot, 'node_modules', '@deepersonal', 'dsh-core')
+    const devCopy = join(linkedRoot, 'node_modules', '@deepersonal', 'deepersonal-core')
     const require = createRequire(join(linkedRoot, 'entry.cjs'))
     const parent = pathToFileURL(join(linkedRoot, 'entry.mjs')).href
     expect(require.resolve('@deepersonal/core')).toBe(join(devCopy, 'index.cjs'))

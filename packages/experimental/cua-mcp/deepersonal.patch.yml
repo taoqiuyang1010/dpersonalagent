@@ -5,7 +5,7 @@
 # stdio connection owns one Agent whose cua_run_code programs retain state until
 # the client disconnects or calls cua_reset.
 #
-# Row ids match dsh-base where the plugin is the same, so a profile or home
+# Row ids match deepersonal-base where the plugin is the same, so a profile or home
 # deepersonal.patch.yml written for a base-backed profile addresses them unchanged.
 
 - insert:
@@ -18,7 +18,7 @@
     - id: session-persistence-jsonl
       name: '@deepersonal/session-persistence-jsonl'
       config:
-        root: !!js dshHomePath('sessions')
+        root: !!js deepersonalHomePath('sessions')
 
     - id: session-projection
       name: '@deepersonal/session-projection'
@@ -36,7 +36,7 @@
     - id: storage-json
       name: '@deepersonal/storage-json'
       config:
-        root: !!js dshHomePath('storages')
+        root: !!js deepersonalHomePath('storages')
 
     - id: storage-domain
       name: '@deepersonal/storage-domain'
@@ -57,7 +57,7 @@
       name: '@deepersonal/sandbox-policy'
       config:
         mode: !!js process.env.DEEPERSONAL_PERMISSION_MODE ?? 'workspace-write'
-        workspaceRoot: !!js process.env.DEEPERSONAL_CUA_WORKSPACE ?? dshHomePath('cua-mcp', 'workspace')
+        workspaceRoot: !!js process.env.DEEPERSONAL_CUA_WORKSPACE ?? deepersonalHomePath('cua-mcp', 'workspace')
 
     - id: approval
       name: '@deepersonal/user-approval'
@@ -142,4 +142,4 @@
       name: '@deepersonal/cua-mcp'
       config:
         consent: !!js process.env.DEEPERSONAL_CUA_CONSENT ?? 'elicit'
-        workspace: !!js process.env.DEEPERSONAL_CUA_WORKSPACE ?? dshHomePath('cua-mcp', 'workspace')
+        workspace: !!js process.env.DEEPERSONAL_CUA_WORKSPACE ?? deepersonalHomePath('cua-mcp', 'workspace')

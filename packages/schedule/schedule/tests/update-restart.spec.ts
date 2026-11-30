@@ -31,7 +31,7 @@ async function setup(root: string, task?: ScheduleTask) {
 }
 
 it.each([true, false])('persists same-ID daily edits of a version-1 task with saved history=%s without Session activation', async (withHistory) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-update-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-schedule-update-'))
   roots.push(root)
   const sessionId = brandString<SessionId>('cold-original')
   const id = brandString<ScheduleId>('daily-stable-id')
@@ -92,7 +92,7 @@ it.each([true, false])('persists same-ID daily edits of a version-1 task with sa
 })
 
 it('keeps stored IANA alias spelling and a pinned millisecond target byte-identical on a daily no-op', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-update-alias-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-schedule-update-alias-'))
   roots.push(root)
   const id = brandString<ScheduleId>('alias')
   const sessionId = brandString<SessionId>('alias-session')

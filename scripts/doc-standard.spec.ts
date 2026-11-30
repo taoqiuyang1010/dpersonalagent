@@ -1,6 +1,6 @@
 /**
  * Quick comprehensive documentation-standard tests: the reference example
- * stays valid, the consolidated `dsh-doc-writing` skill carries no stale copied
+ * stays valid, the consolidated `deepersonal-doc-writing` skill carries no stale copied
  * website values or prototype-era language, and the kind system maps each
  * label to exactly one skill template. Session release records match the
  * writer bound, bilingual counterpart, and evidence links. These run in `pnpm run test` and
@@ -32,20 +32,20 @@ function packageReadmes(): string[] {
 }
 
 /**
- * The kind system: each label maps to exactly one template in the dsh-doc
+ * The kind system: each label maps to exactly one template in the deepersonal-doc
  * skill. The check derives the expected kind from the same mechanical facts
  * the skill documents; a kind without a template, a template without a kind,
  * or a document whose kind does not match its position fails here.
  */
 const KIND_TEMPLATES: Readonly<Record<string, string>> = {
-  'package-group': '.deepersonal-agents/skills/dsh-doc-writing/templates/package-group.md',
-  'package-reference': '.deepersonal-agents/skills/dsh-doc-writing/templates/package-reference.md',
-  'package-library': '.deepersonal-agents/skills/dsh-doc-writing/templates/package-library.md',
-  'package-bundle': '.deepersonal-agents/skills/dsh-doc-writing/templates/package-bundle.md',
-  'persistence-change': '.deepersonal-agents/skills/dsh-doc-writing/templates/persistence-change.md',
-  'persistence-release': '.deepersonal-agents/skills/dsh-doc-writing/templates/persistence-release.md',
-  'persistence-format': '.deepersonal-agents/skills/dsh-doc-writing/templates/persistence-format.md',
-  'upgrade-guide': '.deepersonal-agents/skills/dsh-doc-writing/templates/upgrade-guide.md',
+  'package-group': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/package-group.md',
+  'package-reference': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/package-reference.md',
+  'package-library': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/package-library.md',
+  'package-bundle': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/package-bundle.md',
+  'persistence-change': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/persistence-change.md',
+  'persistence-release': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/persistence-release.md',
+  'persistence-format': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/persistence-format.md',
+  'upgrade-guide': '.deepersonal-agents/skills/deepersonal-doc-writing/templates/upgrade-guide.md',
 }
 
 /**
@@ -133,8 +133,8 @@ function packageDir(file: string): string {
 function declaresBundle(dir: string): boolean {
   const manifest = resolve(root, dir, 'package.json')
   if (!existsSync(manifest)) return false
-  const metadata = JSON.parse(readFileSync(manifest, 'utf8')) as { dsh?: { bundle?: { patch?: string } } }
-  return metadata.dsh?.bundle?.patch !== undefined
+  const metadata = JSON.parse(readFileSync(manifest, 'utf8')) as { deepersonal?: { bundle?: { patch?: string } } }
+  return metadata.deepersonal?.bundle?.patch !== undefined
 }
 
 /** The expected kind for one package README, from the facts the skill documents. */
@@ -196,8 +196,8 @@ function validateSessionFormatRelease(source: string, currentWriterVersion: numb
     throw new Error('latestReleasedVersion must not exceed the current writer version')
   }
   if (typeof evidenceTag !== 'string'
-    || !/^dsh-v\d+\.\d+\.\d+(?:-[\dA-Za-z]+(?:[.-][\dA-Za-z]+)*)?(?:\+[\dA-Za-z]+(?:[.-][\dA-Za-z]+)*)?$/u.test(evidenceTag)) {
-    throw new Error('evidenceTag must be a non-empty dsh-v version tag without URL delimiters')
+    || !/^deepersonal-v\d+\.\d+\.\d+(?:-[\dA-Za-z]+(?:[.-][\dA-Za-z]+)*)?(?:\+[\dA-Za-z]+(?:[.-][\dA-Za-z]+)*)?$/u.test(evidenceTag)) {
+    throw new Error('evidenceTag must be a non-empty deepersonal-v version tag without URL delimiters')
   }
   const hasEvidence = normalized.split('\n').some(line =>
     line.includes(`\`${evidenceTag}\``) && line.includes('`packages/core/session/src/types.ts`'))
@@ -281,12 +281,12 @@ describe('Session format release authority', () => {
   it('rejects empty, malformed, and URL-injecting evidence tags', () => {
     const { record, evidence } = sessionFormatReleaseFixture()
     for (const tag of [
-      null, true, 1, '', ' ', 'dsh-v', record.evidenceTag.replace('dsh-v', 'v'),
+      null, true, 1, '', ' ', 'deepersonal-v', record.evidenceTag.replace('deepersonal-v', 'v'),
       `${record.evidenceTag}/other`, `${record.evidenceTag}?query`, `${record.evidenceTag}#fragment`,
       `${record.evidenceTag}%2Fother`, `${record.evidenceTag})`, `${record.evidenceTag}\n`,
     ]) {
       const source = releaseDocument(`latestReleasedVersion: ${record.latestReleasedVersion}\nevidenceTag: ${JSON.stringify(tag)}`, evidence)
-      expect(() => validateSessionFormatRelease(source, record.latestReleasedVersion), String(tag)).toThrow('dsh-v version tag')
+      expect(() => validateSessionFormatRelease(source, record.latestReleasedVersion), String(tag)).toThrow('deepersonal-v version tag')
     }
   })
 
@@ -307,15 +307,15 @@ describe('Session format release authority', () => {
   })
 })
 
-describe('dsh-doc-writing skill consolidation', () => {
+describe('deepersonal-doc-writing skill consolidation', () => {
   it('carries no prototype-era language', () => {
     const files = [
-      '.deepersonal-agents/skills/dsh-doc-writing/SKILL.md',
-      '.deepersonal-agents/skills/dsh-doc-writing/references/metadata-links-i18n.md',
-      '.deepersonal-agents/skills/dsh-doc-writing/references/structure-hierarchy.md',
-      '.deepersonal-agents/skills/dsh-doc-writing/references/style.md',
-      '.deepersonal-agents/skills/dsh-doc-writing/references/review.md',
-      '.deepersonal-agents/skills/dsh-doc-writing/references/website-sync.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/SKILL.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/references/metadata-links-i18n.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/references/structure-hierarchy.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/references/style.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/references/review.md',
+      '.deepersonal-agents/skills/deepersonal-doc-writing/references/website-sync.md',
     ]
     for (const file of files) {
       const source = readFileSync(resolve(root, file), 'utf8')
@@ -324,20 +324,20 @@ describe('dsh-doc-writing skill consolidation', () => {
   })
 
   it('copies no stale website sidebar or section-owner values', () => {
-    const source = readFileSync(resolve(root, '.deepersonal-agents/skills/dsh-doc-writing/references/website-sync.md'), 'utf8')
+    const source = readFileSync(resolve(root, '.deepersonal-agents/skills/deepersonal-doc-writing/references/website-sync.md'), 'utf8')
     expect(source).not.toContain('en-docs')
     expect(source).not.toContain('sectionOrder')
   })
 
   it('keeps the reference example linked from the skill', () => {
-    const skill = readFileSync(resolve(root, '.deepersonal-agents/skills/dsh-doc-writing/SKILL.md'), 'utf8')
+    const skill = readFileSync(resolve(root, '.deepersonal-agents/skills/deepersonal-doc-writing/SKILL.md'), 'utf8')
     expect(skill).toContain('session-persistence-jsonl/README.md')
     expect(skill).toContain('session-persistence-jsonl/README.zh.md')
   })
 
   it('defines controlled English as a precision-preserving review discipline', () => {
-    const skill = readFileSync(resolve(root, '.deepersonal-agents/skills/dsh-doc-writing/SKILL.md'), 'utf8')
-    const style = readFileSync(resolve(root, '.deepersonal-agents/skills/dsh-doc-writing/references/style.md'), 'utf8')
+    const skill = readFileSync(resolve(root, '.deepersonal-agents/skills/deepersonal-doc-writing/SKILL.md'), 'utf8')
+    const style = readFileSync(resolve(root, '.deepersonal-agents/skills/deepersonal-doc-writing/references/style.md'), 'utf8')
     expect(skill).toContain('references/style.md#controlled-technical-english')
     expect(style).toContain('not certified ASD-STE100 compliance')
     expect(style).toContain('review prompts, not mechanical gates')
@@ -345,7 +345,7 @@ describe('dsh-doc-writing skill consolidation', () => {
   })
 
   it('maps every kind label to exactly one skill template that exists', () => {
-    const templateFiles = globSync('.deepersonal-agents/skills/dsh-doc-writing/templates/*.md', { cwd: root }).map(path => path.split(sep).join('/')).sort()
+    const templateFiles = globSync('.deepersonal-agents/skills/deepersonal-doc-writing/templates/*.md', { cwd: root }).map(path => path.split(sep).join('/')).sort()
     const registered = Object.values(KIND_TEMPLATES).sort()
     expect(templateFiles).toEqual(registered)
     for (const [kind, template] of Object.entries(KIND_TEMPLATES)) {
@@ -375,7 +375,7 @@ describe('dsh-doc-writing skill consolidation', () => {
   })
 
   it('maps retrospective release comparisons to their dedicated document kind', () => {
-    const files = globSync('docs/persistence-changes/releases/dsh-*.md', { cwd: root })
+    const files = globSync('docs/persistence-changes/releases/deepersonal-*.md', { cwd: root })
     expect(files.length).toBeGreaterThan(0)
     for (const file of files) {
       const metadata = readFrontmatter(file)

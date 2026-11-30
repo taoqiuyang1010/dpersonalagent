@@ -28,7 +28,7 @@ Client npm 依赖区段描述安装和开发关系，但不能可靠描述 bundl
 
 `packages/client/web` 把 Cordis 保持为 matching peer 与开发依赖，并把 modules 和静态 UI 包作为开发期编译输入。`apps/web` 消费已构建 package export，不通过 alias 读取 workspace 源码。
 
-`staticLinked` 预设把 `lib/index.js` 输出为普通 ESM，保留所有裸 import 与动态 import 交给 Vite 解析、去重和拆分，并增加一个导出 `__$dsh_client_module_manifest`，其 factory 返回库自身的导出。让 factory 推迟执行库本体并没有实际收益：第三方 import 在模块加载时已经求值，外壳也在启动时登记这些库。CSS import 成为延迟求值的元信息资源。[模块元信息决定](2026-11-05-client-module-metadata.zh.md)定义资源所有权；静态库不采用动态插件的私有依赖打包策略。
+`staticLinked` 预设把 `lib/index.js` 输出为普通 ESM，保留所有裸 import 与动态 import 交给 Vite 解析、去重和拆分，并增加一个导出 `__$deepersonal_client_module_manifest`，其 factory 返回库自身的导出。让 factory 推迟执行库本体并没有实际收益：第三方 import 在模块加载时已经求值，外壳也在启动时登记这些库。CSS import 成为延迟求值的元信息资源。[模块元信息决定](2026-11-05-client-module-metadata.zh.md)定义资源所有权；静态库不采用动态插件的私有依赖打包策略。
 
 ### 共享模块请求
 
@@ -81,7 +81,7 @@ Theme 的 Host 贡献会前置到 index 收集顺序。head 中的 CSS 选择初
 
 ## Consequences
 
-内部 DSH 关系仅放在开发区段时，bundle 内容仍保持稳定，因为每个构建 face 都直接声明 external。静态库继续由宿主装配，动态包则保留统一产物与生命周期治理。发布 profile 拥有完整 Client 包名册，因此各 Client 包不再要求 npm 通过 peer placement 重复求解同一张图。
+内部 DEEPERSONAL 关系仅放在开发区段时，bundle 内容仍保持稳定，因为每个构建 face 都直接声明 external。静态库继续由宿主装配，动态包则保留统一产物与生命周期治理。发布 profile 拥有完整 Client 包名册，因此各 Client 包不再要求 npm 通过 peer placement 重复求解同一张图。
 
 启动协议依赖 modules 的 package id，modules 还必须保持运行期自包含。Combo 生成保留其普通 package 产物，并为其他全部 row 提供一条共享初始传输；HMR 使用同一条路由，并只把该 row 作为资源。响应 body 的延迟生成会把拼接移到首次访问，而 map 的独立延迟生成会让仅供调试器使用的工作不进入脚本交付路径。缺少 bootstrap registration 会在 Cordis 启动前失败；后续插件 import、apply 与 service 等待失败仍由启动页的 ACTIVE 扫描呈现。
 

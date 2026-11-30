@@ -1,0 +1,69 @@
+{
+  "name": "@deepersonal/subagent-deepersonal-sdk",
+  "description": "Out-of-process SDK subagent backend: drives a child Deepersonal runtime subprocess over stdio JSON-RPC through the TypeScript SDK client",
+  "version": "0.2.3-alpha.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
+    "directory": "packages/subagent/subagent-deepersonal-sdk"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/sdk-client": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*"
+  },
+  "dependencies": {
+    "@deepersonal/brand": "workspace:*",
+    "@deepersonal/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@deepersonal/cordis": "workspace:~",
+    "@deepersonal/cordis-plugin-loader": "workspace:~",
+    "@deepersonal/agent": "workspace:*",
+    "@deepersonal/agent-instructions": "workspace:*",
+    "@deepersonal/app-boot": "workspace:*",
+    "@deepersonal/llm": "workspace:*",
+    "@deepersonal/llm-deepseek": "workspace:*",
+    "@deepersonal/llm-deepseek-api-key": "workspace:*",
+    "@deepersonal/loader-smoke": "workspace:*",
+    "@deepersonal/sdk-client": "workspace:*",
+    "@deepersonal/sdk-protocol": "workspace:*",
+    "@deepersonal/session": "workspace:*",
+    "@deepersonal/session-checkpoint-policy": "workspace:*",
+    "@deepersonal/session-persistence-jsonl": "workspace:*",
+    "@deepersonal/session-projection": "workspace:*",
+    "@deepersonal/skill-filesystem": "workspace:*",
+    "@deepersonal/subagent": "workspace:*",
+    "@deepersonal/subprocess": "workspace:*",
+    "@deepersonal/system-prompt": "workspace:*",
+    "@deepersonal/tool-subagent": "workspace:*"
+  }
+}

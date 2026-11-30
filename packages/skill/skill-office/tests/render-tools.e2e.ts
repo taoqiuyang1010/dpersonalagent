@@ -41,7 +41,7 @@ async function sessionEvents(cwd: string) {
 it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || !runtime).each([{ format: 'docx', mode: 'native' }, { format: 'pdf', mode: 'native' }, { format: 'docx', mode: 'ptc' }])('renders $format with office_render in $mode mode', async ({ format, mode }) => {
   let original: Buffer | undefined
   await runLoaderSmoke({
-    label: 'Office rendering', tempDirPrefix: 'dsh-office-render-',
+    label: 'Office rendering', tempDirPrefix: 'deepersonal-office-render-',
     ...launch,
     binArgs: ['--profile', 'headless', '--patch', 'office.patch.json',
       ...mode === 'ptc' ? ['--patch', join(repo, 'apps/cli/config/examples/ptc.yml')] : [],
@@ -72,7 +72,7 @@ it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || !runtime).each([{ format:
 it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || !runtime)('keeps Office skills and the renderer unloaded for an ordinary task', async () => {
   await runLoaderSmoke({
     ...launch,
-    label: 'ordinary task with Office routing', tempDirPrefix: 'dsh-office-unused-',
+    label: 'ordinary task with Office routing', tempDirPrefix: 'deepersonal-office-unused-',
     binArgs: ['--profile', 'headless', '--patch', 'office.patch.json', 'What is 17 times 23? Reply with just the integer.'],
     prepare: prepareOffice,
     async inspect(cwd) {
@@ -91,7 +91,7 @@ it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || !runtime)('exports PDF wi
   let original: Buffer | undefined
   await runLoaderSmoke({
     ...launch,
-    label: 'Office PDF export', tempDirPrefix: 'dsh-office-export-',
+    label: 'Office PDF export', tempDirPrefix: 'deepersonal-office-export-',
     binArgs: ['--profile', 'headless', '--patch', 'office.patch.json',
       'Convert input.docx to result.pdf, preserving input.docx. Do not change the document content. Respond briefly in English.'],
     async prepare(cwd) {

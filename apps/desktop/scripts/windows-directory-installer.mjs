@@ -22,7 +22,7 @@ export function directoryInstallSection(source) {
   result = replaceOnce(result, '!include installer.nsh', `!include installer.nsh
 !macroundef extractUsing7za
 !macro extractUsing7za FILE
-  !insertmacro dshExtractPayload "\${FILE}"
+  !insertmacro deepersonalExtractPayload "\${FILE}"
 !macroend
 !macroundef uninstallOldVersion
 !macro uninstallOldVersion ROOT_KEY
@@ -36,8 +36,8 @@ export function directoryInstallSection(source) {
   \${EndIf}
 !macroend`)
   result = replaceOnce(result, '!insertmacro setLinkVars', `!insertmacro setLinkVars
-!insertmacro dshStageApplication`)
-  result = replaceOnce(result, '!insertmacro installApplicationFiles', 'Call dshPromoteDirectories\nIfErrors 0 +3\n  SetErrorLevel 2\n  Quit')
+!insertmacro deepersonalStageApplication`)
+  result = replaceOnce(result, '!insertmacro installApplicationFiles', 'Call deepersonalPromoteDirectories\nIfErrors 0 +3\n  SetErrorLevel 2\n  Quit')
   result = replaceOnce(result, '!ifdef UNINSTALLER_ICON\n  File /oname=uninstallerIcon.ico "${UNINSTALLER_ICON}"\n!endif\n', '')
   // The staging macro uses the upstream installer macro, including its signed uninstaller.
   return result
@@ -49,7 +49,7 @@ export function directoryInstallSection(source) {
  * @returns {string} Helper with cleanup before installer exits.
  */
 export function directoryInstallerExits(source) {
-  return source.replaceAll(/^(\s*)Quit\s*$/gm, '$1!ifndef BUILD_UNINSTALLER\n$1Call dshCleanupDirectories\n$1!endif\n$1Quit')
+  return source.replaceAll(/^(\s*)Quit\s*$/gm, '$1!ifndef BUILD_UNINSTALLER\n$1Call deepersonalCleanupDirectories\n$1!endif\n$1Quit')
 }
 
 /**
@@ -105,9 +105,9 @@ export function directoryUninstaller(source) {
   let normalized = source.replaceAll('\r\n', '\n')
   normalized = normalized.replaceAll('"$INSTDIR$R0', '"\\\\?\\$INSTDIR$R0')
     .replaceAll('"$PLUGINSDIR\\old-install', '"\\\\?\\$PLUGINSDIR\\old-install')
-  normalized = replaceOnce(normalized, 'Function un.onInit\n', 'Var dshUninstallDirectory\nFunction un.onInit\n  StrCpy $dshUninstallDirectory $INSTDIR\n')
+  normalized = replaceOnce(normalized, 'Function un.onInit\n', 'Var deepersonalUninstallDirectory\nFunction un.onInit\n  StrCpy $deepersonalUninstallDirectory $INSTDIR\n')
   normalized = replaceOnce(normalized, '  !insertmacro initMultiUser', `  !insertmacro initMultiUser
-  StrCpy $INSTDIR $dshUninstallDirectory
+  StrCpy $INSTDIR $deepersonalUninstallDirectory
   \${If} \${isUpdated}
     ReadRegStr $R0 SHELL_CONTEXT "\${INSTALL_REGISTRY_KEY}" InstallLocation
     GetFullPathName $R0 "$R0\\."
@@ -122,10 +122,10 @@ export function directoryUninstaller(source) {
   if (payloadStart < 0 || payloadEnd < 0) throw new Error('NSIS uninstaller payload template changed')
   normalized = normalized.slice(0, payloadStart) + '  ${If} ${isUpdated}\n'
     + normalized.slice(payloadStart, payloadEnd) + '  ${EndIf}\n'
-    + '  ${If} $UnDirectoryOnly == 1\n    Goto dshUninstallFinished\n  ${EndIf}\n'
+    + '  ${If} $UnDirectoryOnly == 1\n    Goto deepersonalUninstallFinished\n  ${EndIf}\n'
     + normalized.slice(payloadEnd)
   normalized = replaceOnce(normalized, '  !ifdef ONE_CLICK\n    !insertmacro quitSuccess',
-    'dshUninstallFinished:\n  Call un.FinishCleanup\n  !ifdef ONE_CLICK\n    !insertmacro quitSuccess')
+    'deepersonalUninstallFinished:\n  Call un.FinishCleanup\n  !ifdef ONE_CLICK\n    !insertmacro quitSuccess')
   const start = normalized.indexOf('  Var /GLOBAL isDeleteAppData\n')
   const end = normalized.indexOf('  DeleteRegKey SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}"', start)
   if (start < 0 || end < 0) throw new Error('NSIS uninstaller data removal template changed')

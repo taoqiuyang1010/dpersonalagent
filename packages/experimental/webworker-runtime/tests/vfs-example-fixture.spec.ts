@@ -125,7 +125,7 @@ describe('WebWorker preview VFS example', () => {
       identity: {
         formatVersion: SESSION_FORMAT_VERSION,
         createdAt: 1_787_472_000_000,
-        cwd: '/dsh/workspace',
+        cwd: '/deepersonal/workspace',
         isSeeded: false,
         inheritedEventCount: 0,
       },
@@ -161,7 +161,7 @@ describe('WebWorker preview VFS example', () => {
     const { meta, inheritedEventCount, events } = readSession(VFS_EXAMPLE_SESSION_IDS.main)
     expect(meta).toMatchObject({
       id: VFS_EXAMPLE_SESSION_IDS.main,
-      cwd: '/dsh/workspace',
+      cwd: '/deepersonal/workspace',
       delegationDepth: 0,
       agentPreset: 'standard',
     })
@@ -195,7 +195,7 @@ describe('WebWorker preview VFS example', () => {
     const { meta, events } = readSession(VFS_EXAMPLE_SESSION_IDS.spacing)
     expect(meta).toMatchObject({
       id: VFS_EXAMPLE_SESSION_IDS.spacing,
-      cwd: '/dsh/workspace',
+      cwd: '/deepersonal/workspace',
       delegationDepth: 0,
     })
     expect(events.map(event => event.seq)).toEqual(events.map((_, index) => index))
@@ -262,7 +262,7 @@ describe('WebWorker preview VFS example', () => {
       const { meta, inheritedEventCount, events } = readSession(id)
       expect(meta).toMatchObject({
         id,
-        cwd: '/dsh/workspace',
+        cwd: '/deepersonal/workspace',
         parentSession: VFS_EXAMPLE_SESSION_IDS.main,
         origin: 'subagent',
         delegationDepth: 1,

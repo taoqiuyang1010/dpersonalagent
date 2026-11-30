@@ -13,7 +13,7 @@ import { countSqliteReads, sharedHistory, sqliteLogs, storedEvents, storedFrames
 import type { SqliteStoreOptions } from '../src/sqlite.ts'
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-persistence-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sqlite-persistence-')), path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root, overrides)
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
   const id = SessionId('selected')

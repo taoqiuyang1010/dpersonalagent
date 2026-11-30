@@ -22,8 +22,8 @@ export function handleScaffold(
   target: CdpTargetDescriptor,
 ): object | typeof CDP_METHOD_NOT_HANDLED {
   const frame = {
-    id: 'dsh-inspector-host-frame',
-    loaderId: 'dsh-inspector-loader',
+    id: 'deepersonal-inspector-host-frame',
+    loaderId: 'deepersonal-inspector-loader',
     url: 'deepersonal://host',
     domainAndRegistry: '',
     securityOrigin: 'deepersonal://host',
@@ -66,9 +66,9 @@ export function handleScaffold(
     case 'Browser.getVersion':
       return {
         protocolVersion: '1.3',
-        product: 'dsh-experimental-inspector/0',
+        product: 'deepersonal-experimental-inspector/0',
         revision: '@experimental',
-        userAgent: 'dsh-experimental-inspector',
+        userAgent: 'deepersonal-experimental-inspector',
         jsVersion: process.versions.v8,
       }
     default:

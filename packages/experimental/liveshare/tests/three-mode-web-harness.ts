@@ -1,5 +1,5 @@
 /**
- * Isolated real `dsh web` instance for the three-mode acceptance driver.
+ * Isolated real `deepersonal web` instance for the three-mode acceptance driver.
  *
  * The harness boots the shipped web profile in a private temp home and workspace and exposes the
  * shipped HTTP carrier. The model route is the deterministic keyless fixture beside this module;
@@ -22,7 +22,7 @@ import { expect, onTestFinished } from 'vitest'
 import { resolveExampleLaunch } from '@deepersonal/loader-smoke'
 import { WebSocket } from 'ws'
 
-const dshBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
+const deepersonalBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
 const tsconfigPath = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 const fixtureName = fileURLToPath(new URL('./fixtures/base-llm.mjs', import.meta.url))
 const repositoryRoot = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -307,7 +307,7 @@ export interface WebOwnerOptions {
   /**
    * An instance directory this boot takes over instead of creating one.
    *
-   * A restart has to serve the same DSH home, workspace, and session logs as the process it replaces,
+   * A restart has to serve the same DEEPERSONAL home, workspace, and session logs as the process it replaces,
    * so a resumed-session case boots the same tree twice rather than a second isolated one.
    */
   readonly existingCwd?: string
@@ -324,7 +324,7 @@ export interface WebOwnerOptions {
 export interface WebOwner {
   /** Private temp directory the instance owns. */
   readonly cwd: string
-  /** Private DSH home the instance owns. */
+  /** Private DEEPERSONAL home the instance owns. */
   readonly home: string
   /** Origin the app serves its own page and `/api` on. */
   readonly origin: string
@@ -393,10 +393,10 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
     for (const bundle of extraBundles) await installBundle(profileDir, bundle)
   }
   if (options.existingCwd === undefined) await writeFile(join(profileDir, 'package.json'), JSON.stringify({
-    name: 'dsh-profile-web',
+    name: 'deepersonal-profile-web',
     private: true,
     dependencies: Object.fromEntries(extraBundles.map(bundle => [bundle, 'workspace:^'])),
-    dsh: {
+    deepersonal: {
       profile: { bundles: ['@deepersonal/base', '@deepersonal/web-app', ...extraBundles] },
     },
   }, undefined, 2) + '\n')
@@ -417,7 +417,7 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
   const configured = Object.fromEntries(Object.entries(options.env ?? {})
     .map(([key, value]) => [key, typeof value === 'function' ? value(cwd) : value]))
   const launch = resolveExampleLaunch({
-    srcBin: dshBinScript,
+    srcBin: deepersonalBinScript,
     // `--port 0` lets the app pick; its own startup line carries the real origin.
     configArgs: ['--profile', 'web', '--port', '0', '--no-open'],
     tsconfigPath,
@@ -757,7 +757,7 @@ function registerTeardown(
 }
 
 /**
- * Install one workspace bundle into a profile the way `dsh plugin install` would.
+ * Install one workspace bundle into a profile the way `deepersonal plugin install` would.
  *
  * The profile's own `node_modules` is the second anchor bundle resolution reads, so a bundle this
  * checkout provides has to appear there; the profile manifest declares the dependency it links.

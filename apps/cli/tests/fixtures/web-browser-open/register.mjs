@@ -24,7 +24,7 @@ if (process.env.DEEPERSONAL_BROWSER_OPEN_TEST_EXIT_ON_READY === '1') {
   const originalLog = console.log
   console.log = (...args) => {
     originalLog(...args)
-    if (typeof args[0] === 'string' && args[0].startsWith('dsh web: ')) {
+    if (typeof args[0] === 'string' && args[0].startsWith('deepersonal web: ')) {
       setTimeout(() => process.exit(0), 250)
     }
   }

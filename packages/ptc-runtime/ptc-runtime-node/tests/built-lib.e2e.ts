@@ -19,7 +19,7 @@ const built = ['lib/index.js', 'lib/process.js'].every(file => existsSync(join(p
 
 describe.skipIf(!built)('built lib real load path (plain node)', () => {
   it.each(['process', 'persistent-process'])('loads a copied %s bundle before rejecting a missing control channel', async (entry) => {
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-standalone-worker-'))
+    const directory = await mkdtemp(join(tmpdir(), 'deepersonal-standalone-worker-'))
     onTestFinished(async () => { await rm(directory, { recursive: true, force: true }) })
     const path = join(directory, 'worker.mjs')
     await copyFile(join(pkgDir, `lib/${entry}.js`), path)

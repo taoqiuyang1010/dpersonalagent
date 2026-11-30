@@ -13,7 +13,7 @@ import { storedEvents, tailSegment } from '../../../session/session-persistence-
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepersonal/agent-loop-testkit'
 
 async function fixture(storage: 'sqlite' | 'jsonl' = 'sqlite') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-agent-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-agent-fork-source-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

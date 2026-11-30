@@ -320,8 +320,8 @@ describe('web e2e: one-use QR browser login', () => {
       await submit.click()
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(page.url()).toBe(secure.url)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-auth-'))).toHaveLength(1)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([])
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-auth-'))).toHaveLength(1)
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([])
       expect(await page.evaluate(async () => {
         const reply = await fetch('./', { method: 'HEAD', credentials: 'same-origin', cache: 'no-store', redirect: 'manual' })
         return { status: reply.status, body: await reply.text() }
@@ -374,7 +374,7 @@ describe('web e2e: one-use QR browser login', () => {
       expect(await request.textContent()).toBe(creating)
       expect(await status.textContent()).toBe(limited)
       await compareOrRefreshGolden(join(EXPECTED, `pairing-rate-limited.${language}.expected.md`),
-        await captureStableAria(page, 'dsh-device-pairing', fixture.root), MODE)
+        await captureStableAria(page, 'deepersonal-device-pairing', fixture.root), MODE)
       const screenshots = process.env['DEEPERSONAL_REMOTE_CONNECTION_SCREENSHOTS']
       const screenshotDirectory = screenshots === undefined ? undefined : join(screenshots, 'pairing-rate-limited')
       if (screenshotDirectory !== undefined) await mkdir(screenshotDirectory, { recursive: true })
@@ -508,7 +508,7 @@ describe('web e2e: one-use QR browser login', () => {
             await guest.goto(copiedAddress)
             await guest.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
             expect(guest.url() === new URL(plainUrl).href).toBe(true)
-            expect((await guest.context().cookies()).some(cookie => cookie.name.startsWith('dsh-auth-'))).toBe(true)
+            expect((await guest.context().cookies()).some(cookie => cookie.name.startsWith('deepersonal-auth-'))).toBe(true)
           } finally {
             await guest.close()
           }
@@ -678,7 +678,7 @@ describe('web e2e: one-use QR browser login', () => {
       await phonePage.goto(copiedUrl)
       await phonePage.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(phonePage.url()).toBe(secure.url)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-auth-'))).toHaveLength(1)
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-auth-'))).toHaveLength(1)
       await phonePage.reload()
       await phonePage.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
 
@@ -940,10 +940,10 @@ describe('web e2e: one-use QR browser login', () => {
       expect((await exchanged).status()).toBe(204)
       await phonePage.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(phonePage.url()).toBe(secure.url)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([
         expect.objectContaining({ httpOnly: true, secure: true, sameSite: 'Strict', domain: 'qr-login.test' }),
       ])
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-auth-'))).toEqual([])
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-auth-'))).toEqual([])
       expect(await phonePage.evaluate(async () => (await fetch('./', {
         method: 'HEAD', credentials: 'same-origin', cache: 'no-store', redirect: 'manual',
       })).status)).toBe(200)
@@ -1006,7 +1006,7 @@ describe('web e2e: one-use QR browser login', () => {
       await reusedPage.goto(qrUrl)
       expect((await refused).status()).toBe(410)
       await expect.poll(() => new URL(reusedPage.url()).hash).toBe('')
-      expect((await stranger.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([])
+      expect((await stranger.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([])
       expect(await reusedPage.getByRole('button', { name: '账号菜单', exact: true }).count()).toBe(0)
       expect(pageErrors).toEqual([])
     } finally {
@@ -1034,7 +1034,7 @@ describe('web e2e: one-use QR browser login', () => {
       expect(await input.isEnabled()).toBe(true)
       expect(await submit.isEnabled()).toBe(true)
       expect(new URL(page.url()).hash).toBe('')
-      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('dsh-remote-'))).toBe(false)
+      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('deepersonal-remote-'))).toBe(false)
       const screenshots = process.env['DEEPERSONAL_REMOTE_CONNECTION_SCREENSHOTS']
       if (screenshots !== undefined) await mkdir(screenshots, { recursive: true })
       for (const viewport of [{ width: 1200, height: 900 }, MOBILE]) {
@@ -1053,7 +1053,7 @@ describe('web e2e: one-use QR browser login', () => {
       await submit.click()
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(page.url()).toBe(secure.url)
-      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('dsh-auth-'))).toBe(true)
+      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('deepersonal-auth-'))).toBe(true)
     } finally {
       await phone.close()
     }
@@ -1085,7 +1085,7 @@ describe('web e2e: one-use QR browser login', () => {
       await submit.click()
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(page.url()).toBe(expired.url)
-      expect((await applicant.cookies()).some(cookie => cookie.name.startsWith('dsh-auth-'))).toBe(true)
+      expect((await applicant.cookies()).some(cookie => cookie.name.startsWith('deepersonal-auth-'))).toBe(true)
     } finally {
       await Promise.all([desktop.close(), applicant.close()])
     }
@@ -1102,15 +1102,15 @@ describe('web e2e: one-use QR browser login', () => {
       const page = await phone.newPage()
       await page.goto(secure.authenticatedUrl)
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
-      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('dsh-auth-'))).toBe(true)
-      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('dsh-remote-'))).toBe(false)
+      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('deepersonal-auth-'))).toBe(true)
+      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('deepersonal-remote-'))).toBe(false)
       const exchanged = page.waitForResponse(response => new URL(response.url()).pathname === '/' && new URL(response.url()).search === '?login=qr'
         && response.request().method() === 'POST')
       await page.goto(qrUrl)
       expect((await exchanged).status()).toBe(204)
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(page.url()).toBe(secure.url)
-      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('dsh-remote-'))).toBe(true)
+      expect((await phone.cookies()).some(cookie => cookie.name.startsWith('deepersonal-remote-'))).toBe(true)
       await settings.getByText('二维码已使用，请在手机上确认是否已登录', { exact: true }).waitFor()
     } finally {
       await Promise.all([desktop.close(), phone.close()])
@@ -1256,7 +1256,7 @@ describe('web e2e: one-use QR browser login', () => {
         && response.request().method() === 'POST')
       await other.goto(qrUrl)
       expect((await refused).status()).toBe(410)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([])
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([])
       expect(await createCode(page, section)).not.toBe(qrUrl)
       await page.reload()
       await page.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
@@ -1454,10 +1454,10 @@ describe('web e2e: one-use QR browser login', () => {
       expect((await exchanged).status()).toBe(204)
       await phonePage.getByRole('button', { name: '账号菜单', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
       expect(phonePage.url()).toBe(fixture.url)
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([
         expect.objectContaining({ httpOnly: true, secure: false, sameSite: 'Strict', domain: 'qr-login.test' }),
       ])
-      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('dsh-auth-'))).toEqual([])
+      expect((await phone.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-auth-'))).toEqual([])
       expect(await phonePage.evaluate(async () => (await fetch('./', {
         method: 'HEAD', credentials: 'same-origin', cache: 'no-store', redirect: 'manual',
       })).status)).toBe(200)
@@ -1475,7 +1475,7 @@ describe('web e2e: one-use QR browser login', () => {
       await reusedPage.goto(qrUrl)
       expect((await refused).status()).toBe(410)
       await expect.poll(() => new URL(reusedPage.url()).hash).toBe('')
-      expect((await stranger.cookies()).filter(cookie => cookie.name.startsWith('dsh-remote-'))).toEqual([])
+      expect((await stranger.cookies()).filter(cookie => cookie.name.startsWith('deepersonal-remote-'))).toEqual([])
       expect(await reusedPage.getByRole('button', { name: '账号菜单', exact: true }).count()).toBe(0)
     } finally {
       try {

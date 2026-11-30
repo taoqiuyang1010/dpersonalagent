@@ -16,22 +16,22 @@ describe('changes addresses', () => {
   it('round-trip the Session and the source with each part percent-encoded', () => {
     const local = changesAddress({ sessionId: SESSION, source: { kind: 'local' } })
     const change = changesAddress({ sessionId: SESSION, source: { kind: 'change', url: URL } })
-    expect(local).toBe('dsh-resource://forge-changes/s%2F1/local')
-    expect(change).toBe(`dsh-resource://forge-changes/s%2F1/change/${encodeURIComponent(URL)}`)
+    expect(local).toBe('deepersonal-resource://forge-changes/s%2F1/local')
+    expect(change).toBe(`deepersonal-resource://forge-changes/s%2F1/change/${encodeURIComponent(URL)}`)
     expect(parseChangesAddress(local)).toEqual({ sessionId: SESSION, source: { kind: 'local' } })
     expect(parseChangesAddress(change)).toEqual({ sessionId: SESSION, source: { kind: 'change', url: URL } })
   })
 
   it.each([
-    'dsh-resource://file/session/s/a.ts',
-    'dsh-resource://forge-changes//local',
-    'dsh-resource://forge-changes/s',
-    'dsh-resource://forge-changes/s/remote',
-    'dsh-resource://forge-changes/s/local/extra',
-    'dsh-resource://forge-changes/s/change',
-    'dsh-resource://forge-changes/s/change/',
-    'dsh-resource://forge-changes/s/change/a/b',
-    'dsh-resource://forge-changes/%E0%A4%A/local',
+    'deepersonal-resource://file/session/s/a.ts',
+    'deepersonal-resource://forge-changes//local',
+    'deepersonal-resource://forge-changes/s',
+    'deepersonal-resource://forge-changes/s/remote',
+    'deepersonal-resource://forge-changes/s/local/extra',
+    'deepersonal-resource://forge-changes/s/change',
+    'deepersonal-resource://forge-changes/s/change/',
+    'deepersonal-resource://forge-changes/s/change/a/b',
+    'deepersonal-resource://forge-changes/%E0%A4%A/local',
   ])('reject %s', (address) => {
     expect(parseChangesAddress(address)).toBeUndefined()
   })
@@ -47,12 +47,12 @@ describe('changes addresses', () => {
 describe('changesDefinition', () => {
   it('claims and titles the addresses this package mints and leaves others named by their address', () => {
     const definition = changesDefinition(makeTranslate(en))
-    expect(definition).toMatchObject({ id: CHANGES_ID, kind: CHANGES_KIND, keepMounted: true, patterns: ['dsh-resource://forge-changes/**'] })
+    expect(definition).toMatchObject({ id: CHANGES_ID, kind: CHANGES_KIND, keepMounted: true, patterns: ['deepersonal-resource://forge-changes/**'] })
     const address = changesAddress({ sessionId: SESSION, source: { kind: 'change', url: URL } })
     expect(definition.canOpen?.(address)).toBe(true)
     expect(definition.title(address)).toBe('Changes in #7')
-    expect(definition.canOpen?.('dsh-resource://forge-changes/s/remote')).toBe(false)
-    expect(definition.title('dsh-resource://forge-changes/s/remote')).toBe('dsh-resource://forge-changes/s/remote')
+    expect(definition.canOpen?.('deepersonal-resource://forge-changes/s/remote')).toBe(false)
+    expect(definition.title('deepersonal-resource://forge-changes/s/remote')).toBe('deepersonal-resource://forge-changes/s/remote')
   })
 })
 

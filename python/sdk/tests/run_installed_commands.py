@@ -51,7 +51,7 @@ def main() -> int:
     os.environ["DEEPERSONAL_COMMANDS_TEST_RUNTIME"] = "installed"
     os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     previous_cwd = Path.cwd()
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-native-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="deepersonal-sdk-native-") as temporary:
         try:
             os.chdir(temporary)
             smoke["assert_installed_wheel_environment"]()

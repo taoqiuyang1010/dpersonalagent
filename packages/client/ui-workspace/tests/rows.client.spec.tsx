@@ -678,7 +678,7 @@ describe('workspace browser rows', () => {
     const transfer = { effectAllowed: '', setData: vi.fn(), setDragImage: vi.fn() }
     fireEvent.dragStart(screen.getByRole('treeitem'), { dataTransfer: transfer })
     expect(transfer.effectAllowed).toBe('copy')
-    expect(transfer.setData.mock.calls).toEqual([['application/x-dsh-session', 's1']])
+    expect(transfer.setData.mock.calls).toEqual([['application/x-deepersonal-session', 's1']])
     expect(drag.start).not.toHaveBeenCalled()
     dragEnd(screen.getByRole('treeitem'))
     fireEvent.doubleClick(screen.getByText('One'))

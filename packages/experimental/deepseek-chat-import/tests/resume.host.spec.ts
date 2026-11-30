@@ -37,7 +37,7 @@ function text(content: readonly ContentBlock[]): string {
 }
 
 it('continues an imported conversation with its finished history and without excluded replies', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-deepseek-import-resume-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-deepseek-import-resume-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
   const conversation = {
     id: 'c1', title: 'Bus route', inserted_at: at(0),

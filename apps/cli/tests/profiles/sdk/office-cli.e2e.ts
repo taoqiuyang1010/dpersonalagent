@@ -32,7 +32,7 @@ function callArguments(call: ToolCall): Record<string, unknown> {
 }
 
 it.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY || process.platform === 'win32')(`agent exports a PDF with office_convert in the ${carrier} carrier without Node on PATH`, async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh office export '))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal office export '))
   try {
     const source = zipSync({
       '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),

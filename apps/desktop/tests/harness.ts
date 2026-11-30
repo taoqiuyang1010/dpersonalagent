@@ -49,6 +49,6 @@ export async function prepareDesktopHome(root: string): Promise<{ home: string; 
     target: 'mac-x64',
   })
   const paths = resolveDesktopPaths(home)
-  await new DesktopProjectManager(paths, { dsh: project }).applyRelease()
+  await new DesktopProjectManager(paths, { deepersonal: project }).applyRelease()
   return { home, project, paths }
 }

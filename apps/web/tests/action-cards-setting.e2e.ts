@@ -52,7 +52,7 @@ function catalogCardSkills(body: unknown): readonly string[] {
  * @returns the scaffold, the page and a sender that resolves when the turn settles.
  */
 async function openClient(server: MockLlmServer) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-card-switch-browser-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-card-switch-browser-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const key = credentialRef('DEEPERSONAL_CARD_SWITCH_BROWSER_KEY')
   const overlay = join(root, 'cards.yml')

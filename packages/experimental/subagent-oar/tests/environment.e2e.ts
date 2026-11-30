@@ -14,7 +14,7 @@ interface Observation {
 }
 
 it('scrubs real native probes and leaves inherited Claude session markers removed', { timeout: 60_000, retry: 0 }, async (test) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-oar-environment-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-oar-environment-'))
   test.onTestFinished(() => rm(root, { recursive: true, force: true }))
   const nativeScript = fileURLToPath(new URL('./fixtures/environment-probe.mjs', import.meta.url))
   const executable = join(root, process.platform === 'win32' ? 'native-fixture.cmd' : 'native-fixture')

@@ -1,4 +1,4 @@
-# The SDK application over dsh-base. Stdout belongs exclusively to JSON-RPC.
+# The SDK application over deepersonal-base. Stdout belongs exclusively to JSON-RPC.
 
 - id: system-prompt
   config:
@@ -46,7 +46,7 @@
     - id: office-kit
       name: '@deepersonal/office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js deepersonalHomePath('office-kit', 'outputs')
 
     # The Office tools stay registered without Kit; calls report the service's unavailable error.
     - id: tool-office
@@ -63,7 +63,7 @@
       config:
         pythonEnvironment: !!js "process.env.DEEPERSONAL_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
 
-# The skill catalog lists dsh-doc, as the Desktop standard, PTC, and Creator
+# The skill catalog lists deepersonal-doc, as the Desktop standard, PTC, and Creator
 # presets do; its instructions load only when the model calls `skill`. The
 # path resolves through this package's `@deepersonal/agent-preset`
 # dependency, which no plugin row names.

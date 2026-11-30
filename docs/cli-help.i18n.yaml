@@ -5,30 +5,30 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
+/deepersonal-cli-help:
   en: b7174eab3476579d
   zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
+/deepersonal-cli-help/contents:
   en: 00308bcc6dc90afd
   zh: 16f7442b76686a02
-/dsh-cli-help/dsh:
+/deepersonal-cli-help/deepersonal:
   en: e0695abcf7d8b521
   zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
+/deepersonal-cli-help/deepersonal-plugin:
   en: adad99c125d0ac51
   zh: f11024971184f737
-/dsh-cli-help/dsh-acp:
+/deepersonal-cli-help/deepersonal-acp:
   en: bcb0f84577ce5f03
   zh: 4382e617006849db
-/dsh-cli-help/dsh-headless:
+/deepersonal-cli-help/deepersonal-headless:
   en: 878a1dd78017964d
   zh: bb43d91b4beb9bda
-/dsh-cli-help/dsh-sdk:
+/deepersonal-cli-help/deepersonal-sdk:
   en: 701f239c5157dedb
   zh: ee11be2932b05ce4
-/dsh-cli-help/dsh-sdk-minimal:
+/deepersonal-cli-help/deepersonal-sdk-minimal:
   en: 8f0d7548d299ffd3
   zh: fa2262e70d6819a0
-/dsh-cli-help/dsh-web:
+/deepersonal-cli-help/deepersonal-web:
   en: 5d073104e8954cc8
   zh: 91cd28f7c6ac96ac

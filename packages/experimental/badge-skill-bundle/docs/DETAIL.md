@@ -1,1 +1,1 @@
-![DSH badge skill feature preview](preview.svg)
+![DEEPERSONAL badge skill feature preview](preview.svg)

@@ -37,9 +37,9 @@ export async function verifyInstalledUpdatePackageContent(manifest: string, vers
   await verifyInstalledUpdateApplication(run.root)
   const archive = await readAsar(join(payload, 'resources/app.asar'))
   const metadata = object(await archive.readJson('package.json'))
-  const policy = resolveDesktopPolicyConfig(metadata.dshMandatoryUpdatePolicy)
-  if (metadata.name !== `dsh-update-test-${run.id}` || metadata.version !== version
-    || metadata.dshDesktopAppId !== run.appId || metadata.main !== 'qualification-bootstrap.mjs'
+  const policy = resolveDesktopPolicyConfig(metadata.deepersonalMandatoryUpdatePolicy)
+  if (metadata.name !== `deepersonal-update-test-${run.id}` || metadata.version !== version
+    || metadata.deepersonalDesktopAppId !== run.appId || metadata.main !== 'qualification-bootstrap.mjs'
     || metadata.type !== 'module' || policy?.authentication !== 'feishu-test') {
     throw new Error('installed update: packaged application identity, version, entry, or policy differs')
   }
@@ -64,7 +64,7 @@ export async function verifyInstalledUpdatePackageContent(manifest: string, vers
     }
   }
   inspect(archive.header)
-  if (archive.header.files?.dsh?.files === undefined) throw new Error('installed update: application archive lacks the dsh runtime')
+  if (archive.header.files?.deepersonal?.files === undefined) throw new Error('installed update: application archive lacks the deepersonal runtime')
   for (const file of inventory.files) {
     const path = file.path.split('/').join(process.platform === 'win32' ? '\\' : '/')
     const node = archive.getFile(path, false)
@@ -83,7 +83,7 @@ export async function verifyInstalledUpdatePackageContent(manifest: string, vers
   const update = object(load(await readFile(join(payload, 'resources/app-update.yml'), 'utf8')))
   const url = `${run.origin}/${run.feedKey.slice(0, -'nightly.yml'.length)}`
   if (update.provider !== 'generic' || update.url !== url || update.channel !== 'nightly'
-    || update.updaterCacheDirName !== `dsh-update-test-${run.id}-updater`
+    || update.updaterCacheDirName !== `deepersonal-update-test-${run.id}-updater`
     || !Array.isArray(update.publisherName) || update.publisherName.length !== 1 || update.publisherName[0] !== publisher) {
     throw new Error('installed update: packaged feed, cache identity, channel, or publisher differs')
   }

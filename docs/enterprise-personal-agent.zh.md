@@ -18,7 +18,7 @@
 
 ### 约束
 
-- 客户端仍使用现有 dsh 运行时；企业能力以插件和一个 bundle 的形式交付，而不是 fork agent 循环。
+- 客户端仍使用现有 deepersonal 运行时；企业能力以插件和一个 bundle 的形式交付，而不是 fork agent 循环。
 - 服务端使用 Java 17、Spring Boot 与 MySQL 8；管理后台是用 Node.js 工具链构建的 Vue 3 单页应用。
 - 客户端以会话日志为事实来源，遥测是持久会话事件的投影。
 - 三端独立部署，API 独立版本化。
@@ -28,7 +28,7 @@
 
 | 端 | 运行位置 | 运行时 | 职责 |
 |---|---|---|---|
-| 客户端 | 每位用户的工作站 | dsh 运行时、Cordis 插件、Web 或桌面外壳 | 本地 agent 执行、本地工具、会话日志、遥测发件箱 |
+| 客户端 | 每位用户的工作站 | deepersonal 运行时、Cordis 插件、Web 或桌面外壳 | 本地 agent 执行、本地工具、会话日志、遥测发件箱 |
 | 服务端 | 企业机房或云 | Java 17、Spring Boot、MySQL 8 | 身份、人员目录、模型注册表、模型网关、遥测接入、审计 |
 | 管理后台 | 企业网络 | 用 Node.js 与 Vite 构建的 Vue 3 SPA；静态托管 | 模型、人员、监控三类运营工作流 |
 
@@ -37,7 +37,7 @@
 ```text
 +---------------------+        HTTPS / SSE        +----------------------+
 |  Client (per user)  |  ---------------------->  |  Server (Java 17)    |
-|  dsh + enterprise   |  <----------------------  |  Spring Boot + MySQL |
+|  deepersonal + enterprise   |  <----------------------  |  Spring Boot + MySQL |
 |  plugins            |   model stream, catalog   |  client + admin APIs |
 +---------------------+                           +----------+-----------+
                                                              ^
@@ -57,18 +57,18 @@
 
 ## 客户端架构
 
-客户端是一棵插件树。新增的 `enterprise` profile 依次叠加 `dsh-base`、Web 应用与 `dsh-enterprise`；bundle 补丁把企业插件行插在基础行之后，因此用户或管理员可以用更靠后的补丁覆盖任意一行。桌面应用通过现有 profile runner 使用同一 profile。
+客户端是一棵插件树。新增的 `enterprise` profile 依次叠加 `deepersonal-base`、Web 应用与 `deepersonal-enterprise`；bundle 补丁把企业插件行插在基础行之后，因此用户或管理员可以用更靠后的补丁覆盖任意一行。桌面应用通过现有 profile runner 使用同一 profile。
 
 ### 插件组成
 
 | 包 | Cordis 接口 | 职责 |
 |---|---|---|
-| `dsh-identity-enterprise` | `ctx.enterpriseIdentity`、客户端登录视图 | 登录、令牌刷新、当前用户、设备身份 |
-| `dsh-llm-enterprise-catalog` | `ctx.enterpriseModels` | 拉取模型列表、缓存并发布更新 |
-| `dsh-llm-enterprise-gateway` | `ctx.llm` 上的 LLM 适配器 | 把组装好的请求映射到服务端网关，并映射回流式分片 |
-| `dsh-telemetry-enterprise` | `session/event` 订阅者与发件箱 worker | 脱敏、批量、持久化并上传执行事件 |
-| `dsh-credentials-keychain` | `ctx.credentials` 上的凭据 provider | 把刷新令牌存入操作系统钥匙串 |
-| `dsh-enterprise` | bundle 补丁 | 把上述插件行组合进 `enterprise` profile |
+| `deepersonal-identity-enterprise` | `ctx.enterpriseIdentity`、客户端登录视图 | 登录、令牌刷新、当前用户、设备身份 |
+| `deepersonal-llm-enterprise-catalog` | `ctx.enterpriseModels` | 拉取模型列表、缓存并发布更新 |
+| `deepersonal-llm-enterprise-gateway` | `ctx.llm` 上的 LLM 适配器 | 把组装好的请求映射到服务端网关，并映射回流式分片 |
+| `deepersonal-telemetry-enterprise` | `session/event` 订阅者与发件箱 worker | 脱敏、批量、持久化并上传执行事件 |
+| `deepersonal-credentials-keychain` | `ctx.credentials` 上的凭据 provider | 把刷新令牌存入操作系统钥匙串 |
+| `deepersonal-enterprise` | bundle 补丁 | 把上述插件行组合进 `enterprise` profile |
 
 所有注册都使用 `ctx.effect()` 或 `ctx.on()`，因此卸载插件会一并移除服务、监听器、定时器与排队中的工作。配置在挂载时校验；缺少服务端 URL 或 issuer 会让 profile 加载失败，而不是回退到默认值。
 
@@ -113,7 +113,7 @@ LLM 适配器在 `ctx.llm` 上注册 provider 路由 `enterprise`，实现与其
 
 - 不需要修改 `agent-loop`、`session`、`tools` 或模型可见请求路径；企业行为挂接在已有文档化的扩展点上。
 - 新的模型可见输入都是记录在会话日志中的会话事件，从而保持"模型历史可从日志重建"的规则。
-- 产品组合全部位于一个 bundle 与一个 profile；禁用该 bundle 即可回到原生 dsh 行为，无需改代码。
+- 产品组合全部位于一个 bundle 与一个 profile；禁用该 bundle 即可回到原生 deepersonal 行为，无需改代码。
 - 服务端与管理后台在各自的栈内遵循同一规则：provider 适配器、身份 provider、遥测 sink 与管理模块都是组合时注册的可替换接口。
 
 ## 服务端架构
@@ -339,7 +339,7 @@ MySQL 是 Java 服务端唯一的硬依赖。管理端认证是无状态的：�
 
 ```text
 Development (docker compose):
-  mysql:8.4   redis:7   server:8080   admin-web:5173 (Vite)   client: dsh --profile enterprise
+  mysql:8.4   redis:7   server:8080   admin-web:5173 (Vite)   client: deepersonal --profile enterprise
 
 Production (Kubernetes):
   ingress (TLS) -> static admin SPA (Nginx or CDN)
@@ -415,7 +415,7 @@ packages/bundle/enterprise/ @deepersonal/enterprise
 ## 待决事项
 
 - 企业身份 provider 由服务端自身承担，还是使用 Keycloak、Entra ID 等外部 OIDC provider；两种情况下服务端都可以作为资源服务器。
-- 网关线上协议严格保持 OpenAI 兼容，还是为推理与工具流暴露 DSH 原生 schema；当前设计是在兼容基础之上增加原生扩展。
+- 网关线上协议严格保持 OpenAI 兼容，还是为推理与工具流暴露 DEEPERSONAL 原生 schema；当前设计是在兼容基础之上增加原生扩展。
 - 是否允许对任何用户组开启内容采集，以及哪个角色可以查询被采集的内容。
 - 第一版是单组织并预留 `org_id`，还是从第一天就支持多租户。
-- 管理后台是复用 dsh 客户端组件，还是保持独立的 Vuetify 设计系统；静态 SPA 边界让这一选择可逆。
+- 管理后台是复用 deepersonal 客户端组件，还是保持独立的 Vuetify 设计系统；静态 SPA 边界让这一选择可逆。

@@ -16,27 +16,27 @@ DeepSeek 的 API 接受两种凭据：API 密钥和账号登录。每个 API 接
 
 每个种类同一时间只有一个部署。模型路由插件在 `ctx.effect()` 内用 `connect(kind, route, connection)` 登记自己的提供方路由及其设置所指的部署，服务为每个请求调用 `connection`。没有登记时，API 密钥是发往 `https://api.deepseek.com` 的 `DEEPERSONAL_DEEPSEEK_API_KEY`，账号登录发往 `DEEPERSONAL_DEEPSEEK_BASE_URL` 所指的 origin，默认为官方 API。凭据只释放给其种类的部署 origin 之下且不内嵌凭据的目的地。请求可以在 `connections` 里携带某一种类自己的连接，它取代已登记的或默认的连接：模型路由传入它为一次模型请求捕获的那一代配置，拥有自己端点和密钥的消费方传入这两项。连接无法解析的种类作为未解析条目留在候选中，`authorize()` 在此以 `UNRESOLVED_CONNECTION` 停止，不再尝试后面的种类。
 
-API 密钥通过 `@deepersonal/credentials` 的 `resolveCredentialRef` 和 `credentialRefConfigured` 读取，二者把已挂载的凭据服务视为权威，仅在没有该服务时读取启动环境。`dsh-credentials` 还拥有 `normalizeApiKey`，即 Host 端对“能放进 HTTP 请求头的密钥”的定义：它回答去掉首尾空白后的密钥，或密钥不可用的原因，不生成任何诊断文案。该服务为不可用的密钥写出诊断文案，并将其报告为代码 `INVALID_CREDENTIAL` 的 `DeepSeekAuthError`，`llm-pi-ai` 写出自己的文案并报告为 `LlmError`，`@deepersonal/llm` 既不带凭据接口也不带密钥检查。账号登录就是 `ctx.deepseekAccount.resolveRequestCredential(endpoint)` 释放的凭据；组合中没有账号服务时不存在这种凭据。
+API 密钥通过 `@deepersonal/credentials` 的 `resolveCredentialRef` 和 `credentialRefConfigured` 读取，二者把已挂载的凭据服务视为权威，仅在没有该服务时读取启动环境。`deepersonal-credentials` 还拥有 `normalizeApiKey`，即 Host 端对“能放进 HTTP 请求头的密钥”的定义：它回答去掉首尾空白后的密钥，或密钥不可用的原因，不生成任何诊断文案。该服务为不可用的密钥写出诊断文案，并将其报告为代码 `INVALID_CREDENTIAL` 的 `DeepSeekAuthError`，`llm-pi-ai` 写出自己的文案并报告为 `LlmError`，`@deepersonal/llm` 既不带凭据接口也不带密钥检查。账号登录就是 `ctx.deepseekAccount.resolveRequestCredential(endpoint)` 释放的凭据；组合中没有账号服务时不存在这种凭据。
 
 `@deepersonal/llm-deepseek` 不读取任何凭据。`DeepSeekAdapterOptions.resolveAuth(connection, endpoint)` 返回请求头、可选的 `revoked` 信号和可选的失败回调，或 `undefined`；`missingCredential(connection, provider)` 命名没有凭据时请求的失败，默认为 `MISSING_CREDENTIAL`。传输层让每次模型请求及其文件操作受 `revoked` 信号约束，并把由此产生的失败交给提供方的失败回调命名。列表缓存以端点和凭据请求头的哈希划分作用域。
 
 路由插件是同时登记自身部署的消费方，二者都要求该服务已挂载。`llm-deepseek-api-key` 在自己的路由 id 下登记其基础地址、`apiKeyEnv` 引用，以及作为密钥诊断所指属主的设置命名空间；它以 `accepts: ['api-key']` 索取放在 `x-api-key` 里的密钥，并把不可用的密钥报告为自己的 `INVALID_CREDENTIAL`。`llm-deepseek-account` 在自己的路由 id 下登记其基础地址，以 `accepts: ['account']` 索取凭据，把 HTTP 401 映射为 `ACCOUNT_TOKEN_INVALID`、配额失败映射为 `ACCOUNT_QUOTA`，没有凭据时以 `ACCOUNT_SIGN_IN_REQUIRED` 失败，并拥有退登策略：在 `deepseek-account/signed-out` 时取消其运行中的 Agent，并向账号服务注册运行中任务报告。退登时在途的请求随其授权的 `revoked` 信号结束，以 `ACCOUNT_SIGN_IN_REQUIRED` 失败；它的失败回调会取消同一批 Agent，因此比插件存活更久的请求仍会以退登原因结束其回合。
 
-`@deepersonal/deepseek-account` 向鉴权服务释放请求凭据。`resolveRequestCredential(url)` 返回 `x-dsh-auth-token` 请求头、`reject()` 和 `revoked` 信号；`reject()` 仅在已存储的授权记录仍一致时删除它并隔离存储失败，`revoked` 由账号服务在每次退登时、`deepseek-account/signed-out` 的监听器返回之后中止。`registerRunningTaskReport(report)` 为 `hasRunningAccountTasks()` 提供答案。账号服务不检查任何 Agent，也不依赖 `dsh-agent`、`dsh-llm` 或鉴权服务。包以不变的名字位于 `packages/account/` 组。
+`@deepersonal/deepseek-account` 向鉴权服务释放请求凭据。`resolveRequestCredential(url)` 返回 `x-deepersonal-auth-token` 请求头、`reject()` 和 `revoked` 信号；`reject()` 仅在已存储的授权记录仍一致时删除它并隔离存储失败，`revoked` 由账号服务在每次退登时、`deepseek-account/signed-out` 的监听器返回之后中止。`registerRunningTaskReport(report)` 为 `hasRunningAccountTasks()` 提供答案。账号服务不检查任何 Agent，也不依赖 `deepersonal-agent`、`deepersonal-llm` 或鉴权服务。包以不变的名字位于 `packages/account/` 组。
 
-Web 提供方声明各自的 API 接受什么。`web-deepseek-api` 以 `accepts: ['account', 'api-key']`、该能力的计费设置、会话的路由，以及路径 `/v1/tools/search` 或 `/v1/tools/fetch` 索取候选；设置了自己的 `*BaseURL` 或 `*ApiKeyEnv` 的能力以 `accepts: ['api-key']` 和自己的连接索取，因此发往该端点的只有那把密钥。`web-search-deepseek` 把搜索端点作为绝对目的地传入，把它引用的密钥作为自己的连接传入。在已登记的账号路由上的会话里，它以 `auto` 计费索取，因此当搜索端点位于账号部署的 origin 之下时先尝试账号登录；其他搜索都以 `api-key` 计费索取。字面 `apiKey` 是该提供方自己的凭据：有它时提供方只索取账号登录，服务不释放任何凭据时发送字面密钥。`web-deepseek-api` 依据候选来措辞凭据缺失和设置无法解析的失败。两个 Web 消费方都隔离失败的 `reject()` 以保证报告的是 HTTP 拒绝，都让请求受授权的 `revoked` 信号约束，并把被该信号结束的请求报告为带登录指引的 `WEB_PROVIDER_ERROR`，`WEB_ABORTED` 仍只表示调用方取消。两个 Web 包都不依赖 `llm-deepseek`、路由插件、Loader 或账号服务，也都不经 `dsh-llm` 读取凭据：`web-search-deepseek` 不依赖它，`web-deepseek-api` 只从它导入消息文本辅助函数 `extractTextContent`。
+Web 提供方声明各自的 API 接受什么。`web-deepseek-api` 以 `accepts: ['account', 'api-key']`、该能力的计费设置、会话的路由，以及路径 `/v1/tools/search` 或 `/v1/tools/fetch` 索取候选；设置了自己的 `*BaseURL` 或 `*ApiKeyEnv` 的能力以 `accepts: ['api-key']` 和自己的连接索取，因此发往该端点的只有那把密钥。`web-search-deepseek` 把搜索端点作为绝对目的地传入，把它引用的密钥作为自己的连接传入。在已登记的账号路由上的会话里，它以 `auto` 计费索取，因此当搜索端点位于账号部署的 origin 之下时先尝试账号登录；其他搜索都以 `api-key` 计费索取。字面 `apiKey` 是该提供方自己的凭据：有它时提供方只索取账号登录，服务不释放任何凭据时发送字面密钥。`web-deepseek-api` 依据候选来措辞凭据缺失和设置无法解析的失败。两个 Web 消费方都隔离失败的 `reject()` 以保证报告的是 HTTP 拒绝，都让请求受授权的 `revoked` 信号约束，并把被该信号结束的请求报告为带登录指引的 `WEB_PROVIDER_ERROR`，`WEB_ABORTED` 仍只表示调用方取消。两个 Web 包都不依赖 `llm-deepseek`、路由插件、Loader 或账号服务，也都不经 `deepersonal-llm` 读取凭据：`web-search-deepseek` 不依赖它，`web-deepseek-api` 只从它导入消息文本辅助函数 `extractTextContent`。
 
 ## 考虑过的替代方案
 
-**通过模型服务发布每条路由的凭据。** `dsh-llm` 上的 `LlmAdapter.providerCredential(provider)` 回答一条路由的凭据种类、基础地址和面向某个端点的授权，消费方读取 `ctx.llm.providerCredential('deepseek-official')` 和 `providerCredential('deepseek-account')`。按模型路由查询意味着每个消费方都要自己按计费排定两种凭据的顺序、自己用裸值组装请求头，并在路由未挂载时自己回退。模型协议之外的 API，例如 `/v1/tools/` 下的语音和文档 API，既没有可以询问的路由，也没有地方声明它接受哪些种类。模型服务还要带上一个凭据接口，而它只有 DeepSeek 适配器一个发布方和两个 Web 消费方。
+**通过模型服务发布每条路由的凭据。** `deepersonal-llm` 上的 `LlmAdapter.providerCredential(provider)` 回答一条路由的凭据种类、基础地址和面向某个端点的授权，消费方读取 `ctx.llm.providerCredential('deepseek-official')` 和 `providerCredential('deepseek-account')`。按模型路由查询意味着每个消费方都要自己按计费排定两种凭据的顺序、自己用裸值组装请求头，并在路由未挂载时自己回退。模型协议之外的 API，例如 `/v1/tools/` 下的语音和文档 API，既没有可以询问的路由，也没有地方声明它接受哪些种类。模型服务还要带上一个凭据接口，而它只有 DeepSeek 适配器一个发布方和两个 Web 消费方。
 
 **在上述发布之上用公共库代替服务。** 模型路由与其他消费方通过同一个操作鉴权，而读取路由所发布内容的库无法反过来为路由本身服务。
 
-**通过 `dsh-llm` 检查密钥、在服务里保留一份副本，或由每个消费方传入校验函数。** 所有 DeepSeek 消费方共用的服务不能依赖模型服务，后者只是其中一类消费方的依赖。Host 端的第二份规则只能靠注释与第一份以及浏览器端的那份保持一致。校验函数参数会让每个接受密钥的消费方都传一个，两个 Web 包也要为此继续依赖 `dsh-llm`。检查放在读取密钥的那一层 `dsh-credentials`，每个调用方依据检查返回的原因写出自己的失败。
+**通过 `deepersonal-llm` 检查密钥、在服务里保留一份副本，或由每个消费方传入校验函数。** 所有 DeepSeek 消费方共用的服务不能依赖模型服务，后者只是其中一类消费方的依赖。Host 端的第二份规则只能靠注释与第一份以及浏览器端的那份保持一致。校验函数参数会让每个接受密钥的消费方都传一个，两个 Web 包也要为此继续依赖 `deepersonal-llm`。检查放在读取密钥的那一层 `deepersonal-credentials`，每个调用方依据检查返回的原因写出自己的失败。
 
-**把不可用密钥的诊断文案放在 `dsh-credentials`。** 那里的一个函数能让该服务和 `llm-pi-ai` 使用同样的措辞。但文案要告诉用户在 Models 页面设置该引用，存储凭据的包就会写出其消费方的页面。两个调用方各自写出文案，凭据存储不写任何消费方的名字。
+**把不可用密钥的诊断文案放在 `deepersonal-credentials`。** 那里的一个函数能让该服务和 `llm-pi-ai` 使用同样的措辞。但文案要告诉用户在 Models 页面设置该引用，存储凭据的包就会写出其消费方的页面。两个调用方各自写出文案，凭据存储不写任何消费方的名字。
 
-**让 `dsh-llm` 从 `dsh-credentials` 导入密钥检查。** 模型服务里没有任何代码读取密钥。该检查在其中唯一的调用方是 `llm-pi-ai`，而它已经依赖 `dsh-credentials`，因此模型服务不导出密钥检查，也不新增依赖。
+**让 `deepersonal-llm` 从 `deepersonal-credentials` 导入密钥检查。** 模型服务里没有任何代码读取密钥。该检查在其中唯一的调用方是 `llm-pi-ai`，而它已经依赖 `deepersonal-credentials`，因此模型服务不导出密钥检查，也不新增依赖。
 
 **在 `deepseek-account` 旁边设一个 `deepseek-api-key` 包。** `deepseek-account` 是账号这项产品功能：浏览器登录、已存储的授权、资料、余额、通知和 Platform 会话，释放请求凭据只占其中一小部分。API 密钥没有这样的功能。它是通用凭据库里一个有名字的字符串，它的 DeepSeek 专属逻辑就是服务内部的密钥来源。等到出现 DeepSeek 专属的密钥行为，例如按密钥查余额、向服务端校验或多把密钥，才值得拆出一个包。
 

@@ -48,7 +48,7 @@ fork 创建先排空本进程中的父写者，再在一个事务内引用已持
 | `listConcurrency` | `3` | 旧历史元数据及路由记录的并发文件系统读取数。 |
 | `frameEvents` | `64` | 每个存储帧的最大事件数，即压缩和解码的单位。更大的帧压缩率略高，尾部读取的解码代价更大；已存帧保持写入时的大小。 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-session-persistence-sqlite)记录了所有可用字段。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-session-persistence-sqlite)记录了所有可用字段。
 
 ### 打开现有历史
 

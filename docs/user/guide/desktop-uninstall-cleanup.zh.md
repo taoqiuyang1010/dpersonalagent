@@ -1,4 +1,4 @@
-# 卸载 DSH 桌面端
+# 卸载 DEEPERSONAL 桌面端
 
 [English](desktop-uninstall-cleanup.md) | 中文
 
@@ -6,7 +6,7 @@
 
 ## 1. 卸载应用
 
-先结束使用桌面端内置 CLI（命令行界面）的命令。如果曾通过 Desktop 安装 `dsh` 命令，请先在应用菜单中选择 **管理 dsh 命令… → 移除**。此操作移除桌面端的命令注册，不卸载独立安装的 CLI 程序。
+先结束使用桌面端内置 CLI（命令行界面）的命令。如果曾通过 Desktop 安装 `deepersonal` 命令，请先在应用菜单中选择 **管理 deepersonal 命令… → 移除**。此操作移除桌面端的命令注册，不卸载独立安装的 CLI 程序。
 
 退出 Deepersonal，然后按所在平台的方式卸载：
 
@@ -34,7 +34,7 @@ rm -rf -- \
   "$HOME/Library/Caches/com.deepseek.deepersonal" \
   "$HOME/Library/Caches/com.deepseek.deepersonal.ShipIt" \
   "$HOME/Library/HTTPStorages/com.deepseek.deepersonal" \
-  "$HOME/Library/Caches/@deepersonaldsh-desktop-updater" \
+  "$HOME/Library/Caches/@deepersonaldeepersonal-desktop-updater" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.deepersonal" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.deepersonal.helper"
 '
@@ -44,8 +44,8 @@ rm -rf -- \
 $ErrorActionPreference = 'Stop'
 @(
     (Join-Path $env:USERPROFILE '.deepersonal'),
-    (Join-Path $env:APPDATA '@deepersonal\dsh-desktop'),
-    (Join-Path $env:LOCALAPPDATA '@deepersonaldsh-desktop-updater')
+    (Join-Path $env:APPDATA '@deepersonal\deepersonal-desktop'),
+    (Join-Path $env:LOCALAPPDATA '@deepersonaldeepersonal-desktop-updater')
 ) | ForEach-Object {
     if (Test-Path -LiteralPath $_) {
         Remove-Item -LiteralPath $_ -Recurse -Force

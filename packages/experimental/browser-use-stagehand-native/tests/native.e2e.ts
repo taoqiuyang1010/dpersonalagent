@@ -36,7 +36,7 @@ it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1')('launches and attaches 
     response.setHeader('content-type', 'text/html')
     response.end('<!doctype html><title>Stagehand fixture</title><h1>Stagehand local smoke</h1><button onclick="this.textContent=\'Clicked\'">Click fixture</button>')
   })
-  const root = await mkdtemp(join(tmpdir(), 'dsh-stagehand-live-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-stagehand-live-'))
   const ctx = new Context()
   let external: ReturnType<typeof spawn> | undefined
   let exited: Promise<unknown> | undefined
@@ -47,7 +47,7 @@ it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1')('launches and attaches 
     const url = `http://127.0.0.1:${address.port}/`
     await mountAgentLoopTestDependencies(ctx)
     await ctx.plugin(BrowserUseRegistry)
-    await ctx.plugin(LocalAttachmentStore, { dshHome: root })
+    await ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
     ctx.llm.registerAdapter(['visual-fixture'], new ImageCapabilities())
     const harness = await mountAgentLoopTestHarness(ctx)
     const agent = await harness.create(brandString<SessionId>('stagehand-live'), { provider: 'visual-fixture', model: 'vision' })
@@ -146,7 +146,7 @@ it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1' || !process.env.DEEPERSO
 it.skipIf(process.env.DEEPERSONAL_STAGEHAND_E2E !== '1' || process.platform === 'win32')('scrubs real Chromium environment and closes it during canceled Stagehand initialization', { timeout: 120_000, retry: 0 }, async () => {
   const executable = process.env.DEEPERSONAL_BROWSER_EXECUTABLE
   if (executable === undefined) throw new Error('DEEPERSONAL_STAGEHAND_E2E requires DEEPERSONAL_BROWSER_EXECUTABLE')
-  const root = await mkdtemp(join(tmpdir(), 'dsh-stagehand-acquire-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-stagehand-acquire-'))
   const marker = join(root, 'browser.json')
   const wrapper = join(root, 'chrome.mjs')
   const sockets = new Set<import('node:stream').Duplex>()

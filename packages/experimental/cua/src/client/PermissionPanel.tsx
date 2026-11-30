@@ -195,7 +195,7 @@ export function PermissionPanel(props: PermissionPanelProps) {
             x64: 'pnpm run build:native:x64', arm64: 'pnpm run build:native:arm64',
           })}</p>
           <p>{t('windowsHelperPath', {
-            patch: 'deepersonal.patch.yml', entry: 'cua-windows', config: 'config', path: 'helperPath', exe: 'dsh-cua-windows.exe',
+            patch: 'deepersonal.patch.yml', entry: 'cua-windows', config: 'config', path: 'helperPath', exe: 'deepersonal-cua-windows.exe',
           })}</p>
         </>}
       </div>

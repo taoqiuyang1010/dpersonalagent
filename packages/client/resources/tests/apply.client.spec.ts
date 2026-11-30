@@ -25,7 +25,7 @@ declare module '@deepersonal/client-ui-slots' {
   }
 }
 
-const A = 'dsh-resource://feed/one'
+const A = 'deepersonal-resource://feed/one'
 let runtime: SlotTestRuntime | undefined
 
 afterEach(async () => {

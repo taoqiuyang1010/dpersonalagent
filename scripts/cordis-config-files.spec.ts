@@ -12,25 +12,25 @@ afterEach(() => {
 
 describe('cordisConfigFiles', () => {
   it('finds Loader YAML without treating translation records as configs', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-cordis-config-files-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-cordis-config-files-'))
     roots.push(root)
     for (const directory of ['.claude', 'apps/cli/config/examples', 'docs', 'node_modules/pkg', 'vendor/pkg']) {
       mkdirSync(join(root, directory), { recursive: true })
     }
     for (const file of [
-      '.claude/hidden.dsh.yml',
+      '.claude/hidden.deepersonal.yml',
       'docs/cordis-primer.i18n.yaml',
-      'apps/cli/config/examples/agent.dsh.yaml',
-      'apps/cli/config/examples/headless.dsh.yml',
-      'node_modules/pkg/hidden.dsh.yml',
-      'vendor/pkg/hidden.dsh.yml',
+      'apps/cli/config/examples/agent.deepersonal.yaml',
+      'apps/cli/config/examples/headless.deepersonal.yml',
+      'node_modules/pkg/hidden.deepersonal.yml',
+      'vendor/pkg/hidden.deepersonal.yml',
     ]) {
       writeFileSync(join(root, file), '[]\n')
     }
 
     expect(cordisConfigFiles(root)).toEqual([
-      join('apps', 'cli', 'config', 'examples', 'agent.dsh.yaml'),
-      join('apps', 'cli', 'config', 'examples', 'headless.dsh.yml'),
+      join('apps', 'cli', 'config', 'examples', 'agent.deepersonal.yaml'),
+      join('apps', 'cli', 'config', 'examples', 'headless.deepersonal.yml'),
     ])
   })
 })

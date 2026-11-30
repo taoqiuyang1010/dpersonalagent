@@ -228,7 +228,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       ctx.provide('workspaceRegistry', {} as Context['workspaceRegistry'])
       await ctx.plugin(ToolSessionControl)
     },
-    note: 'The dsh-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.',
+    note: 'The deepersonal-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.',
   },
   {
     pkg: '@deepersonal/plugin-manager',
@@ -452,7 +452,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolFs, { applyPatch: true })
     },
     note:
-      'The read-before-write/edit policy is added by `@deepersonal/fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers only with `applyPatch: true`; the catalog sets it so the schema is documented. `dsh-base` and the Web `standard` preset enable it; the Web `ptc` and `cordis` presets and the PTC overlay state `applyPatch: false`.',
+      'The read-before-write/edit policy is added by `@deepersonal/fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers only with `applyPatch: true`; the catalog sets it so the schema is documented. `deepersonal-base` and the Web `standard` preset enable it; the Web `ptc` and `cordis` presets and the PTC overlay state `applyPatch: false`.',
   },
   {
     pkg: '@deepersonal/tool-fs-search',
@@ -574,7 +574,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(SkillRegistry)
       await ctx.plugin(SkillFileSystem, {
-        dshHome: resolve(root, '.tmp/tool-catalog/.deepersonal'),
+        deepersonalHome: resolve(root, '.tmp/tool-catalog/.deepersonal'),
         agentsHome: resolve(root, '.tmp/tool-catalog/.deepersonal-agents'),
       })
       await ctx.plugin(ToolSkill)

@@ -112,7 +112,7 @@ const STAGING_PREFIX = '.init-'
 
 /**
  * The environment of every Git command: the scrubbed parent environment without Git overrides such as `GIT_DIR`, which a
- * hook that launched DSH can leave, and without prompts or LFS downloads.
+ * hook that launched DEEPERSONAL can leave, and without prompts or LFS downloads.
  */
 function gitEnv(): Record<string, string> {
   const env = Object.fromEntries(Object.entries(scrubbedParentEnv())
@@ -322,10 +322,10 @@ export class RepositoryCache {
     const head = detailHead ? this.heads.get(url) : undefined
     const commit = ref.kind === 'commit' ? ref.id : undefined
     const known = commit ?? (head !== undefined && head.expiresAt > Date.now() ? head.value : undefined)
-    if (known !== undefined && !(await this.git(repository, ['show-ref', '--verify', '--quiet', `refs/dsh/${known}`], signal)).failed) return known
+    if (known !== undefined && !(await this.git(repository, ['show-ref', '--verify', '--quiet', `refs/deepersonal/${known}`], signal)).failed) return known
     await this.fetch(repository, ref.kind === 'branch' ? `refs/heads/${ref.name}` : commit ?? 'HEAD', signal)
     const fetched = commit ?? (await this.run(repository, ['rev-parse', 'FETCH_HEAD'], signal)).toString('utf8').trim()
-    await this.run(repository, ['update-ref', `refs/dsh/${fetched}`, fetched], signal)
+    await this.run(repository, ['update-ref', `refs/deepersonal/${fetched}`, fetched], signal)
     if (detailHead) this.heads.set(url, { value: fetched, expiresAt: Date.now() + this.options.ttlMs })
     return fetched
   }

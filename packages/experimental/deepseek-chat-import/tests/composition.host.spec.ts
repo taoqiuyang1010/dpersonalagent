@@ -59,7 +59,7 @@ function chat(id: string, leafAt: number): ExportSessionFile {
 
 /** Boot the plugin rows through the Loader with stand-ins for the Connection route registry and the attachment store. */
 async function boot(saveImage: (input: SaveImageAttachment) => Promise<ImageAttachmentRef> = () => Promise.reject(new Error('unused'))) {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-deepseek-import-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-deepseek-import-loader-')))
   const workspacePath = join(root, 'project')
   await mkdir(workspacePath)
   const configPath = join(root, 'deepersonal.yml')

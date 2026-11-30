@@ -16,20 +16,20 @@
 .text[data-marquee] {
   text-overflow: clip;
   mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-  animation: dsh-marquee-arrive 0s var(--deepersonal-marquee-duration) forwards;
+  animation: deepersonal-marquee-arrive 0s var(--deepersonal-marquee-duration) forwards;
 }
 
-@keyframes dsh-marquee-arrive {
+@keyframes deepersonal-marquee-arrive {
   to { mask-image: linear-gradient(to right, transparent, #000 12px); }
 }
 
 /* Inline at rest, so the ellipsis cuts between characters; a transform needs a box. */
 .text[data-marquee] > .travel {
   display: inline-block;
-  animation: dsh-marquee-travel var(--deepersonal-marquee-duration) linear forwards;
+  animation: deepersonal-marquee-travel var(--deepersonal-marquee-duration) linear forwards;
 }
 
-@keyframes dsh-marquee-travel {
+@keyframes deepersonal-marquee-travel {
   to { transform: translateX(calc(-1 * var(--deepersonal-marquee-range))); }
 }
 

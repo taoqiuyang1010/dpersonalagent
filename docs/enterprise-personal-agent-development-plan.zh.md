@@ -4,17 +4,17 @@
 
 本方案把[三端架构设计](enterprise-personal-agent.zh.md)落成可执行的开发计划，覆盖客户端、Java 服务端与 Vue 3 管理后台。它固定构建工具、核心依赖、工程结构、编码约定、测试门禁与里程碑拆分；精确版本由 Maven BOM 与 pnpm lockfile 锁定，下表中的基线是升级边界。
 
-Vue 3 与 Vuetify 只用于管理后台。DSH 客户端仍是既有的 React Web 与桌面客户端，企业界面以 DSH 客户端插件形式扩展；把客户端 UI 换成 Vue 属于产品重写，不在本方案范围内。服务端保持 Java 17 + Spring Boot + Maven + MyBatis + MySQL 8。
+Vue 3 与 Vuetify 只用于管理后台。DEEPERSONAL 客户端仍是既有的 React Web 与桌面客户端，企业界面以 DEEPERSONAL 客户端插件形式扩展；把客户端 UI 换成 Vue 属于产品重写，不在本方案范围内。服务端保持 Java 17 + Spring Boot + Maven + MyBatis + MySQL 8。
 
 ## 三端技术栈
 
 | 端 | 语言与运行时 | 构建 | UI 与框架 |
 |---|---|---|---|
-| 客户端 | TypeScript / Node 24 | pnpm、tsdown、Cordis 插件 | DSH Web 客户端（React）+ 企业客户端插件 |
+| 客户端 | TypeScript / Node 24 | pnpm、tsdown、Cordis 插件 | DEEPERSONAL Web 客户端（React）+ 企业客户端插件 |
 | 服务端 | Java 17、Spring Boot 4.2 | Maven Wrapper 3.9、多模块 | Spring MVC、SSE、MyBatis、MySQL 8 |
 | 管理后台 | TypeScript / Node 24 | pnpm、Vite 8 | Vue 3.5、Vuetify 4.3、Java API |
 
-客户端与管理后台共享一个 pnpm 工作区，但不共享 UI 技术栈：客户端把 Cordis 插件组合进 dsh profile，管理后台把 Vue 插件、Pinia store 与路由模块组合进 Vite 应用。
+客户端与管理后台共享一个 pnpm 工作区，但不共享 UI 技术栈：客户端把 Cordis 插件组合进 deepersonal profile，管理后台把 Vue 插件、Pinia store 与路由模块组合进 Vite 应用。
 
 ## 客户端开发方案
 
@@ -22,12 +22,12 @@ Vue 3 与 Vuetify 只用于管理后台。DSH 客户端仍是既有的 React Web
 
 | 包 | 关键配置 | 测试 |
 |---|---|---|
-| `dsh-identity-enterprise` | `serverUrl`、`issuer`、`clientId`、`redirectPort` | OIDC 发现模拟、登录态、刷新失败 |
-| `dsh-llm-enterprise-catalog` | `refreshSeconds`、`etagStore` | 缓存命中、`304`、模型移除 |
-| `dsh-llm-enterprise-gateway` | `serverUrl`、`requestTimeoutMs` | SSE 分片映射、取消、用量 |
-| `dsh-telemetry-enterprise` | `batchSize`、`flushIntervalMs`、`outboxLimitBytes`、`captureContent` | 脱敏、发件箱恢复、重试与拆分 |
-| `dsh-credentials-keychain` | `serviceName` | 各平台钥匙串往返 |
-| `dsh-enterprise` | profile 插件行 | profile 装载、行覆盖、卸载 |
+| `deepersonal-identity-enterprise` | `serverUrl`、`issuer`、`clientId`、`redirectPort` | OIDC 发现模拟、登录态、刷新失败 |
+| `deepersonal-llm-enterprise-catalog` | `refreshSeconds`、`etagStore` | 缓存命中、`304`、模型移除 |
+| `deepersonal-llm-enterprise-gateway` | `serverUrl`、`requestTimeoutMs` | SSE 分片映射、取消、用量 |
+| `deepersonal-telemetry-enterprise` | `batchSize`、`flushIntervalMs`、`outboxLimitBytes`、`captureContent` | 脱敏、发件箱恢复、重试与拆分 |
+| `deepersonal-credentials-keychain` | `serviceName` | 各平台钥匙串往返 |
+| `deepersonal-enterprise` | profile 插件行 | profile 装载、行覆盖、卸载 |
 
 每个包都把 `@deepersonal/cordis` 声明为 peer 依赖，用 `ctx.effect()` 注册服务，并在挂载时校验配置。bundle 包自身不承载行为，只负责组合插件行。
 
@@ -61,7 +61,7 @@ server/
   mvnw
   mvnw.cmd
   .mvn/wrapper/
-  server-common/src/main/java/com/<company>/dsh/server/common/{error,tenant,crypto,id,web}/
+  server-common/src/main/java/com/<company>/deepersonal/server/common/{error,tenant,crypto,id,web}/
   server-identity/src/main/java/.../identity/{api,application,domain,infrastructure}/
   server-directory/src/main/java/.../directory/{api,application,domain,infrastructure}/
   server-model/src/main/java/.../model/{api,application,domain,infrastructure}/
@@ -74,7 +74,7 @@ server/
   server-app/src/main/resources/{application.yml,application-local.yml}
 ```
 
-`...` 展开为 `com/<company>/dsh/server`。每个模块固定 `api`、`application`、`domain`、`infrastructure` 四层；`server-gateway` 用 `provider` 替代 `infrastructure`，`server-telemetry` 拆为 `ingest`、`aggregate`、`retention`。Mapper XML 与 Flyway 迁移由模块自己拥有，`server-app` 只负责装配。
+`...` 展开为 `com/<company>/deepersonal/server`。每个模块固定 `api`、`application`、`domain`、`infrastructure` 四层；`server-gateway` 用 `provider` 替代 `infrastructure`，`server-telemetry` 拆为 `ingest`、`aggregate`、`retention`。Mapper XML 与 Flyway 迁移由模块自己拥有，`server-app` 只负责装配。
 
 父 POM 继承 `spring-boot-starter-parent` 4.2.0 并导入 Spring Boot BOM；每个模块以 `--release 17` 编译，只有 `server-app` 产出可执行 jar。模块依赖只向 `server-common` 收敛；ArchUnit 强制任何模块不得穿透到另一个模块的持久化层。
 
@@ -241,13 +241,13 @@ SPA 通过 `POST /api/admin/auth/login` 登录；Java 返回十五分钟访问�
 - Mapper XML 与 Flyway 迁移属于拥有该表的模块；迁移版本使用时间戳（`V20261128120000__...sql`），模块之间不会撞号。
 - Vue feature 使用单数域切片（`models`、`users`、`monitoring`）；跨功能访问只走 `src/api` 或 `src/components`，绝不引用另一个 feature 的 `views` 或 `components`。
 - `src/api/generated` 只由 `openapi-typescript` 写入；手改在评审中被拒绝，生成在 typecheck 之前运行。
-- 包名为 `@dsh-admin/web`；服务端构件为 `server-parent` 聚合下的 `server-<module>`。
+- 包名为 `@deepersonal/admin-web`；服务端构件为 `server-parent` 聚合下的 `server-<module>`。
 
 ## 主题与视觉规范
 
-分面契约由[管理端视觉主题](enterprise-admin-visual-theme.zh.md)与[客户端视觉主题](enterprise-client-visual-theme.zh.md)拥有；本节汇总管理端 token，客户端继承 DSH 的 `--dsw-*` 主题并通过客户端插件增加企业 chrome。
+分面契约由[管理端视觉主题](enterprise-admin-visual-theme.zh.md)与[客户端视觉主题](enterprise-client-visual-theme.zh.md)拥有；本节汇总管理端 token，客户端继承 DEEPERSONAL 的 `--dsw-*` 主题并通过客户端插件增加企业 chrome。
 
-管理后台采用克制的企业级视觉语言，与 DSH 产品族一致，但不复用其 React 组件。信息密度优先：中性色表面、单一强调色、0.5 px 细分隔线，不使用装饰性渐变，强调靠字号与墨色而不是字重。默认浅色主题；深色主题可用，且每个新页面都必须验证。
+管理后台采用克制的企业级视觉语言，与 DEEPERSONAL 产品族一致，但不复用其 React 组件。信息密度优先：中性色表面、单一强调色、0.5 px 细分隔线，不使用装饰性渐变，强调靠字号与墨色而不是字重。默认浅色主题；深色主题可用，且每个新页面都必须验证。
 
 | Token | 浅色 | 深色 | 用途 |
 |---|---|---|---|
@@ -314,7 +314,7 @@ SPA 通过 `POST /api/admin/auth/login` 登录；Java 返回十五分钟访问�
 ### 品牌与实现
 
 - `VITE_BRAND_NAME`、`VITE_BRAND_LOGO`、`VITE_BRAND_PRIMARY` 配置部署品牌；默认是中性名称 "Enterprise Console"，而不是上游产品名。
-- 产品可以描述为 built on DSH，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo，遵循仓库品牌规范。
+- 产品可以描述为 built on DEEPERSONAL，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo，遵循仓库品牌规范。
 - 明暗主题在 `src/plugins/vuetify.ts` 中定义一次；圆角、细线、字体在该文件映射为 CSS 变量，功能组件只消费变量。
 - 主题变更需要 1280 px 与 1920 px 两种主题的截图；没有验证深色模式的新页面不算完成。
 
@@ -341,8 +341,8 @@ SPA 通过 `POST /api/admin/auth/login` 登录；Java 返回十五分钟访问�
 
 - `docker compose up -d mysql redis` 启动 MySQL 8.4 与可选的 Redis 实例。
 - `./mvnw -pl server-app -am spring-boot:run` 以默认 profile 启动服务端。
-- `pnpm --filter @dsh-admin/web dev` 在 Vite 上启动 Vuetify SPA；`/api` 代理到 Java。
-- `pnpm dsh --profile enterprise` 以本地服务端启动客户端。
+- `pnpm --filter @deepersonal/admin-web dev` 在 Vite 上启动 Vuetify SPA；`/api` 代理到 Java。
+- `pnpm deepersonal --profile enterprise` 以本地服务端启动客户端。
 - 任何 controller 或 schema 变更后，先运行 `pnpm run gen:api` 再提交。
 
 ## 迭代计划

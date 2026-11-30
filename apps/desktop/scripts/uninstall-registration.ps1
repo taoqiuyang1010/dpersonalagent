@@ -23,15 +23,15 @@ try {
     }
     $options = @{ EnvironmentKey=$EnvironmentKey; OwnerKey=$OwnerKey; MachinePath=''; MutexName=$MutexName }
     $command = Join-Path $Directory 'resources\runtime\cli\bin'
-    $state = Invoke-DshCommandPath -Request @{operation='inspect'; directory=$command} @options
+    $state = Invoke-DeepersonalCommandPath -Request @{operation='inspect'; directory=$command} @options
     if ($UnownedOnly) {
         if (-not $state.ownedDirectory) {
-            [void](Invoke-DshCommandPath -Request @{operation='remove'; directory=$command; expected=$state.fingerprint} @options -RemovedInstallation $Directory)
-            Send-DshCommandEnvironmentChange
+            [void](Invoke-DeepersonalCommandPath -Request @{operation='remove'; directory=$command; expected=$state.fingerprint} @options -RemovedInstallation $Directory)
+            Send-DeepersonalCommandEnvironmentChange
         }
     } elseif ($state.managed) {
-        [void](Invoke-DshCommandPath -Request @{operation='remove'; directory=$command; expected=$state.fingerprint} @options)
-        Send-DshCommandEnvironmentChange
+        [void](Invoke-DeepersonalCommandPath -Request @{operation='remove'; directory=$command; expected=$state.fingerprint} @options)
+        Send-DeepersonalCommandEnvironmentChange
     } elseif (-not $state.ownedDirectory -and $UnownedMarker) {
         [IO.File]::WriteAllText($UnownedMarker, '')
     }

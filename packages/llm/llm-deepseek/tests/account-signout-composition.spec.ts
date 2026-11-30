@@ -100,7 +100,7 @@ async function upstream() {
 
 /** Boot the profile through the Loader with a signed-in account whose inference origin is the stand-in. */
 async function boot(origin: string) {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-account-signout-'))
+  const home = await mkdtemp(join(tmpdir(), 'deepersonal-account-signout-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
   vi.stubEnv('DEEPERSONAL_HOME', home)
   vi.stubEnv('DEEPERSONAL_DEEPSEEK_BASE_URL', '')

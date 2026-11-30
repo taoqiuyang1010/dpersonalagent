@@ -86,7 +86,7 @@ export interface DeepSeekSessionLogExtension {
 
 declare module '@deepersonal/deepseek-llm-api-extensions/types' {
   interface DeepSeekLlmApiExtensionMap {
-    dsh_session_log: DeepSeekSessionLogExtension
+    deepersonal_session_log: DeepSeekSessionLogExtension
   }
 }
 

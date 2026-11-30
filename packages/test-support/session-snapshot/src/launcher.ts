@@ -56,7 +56,7 @@ export interface AgentUnderTest {
   libBinScript?: string | undefined
   /** Base config or profile patch loaded by the bin. */
   configPath: string
-  /** Named dsh profile; omitted only for test-only fake bins with their own config grammar. */
+  /** Named deepersonal profile; omitted only for test-only fake bins with their own config grammar. */
   profile?: string
   /** The repo tsconfig whose paths resolve unbuilt workspace imports. */
   tsconfigPath: string
@@ -196,7 +196,7 @@ export function launchAcpTestAgent(options: AcpTestLaunchOptions): LaunchedAcpTe
   }
   const requestPermission = options.requestPermission
     ?? (() => Promise.resolve({ outcome: { outcome: 'cancelled' as const } }))
-  const clientApp = createAcpClientApp({ name: 'deepseek-harness-acp-test-client' })
+  const clientApp = createAcpClientApp({ name: 'deepersonal-acp-test-client' })
     .onNotification(methods.client.session.update, ({ params }) => {
       return trackClientCallback(() => {
         updates.push(params.update)
@@ -339,7 +339,7 @@ export function launchAcpTestAgent(options: AcpTestLaunchOptions): LaunchedAcpTe
   }
 }
 
-/** Build one dsh profile invocation from the base and optional scenario patches. */
+/** Build one deepersonal profile invocation from the base and optional scenario patches. */
 function profileArgs(
   profile: string,
   basePatch: string,
@@ -385,12 +385,12 @@ function packageDirFromPatch(source: string, packageName: string): string | unde
 
 /**
  * Install an authored patch's resolvable bare package into the temporary
- * profile. This mirrors `dsh plugin` while retaining the bare entry
+ * profile. This mirrors `deepersonal plugin` while retaining the bare entry
  * name and package identity used by request metadata.
  */
 function linkProfilePackage(source: string, cwd: string, profile: string, packageName: string): void {
   const packageDir = packageDirFromPatch(source, packageName)
-  // The package may instead belong to the dsh installation; profile boot heals those links.
+  // The package may instead belong to the deepersonal installation; profile boot heals those links.
   if (packageDir === undefined) return
   const link = join(cwd, '.deepersonal', 'profiles', profile, 'node_modules', packageName)
   mkdirSync(dirname(link), { recursive: true })

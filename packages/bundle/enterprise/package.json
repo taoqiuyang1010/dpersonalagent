@@ -1,6 +1,6 @@
 {
   "name": "@deepersonal/enterprise",
-  "description": "Enterprise personal-agent bundle: route dsh model calls through the Java enterprise gateway",
+  "description": "Enterprise personal-agent bundle: route deepersonal model calls through the Java enterprise gateway",
   "version": "0.2.3-alpha.2",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "deepersonal": {
     "bundle": {
       "patch": "./deepersonal.patch.yml"
     }

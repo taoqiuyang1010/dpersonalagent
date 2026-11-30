@@ -18,14 +18,14 @@
 
 - id: shell-env
   config:
-    dshHome: './.deepersonal-home'
+    deepersonalHome: './.deepersonal-home'
 
 - id: agent-instructions
   disabled: true
 
 - id: skill-filesystem
   config:
-    dshHome: './.deepersonal-home'
+    deepersonalHome: './.deepersonal-home'
     agentsHome: './.deepersonal-agents-home'
 
 - id: session-persistence-jsonl

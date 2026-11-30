@@ -51,7 +51,7 @@ let entry: string
 
 beforeAll(async () => {
   host = await startHost()
-  fixtures = await mkdtemp(join(tmpdir(), 'dsh-upstream-skills-entry-'))
+  fixtures = await mkdtemp(join(tmpdir(), 'deepersonal-upstream-skills-entry-'))
   entry = join(fixtures, 'SKILL.md')
   await writeFile(entry, ENTRY)
 })
@@ -73,7 +73,7 @@ beforeEach(async () => {
   service = await load()
   host.routes = {}
   host.requests.length = 0
-  home = await mkdtemp(join(tmpdir(), 'dsh-upstream-skills-home-'))
+  home = await mkdtemp(join(tmpdir(), 'deepersonal-upstream-skills-home-'))
   vi.stubEnv('DEEPERSONAL_HOME', home)
   release = () => {}
 })

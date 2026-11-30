@@ -20,12 +20,12 @@ import { describe, expect, it } from 'vitest'
 import type { SourceToolEvidence } from '../../../fixtures/source-tool-driver.ts'
 
 const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
-const dshSourceBin = 'apps/cli/src/bin.ts'
+const deepersonalSourceBin = 'apps/cli/src/bin.ts'
 const sourceToolTimeoutMs = 90_000
 
-describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('dsh SOURCE tools with prepared runtime artifacts', () => {
+describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('deepersonal SOURCE tools with prepared runtime artifacts', () => {
   it('dispatches a source-profile shell call to a result, including sandbox-unavailable hosts, without mixing tools src/lib', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-source-tool-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-source-tool-'))
     try {
       const cwd = join(root, 'workspace')
       await mkdir(cwd)
@@ -50,7 +50,7 @@ describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('dsh SOURCE 
       ]))
       // Source modules and driver stay unbuilt; native and generated runtime artifacts are required.
       const result = await execa(process.execPath, [
-        '--import', 'tsx/esm', dshSourceBin, '--profile', 'headless', '--patch', patch,
+        '--import', 'tsx/esm', deepersonalSourceBin, '--profile', 'headless', '--patch', patch,
       ], {
         cwd: repoRoot,
         env: {

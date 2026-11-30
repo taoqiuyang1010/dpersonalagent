@@ -77,7 +77,7 @@ const CASES: Readonly<Record<CorpusName, BenchmarkCase>> = {
   list: {
     id: `session-corpus/list-${String(CORPUS.list)}`,
     measures: `Cold Web Host boot, then first and repeated session.list over ${CORPUS.list.toLocaleString('en-US')} Sessions of realistic length.`,
-    affects: 'Starting DSH and showing the Session list for a heavy user.',
+    affects: 'Starting DEEPERSONAL and showing the Session list for a heavy user.',
   },
   search: {
     id: 'session-corpus/search',
@@ -218,7 +218,7 @@ describe('Session corpus operations', () => {
 
   beforeAll(async () => {
     started = performance.now()
-    scratch = await mkdtemp(join(tmpdir(), 'dsh-session-corpus-bench-'))
+    scratch = await mkdtemp(join(tmpdir(), 'deepersonal-session-corpus-bench-'))
     const prepared = await Promise.all(anchorGroups().map(group => run<AnchorsReport>([scratch, 'anchors', ...group.map(String)])))
     seeded = await Promise.all((Object.keys(CORPUS) as CorpusName[])
       .map(name => run<SeedReport>([scratch, 'seed', name, String(CORPUS[name])])))

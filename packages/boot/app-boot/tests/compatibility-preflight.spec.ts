@@ -8,14 +8,14 @@ import { parseEntryYaml, type PatchOptions } from '@deepersonal/cordis-plugin-in
 import type { EntryOptions } from '@deepersonal/cordis-plugin-loader'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
-  PROFILE_COMPATIBILITY_FILENAME, PluginPackages, boot, getDshRuntimeVersion,
+  PROFILE_COMPATIBILITY_FILENAME, PluginPackages, boot, getDeepersonalRuntimeVersion,
   prepareProfileEntries, prepareProfilePatches, type ProfileContext,
 } from '../src/index.ts'
 
-const runtime = getDshRuntimeVersion()
+const runtime = getDeepersonalRuntimeVersion()
 
 function fixture() {
-  const temporary = mkdtempSync(join(tmpdir(), 'dsh-preflight-'))
+  const temporary = mkdtempSync(join(tmpdir(), 'deepersonal-preflight-'))
   let ctx: Context | undefined
   onTestFinished(async () => {
     try { await ctx?.fiber.dispose() } finally { rmSync(temporary, { recursive: true, force: true }) }
@@ -149,8 +149,8 @@ it('omits a native Include that reaches an incompatible plugin and keeps an unre
   const f = fixture()
   f.plugin('denied-plugin', { peer: '^9.0.0' })
   f.plugin('allowed-plugin')
-  const deniedList = join(f.dir, 'denied.dsh.yml')
-  const allowedList = join(f.dir, 'allowed.dsh.yml')
+  const deniedList = join(f.dir, 'denied.deepersonal.yml')
+  const allowedList = join(f.dir, 'allowed.deepersonal.yml')
   writeFileSync(deniedList, JSON.stringify([{ id: 'denied', name: 'denied-plugin' }]))
   writeFileSync(allowedList, JSON.stringify([{ id: 'allowed', name: 'allowed-plugin' }]))
   const effects = await f.run([{ insert: [
@@ -206,7 +206,7 @@ it('starts with no exemptions and a warning when the permission file is unparsab
   writeFileSync(join(f.dir, PROFILE_COMPATIBILITY_FILENAME), '{ not json')
   expect(await f.run(insert('denied-plugin'))).toEqual([])
   expect(f.warnings.join('\n')).toContain('is not valid JSON')
-  expect(f.warnings.join('\n')).toContain('is incompatible with dsh')
+  expect(f.warnings.join('\n')).toContain('is incompatible with deepersonal')
 })
 
 describe('manifest resolution', () => {
@@ -237,8 +237,8 @@ describe('manifest resolution', () => {
 
   it('stops at a recursive Include instead of recursing forever', () => {
     const f = fixture()
-    const inner = join(f.dir, 'inner.dsh.yml')
-    const outer = join(f.dir, 'outer.dsh.yml')
+    const inner = join(f.dir, 'inner.deepersonal.yml')
+    const outer = join(f.dir, 'outer.deepersonal.yml')
     writeFileSync(inner, `- id: nested\n  name: cordis:include\n  config: { path: ${JSON.stringify(outer)} }\n`)
     writeFileSync(outer, `- id: outer\n  name: cordis:include\n  config: { path: ${JSON.stringify(inner)} }\n`)
     const rows = prepareProfileEntries(context(f), [{ id: 'cycle', name: 'cordis:include', config: { path: inner } }],
@@ -248,7 +248,7 @@ describe('manifest resolution', () => {
 
   it('leaves an Include whose file is not an entry list undecided', () => {
     const f = fixture()
-    const mapping = join(f.dir, 'mapping.dsh.yml')
+    const mapping = join(f.dir, 'mapping.deepersonal.yml')
     writeFileSync(mapping, 'id: nested\nname: denied-plugin\n')
     const rows = prepareProfileEntries(context(f), [{ id: 'row', name: 'cordis:include', config: { path: mapping } }],
       pathToFileURL(f.dir).href + '/')
@@ -258,7 +258,7 @@ describe('manifest resolution', () => {
   it('warns about ignored patches while the included rows still decide', () => {
     const f = fixture()
     f.plugin('allowed-plugin')
-    const list = join(f.dir, 'patched.dsh.yml')
+    const list = join(f.dir, 'patched.deepersonal.yml')
     writeFileSync(list, '- id: nested\n  name: allowed-plugin\n')
     const ctx = context(f)
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -297,8 +297,8 @@ describe('manifest resolution', () => {
     // A preset declaration may omit the id that the Loader type requires.
     prepareProfileEntries(context(f), [{ name: 'denied-plugin' } as EntryOptions], base)
     expect(f.warnings).toEqual([
-      expect.stringMatching(/^dsh: disabling profile plugin row "row": Plugin denied-plugin@1\.0\.0 /),
-      expect.stringMatching(/^dsh: disabling profile plugin denied-plugin: Plugin denied-plugin@1\.0\.0 /),
+      expect.stringMatching(/^deepersonal: disabling profile plugin row "row": Plugin denied-plugin@1\.0\.0 /),
+      expect.stringMatching(/^deepersonal: disabling profile plugin denied-plugin: Plugin denied-plugin@1\.0\.0 /),
     ])
   })
 
@@ -324,7 +324,7 @@ describe('manifest resolution', () => {
     f.plugin('denied-plugin', { peer: '^9.0.0' })
     const ctx = context(f)
     const base = pathToFileURL(f.dir).href + '/'
-    const missing = join(f.dir, 'missing.dsh.yml')
+    const missing = join(f.dir, 'missing.deepersonal.yml')
     expect(prepareProfileEntries(ctx, [{ id: 'row', name: 'cordis:include', config: { path: missing } }], base))
       .toEqual([{ id: 'row', name: 'cordis:include', config: { path: missing } }])
     const rows = prepareProfileEntries(ctx, [{ id: 'row', name: 'cordis:include',
@@ -355,7 +355,7 @@ describe('manifest resolution', () => {
 it('reuses the documented literal Include dialect when reading included entries', async () => {
   const f = fixture()
   f.plugin('allowed-plugin')
-  const list = join(f.dir, 'nested.dsh.yml')
+  const list = join(f.dir, 'nested.deepersonal.yml')
   writeFileSync(list, '- id: nested\n  name: allowed-plugin\n')
   expect(parseEntryYaml(readFileSync(list, 'utf8'))).toEqual([{ id: 'nested', name: 'allowed-plugin' }])
   // The launcher mounts an Include with a file URL, which a Windows path cannot stand in for: `C:` reads as a scheme.

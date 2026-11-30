@@ -12,7 +12,7 @@ import {
   installFailLoud, loadEnv, loadLayeredEnv, loadOverlayPatches, resolveConfigPath, type FailLoudEvent, type FailLoudProcess,
 } from '../src/index.ts'
 
-const NAME = 'dsh-test-bin'
+const NAME = 'deepersonal-test-bin'
 
 const tempRoots: string[] = []
 afterAll(() => {
@@ -20,7 +20,7 @@ afterAll(() => {
 })
 
 const tmp = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-app-boot-'))
+  const dir = mkdtempSync(join(tmpdir(), 'deepersonal-app-boot-'))
   tempRoots.push(dir)
   return dir
 }
@@ -577,15 +577,15 @@ describe('installFailLoud', () => {
   it('turns an uncaught exception into a labelled diagnostic with its enumerable properties and exits 1', () => {
     const proc = fakeProc()
     installFailLoud(NAME, proc)
-    const error = Object.assign(new Error("ENOENT: no such file or directory, open '/tmp/dsh-subprocess-x/out.log'"), {
-      errno: -2, code: 'ENOENT', syscall: 'open', path: '/tmp/dsh-subprocess-x/out.log',
+    const error = Object.assign(new Error("ENOENT: no such file or directory, open '/tmp/deepersonal-subprocess-x/out.log'"), {
+      errno: -2, code: 'ENOENT', syscall: 'open', path: '/tmp/deepersonal-subprocess-x/out.log',
     })
     proc.exception(error)
     expect(proc.written).toHaveLength(1)
     expect(proc.written[0]).toContain(`${NAME}: fatal uncaught exception: `)
     expect(proc.written[0]).toContain(error.stack)
     expect(proc.written[0]).toContain("syscall: 'open'")
-    expect(proc.written[0]).toContain("path: '/tmp/dsh-subprocess-x/out.log'")
+    expect(proc.written[0]).toContain("path: '/tmp/deepersonal-subprocess-x/out.log'")
     expect(proc.exits).toEqual([1])
   })
 
@@ -882,7 +882,7 @@ describe('auditStartupEntries', () => {
     ]), NAME, warn).catch((error: unknown) => error)
     expect(error).toBeInstanceOf(StartupError)
     expect((error as Error).message).toMatchInlineSnapshot(`
-      "dsh-test-bin: startup failed: 3 required plugins did not activate
+      "deepersonal-test-bin: startup failed: 3 required plugins did not activate
 
       Failed plugins (1):
         webserver (required)
@@ -1018,8 +1018,8 @@ describe('boot', () => {
     const dir = tmp()
     const harness = tmp()
     const absolutePlugin = join(dir, 'absolute.mjs')
-    const shadow = join(dir, 'node_modules', '@deepersonal', 'dsh-system-prompt')
-    const harnessPlugin = join(harness, 'node_modules', '@deepersonal', 'dsh-system-prompt')
+    const shadow = join(dir, 'node_modules', '@deepersonal', 'deepersonal-system-prompt')
+    const harnessPlugin = join(harness, 'node_modules', '@deepersonal', 'deepersonal-system-prompt')
     mkdirSync(shadow, { recursive: true })
     mkdirSync(harnessPlugin, { recursive: true })
     writeFileSync(join(shadow, 'package.json'), JSON.stringify({
@@ -1052,9 +1052,9 @@ describe('boot', () => {
       '- id: relative',
       "  name: './relative.mjs'",
     ]
-    const configOwnedPath = join(dir, 'config-owned.dsh.yml')
+    const configOwnedPath = join(dir, 'config-owned.deepersonal.yml')
     writeFileSync(configOwnedPath, [...entries, ''].join('\n'))
-    const hostOwnedPath = join(dir, 'host-owned.dsh.yml')
+    const hostOwnedPath = join(dir, 'host-owned.deepersonal.yml')
     writeFileSync(hostOwnedPath, [
       ...entries,
       '- id: absolute',
@@ -1098,10 +1098,10 @@ describe('boot', () => {
     }
   })
 
-  it('exposes dshHomePath and dshPath to Loader config expressions', async () => {
+  it('exposes deepersonalHomePath and deepersonalPath to Loader config expressions', async () => {
     const dir = tmp()
-    const dshHome = join(dir, 'home')
-    vi.stubEnv('DEEPERSONAL_HOME', dshHome)
+    const deepersonalHome = join(dir, 'home')
+    vi.stubEnv('DEEPERSONAL_HOME', deepersonalHome)
     writeFileSync(join(dir, 'capture.mjs'), [
       'export const name = "capture"',
       'export function apply(ctx, config) {',
@@ -1114,15 +1114,15 @@ describe('boot', () => {
       '- id: capture',
       '  name: ./capture.mjs',
       '  config:',
-      "    path: !!js dshHomePath('sessions')",
-      "    state: !!js dshPath('state', 'capture')",
+      "    path: !!js deepersonalHomePath('sessions')",
+      "    state: !!js deepersonalPath('state', 'capture')",
       '',
     ].join('\n'))
     let ctx: Context | undefined
     try {
       ctx = await boot(NAME, join(dir, 'deepersonal.yml'))
-      expect(ctx.get('capturedPath')).toBe(join(dshHome, 'sessions'))
-      expect(ctx.get('capturedStatePath')).toBe(join(dshHome, 'state', 'capture'))
+      expect(ctx.get('capturedPath')).toBe(join(deepersonalHome, 'sessions'))
+      expect(ctx.get('capturedStatePath')).toBe(join(deepersonalHome, 'state', 'capture'))
     } finally {
       await ctx?.fiber.dispose()
       vi.unstubAllEnvs()

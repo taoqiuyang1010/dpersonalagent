@@ -25,14 +25,14 @@ class ImageAdapter extends LlmAdapter {
 const helperPath = process.env.DEEPERSONAL_CUA_DESKTOP_TEST_HELPER
 const selector = process.env.DEEPERSONAL_CUA_DESKTOP_TEST_APP
 it.skipIf(!helperPath || !selector)('admits real application screenshots through the CUA tool', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-desktop-tool-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-cua-desktop-tool-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)
   await mountAgentLoopTestHarness(ctx)
   await ctx.plugin(ComputerUseRegistry)
   await ctx.plugin(SubprocessLocal)
-  await ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  await ctx.plugin(LocalAttachmentStore, { deepersonalHome: root })
   await ctx.plugin(UserQuestions)
   ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] }))
   await ctx.plugin(Provider, { helperPath: helperPath!, agentPreset: false })

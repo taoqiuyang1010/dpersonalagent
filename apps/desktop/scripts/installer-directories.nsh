@@ -1,20 +1,20 @@
 !include "LogicLib.nsh"
 
-Var dshFinalDirectory
-Var dshNewDirectory
-Var dshOldDirectory
-Var dshOldMoved
-Var dshNewMoved
-Var dshDirectoryError
-Var dshDirectorySource
-Var dshDirectoryDestination
-Var dshRestoreError
-Var dshDirectoryLogDirectory
-Var dshRecoveryStopped
+Var deepersonalFinalDirectory
+Var deepersonalNewDirectory
+Var deepersonalOldDirectory
+Var deepersonalOldMoved
+Var deepersonalNewMoved
+Var deepersonalDirectoryError
+Var deepersonalDirectorySource
+Var deepersonalDirectoryDestination
+Var deepersonalRestoreError
+Var deepersonalDirectoryLogDirectory
+Var deepersonalRecoveryStopped
 
 ; MoveFileEx preserves the destination and exposes the Windows error before rollback changes it.
 ; Open files inside a directory can make its rename return access denied (5).
-!macro dshDirectoryOperation SOURCE DESTINATION RESULT PHASE
+!macro deepersonalDirectoryOperation SOURCE DESTINATION RESULT PHASE
   Push $0
   Push $1
   Push $2
@@ -60,28 +60,28 @@ Var dshRecoveryStopped
   Pop $0
 !macroend
 
-!macro dshReportDirectoryFailure
-  ${If} $dshRestoreError != 0
-    StrCpy $dshRecoveryStopped "1"
+!macro deepersonalReportDirectoryFailure
+  ${If} $deepersonalRestoreError != 0
+    StrCpy $deepersonalRecoveryStopped "1"
   ${EndIf}
   !ifmacrodef customInstallerDirectoryFailed
     !insertmacro customInstallerDirectoryFailed
   !else
-    DetailPrint "Directory operation failed ($dshDirectoryError): $dshDirectorySource -> $dshDirectoryDestination; restore error: $dshRestoreError"
+    DetailPrint "Directory operation failed ($deepersonalDirectoryError): $deepersonalDirectorySource -> $deepersonalDirectoryDestination; restore error: $deepersonalRestoreError"
   !endif
 !macroend
 
-!macro dshExtractPayload FILE
+!macro deepersonalExtractPayload FILE
   !ifmacrodef customInstallerExtract
     !insertmacro customInstallerExtract "${FILE}"
   !else
-    nsExec::ExecToStack '"$PLUGINSDIR\dsh-7za.exe" x -y -bd -bb0 "-o$INSTDIR" "${FILE}"'
+    nsExec::ExecToStack '"$PLUGINSDIR\deepersonal-7za.exe" x -y -bd -bb0 "-o$INSTDIR" "${FILE}"'
     Pop $R0
     Pop $R1
   !endif
   ${If} $R0 != 0
     DetailPrint $R1
-    Call dshRollbackDirectories
+    Call deepersonalRollbackDirectories
     !ifmacrodef customInstallerExtractFailed
       !insertmacro customInstallerExtractFailed "${FILE}"
     !else
@@ -92,32 +92,32 @@ Var dshRecoveryStopped
   ${EndIf}
 !macroend
 
-!macro dshStageApplication
+!macro deepersonalStageApplication
   !ifdef DEEPERSONAL_INSTALLER_LOG_DIR
     ; electron-builder defines the cache name after including our function bodies, before this section expands.
-    StrCpy $dshDirectoryLogDirectory "${DEEPERSONAL_INSTALLER_LOG_DIR}"
+    StrCpy $deepersonalDirectoryLogDirectory "${DEEPERSONAL_INSTALLER_LOG_DIR}"
   !endif
-  StrCpy $dshFinalDirectory $INSTDIR
+  StrCpy $deepersonalFinalDirectory $INSTDIR
   System::Call 'ole32::CoCreateGuid(g .r0) i .r1'
   ${If} $1 != 0
     SetErrorLevel 2
     Quit
   ${EndIf}
-  StrCpy $dshNewDirectory "$INSTDIR.new-$0"
-  StrCpy $dshOldDirectory "$INSTDIR.old-$0"
-  StrCpy $dshOldMoved ""
-  StrCpy $dshNewMoved ""
-  StrCpy $dshDirectoryError 0
-  StrCpy $dshRestoreError 0
-  StrCpy $dshRecoveryStopped ""
+  StrCpy $deepersonalNewDirectory "$INSTDIR.new-$0"
+  StrCpy $deepersonalOldDirectory "$INSTDIR.old-$0"
+  StrCpy $deepersonalOldMoved ""
+  StrCpy $deepersonalNewMoved ""
+  StrCpy $deepersonalDirectoryError 0
+  StrCpy $deepersonalRestoreError 0
+  StrCpy $deepersonalRecoveryStopped ""
   ClearErrors
-  CreateDirectory $dshNewDirectory
+  CreateDirectory $deepersonalNewDirectory
   ${If} ${Errors}
     SetErrorLevel 2
     Quit
   ${EndIf}
-  File /oname=$PLUGINSDIR\dsh-7za.exe "${DEEPERSONAL_SEVENZIP_PATH}"
-  StrCpy $INSTDIR $dshNewDirectory
+  File /oname=$PLUGINSDIR\deepersonal-7za.exe "${DEEPERSONAL_SEVENZIP_PATH}"
+  StrCpy $INSTDIR $deepersonalNewDirectory
   SetOutPath $INSTDIR
   !insertmacro installApplicationFiles
   !ifdef DEEPERSONAL_SEVENZIP_LICENSE_DIR
@@ -127,98 +127,98 @@ Var dshRecoveryStopped
   !ifdef UNINSTALLER_ICON
     File /oname=uninstallerIcon.ico "${UNINSTALLER_ICON}"
   !endif
-  StrCpy $INSTDIR $dshFinalDirectory
+  StrCpy $INSTDIR $deepersonalFinalDirectory
   SetOutPath $PLUGINSDIR
 !macroend
 
 Function .onGUIEnd
-  Call dshCleanupDirectories
+  Call deepersonalCleanupDirectories
 FunctionEnd
 
-Function dshCleanupDirectories
-  ${If} $dshRecoveryStopped == "1"
+Function deepersonalCleanupDirectories
+  ${If} $deepersonalRecoveryStopped == "1"
     Return
   ${EndIf}
-  ${If} $dshFinalDirectory != ""
-    Call dshRollbackDirectories
+  ${If} $deepersonalFinalDirectory != ""
+    Call deepersonalRollbackDirectories
   ${EndIf}
 FunctionEnd
 
 ; Only directories created or renamed by this installer are removed during rollback.
-Function dshRollbackDirectories
+Function deepersonalRollbackDirectories
   SetOutPath $PLUGINSDIR
-  ${If} $dshNewMoved == "1"
-    RMDir /r "\\?\$dshFinalDirectory"
-    StrCpy $dshNewMoved ""
+  ${If} $deepersonalNewMoved == "1"
+    RMDir /r "\\?\$deepersonalFinalDirectory"
+    StrCpy $deepersonalNewMoved ""
   ${EndIf}
-  ${If} $dshOldMoved == "1"
-    !insertmacro dshDirectoryOperation "$dshOldDirectory" "$dshFinalDirectory" $dshRestoreError "restore"
-    ${If} $dshRestoreError != 0
+  ${If} $deepersonalOldMoved == "1"
+    !insertmacro deepersonalDirectoryOperation "$deepersonalOldDirectory" "$deepersonalFinalDirectory" $deepersonalRestoreError "restore"
+    ${If} $deepersonalRestoreError != 0
       ; Leave the complete backup in place if another process prevents restoration.
-      DetailPrint $dshOldDirectory
-      RMDir /r "\\?\$dshNewDirectory"
+      DetailPrint $deepersonalOldDirectory
+      RMDir /r "\\?\$deepersonalNewDirectory"
       Return
     ${EndIf}
-    StrCpy $dshOldMoved ""
+    StrCpy $deepersonalOldMoved ""
   ${EndIf}
-  ${If} $dshNewDirectory != ""
-    RMDir /r "\\?\$dshNewDirectory"
+  ${If} $deepersonalNewDirectory != ""
+    RMDir /r "\\?\$deepersonalNewDirectory"
   ${EndIf}
-  StrCpy $INSTDIR $dshFinalDirectory
+  StrCpy $INSTDIR $deepersonalFinalDirectory
 FunctionEnd
 
-Function dshPromoteDirectories
+Function deepersonalPromoteDirectories
   !ifmacrodef InstallerPublishStage
     !insertmacro InstallerPublishStage 2
   !endif
   ; SetOutPath opens a directory handle; release it before either rename.
   SetOutPath $PLUGINSDIR
   ClearErrors
-  ${If} ${FileExists} "$dshFinalDirectory\*.*"
-    StrCpy $dshDirectorySource $dshFinalDirectory
-    StrCpy $dshDirectoryDestination $dshOldDirectory
-    !insertmacro dshDirectoryOperation "$dshDirectorySource" "$dshDirectoryDestination" $dshDirectoryError "backup"
-    ${If} $dshDirectoryError != 0
-      Call dshRollbackDirectories
-      !insertmacro dshReportDirectoryFailure
+  ${If} ${FileExists} "$deepersonalFinalDirectory\*.*"
+    StrCpy $deepersonalDirectorySource $deepersonalFinalDirectory
+    StrCpy $deepersonalDirectoryDestination $deepersonalOldDirectory
+    !insertmacro deepersonalDirectoryOperation "$deepersonalDirectorySource" "$deepersonalDirectoryDestination" $deepersonalDirectoryError "backup"
+    ${If} $deepersonalDirectoryError != 0
+      Call deepersonalRollbackDirectories
+      !insertmacro deepersonalReportDirectoryFailure
       SetErrors
       Return
     ${EndIf}
-    StrCpy $dshOldMoved "1"
+    StrCpy $deepersonalOldMoved "1"
   ${Else}
     ; NSIS can create the destination before the install section starts.
-    StrCpy $dshDirectorySource $dshFinalDirectory
-    StrCpy $dshDirectoryDestination ""
-    !insertmacro dshDirectoryOperation "$dshDirectorySource" "" $dshDirectoryError "remove-empty"
-    ${If} $dshDirectoryError != 0
-      Call dshRollbackDirectories
-      !insertmacro dshReportDirectoryFailure
+    StrCpy $deepersonalDirectorySource $deepersonalFinalDirectory
+    StrCpy $deepersonalDirectoryDestination ""
+    !insertmacro deepersonalDirectoryOperation "$deepersonalDirectorySource" "" $deepersonalDirectoryError "remove-empty"
+    ${If} $deepersonalDirectoryError != 0
+      Call deepersonalRollbackDirectories
+      !insertmacro deepersonalReportDirectoryFailure
       SetErrors
       Return
     ${EndIf}
   ${EndIf}
   ClearErrors
-  StrCpy $dshDirectorySource $dshNewDirectory
-  StrCpy $dshDirectoryDestination $dshFinalDirectory
-  !insertmacro dshDirectoryOperation "$dshDirectorySource" "$dshDirectoryDestination" $dshDirectoryError "promote"
-  ${If} $dshDirectoryError != 0
-    Call dshRollbackDirectories
-    !insertmacro dshReportDirectoryFailure
+  StrCpy $deepersonalDirectorySource $deepersonalNewDirectory
+  StrCpy $deepersonalDirectoryDestination $deepersonalFinalDirectory
+  !insertmacro deepersonalDirectoryOperation "$deepersonalDirectorySource" "$deepersonalDirectoryDestination" $deepersonalDirectoryError "promote"
+  ${If} $deepersonalDirectoryError != 0
+    Call deepersonalRollbackDirectories
+    !insertmacro deepersonalReportDirectoryFailure
     SetErrors
     Return
   ${EndIf}
-  StrCpy $dshNewMoved "1"
-  SetOutPath $dshFinalDirectory
+  StrCpy $deepersonalNewMoved "1"
+  SetOutPath $deepersonalFinalDirectory
   !ifmacrodef InstallerPublishStage
     !insertmacro InstallerPublishStage 3
   !endif
   ClearErrors
 FunctionEnd
 
-!macro dshFinishDirectories
-  StrCpy $dshNewMoved ""
-  ${If} $dshOldMoved == "1"
-    RMDir /r "\\?\$dshOldDirectory"
-    StrCpy $dshOldMoved ""
+!macro deepersonalFinishDirectories
+  StrCpy $deepersonalNewMoved ""
+  ${If} $deepersonalOldMoved == "1"
+    RMDir /r "\\?\$deepersonalOldDirectory"
+    StrCpy $deepersonalOldMoved ""
   ${EndIf}
 !macroend

@@ -40,7 +40,7 @@ afterEach(async () => {
 
 /** A scratch directory holding a committed repository and room for checkouts beside it. */
 async function scratch(): Promise<{ base: string; repo: string }> {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'dsh-policy-root-')))
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-policy-root-')))
   cleanups.push(() => rm(base, { recursive: true, force: true }))
   const repo = join(base, 'repo')
   await mkdir(repo)

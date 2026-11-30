@@ -44,7 +44,7 @@ const LIMITS: DeepseekChatImportLimits = { maxSessions: 1000, maxEntryBytes: 64 
 let root = ''
 let WORKSPACE_PATH = ''
 beforeAll(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-deepseek-importer-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-deepseek-importer-')))
   WORKSPACE_PATH = root
 })
 afterAll(async () => { await rm(root, { recursive: true, force: true }) })

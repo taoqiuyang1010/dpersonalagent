@@ -72,7 +72,7 @@ describe('a turn cancelled while its Files upload starts', () => {
     const record = (reason: unknown) => { unhandled.push(reason) }
     process.on('unhandledRejection', record)
     onTestFinished(() => { process.off('unhandledRejection', record) })
-    const root = await mkdtemp(join(tmpdir(), 'dsh-files-upload-cancel-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-files-upload-cancel-'))
     onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
     const baseURL = await filesEndpoint()
 

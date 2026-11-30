@@ -1,7 +1,7 @@
 /**
  * Minimal real-profile base for the three-mode acceptance driver.
  *
- * A normal `dsh` profile starts with real Session, controller, Agent, permissions and file tools in
+ * A normal `deepersonal` profile starts with real Session, controller, Agent, permissions and file tools in
  * a private temp home; one completed turn runs through that pipeline with a deterministic keyless
  * model, and the real `write` tool must have created a file inside the run's workspace before every
  * resource is reclaimed. Only the model is a fixture: execution, authorization, the controller and
@@ -19,14 +19,14 @@ import { execa } from 'execa'
 import { describe, expect, it } from 'vitest'
 import { resolveExampleLaunch } from '@deepersonal/loader-smoke'
 
-const dshBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
+const deepersonalBinScript = fileURLToPath(new URL('../../../../apps/cli/src/bin.ts', import.meta.url))
 const tsconfigPath = fileURLToPath(new URL('../../../../tsconfig.json', import.meta.url))
 const fixturePlugin = pathToFileURL(fileURLToPath(new URL('./fixtures/base-llm.mjs', import.meta.url))).href
 
-/** One `dsh` run against the private home; the model is the only fixture. */
+/** One `deepersonal` run against the private home; the model is the only fixture. */
 async function run(cwd: string, home: string, args: readonly string[]) {
   const launch = resolveExampleLaunch({
-    srcBin: dshBinScript,
+    srcBin: deepersonalBinScript,
     configArgs: ['--profile', 'headless', ...args],
     tsconfigPath,
     // Source diagnostics use the hook the launch contract names; artifact acceptance uses built lib.
@@ -89,10 +89,10 @@ describe('three-mode acceptance: real-profile base', () => {
       const profileDir = join(home, 'profiles', 'headless')
       await mkdir(profileDir, { recursive: true })
       await writeFile(join(profileDir, 'package.json'), JSON.stringify({
-        name: 'dsh-profile-headless',
+        name: 'deepersonal-profile-headless',
         private: true,
         dependencies: { '@deepersonal/experimental-liveshare': 'workspace:^' },
-        dsh: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless'] } },
+        deepersonal: { profile: { bundles: ['@deepersonal/base', '@deepersonal/headless'] } },
       }, undefined, 2) + '\n')
       await writeFile(join(profileDir, 'deepersonal.patch.yml'), [
         '- id: llm-deepseek',

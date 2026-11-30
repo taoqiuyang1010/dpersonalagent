@@ -20,7 +20,7 @@ afterEach(async () => {
 
 describe('jobs-local through a real Loader composition', () => {
   it('applies the provider-owned admission config from a Cordis row', async () => {
-    root = await mkdtemp(join(tmpdir(), 'dsh-jobs-local-loader-'))
+    root = await mkdtemp(join(tmpdir(), 'deepersonal-jobs-local-loader-'))
     const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [
       "- name: '@deepersonal/jobs-local'",

@@ -19,7 +19,7 @@ const signal = new AbortController().signal
 const HEAD = 'a'.repeat(40)
 
 async function opened(config: Parameters<typeof bench>[1] = {}): Promise<{ opened: Bench; follower: Follower; repo: string }> {
-  const { path, remove } = await scratch('dsh-forge-review-')
+  const { path, remove } = await scratch('deepersonal-forge-review-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')

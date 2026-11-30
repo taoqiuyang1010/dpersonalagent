@@ -1,6 +1,6 @@
 /**
  * Workspace picker plugin, node half. The browser half ships via
- * exports["./client"], discovered through the package.json dsh.client
+ * exports["./client"], discovered through the package.json deepersonal.client
  * declaration. The Host behavior is this plugin's configuration: its volatile
  * fields are the live values the browser receives through its synced Config.
  */

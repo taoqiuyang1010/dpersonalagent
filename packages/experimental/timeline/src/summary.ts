@@ -1,4 +1,4 @@
-// Auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
+// Auxiliary-call mechanism adapted from kermanx/deepersonal-progress-check (MIT).
 import type { Context } from '@deepersonal/cordis'
 import { BlockAssembler } from '@deepersonal/llm'
 import { ZodError } from 'zod'

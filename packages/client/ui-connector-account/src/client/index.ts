@@ -22,7 +22,7 @@ export type {
   ConnectorAccountFace, ConnectorAccountNotice, ConnectorAccountsState, ConnectorBundleAccountFace,
 } from './types.ts'
 
-/** The `connectorAccounts` Remote that `dsh-api-remotes` mounts, and the services the slot registrations need. */
+/** The `connectorAccounts` Remote that `deepersonal-api-remotes` mounts, and the services the slot registrations need. */
 export const inject = ['remote', 'remote.connectorAccounts', 'slots', 'locale']
 
 function registerBundle(ctx: Context, face: ConnectorAccountFace, packageName: string, account: string): () => void {

@@ -16,7 +16,7 @@ it.skipIf(process.env.DEEPERSONAL_OAR_E2E !== '1').for(['codex', 'claude'])(
   'delegates a file task to installed %s through the registered OAR provider',
   { timeout: 180_000, retry: 0 },
   async (runtime, test) => {
-    const root = await mkdtemp(join(tmpdir(), `dsh-oar-live-${runtime}-`))
+    const root = await mkdtemp(join(tmpdir(), `deepersonal-oar-live-${runtime}-`))
     const ctx = new Context()
     test.onTestFinished(async () => {
       await ctx.fiber.dispose()

@@ -13,9 +13,9 @@ The duplicate path also exposed less configuration than a bundle. Its `repositor
 
 ## Decision
 
-Deepersonal has one standalone external-Plugin distribution path: installable profile bundles. `dsh plugin --profile <name> add <package-or-git-spec>` records the dependency in the profile package, and the installed package declares `deepersonal.bundle.patch` to contribute its patch layer. The package manager owns source acquisition, versions, dependencies, build lifecycles, and its lockfile. The bundle patch owns Cordis Plugin selection and complete Plugin config.
+Deepersonal has one standalone external-Plugin distribution path: installable profile bundles. `deepersonal plugin --profile <name> add <package-or-git-spec>` records the dependency in the profile package, and the installed package declares `deepersonal.bundle.patch` to contribute its patch layer. The package manager owns source acquisition, versions, dependencies, build lifecycles, and its lockfile. The bundle patch owns Cordis Plugin selection and complete Plugin config.
 
-The `@deepersonal/repository-plugin` package, `.deepersonal-plugin` authoring format, `dsh-plugin-prepare` executable, generated wrapper, immutable repository cache, base `repository-plugins` row, and dedicated GitHub acceptance lane are removed. The unused vendored `@cordisjs/plugin-loader/repository` subpath and its bundled pnpm dependency are removed with their only consumer. Existing repository cache directories are inert user data; DSH neither reads nor deletes them.
+The `@deepersonal/repository-plugin` package, `.deepersonal-plugin` authoring format, `deepersonal-plugin-prepare` executable, generated wrapper, immutable repository cache, base `repository-plugins` row, and dedicated GitHub acceptance lane are removed. The unused vendored `@cordisjs/plugin-loader/repository` subpath and its bundled pnpm dependency are removed with their only consumer. Existing repository cache directories are inert user data; DEEPERSONAL neither reads nor deletes them.
 
 Bundles compose existing owners directly. A bundle that contributes Skills mounts `@deepersonal/skill-filesystem`; one that contributes MCP servers mounts `@deepersonal/mcp-client`; native behavior mounts an ordinary compiled Cordis Plugin. These packages retain their own validation, lifecycle, registration, and teardown contracts. No compatibility parser or migration from `.deepersonal-plugin` is retained under the pre-release compatibility policy.
 
@@ -34,12 +34,12 @@ This note consolidates the removed repository cache, static format, config-only 
 ## Consequences
 
 - Third-party packages use one installation and composition model, with ordinary dependency declarations and full patch-level Plugin config.
-- Installing or updating an external bundle is an explicit `dsh plugin` package-manager operation rather than a watched source-list edit. User patch HMR still configures rows contributed by installed bundles.
+- Installing or updating an external bundle is an explicit `deepersonal plugin` package-manager operation rather than a watched source-list edit. User patch HMR still configures rows contributed by installed bundles.
 - Profile installation requires `pnpm` on the host `PATH`. This is acceptable for an explicit package-management operation and avoids shipping the removed cache's pinned package-manager runtime solely for configuration-time activation.
 - `.deepersonal-plugin` packages and existing repository source-list patches stop working. Their cache files remain removable by the user but are not migrated or automatically deleted.
 - The dedicated pnpm runtime, preparation executable, wrapper generator, Git credential CI setup, repository cache, and repository-specific tests disappear.
-- Package-relative static assets need a bundle-owned path form so a declarative bundle can point `dsh-skill-filesystem`, `dsh-mcp-client`, or another Plugin at files it ships without custom runtime glue. That capability is owned by the bundle format rather than a repository adapter.
+- Package-relative static assets need a bundle-owned path form so a declarative bundle can point `deepersonal-skill-filesystem`, `deepersonal-mcp-client`, or another Plugin at files it ships without custom runtime glue. That capability is owned by the bundle format rather than a repository adapter.
 
 ## Testing
 
-Static gates reject stale package, config, documentation, graph, and workspace references. The existing `dsh plugin` built-CLI acceptance covers profile initialization, package-manager installation, bundle discovery, and layer reconciliation. Declarative package-relative Skill and MCP bundle resources remain a named coverage gap in this removal layer.
+Static gates reject stale package, config, documentation, graph, and workspace references. The existing `deepersonal plugin` built-CLI acceptance covers profile initialization, package-manager installation, bundle discovery, and layer reconciliation. Declarative package-relative Skill and MCP bundle resources remain a named coverage gap in this removal layer.

@@ -165,7 +165,7 @@ async function backgroundPtcModeHarness(mode: PtcMode, cwd: string): Promise<Con
 
 describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process contracts', (mode) => {
   it('returns formatted read content from inspect through the real outer run_code result', async () => {
-    workdir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ptc-inspect-read-')))
+    workdir = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-ptc-inspect-read-')))
     const path = join(workdir, 'a.txt')
     await writeFile(path, 'alpha\nbeta\n')
     ctx = await typedPtcModeHarness(mode)
@@ -262,7 +262,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('returns a background job id, settles the outer run, and polls that id to completion', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-background-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-ptc-background-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
 
     const jobId = completion(await runCode(ctx, `
@@ -285,7 +285,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   }, 15_000)
 
   it('pre-abort spawns nothing; post-publication abort leaves job_kill as the cancellation owner', { timeout: 15_000, retry: 0 }, async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-task-cancel-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-ptc-task-cancel-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
 
     const pre = new AbortController()
@@ -335,7 +335,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('keeps foreground bash coupled to the outer signal', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-foreground-cancel-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-ptc-foreground-cancel-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
     const controller = new AbortController()
     const startedAt = Date.now()
@@ -386,7 +386,7 @@ function waitForIdle(harness: Context, agent: Agent): Promise<void> {
 
 describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC mode: real model writes a program over real tools', () => {
   it('collapses the wire tool list to [run_code], bridges sub-calls, and returns curated output', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-ptc-e2e-'))
     ctx = await ptcModeHarness(workdir)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-ptc'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, { cwd: workdir })
 
@@ -431,7 +431,7 @@ describe.skipIf(!process.env.DEEPERSONAL_DEEPSEEK_API_KEY)('PTC mode: real model
   }, 180_000)
 
   it('projects nested workspace instructions discovered by an fs sub-call', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-workspace-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'deepersonal-ptc-workspace-e2e-'))
     await mkdir(join(workdir, '.git'), { recursive: true })
     await mkdir(join(workdir, 'pkg/deep'), { recursive: true })
     await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)

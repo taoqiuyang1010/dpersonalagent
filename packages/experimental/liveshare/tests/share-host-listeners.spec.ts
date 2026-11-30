@@ -80,7 +80,7 @@ async function mount(
   config: Partial<Config> & {
     readonly state?: ReturnType<typeof stateFile>
     /** Mount with no owner state file configured, so the DEEPERSONAL_HOME default is read. */
-    readonly useDshHome?: boolean
+    readonly useDeepersonalHome?: boolean
     /** Services provided on the root context before the plugin body runs. */
     readonly services?: Readonly<Record<string, unknown>>
   } = {},
@@ -104,11 +104,11 @@ async function mount(
     if (!handlers.has(name)) handlers.set(name, listener as (...args: unknown[]) => Promise<unknown>)
     return originalOn(name as never, listener as never)
   }) as never
-  const { state, useDshHome, services, ...rest } = config
+  const { state, useDeepersonalHome, services, ...rest } = config
   const files = state ?? stateFile()
   for (const [name, service] of Object.entries(services ?? {})) ctx.provide(name, service)
   await apply(ctx, {
-    ...(useDshHome === true ? {} : { ownerStateFile: files.file }),
+    ...(useDeepersonalHome === true ? {} : { ownerStateFile: files.file }),
     ...rest,
   })
   return { ctx, handlers, routes }
@@ -164,12 +164,12 @@ describe('configuration guards', () => {
   })
 
   it('derives its default owner state file from DEEPERSONAL_HOME', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'liveshare-dsh-home-'))
+    const root = mkdtempSync(join(tmpdir(), 'liveshare-deepersonal-home-'))
     roots.push(root)
     vi.stubEnv('DEEPERSONAL_HOME', root)
     vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
     vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
-    const mounted = await mount({ useDshHome: true })
+    const mounted = await mount({ useDeepersonalHome: true })
     expect(mounted.routes.size).toBeGreaterThan(0)
     await mounted.ctx.fiber.dispose()
   })
@@ -181,7 +181,7 @@ describe('configuration guards', () => {
     vi.stubEnv('DEEPERSONAL_HOME', '')
     vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
     vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
-    const mounted = await mount({ useDshHome: true })
+    const mounted = await mount({ useDeepersonalHome: true })
     expect(mounted.routes.size).toBeGreaterThan(0)
     await mounted.ctx.fiber.dispose()
   })

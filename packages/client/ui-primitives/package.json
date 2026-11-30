@@ -1,13 +1,13 @@
 {
   "name": "@deepersonal/client-ui-primitives",
-  "description": "Pure React atoms for the dsh web UI: controls, icons, markdown, and JSON inspectors (zero cordis)",
+  "description": "Pure React atoms for the deepersonal web UI: controls, icons, markdown, and JSON inspectors (zero cordis)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/client/ui-primitives"
   },
   "type": "module",

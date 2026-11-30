@@ -40,7 +40,7 @@ describe.skipIf(process.platform === 'win32' || release().toLowerCase().includes
   const downloads: string[] = []
 
   beforeAll(async () => {
-    nativeRoot = await mkdtemp(join(tmpdir(), 'dsh-present-native-'))
+    nativeRoot = await mkdtemp(join(tmpdir(), 'deepersonal-present-native-'))
     openLog = join(nativeRoot, 'opened.jsonl')
     await writeFile(openLog, '')
     // Exercise the built Host through its actual OS command, replacing only the desktop application.
@@ -152,7 +152,7 @@ fs.appendFileSync(${JSON.stringify(openLog)}, JSON.stringify({ path, action, con
         await mention.click()
         const preview = column.locator('[data-document-preview]')
         await expect.poll(() => preview.getAttribute('data-textpreview-url'))
-          .toBe(`dsh-resource://file/session/${sessionId}/${join(cwd, name).split('/').map(encodeURIComponent).join('/')}`)
+          .toBe(`deepersonal-resource://file/session/${sessionId}/${join(cwd, name).split('/').map(encodeURIComponent).join('/')}`)
         await preview.getByText(content, { exact: true }).waitFor()
         await mention.click()
         expect(await column.locator('[data-dockkit-tab]').filter({ hasText: name }).count()).toBe(1)

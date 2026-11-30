@@ -152,9 +152,9 @@ export function prepareDevelopmentProject(options: DevelopmentProjectOptions): s
     ...mirrorDependencyLinks(options.dependencyDir, destinationModules),
     ...mirrorWorkspaceDependencies([options.cliDir, options.hostDir], destinationModules),
   ]
-  const dshLink = join(destinationModules, '@deepersonal', 'app')
-  removeOwnedPath(dshLink)
-  linkDirectory(options.cliDir, dshLink)
+  const deepersonalLink = join(destinationModules, '@deepersonal', 'app')
+  removeOwnedPath(deepersonalLink)
+  linkDirectory(options.cliDir, deepersonalLink)
   const hostLink = join(destinationModules, '@deepersonal', 'desktop-host')
   removeOwnedPath(hostLink)
   linkDirectory(options.hostDir, hostLink)

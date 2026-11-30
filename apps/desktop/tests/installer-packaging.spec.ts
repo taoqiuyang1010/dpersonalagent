@@ -99,7 +99,7 @@ describe('installer preparation preserves application dependencies', () => {
       DEEPERSONAL_DESKTOP_TARGET_ARCH: 'x64',
       DEEPERSONAL_DESKTOP_UNSIGNED: '1',
     }, 'win32', 'x64')
-    expect(config.artifactName).toBe('deepseek-harness-${version}-${os}-${arch}-unsigned.${ext}')
+    expect(config.artifactName).toBe('deepersonal-${version}-${os}-${arch}-unsigned.${ext}')
   })
 
   it('packages every preload entry point the shell loads', async () => {

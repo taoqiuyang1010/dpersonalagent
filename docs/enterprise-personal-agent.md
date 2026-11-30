@@ -18,7 +18,7 @@ The design keeps the product rule that everything is a plugin. Client capabiliti
 
 ### Constraints
 
-- The client remains the existing dsh runtime; enterprise behavior ships as plugins and one bundle, not as a fork of the agent loop.
+- The client remains the existing deepersonal runtime; enterprise behavior ships as plugins and one bundle, not as a fork of the agent loop.
 - The server is Java 17 with Spring Boot and MySQL 8; the administration console is a Vue 3 SPA built with Node.js tooling.
 - The client keeps the session log as its source of truth, and telemetry is a projection of durable session events.
 - The three ends deploy independently and version their APIs independently.
@@ -28,7 +28,7 @@ The design keeps the product rule that everything is a plugin. Client capabiliti
 
 | Tier | Runs on | Runtime | Owns |
 |---|---|---|---|
-| Client | Each user's workstation | dsh runtime, Cordis plugins, Web or desktop shell | Local agent execution, local tools, session log, telemetry outbox |
+| Client | Each user's workstation | deepersonal runtime, Cordis plugins, Web or desktop shell | Local agent execution, local tools, session log, telemetry outbox |
 | Server | Enterprise data center or cloud | Java 17, Spring Boot, MySQL 8 | Identity, directory, model registry, model gateway, telemetry ingestion, audit |
 | Admin console | Enterprise network | Vue 3 SPA built with Node.js and Vite; static hosting | Operator workflows for models, people, and monitoring |
 
@@ -37,7 +37,7 @@ The client talks to the server over HTTPS and server-sent events only. The admin
 ```text
 +---------------------+        HTTPS / SSE        +----------------------+
 |  Client (per user)  |  ---------------------->  |  Server (Java 17)    |
-|  dsh + enterprise   |  <----------------------  |  Spring Boot + MySQL |
+|  deepersonal + enterprise   |  <----------------------  |  Spring Boot + MySQL |
 |  plugins            |   model stream, catalog   |  client + admin APIs |
 +---------------------+                           +----------+-----------+
                                                              ^
@@ -57,18 +57,18 @@ The client talks to the server over HTTPS and server-sent events only. The admin
 
 ## Client architecture
 
-The client is a plugin tree. A new `enterprise` profile stacks `dsh-base`, the Web application, and `dsh-enterprise`; the bundle patch inserts the enterprise rows after the base rows, so a user or an administrator can override any row with a later patch. The desktop application uses the same profile through its existing profile runner.
+The client is a plugin tree. A new `enterprise` profile stacks `deepersonal-base`, the Web application, and `deepersonal-enterprise`; the bundle patch inserts the enterprise rows after the base rows, so a user or an administrator can override any row with a later patch. The desktop application uses the same profile through its existing profile runner.
 
 ### Plugin composition
 
 | Package | Cordis surface | Responsibility |
 |---|---|---|
-| `dsh-identity-enterprise` | `ctx.enterpriseIdentity`, client login view | Login, token refresh, current user, device identity |
-| `dsh-llm-enterprise-catalog` | `ctx.enterpriseModels` | Pull the model list, cache it, publish updates |
-| `dsh-llm-enterprise-gateway` | LLM adapter on `ctx.llm` | Map assembled requests to the server gateway and map chunks back |
-| `dsh-telemetry-enterprise` | `session/event` subscriber and outbox worker | Redact, batch, persist, and upload execution events |
-| `dsh-credentials-keychain` | Credentials provider on `ctx.credentials` | Store refresh tokens in the OS keychain |
-| `dsh-enterprise` | Bundle patch | Compose the rows above into the `enterprise` profile |
+| `deepersonal-identity-enterprise` | `ctx.enterpriseIdentity`, client login view | Login, token refresh, current user, device identity |
+| `deepersonal-llm-enterprise-catalog` | `ctx.enterpriseModels` | Pull the model list, cache it, publish updates |
+| `deepersonal-llm-enterprise-gateway` | LLM adapter on `ctx.llm` | Map assembled requests to the server gateway and map chunks back |
+| `deepersonal-telemetry-enterprise` | `session/event` subscriber and outbox worker | Redact, batch, persist, and upload execution events |
+| `deepersonal-credentials-keychain` | Credentials provider on `ctx.credentials` | Store refresh tokens in the OS keychain |
+| `deepersonal-enterprise` | Bundle patch | Compose the rows above into the `enterprise` profile |
 
 All registrations use `ctx.effect()` or `ctx.on()`, so unloading a plugin removes its service, listeners, timers, and queued work. Configuration is validated at mount time; a missing server URL or issuer fails the profile load instead of falling back to a default.
 
@@ -113,7 +113,7 @@ The telemetry plugin subscribes to the durable `session/event` stream and to a s
 
 - No change to `agent-loop`, `session`, `tools`, or the model-visible request path is required; the enterprise behavior attaches to documented extension points.
 - New model-visible inputs are logged session events, preserving the rule that the model history is reconstructable from the log.
-- The product composition lives in one bundle and one profile; disabling the bundle returns the client to the stock dsh behavior without code changes.
+- The product composition lives in one bundle and one profile; disabling the bundle returns the client to the stock deepersonal behavior without code changes.
 - The server and the admin console mirror the same rule inside their stacks: provider adapters, identity providers, telemetry sinks, and admin modules are replaceable interfaces registered at composition time.
 
 ## Server architecture
@@ -339,7 +339,7 @@ MySQL is the only hard dependency of the Java server. Admin authentication is st
 
 ```text
 Development (docker compose):
-  mysql:8.4   redis:7   server:8080   admin-web:5173 (Vite)   client: dsh --profile enterprise
+  mysql:8.4   redis:7   server:8080   admin-web:5173 (Vite)   client: deepersonal --profile enterprise
 
 Production (Kubernetes):
   ingress (TLS) -> static admin SPA (Nginx or CDN)
@@ -415,7 +415,7 @@ packages/bundle/enterprise/ @deepersonal/enterprise
 ## Open decisions
 
 - Whether the enterprise identity provider is the server itself or an external OIDC provider such as Keycloak or Entra ID; the server can act as a resource server in both cases.
-- Whether the gateway wire protocol stays strictly OpenAI-compatible or exposes a native DSH schema for reasoning and tool streaming; the current design adds a native extension on top of the compatible base.
+- Whether the gateway wire protocol stays strictly OpenAI-compatible or exposes a native DEEPERSONAL schema for reasoning and tool streaming; the current design adds a native extension on top of the compatible base.
 - Whether content capture is allowed for any user group, and which role may query captured content.
 - Whether the first release is single-organization with an `org_id` reserved for later, or multi-tenant from day one.
-- Whether the admin console reuses dsh client components or keeps a separate Vuetify design system; the static SPA boundary keeps that choice reversible.
+- Whether the admin console reuses deepersonal client components or keeps a separate Vuetify design system; the static SPA boundary keeps that choice reversible.

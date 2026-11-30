@@ -1,4 +1,4 @@
-"""Locate and execute the bundled dsh CLI shipped with the Python SDK runtime.
+"""Locate and execute the bundled deepersonal CLI shipped with the Python SDK runtime.
 
 Two runtime carriers coexist under ``runtime/``, both injected by the repo's
 ``scripts/build-exe-for-python-sdk.ts`` build (neither is checked into git):
@@ -14,8 +14,8 @@ Two runtime carriers coexist under ``runtime/``, both injected by the repo's
   system Node ^24.22.3 || >=26.13.1. It is the current checkout's source build, never
   selected automatically, and excluded from wheel/sdist distributions.
 
-Both carriers execute the same dsh command grammar. The Python SDK selects the
-``sdk`` profile and requires an explicit Harness home; the installed ``dsh``
+Both carriers execute the same deepersonal command grammar. The Python SDK selects the
+``sdk`` profile and requires an explicit Harness home; the installed ``deepersonal``
 console command requires ``DEEPERSONAL_HOME`` for the same reason.
 """
 
@@ -39,7 +39,7 @@ _ARCH_TAGS = {"x86_64": "x64", "amd64": "x64", "arm64": "arm64", "aarch64": "arm
 
 _EXE_ACQUISITION_HINT = (
     "Two ways to get the executable: run `scripts/build-exe-for-python-sdk.ts` (via tsx) in a "
-    "deepseek-harness checkout, or install the matching `deepersonal-runtime-bin` platform "
+    "deepersonal checkout, or install the matching `deepersonal-runtime-bin` platform "
     "wheel retained by the `build-exe-for-python-sdk` CI workflow. For local development "
     "against a repo source build, explicitly select the dev-only node carrier with "
     f"{RUNTIME_MODE_ENV_VAR}=node (or resolve_bundled_launch_args('node'))."
@@ -140,7 +140,7 @@ def _node_launch_args() -> tuple[str, str]:
     if not bin_js.is_file():
         raise FileNotFoundError(
             f"the dev-only node runtime closure is missing at {node_root} "
-            f"(no {bin_js}); run `scripts/build-exe-for-python-sdk.ts` in a deepseek-harness "
+            f"(no {bin_js}); run `scripts/build-exe-for-python-sdk.ts` in a deepersonal "
             "checkout, which builds and copies the deploy closure here. The node carrier "
             "is for repo-local development only — production uses the single-file exe."
         )
@@ -197,7 +197,7 @@ def main() -> None:
     """Launch the CLI with explicit DEEPERSONAL_HOME; wait on Windows, replace the process on POSIX."""
     if not os.environ.get("DEEPERSONAL_HOME", "").strip():
         print(
-            "dsh: the Python runtime command requires an explicit DEEPERSONAL_HOME; "
+            "deepersonal: the Python runtime command requires an explicit DEEPERSONAL_HOME; "
             "it never uses ~/.deepersonal implicitly",
             file=sys.stderr,
         )

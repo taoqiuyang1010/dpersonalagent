@@ -15,7 +15,7 @@ const Typed = Object.assign((_ctx: Context, _config: { value: number }) => {}, {
 
 // `rows.yml` is the file the root Include reads; other files are reachable through nested includes.
 async function fixture(files: Record<string, string>) {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-loader-rc9-'))
+  const dir = await mkdtemp(join(tmpdir(), 'deepersonal-loader-rc9-'))
   const pathOf = (name: string) => join(dir, name)
   for (const [name, content] of Object.entries(files)) await writeFile(pathOf(name), content)
   const ctx = new Context()

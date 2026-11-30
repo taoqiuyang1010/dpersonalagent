@@ -82,7 +82,7 @@ async function mount(setup: Setup): Promise<{ ctx: Context; sent: () => Sent[] }
     ctx,
     sent: () => fetchMock.mock.calls.map(([endpoint, init]) => {
       const headers = new Headers(init?.headers)
-      return { endpoint, authorization: headers.get('authorization'), token: headers.get('x-dsh-auth-token') }
+      return { endpoint, authorization: headers.get('authorization'), token: headers.get('x-deepersonal-auth-token') }
     }),
   }
 }

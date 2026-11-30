@@ -1,13 +1,13 @@
 {
   "name": "@deepersonal/llm-pi-ai",
-  "description": "pi-ai-backed DeepSeek adapter for the Deepersonal LLM seam (design-verification twin of dsh-llm-deepseek)",
+  "description": "pi-ai-backed DeepSeek adapter for the Deepersonal LLM seam (design-verification twin of deepersonal-llm-deepseek)",
   "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/deepersonal/deepersonal.git",
     "directory": "packages/llm/llm-pi-ai"
   },
   "type": "module",

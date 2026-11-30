@@ -50,7 +50,7 @@ describe('automation-only ACP bridge', () => {
 
     expect(response).toEqual({
       protocolVersion: PROTOCOL_VERSION,
-      agentInfo: { name: 'deepseek-harness-acp', version: '0.0.1' },
+      agentInfo: { name: 'deepersonal-acp', version: '0.0.1' },
       agentCapabilities: {
         mcpCapabilities: { http: true },
         promptCapabilities: { image: false, audio: false, embeddedContext: false },
@@ -101,7 +101,7 @@ describe('automation-only ACP bridge', () => {
 
   it('records the canonical workspace directory in the Session header', async () => {
     harness = await makeBridgeHarness({ script: [textResponse('ok')] })
-    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-acp-canonical-')))
+    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-acp-canonical-')))
     try {
       const real = join(scratch, 'real')
       const link = join(scratch, 'link')
@@ -537,7 +537,7 @@ describe('automation-only ACP bridge', () => {
   })
 
   it('lists and resumes persisted sessions after an equivalent process restart', async () => {
-    const persistenceRoot = await mkdtemp(join(tmpdir(), 'dsh-acp-restart-'))
+    const persistenceRoot = await mkdtemp(join(tmpdir(), 'deepersonal-acp-restart-'))
     try {
       harness = await makeBridgeHarness({ persistenceRoot, script: [textResponse('before restart')] })
       await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })

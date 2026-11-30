@@ -2,11 +2,11 @@
 
 English | [中文](README.zh.md)
 
-Deepersonal (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+Deepersonal (`deepersonal`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 
 It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+Documentation: [https://deepersonal.github.io/deepersonal/](https://deepersonal.github.io/deepersonal/)
 
 ## Developer preview
 
@@ -31,19 +31,19 @@ The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it
 To run from a repository checkout:
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/deepersonal/deepersonal.git
+cd deepersonal
 pnpm install
 pnpm run build
-pnpm dsh web
+pnpm deepersonal web
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
+`pnpm run build` prepares the repository artifacts. `pnpm deepersonal web` uses those built artifacts without rebuilding.
 
 ## Community and support
 
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
+- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepersonal/deepersonal/discussions).
+- Add the [`deepersonal-plugin`](https://github.com/topics/deepersonal-plugin) topic to your plugin repository for discoverability.
 - Join <a href="https://discord.gg/4MrtZUhpxg">Deepersonal Discord community</a>.
 
 ## Contributing
@@ -61,12 +61,12 @@ For agents, follow [AGENTS.md](AGENTS.md).
 ## Citation
 
 ```bibtex
-@misc{deepseek-harness2026,
+@misc{deepersonal2026,
   title={Deepersonal: Everything is a Plugin},
   author={DeepSeek-AI},
   year={2026},
   publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
+  howpublished={\url{https://github.com/deepersonal/deepersonal}},
 }
 ```
 

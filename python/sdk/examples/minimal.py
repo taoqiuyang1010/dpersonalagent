@@ -31,13 +31,13 @@ def main() -> None:
         parser.error("--deepersonal-home or a non-empty DEEPERSONAL_HOME is required")
 
     workspace = args.workspace.resolve()
-    dsh_home = args.deepersonal_home.resolve()
+    deepersonal_home = args.deepersonal_home.resolve()
     with DeepSeekHarness(
         provider=args.provider,
         model=args.model,
         max_tokens=args.max_tokens,
         cwd=str(workspace),
-        dsh_home=str(dsh_home),
+        deepersonal_home=str(deepersonal_home),
         profile=args.profile,
     ) as harness:
         result = harness.run(args.prompt, session_id=args.session_id)

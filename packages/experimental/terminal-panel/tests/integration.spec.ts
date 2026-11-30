@@ -19,7 +19,7 @@ const config = Config({ startupSilenceMs: 200, promptSilenceMs: 150, probeInterv
 
 describe.skipIf(process.platform === 'win32')('sidebar terminals in a real shell', () => {
   it('keeps shell state across sends, reports a quiet command as inferred_idle and closes the terminal', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-terminal-panel-'))
+    const root = await mkdtemp(join(tmpdir(), 'deepersonal-terminal-panel-'))
     const ctx = new Context()
     try {
       provideWorkingDirectoryFixture(ctx, root)

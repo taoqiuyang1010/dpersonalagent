@@ -18,7 +18,7 @@ import { createUserMessage, BlockAssembler } from '@deepersonal/llm'
 import type { ContextFormed } from '@deepersonal/llm'
 declare module '@deepersonal/llm' {
   interface MessageSourceMap {
-    'dsh-session-title-llm': { kind: 'dsh-session-title-llm' } & ContextFormed
+    'deepersonal-session-title-llm': { kind: 'deepersonal-session-title-llm' } & ContextFormed
   }
 }
 
@@ -251,7 +251,7 @@ export async function executeSessionTitleLlm(
   const route = resolveRoute(config, request)
   const messages: Message[] = [createUserMessage({
     content: [{ type: 'text', text: prepared.input }],
-    source: { kind: 'dsh-session-title-llm' },
+    source: { kind: 'deepersonal-session-title-llm' },
   })]
   using callDeadline = deadline(request.signal, config.timeoutMs, SESSION_TITLE_TIMEOUT_CODE)
   const maxTokens = config.maxOutputTokens

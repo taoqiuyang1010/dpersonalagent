@@ -23,9 +23,9 @@ describe('APP_IDENTITY', () => {
 
   it('carries only static public product facts', () => {
     expect(APP_IDENTITY).toEqual({
-      product: 'deepseek-harness',
+      product: 'deepersonal',
       version: manifest.version,
-      url: 'https://github.com/deepseek-ai/deepseek-harness',
+      url: 'https://github.com/deepersonal/deepersonal',
     })
   })
 })
@@ -33,7 +33,7 @@ describe('APP_IDENTITY', () => {
 describe('userAgent', () => {
   it('renders product/version with the +url comment', () => {
     expect(userAgent()).toBe(
-      `deepseek-harness/${manifest.version} (+https://github.com/deepseek-ai/deepseek-harness)`,
+      `deepersonal/${manifest.version} (+https://github.com/deepersonal/deepersonal)`,
     )
   })
 
@@ -42,24 +42,24 @@ describe('userAgent', () => {
   })
 
   it('appends the identity suffix after the comment', () => {
-    expect(userAgent({ ...forkIdentity, suffix: 'dsh-profile/web' })).toBe('fork-agent/9.9.9 (+https://example.com/fork-agent) dsh-profile/web')
+    expect(userAgent({ ...forkIdentity, suffix: 'deepersonal-profile/web' })).toBe('fork-agent/9.9.9 (+https://example.com/fork-agent) deepersonal-profile/web')
   })
 })
 
 describe('DEEPERSONAL_USER_AGENT_SUFFIX', () => {
   it('appends the launch suffix to the default User-Agent when read', () => {
-    vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', 'dsh-profile/my%20web')
-    expect(APP_IDENTITY.suffix).toBe('dsh-profile/my%20web')
-    expect(userAgent()).toBe(`deepseek-harness/${manifest.version} (+https://github.com/deepseek-ai/deepseek-harness) dsh-profile/my%20web`)
+    vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', 'deepersonal-profile/my%20web')
+    expect(APP_IDENTITY.suffix).toBe('deepersonal-profile/my%20web')
+    expect(userAgent()).toBe(`deepersonal/${manifest.version} (+https://github.com/deepersonal/deepersonal) deepersonal-profile/my%20web`)
   })
 
   it.each(['', undefined])('omits the suffix when it is %j', (value) => {
     vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', value)
     expect(APP_IDENTITY.suffix).toBeUndefined()
-    expect(userAgent()).toBe(`deepseek-harness/${manifest.version} (+https://github.com/deepseek-ai/deepseek-harness)`)
+    expect(userAgent()).toBe(`deepersonal/${manifest.version} (+https://github.com/deepersonal/deepersonal)`)
   })
 
-  it.each(['dsh-profile/my web', 'dsh-profile/web\r\nx-injected: 1', 'dsh-profile/(web)', 'dsh-profile/a/b'])('rejects %j', (value) => {
+  it.each(['deepersonal-profile/my web', 'deepersonal-profile/web\r\nx-injected: 1', 'deepersonal-profile/(web)', 'deepersonal-profile/a/b'])('rejects %j', (value) => {
     vi.stubEnv('DEEPERSONAL_USER_AGENT_SUFFIX', value)
     expect(() => userAgent()).toThrow('DEEPERSONAL_USER_AGENT_SUFFIX must be an RFC 9110 product token')
   })

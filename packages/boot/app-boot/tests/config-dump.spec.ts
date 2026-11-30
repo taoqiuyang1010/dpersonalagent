@@ -15,7 +15,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { parseEntryYaml } from '@deepersonal/cordis-plugin-include'
 import { loadOverlayPatches, renderConfigDump } from '../src/index.ts'
 
-const NAME = 'dsh-test-bin'
+const NAME = 'deepersonal-test-bin'
 
 const tempRoots: string[] = []
 afterAll(() => {
@@ -23,7 +23,7 @@ afterAll(() => {
 })
 
 const tmp = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-config-dump-'))
+  const dir = mkdtempSync(join(tmpdir(), 'deepersonal-config-dump-'))
   tempRoots.push(dir)
   return dir
 }

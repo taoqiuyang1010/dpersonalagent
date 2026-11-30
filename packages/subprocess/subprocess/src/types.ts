@@ -4,7 +4,7 @@
  * recovery, raw piped streams, and managed-range termination. Command
  * defaulting, shell semantics, protocol framing, and presentation belong to
  * consumers such as the bash executor seam.
- * @module dsh-subprocess/types
+ * @module deepersonal-subprocess/types
  */
 
 import type { Duplex, Readable, Writable } from 'node:stream'
@@ -13,10 +13,10 @@ import type { Duplex, Readable, Writable } from 'node:stream'
 export const DEEPERSONAL_ENV_PREFIX = 'DEEPERSONAL_' as const
 
 /** One environment key inside the managed {@link DEEPERSONAL_ENV_PREFIX} namespace. */
-export type DshEnvironmentKey = `${typeof DEEPERSONAL_ENV_PREFIX}${string}`
+export type DeepersonalEnvironmentKey = `${typeof DEEPERSONAL_ENV_PREFIX}${string}`
 
 /** Trusted Deepersonal variables for one child-process execution. */
-export type DshEnvironment = Readonly<Record<DshEnvironmentKey, string>>
+export type DeepersonalEnvironment = Readonly<Record<DeepersonalEnvironmentKey, string>>
 
 /** One captured stream: the (possibly truncated) text plus recovery info. */
 export interface CollectedOutput {
@@ -71,7 +71,7 @@ export interface SubprocessStdio {
 /**
  * A fully-specified spawn request. This seam applies no defaults: every
  * disposition, limit, and directory is explicit, so the caller's own config —
- * not a hidden subprocess-service default — decides them (the `dsh-shell`
+ * not a hidden subprocess-service default — decides them (the `deepersonal-shell`
  * request/spec split is the owning template).
  */
 export interface SubprocessSpawnSpec {

@@ -1,4 +1,4 @@
-/** Unified JSON-value schema DSL, inference, compilation, and tool definition helpers. @module dsh-tools/schema */
+/** Unified JSON-value schema DSL, inference, compilation, and tool definition helpers. @module deepersonal-tools/schema */
 
 import { HarnessError } from '@deepersonal/llm'
 import type { ContentBlock, ToolSchema } from '@deepersonal/llm'

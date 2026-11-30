@@ -10,7 +10,7 @@ let harness: Harness
 let workspace: string
 
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-files-read-bytes-')
+  harness = await openWorkspace('deepersonal-workspace-files-read-bytes-')
   workspace = harness.workspace
 })
 

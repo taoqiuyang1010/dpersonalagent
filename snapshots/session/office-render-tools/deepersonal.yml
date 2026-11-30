@@ -2,7 +2,7 @@
     - id: office-kit
       name: '@deepersonal/office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js deepersonalHomePath('office-kit', 'outputs')
 
     - id: tool-office
       name: '@deepersonal/tool-office'

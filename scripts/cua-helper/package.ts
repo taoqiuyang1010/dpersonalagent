@@ -41,7 +41,7 @@ async function main(): Promise<void> {
     target: 'cua-helper', version, commit,
   })
   console.log(`CUA_PACKAGING_RECORD ${journal.directory}`)
-  const scratch = mkdtempSync(join(tmpdir(), 'dsh-cua-package-'))
+  const scratch = mkdtempSync(join(tmpdir(), 'deepersonal-cua-package-'))
   const previousDirectory = process.env.DEEPERSONAL_DESKTOP_PACKAGING_RUN_DIR
   process.env.DEEPERSONAL_DESKTOP_PACKAGING_RUN_DIR = journal.directory
   const controller = new AbortController()
@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   }
   const verify = async (application: string, architecture: 'arm64' | 'x64'): Promise<void> => {
     verifyMacOSRuntimeCode(application, signing)
-    await run('/usr/bin/lipo', ['-verify_arch', architecture === 'x64' ? 'x86_64' : 'arm64', join(application, 'Contents/MacOS/dsh-cua-native')])
+    await run('/usr/bin/lipo', ['-verify_arch', architecture === 'x64' ? 'x86_64' : 'arm64', join(application, 'Contents/MacOS/deepersonal-cua-native')])
     await run('/usr/bin/xcrun', ['stapler', 'validate', application])
     await run('/usr/sbin/spctl', ['--assess', '--type', 'execute', '--verbose=4', application])
   }

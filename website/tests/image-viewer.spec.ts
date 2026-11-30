@@ -132,7 +132,7 @@ describe('documentation image viewer', () => {
     state.width = 0
     image.dispatchEvent(new Event('error'))
     expect(queryAllByRole(document.body, 'button')).toHaveLength(0)
-    expect(image.classList.contains('dsh-image-zoomable')).toBe(false)
+    expect(image.classList.contains('deepersonal-image-zoomable')).toBe(false)
     image.click()
     trigger.click()
     expect(queryByRole(document.body, 'dialog')).toBeNull()
@@ -317,8 +317,8 @@ describe('documentation image viewer', () => {
     expect(required(controllers[0]).zoomIn).not.toHaveBeenCalled()
     if (action === 'refresh') expect(document.activeElement).toBe(trigger)
     else {
-      expect(image.classList.contains('dsh-image-zoomable')).toBe(false)
-      expect(container.classList.contains('dsh-image-container')).toBe(false)
+      expect(image.classList.contains('deepersonal-image-zoomable')).toBe(false)
+      expect(container.classList.contains('deepersonal-image-container')).toBe(false)
       image.click()
       trigger.click()
       expect(queryByRole(document.body, 'dialog')).toBeNull()

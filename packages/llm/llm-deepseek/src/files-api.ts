@@ -1,4 +1,4 @@
-/** DeepSeek Files API transport. @module dsh-llm-deepseek/files-api */
+/** DeepSeek Files API transport. @module deepersonal-llm-deepseek/files-api */
 
 import { randomUUID } from 'node:crypto'
 import { attributionHeaders, LlmError } from '@deepersonal/llm'

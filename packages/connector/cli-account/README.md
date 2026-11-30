@@ -29,7 +29,7 @@ A CLI app plugin's Host row injects `cliAccounts` and calls `register` once; the
 
 ### When to choose it
 
-Register from the Host row of a plugin whose vendor CLI signs the user in and keeps the credentials, so DSH only starts commands, shows their results, and owns their processes. A plugin that connects a hosted service over MCP uses the MCP manager instead, which owns OAuth itself. The Service shows each account through `ctx.connectorAccounts` from [`@deepersonal/client-ui-connector-account`](../../client/ui-connector-account/README.md), which a plugin without a vendor CLI registers with directly.
+Register from the Host row of a plugin whose vendor CLI signs the user in and keeps the credentials, so DEEPERSONAL only starts commands, shows their results, and owns their processes. A plugin that connects a hosted service over MCP uses the MCP manager instead, which owns OAuth itself. The Service shows each account through `ctx.connectorAccounts` from [`@deepersonal/client-ui-connector-account`](../../client/ui-connector-account/README.md), which a plugin without a vendor CLI registers with directly.
 
 ### Minimal configuration
 
@@ -44,7 +44,7 @@ The [base bundle](../../bundle/base/deepersonal.patch.yml) loads the Service in 
 |---|---|---|
 | `commandTimeoutMs` | `30000` | Deadline in milliseconds for a command that does not wait for the user, including executable lookup; it applies to every registered CLI |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-cli-account) is the exhaustive source for every accepted field. A value below 1 or above 2147483647 fails at load.
+The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aideepersonal-cli-account) is the exhaustive source for every accepted field. A value below 1 or above 2147483647 fails at load.
 
 ### Register a CLI and its account
 
@@ -63,7 +63,7 @@ const dictionaries = {
 
 const registration: CliAccountRegistration<Account, 'check', never, 'status', keyof typeof dictionaries.en> = {
   name: 'vendor',
-  packageName: '@acme/dsh-vendor',
+  packageName: '@acme/deepersonal-vendor',
   cli: { product: 'Vendor', program: 'vendor-cli', executable: '/opt/vendor/bin/vendor-cli' },
   account: { state: 'unchecked' },
   check: 'check',

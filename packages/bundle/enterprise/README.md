@@ -1,5 +1,5 @@
 ---
-description: "The enterprise client bundle that routes dsh model calls through the Java gateway, for users and maintainers connecting a client to the control plane."
+description: "The enterprise client bundle that routes deepersonal model calls through the Java gateway, for users and maintainers connecting a client to the control plane."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Route dsh model calls through the Java enterprise gateway. The bundle overrides
+Route deepersonal model calls through the Java enterprise gateway. The bundle overrides
 the base `llm-pi-ai` row with an `openai-completions` route, switches the
 default agent model to that route, and mounts `enterprise-auth` to log in,
 publish the access token through the credential seam, and refresh it before
@@ -19,13 +19,13 @@ expiry.
 
 ### Install
 
-The bundle assumes a base-backed profile: `dsh-base` already mounts the
+The bundle assumes a base-backed profile: `deepersonal-base` already mounts the
 `llm-pi-ai` row this patch overrides.
 
 From this workspace:
 
 ```powershell
-dsh plugin add D:\deepseek-harness\packages\bundle\enterprise
+deepersonal plugin add D:\deepersonal\packages\bundle\enterprise
 ```
 
 Then set these environment values before launching:
@@ -47,8 +47,8 @@ pi-ai route reads that reference per request.
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-. .\deploy\dsh\login.ps1 -Login admin -Password admin123
-dsh --profile headless "Reply with one short sentence."
+. .\deploy\deepersonal\login.ps1 -Login admin -Password admin123
+deepersonal --profile headless "Reply with one short sentence."
 ```
 
 ## Known Limitations and Deferred Work

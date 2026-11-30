@@ -55,7 +55,7 @@ async function agent(ctx: Context): Promise<Agent> {
 
 describe('/feedback real Loader composition through deepersonal.yml', () => {
   it('boots deepersonal.yml and records feedback without model-visible output', async () => {
-    root = await mkdtemp(join(tmpdir(), 'dsh-command-feedback-loader-'))
+    root = await mkdtemp(join(tmpdir(), 'deepersonal-command-feedback-loader-'))
     vi.stubEnv('DEEPERSONAL_HOME', root)
     const configPath = join(root, 'deepersonal.yml')
     await writeFile(configPath, [

@@ -99,7 +99,7 @@ describe.each(modes)('Node program process in $executionMode with scoped REPL $r
       program: `const {spawnSync}=await import("node:child_process"); const child=spawnSync(process.execPath,["-e",${JSON.stringify(childCode)}],{stdio:"inherit"}); if(child.status!==0) throw new Error(child.error?.message ?? "native child failed"); const native=JSON.parse((await import("node:fs")).readFileSync("native-observation.json","utf8")); const observed=await tools.inspect({path:native.file}); ${completion('{env:Object.keys(process.env),native,observed}')};`,
       bindings: bindings({ inspect: async (args) => {
         const path = (args as { path: string }).path
-        expect(path.startsWith(`${temp}\\dsh-`)).toBe(true)
+        expect(path.startsWith(`${temp}\\deepersonal-`)).toBe(true)
         return await readFile(path, 'utf8')
       } }),
     })
@@ -107,9 +107,9 @@ describe.each(modes)('Node program process in $executionMode with scoped REPL $r
     const value = result.value as { env: string[]; native: { env: string[]; temp: string }; observed: string }
     expect(value.env).toEqual([])
     expect(value.native.env).not.toContain('DEEPERSONAL_TEST_RUNTIME_SECRET')
-    expect(value.native.temp.startsWith(`${temp}\\dsh-`)).toBe(true)
+    expect(value.native.temp.startsWith(`${temp}\\deepersonal-`)).toBe(true)
     expect(value.observed).toBe('native-temp')
-    expect((await readdir(join(tmp, 'dsh-acl-locks'))).some(name => name.endsWith('.lock'))).toBe(true)
+    expect((await readdir(join(tmp, 'deepersonal-acl-locks'))).some(name => name.endsWith('.lock'))).toBe(true)
   })
 
   it('returns binding values and preserves typed binding rejection', async () => {
@@ -125,10 +125,10 @@ describe.each(modes)('Node program process in $executionMode with scoped REPL $r
   it('executes TypeScript binding names and own error members without cross-language exclusions', async () => {
     const { run } = await setup()
     const result = await run({
-      program: `const value = await $tools.echo({}); let caught; try { await __dsh_main__.fail({}) } catch (error) { caught = [value, error instanceof lambda, error.name, error.__proto__, error.message]; } ${completion('caught')}`,
+      program: `const value = await $tools.echo({}); let caught; try { await __deepersonal_main__.fail({}) } catch (error) { caught = [value, error instanceof lambda, error.name, error.__proto__, error.message]; } ${completion('caught')}`,
       bindings: [
         { global: '$tools', functions: { echo: async () => 'ok' } },
-        { global: '__dsh_main__', functions: { fail: async () => { throw new Error('denied') } }, errorClass: { name: 'lambda', memberNameProperty: '__proto__' } },
+        { global: '__deepersonal_main__', functions: { fail: async () => { throw new Error('denied') } }, errorClass: { name: 'lambda', memberNameProperty: '__proto__' } },
       ],
     })
     expect(result.error).toBeUndefined()

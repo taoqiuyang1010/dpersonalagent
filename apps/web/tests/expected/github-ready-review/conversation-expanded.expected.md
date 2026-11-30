@@ -1,15 +1,15 @@
 - tree "Sessions":
   - treeitem "{{workspace}}" [expanded]
-  - treeitem "Review deepseek-ai/deepseek-harness#314 Session actions for Review deepseek-ai/deepseek-harness#314 Archive session Pin session" [selected]:
-    - text: Review deepseek-ai/deepseek-harness#314
-    - button "Session actions for Review deepseek-ai/deepseek-harness#314"
+  - treeitem "Review deepseek-ai/deepersonal#314 Session actions for Review deepseek-ai/deepersonal#314 Archive session Pin session" [selected]:
+    - text: Review deepseek-ai/deepersonal#314
+    - button "Session actions for Review deepseek-ai/deepersonal#314"
     - button "Archive session"
     - button "Pin session"
 
 ---
 
 - banner:
-  - navigation "Session hierarchy": Review deepseek-ai/deepseek-harness#314
+  - navigation "Session hierarchy": Review deepseek-ai/deepersonal#314
   - text: Standard mode
   - button "Session panel"
   - button "More actions"

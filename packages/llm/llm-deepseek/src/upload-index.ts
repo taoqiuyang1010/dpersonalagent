@@ -1,10 +1,10 @@
-/** Durable DeepSeek attachment-to-file-id index. @module dsh-llm-deepseek/upload-index */
+/** Durable DeepSeek attachment-to-file-id index. @module deepersonal-llm-deepseek/upload-index */
 
 import { createHash } from 'node:crypto'
 import { readFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { withFileLock, writeFileAtomic } from '@deepersonal/atomic-write'
-import { resolveDshHome } from '@deepersonal/home-paths'
+import { resolveDeepersonalHome } from '@deepersonal/home-paths'
 import { brandString } from '@deepersonal/brand'
 import type { AttachmentId, ImageVariantId as ImageVariantIdType } from '@deepersonal/attachment/types'
 import type { DeepSeekFileId as DeepSeekFileIdType, DeepSeekFileScope as DeepSeekFileScopeType } from './file-id.ts'
@@ -107,7 +107,7 @@ function reusable(record: DeepSeekUploadRecord, now: number, refreshMarginMs: nu
   return record.expiresAt - now > refreshMarginMs
 }
 
-/** Atomic local index shared by every DeepSeek session in this DSH home. */
+/** Atomic local index shared by every DeepSeek session in this DEEPERSONAL home. */
 export class DeepSeekUploadIndex {
   /** Absolute owner-private JSON index path. */
   readonly path: string
@@ -115,7 +115,7 @@ export class DeepSeekUploadIndex {
   /**
    * @param path - explicit test path; omission uses `DEEPERSONAL_HOME/llm-deepseek/files-v3.json`.
    */
-  constructor(path = join(resolveDshHome(), 'llm-deepseek', 'files-v3.json')) {
+  constructor(path = join(resolveDeepersonalHome(), 'llm-deepseek', 'files-v3.json')) {
     this.path = path
   }
 

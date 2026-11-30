@@ -84,7 +84,7 @@ describe('the account sign-in', () => {
     const ctx = await mount({ account })
     expect(await candidate(ctx.deepseekAuth.candidates(signIn)[0]).configured()).toBe(true)
     const authorization = await ctx.deepseekAuth.authorize(signIn)
-    expect(authorization).toMatchObject({ kind: 'account', endpoint: SEARCH, headers: { 'x-dsh-auth-token': 'account-token' } })
+    expect(authorization).toMatchObject({ kind: 'account', endpoint: SEARCH, headers: { 'x-deepersonal-auth-token': 'account-token' } })
     expect(authorization?.revoked).toBe(signedOut.signal)
     expect(asked).toEqual([SEARCH, SEARCH])
     await authorization?.reject?.()

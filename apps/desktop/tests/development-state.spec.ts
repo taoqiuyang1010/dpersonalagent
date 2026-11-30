@@ -6,7 +6,7 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import { prepareDevelopmentState } from '../scripts/development-state.ts'
 
 function fixture(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-development-state-'))
+  const root = mkdtempSync(join(tmpdir(), 'deepersonal-development-state-'))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   return root
 }

@@ -12,7 +12,7 @@ description: "基础 profile bundle 新增 `upstream-skills` 行；禁用了 `sk
 基础 profile bundle 新增 `upstream-skills` 行（`@deepersonal/upstream-skills`），它是注入 `skills` 的 Host 服务。保留 `skill` 行的组合不受影响。禁用了 `skill` 行、又没有禁用 `upstream-skills` 的 `deepersonal.yml`、patch 或 overlay 会让新行一直处于等待状态，每次启动在 stderr 多输出两行：
 
 ```text
-dsh: warning: 1 entry did not activate
+deepersonal: warning: 1 entry did not activate
 upstream-skills (@deepersonal/upstream-skills): pending (waiting for service: skills)
 ```
 

@@ -33,7 +33,7 @@ async function fixture(packages: { dir: string; enabled: boolean }[]) {
 
 it('shows shortcuts, a Plan outline, and Session review steps before restoring the built-in placeholder', async () => {
   // Install a private copy so the review bundle can resolve its Host schema dependency.
-  const installedReview = await mkdtemp(join(tmpdir(), 'dsh-composer-review-session-'))
+  const installedReview = await mkdtemp(join(tmpdir(), 'deepersonal-composer-review-session-'))
   onTestFinished(() => rm(installedReview, { recursive: true, force: true }))
   await cp(reviewBundle, installedReview, { recursive: true })
   const scopeDir = join(installedReview, 'node_modules', '@deepersonal')

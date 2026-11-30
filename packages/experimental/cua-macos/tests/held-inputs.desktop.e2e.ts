@@ -33,7 +33,7 @@ const State = z.object({
 it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['completed', 'error', 'thinking-stop', 'tool-stop'] as const)(
   'receives mixed releases after %s through cua_run_code', async (ending) => {
     if (helperPath === undefined) throw new Error('Set DEEPERSONAL_CUA_TEST_HELPER to a signed helper application executable')
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-turn-input-desktop-'))
+    const directory = await mkdtemp(join(tmpdir(), 'deepersonal-turn-input-desktop-'))
     const appDirectory = join(directory, 'Input Receiver.app')
     const executable = join(appDirectory, 'Contents/MacOS/InputReceiver')
     const stateFile = join(directory, 'state.json')
@@ -46,12 +46,12 @@ it.skipIf(process.platform !== 'darwin' || helperPath === undefined).each(['comp
       await writeFile(join(appDirectory, 'Contents/Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>test.dsh.turn-input</string>
+<key>CFBundleIdentifier</key><string>test.deepersonal.turn-input</string>
 <key>CFBundleName</key><string>Input Receiver</string>
 <key>CFBundleExecutable</key><string>InputReceiver</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>DSHFixtureBackground</key><true/>
-<key>DSHFixtureKeyboard</key><true/>
+<key>DEEPERSONALFixtureBackground</key><true/>
+<key>DEEPERSONALFixtureKeyboard</key><true/>
 </dict></plist>`)
       await run('swiftc', [fileURLToPath(new URL('../native/tests/CapabilitiesFixture.swift', import.meta.url)), '-o', executable])
       cursor = z.array(z.number()).parse(JSON.parse((await run(executable, ['--cursor'])).stdout))

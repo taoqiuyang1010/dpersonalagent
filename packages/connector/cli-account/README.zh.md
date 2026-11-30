@@ -29,7 +29,7 @@ CLI 应用插件的 Host 行注入 `cliAccounts` 并调用一次 `register`；�
 
 ### 何时选用
 
-在厂商 CLI 负责让用户登录并保管凭据的插件的 Host 行中注册，DSH 只负责启动命令、展示结果和持有进程。通过 MCP 接入托管服务的插件改用 MCP 管理器，由它自己负责 OAuth。Service 通过 [`@deepersonal/client-ui-connector-account`](../../client/ui-connector-account/README.zh.md) 的 `ctx.connectorAccounts` 显示每个账号，没有厂商 CLI 的插件直接向它注册。
+在厂商 CLI 负责让用户登录并保管凭据的插件的 Host 行中注册，DEEPERSONAL 只负责启动命令、展示结果和持有进程。通过 MCP 接入托管服务的插件改用 MCP 管理器，由它自己负责 OAuth。Service 通过 [`@deepersonal/client-ui-connector-account`](../../client/ui-connector-account/README.zh.md) 的 `ctx.connectorAccounts` 显示每个账号，没有厂商 CLI 的插件直接向它注册。
 
 ### 最小配置
 
@@ -44,7 +44,7 @@ CLI 应用插件的 Host 行注入 `cliAccounts` 并调用一次 `register`；�
 |---|---|---|
 | `commandTimeoutMs` | `30000` | 不等待用户的命令的截止时间（毫秒），包括查找可执行文件；对每个已注册的 CLI 生效 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-cli-account)是每个可接受字段的完整来源。小于 1 或大于 2147483647 的值在加载时失败。
+生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aideepersonal-cli-account)是每个可接受字段的完整来源。小于 1 或大于 2147483647 的值在加载时失败。
 
 ### 注册 CLI 及其账号
 
@@ -63,7 +63,7 @@ const dictionaries = {
 
 const registration: CliAccountRegistration<Account, 'check', never, 'status', keyof typeof dictionaries.en> = {
   name: 'vendor',
-  packageName: '@acme/dsh-vendor',
+  packageName: '@acme/deepersonal-vendor',
   cli: { product: 'Vendor', program: 'vendor-cli', executable: '/opt/vendor/bin/vendor-cli' },
   account: { state: 'unchecked' },
   check: 'check',

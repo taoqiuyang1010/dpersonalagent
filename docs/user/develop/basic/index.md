@@ -45,12 +45,12 @@ export function apply(ctx: Context) {
 
 ## Register it in deepersonal.yml
 
-Run `pwd` from the repository root, then create `scratch-plugin/deepersonal.yml` as a Web overlay that inserts the local plugin. Replace `/absolute/path/to/deepseek-harness` below with the printed path:
+Run `pwd` from the repository root, then create `scratch-plugin/deepersonal.yml` as a Web overlay that inserts the local plugin. Replace `/absolute/path/to/deepersonal` below with the printed path:
 
 ```yaml
 - insert:
     - id: hello
-      name: '/absolute/path/to/deepseek-harness/scratch-plugin/src/my-plugin.ts'
+      name: '/absolute/path/to/deepersonal/scratch-plugin/src/my-plugin.ts'
 ```
 
 The plugin path must be absolute. A patch file contributes configuration but does not change the profile directory from which the loader resolves module paths.
@@ -58,7 +58,7 @@ The plugin path must be absolute. A patch file contributes configuration but doe
 Start the Web UI with that overlay:
 
 ```sh
-pnpm dsh web --patch ./scratch-plugin/deepersonal.yml
+pnpm deepersonal web --patch ./scratch-plugin/deepersonal.yml
 ```
 
 Open `http://127.0.0.1:3080`. The terminal prints `[hello-plugin] plugin loaded!` during startup.

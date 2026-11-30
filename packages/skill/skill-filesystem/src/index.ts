@@ -18,7 +18,7 @@ import z from '@deepersonal/schemastery'
 import type Schema from '@deepersonal/schemastery'
 import { parse as parseYaml } from 'yaml'
 import type { FileSystem, FsDirEntry, FsTarget } from '@deepersonal/fs'
-import { canonicalizeWatchPath, resolveAgentsHome, resolveDshHome } from '@deepersonal/home-paths'
+import { canonicalizeWatchPath, resolveAgentsHome, resolveDeepersonalHome } from '@deepersonal/home-paths'
 import {
   BUNDLED_SKILL_RANK,
   isSkillName,
@@ -52,7 +52,7 @@ export interface Config {
   /** Whether project and user roots are included around custom roots. */
   includeDefaultRoots?: boolean
   /** Deepersonal config root. Defaults to `$DEEPERSONAL_HOME` or `~/.deepersonal`. */
-  dshHome?: string
+  deepersonalHome?: string
   /** Shared agent config root. Defaults to `$DEEPERSONAL_AGENTS_HOME` or `~/.deepersonal-agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
@@ -76,7 +76,7 @@ export interface Config {
 export const Config: Schema<Config> = z.object({
   providerName: z.string().min(1).default('filesystem'),
   includeDefaultRoots: z.boolean().default(true),
-  dshHome: z.string(),
+  deepersonalHome: z.string(),
   agentsHome: z.string(),
   customSkillDirs: z.array(z.string()).default([]),
   watch: z.boolean().default(true),
@@ -150,7 +150,7 @@ export function apply(ctx: Context, config: Config = {}): void {
 export class FileSystemSkillProvider implements SkillProvider {
   readonly name: string
   private readonly includeDefaultRoots: boolean
-  private readonly dshHome: string
+  private readonly deepersonalHome: string
   private readonly agentsHome: string
   private readonly customSkillDirs: string[]
   private readonly watchManager: SkillWatchManager
@@ -164,7 +164,7 @@ export class FileSystemSkillProvider implements SkillProvider {
   ) {
     this.name = config.providerName ?? 'filesystem'
     this.includeDefaultRoots = config.includeDefaultRoots ?? true
-    this.dshHome = resolveDshHome(config.dshHome)
+    this.deepersonalHome = resolveDeepersonalHome(config.deepersonalHome)
     this.agentsHome = resolveAgentsHome(config.agentsHome)
     this.customSkillDirs = (config.customSkillDirs ?? []).map(root => resolve(root))
     this.watchManager = new SkillWatchManager(ctx, control.invalidate, resolveWatchConfig(config))
@@ -254,14 +254,14 @@ export class FileSystemSkillProvider implements SkillProvider {
     if (this.includeDefaultRoots && cwd !== undefined) {
       const projectRoot = await findProjectRoot(resolve(cwd), optionalFileSystem(this.ctx))
       roots.push(
-        { path: join(projectRoot, '.deepersonal/skills'), source: 'project-dsh', rank: PROJECT_DEEPERSONAL_RANK, projectRoot },
+        { path: join(projectRoot, '.deepersonal/skills'), source: 'project-deepersonal', rank: PROJECT_DEEPERSONAL_RANK, projectRoot },
         { path: join(projectRoot, '.deepersonal-agents/skills'), source: 'project-agents', rank: PROJECT_AGENTS_RANK, projectRoot },
       )
     }
     roots.push(...this.customSkillDirs.map(path => ({ path, source: 'custom' as const, rank: CUSTOM_RANK })))
     if (this.includeDefaultRoots) {
       roots.push(
-        { path: join(this.dshHome, 'skills'), source: 'user-dsh', rank: USER_DEEPERSONAL_RANK, skipSystem: true },
+        { path: join(this.deepersonalHome, 'skills'), source: 'user-deepersonal', rank: USER_DEEPERSONAL_RANK, skipSystem: true },
         { path: join(this.agentsHome, 'skills'), source: 'user-agents', rank: USER_AGENTS_RANK },
       )
     }

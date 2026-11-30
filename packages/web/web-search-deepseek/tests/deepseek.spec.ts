@@ -47,7 +47,7 @@ function accountCredential(
     const value = await token(endpoint)
     if (value === undefined || value.length === 0) return undefined
     return {
-      kind: 'account', headers: { 'x-dsh-auth-token': value },
+      kind: 'account', headers: { 'x-deepersonal-auth-token': value },
       ...reject === undefined ? {} : { reject: () => reject(value) },
       ...revoked === undefined ? {} : { revoked },
     }
@@ -334,7 +334,7 @@ describe('DeepSeekSearchProvider account authentication', () => {
     await searchProvider({ ...options, authorize: accountCredential(resolveAccountToken) }).search({ query: 'q' })
     const { url, headers } = first()
     expect(resolveAccountToken).toHaveBeenCalledWith(url)
-    expect(headers['x-dsh-auth-token']).toBe('account-token')
+    expect(headers['x-deepersonal-auth-token']).toBe('account-token')
     expect(headers).not.toHaveProperty('x-api-key')
     expect(headers).not.toHaveProperty('authorization')
   })
@@ -344,7 +344,7 @@ describe('DeepSeekSearchProvider account authentication', () => {
     await searchProvider({ ...options, authorize: accountCredential(async () => token) }).search({ query: 'q' })
     const { headers } = first()
     expect(headers['x-api-key']).toBe('ds-key')
-    expect(headers).not.toHaveProperty('x-dsh-auth-token')
+    expect(headers).not.toHaveProperty('x-deepersonal-auth-token')
   })
 
   it('maps an account resolver rejection to WEB_PROVIDER_ERROR without dispatching', async () => {
@@ -811,7 +811,7 @@ describe('web-search-deepseek plugin registration', () => {
   it('resolves the credential for each search so a stored or rotated key needs no restart', async () => {
     const previous = process.env.DEEPERSONAL_DEEPSEEK_API_KEY
     delete process.env.DEEPERSONAL_DEEPSEEK_API_KEY
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-credentials-'))
+    const dir = await mkdtemp(join(tmpdir(), 'deepersonal-web-search-credentials-'))
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => jsonResponse(searchResponse()))
     vi.stubGlobal('fetch', fetchMock)
     const ctx = new Context()
@@ -905,7 +905,7 @@ describe('web-search-deepseek account route selection', () => {
   it('authenticates with the account token when the initiating Session uses the account route', async () => {
     const { headers, asked } = await searchAs('deepseek-account')
     expect(asked).toEqual(['https://api.deepseek.com/anthropic/v1/messages'])
-    expect(headers['x-dsh-auth-token']).toBe('account-token')
+    expect(headers['x-deepersonal-auth-token']).toBe('account-token')
     expect(headers).not.toHaveProperty('x-api-key')
   })
 
@@ -914,7 +914,7 @@ describe('web-search-deepseek account route selection', () => {
     const { headers, asked } = await searchAs('deepseek-account', 'https://other-deployment.test/anthropic')
     expect(asked).toEqual([])
     expect(headers['x-api-key']).toBe('ds-key')
-    expect(headers).not.toHaveProperty('x-dsh-auth-token')
+    expect(headers).not.toHaveProperty('x-deepersonal-auth-token')
   })
 
   it('keeps a sign-in that replaced the sent token before its late 401', async () => {
@@ -980,7 +980,7 @@ describe('web-search-deepseek account route selection', () => {
     const { headers, asked } = await searchAs(provider)
     expect(asked).toEqual([])
     expect(headers['x-api-key']).toBe('ds-key')
-    expect(headers).not.toHaveProperty('x-dsh-auth-token')
+    expect(headers).not.toHaveProperty('x-deepersonal-auth-token')
   })
 })
 
@@ -1045,7 +1045,7 @@ describe('web-search-deepseek search readiness', () => {
   })
 
   it('becomes ready once a search key is stored', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-ready-'))
+    const dir = await mkdtemp(join(tmpdir(), 'deepersonal-web-search-ready-'))
     try {
       const ctx = await compose({ credentialsDir: dir })
       expect(await ctx.web.searchReady('deepseek-official')).toBe(false)
@@ -1126,7 +1126,7 @@ describe('web-search-deepseek search readiness', () => {
   })
 
   it('is not ready when the credential store cannot be read', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'deepersonal-web-search-store-'))
     try {
       const ctx = await compose({ credentialsDir: dir })
       await ctx.credentials.set(credentialRef('DEEPERSONAL_DEEPSEEK_API_KEY'), 'stored-key')

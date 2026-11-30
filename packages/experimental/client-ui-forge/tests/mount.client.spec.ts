@@ -104,7 +104,7 @@ const REFUSED = {
   started: { ok: false, error: new RemoteError('forgePanel/session-started', 'started', {}) },
   unavailable: { ok: false, error: new RemoteError('forgePanel/worktrees-unavailable', 'unavailable', {}) },
   busy: { ok: false, error: new RemoteError('forgePanel/session-busy', 'busy', {}) },
-  restore: { ok: false, error: new RemoteError('forgePanel/restore-failed', 'fatal: \'/work/repo-dsh\' already exists', {}) },
+  restore: { ok: false, error: new RemoteError('forgePanel/restore-failed', 'fatal: \'/work/repo-deepersonal\' already exists', {}) },
   failed: { ok: false, error: new RemoteError('gateway/bad-request', 'failed', {}) },
   exists: { ok: false, error: new RemoteError('forgePanel/branch-exists', 'taken', {}) },
   invalidName: { ok: false, error: new RemoteError('forgePanel/invalid-name', 'invalid', {}) },
@@ -595,7 +595,7 @@ describe('mountForgePanel extension API', () => {
     expect(face.keyedHooks.annotations(address)).toBe(view)
     expect(face.keyedHooks.annotations(forgeChanges.address({ sessionId: S1, source: { kind: 'change', url: 'https://github.com/octo/demo/pull/7' } })))
       .not.toBe(view)
-    expect(() => face.keyedHooks.annotations('dsh-resource://forge-changes/s1/remote')).toThrow('forge-panel: not a changes address')
+    expect(() => face.keyedHooks.annotations('deepersonal-resource://forge-changes/s1/remote')).toThrow('forge-panel: not a changes address')
 
     await f.dispose()
     expect(f.extensionStreams[0]?.disposed).toHaveBeenCalled()
@@ -912,7 +912,7 @@ describe('mountForgePanel Session panel actions', () => {
     f.checkout(S1).restore()
     await settle()
     expect(f.notice()).toMatchObject({
-      key: 'toast.restoreFailed', tone: 'failure', seq: 2, params: { message: 'fatal: \'/work/repo-dsh\' already exists' },
+      key: 'toast.restoreFailed', tone: 'failure', seq: 2, params: { message: 'fatal: \'/work/repo-deepersonal\' already exists' },
     })
     f.toast().dismiss()
     expect(f.notice()).toBeNull()
@@ -1143,7 +1143,7 @@ describe('mountForgePanel worktree card actions', () => {
   it('returns why a restore failed for the card to show, without a notice', async () => {
     const f = await fixture()
     f.forgePanel.restoreWorktree.mockResolvedValueOnce(REFUSED.restore)
-    expect(await f.progress(S1).restore()).toBe('fatal: \'/work/repo-dsh\' already exists')
+    expect(await f.progress(S1).restore()).toBe('fatal: \'/work/repo-deepersonal\' already exists')
     expect(f.notice()).toBeNull()
     await f.dispose()
   })

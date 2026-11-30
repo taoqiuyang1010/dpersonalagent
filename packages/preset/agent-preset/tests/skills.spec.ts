@@ -1,7 +1,7 @@
 /**
- * The shipped dsh-doc skill: it is the package's only skill, renders below the pruner threshold, and
+ * The shipped deepersonal-doc skill: it is the package's only skill, renders below the pruner threshold, and
  * names exactly the files it ships; its templates parse and show their detail documents, and it never
- * bans reading DSH sources. The Web preset e2e measures whole-reference reads.
+ * bans reading DEEPERSONAL sources. The Web preset e2e measures whole-reference reads.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -41,8 +41,8 @@ function markdownFiles(dir: string): string[] {
     .map(file => join(dir, file))
 }
 
-describe('the shipped dsh-doc skill', () => {
-  const skill = join(skills, 'dsh-doc')
+describe('the shipped deepersonal-doc skill', () => {
+  const skill = join(skills, 'deepersonal-doc')
   const templates = join(skill, 'templates')
   const repositorySkills = fileURLToPath(new URL('../../../../.deepersonal-agents/skills/', import.meta.url))
 
@@ -56,15 +56,15 @@ describe('the shipped dsh-doc skill', () => {
 
   it('is the only skill the package skill root exposes', async (test) => {
     const ctx = await loadRoot(skills, test)
-    expect((await ctx.skills.list()).map(entry => entry.name)).toEqual(['dsh-doc'])
-    expect((await ctx.skills.get('dsh-doc'))?.content).toBe(body('dsh-doc').trim())
+    expect((await ctx.skills.list()).map(entry => entry.name)).toEqual(['deepersonal-doc'])
+    expect((await ctx.skills.get('deepersonal-doc'))?.content).toBe(body('deepersonal-doc').trim())
   })
 
-  it('leaves repository skills without a second dsh-doc and wraps the packaged tool-design reference', async (test) => {
+  it('leaves repository skills without a second deepersonal-doc and wraps the packaged tool-design reference', async (test) => {
     const ctx = await loadRoot(repositorySkills, test)
     const repository = (await ctx.skills.list()).map(entry => entry.name)
-    expect(repository).not.toContain('dsh-doc')
-    expect(repository).toEqual(expect.arrayContaining(['dsh-doc-writing', 'agent-experience']))
+    expect(repository).not.toContain('deepersonal-doc')
+    expect(repository).toEqual(expect.arrayContaining(['deepersonal-doc-writing', 'agent-experience']))
     const wrapper = join(repositorySkills, 'agent-experience', 'SKILL.md')
     expect(lstatSync(wrapper).isFile()).toBe(true)
     const link = /\]\(([^)]+tool-design\.md)\)/u.exec(readFileSync(wrapper, 'utf8'))?.[1]
@@ -73,10 +73,10 @@ describe('the shipped dsh-doc skill', () => {
 
   it('renders below the pruner threshold and lists exactly the files it ships', () => {
     const rendered = renderSkillContent({
-      name: 'dsh-doc', provider: 'filesystem', resourceBase: { kind: 'directory', path: skill }, content: body('dsh-doc'),
+      name: 'deepersonal-doc', provider: 'filesystem', resourceBase: { kind: 'directory', path: skill }, content: body('deepersonal-doc'),
     })
     expect(codePointLength(rendered)).toBeLessThan(PRUNER_THRESHOLD_CHARS)
-    const referenced = new Set([...body('dsh-doc').matchAll(/`((?:references|templates)\/[^`]+)`/g)].map(match => match[1] ?? match[0]))
+    const referenced = new Set([...body('deepersonal-doc').matchAll(/`((?:references|templates)\/[^`]+)`/g)].map(match => match[1] ?? match[0]))
     const shipped = readdirSync(skill, { recursive: true, encoding: 'utf8' })
       .filter(file => file !== 'SKILL.md' && statSync(join(skill, file)).isFile())
       .map(file => file.split(sep).join('/'))
@@ -87,8 +87,8 @@ describe('the shipped dsh-doc skill', () => {
   it('ship templates whose manifest, patch, and JavaScript parse', () => {
     for (const name of readdirSync(templates)) {
       const dir = join(templates, name)
-      const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-      const patch = parseEntryYaml(readFileSync(join(dir, manifest.dsh.bundle.patch), 'utf8'))
+      const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { deepersonal: { bundle: { patch: string } } }
+      const patch = parseEntryYaml(readFileSync(join(dir, manifest.deepersonal.bundle.patch), 'utf8'))
       expect(Array.isArray(patch)).toBe(true)
       for (const file of readdirSync(dir).filter(entry => entry.endsWith('.js'))) {
         execFileSync(process.execPath, ['--check', join(dir, file)])
@@ -102,11 +102,11 @@ describe('the shipped dsh-doc skill', () => {
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
         exports: Record<string, string> & { './icon': string }
         files: string[]
-        dsh: { bundle: { patch: string } }
+        deepersonal: { bundle: { patch: string } }
       }
       expect(manifest).not.toHaveProperty('icon')
       expect(manifest.files).toContain('docs')
-      const runtimeFiles = [manifest.dsh.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
+      const runtimeFiles = [manifest.deepersonal.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
         .filter((file): file is string => file !== undefined).map(file => file.replace(/^\.\//u, ''))
       for (const file of runtimeFiles) expect(manifest.files, file).toContain(file)
       expect(manifest.exports['./locale/*.json']).toBe('./locale/*.json')
@@ -127,17 +127,17 @@ describe('the shipped dsh-doc skill', () => {
         details.push(locale.meta.detail)
       }
       const resources = new Set([...Object.values(manifest.exports).filter(file => !file.includes('*')),
-        ...locales, ...details, manifest.dsh.bundle.patch])
+        ...locales, ...details, manifest.deepersonal.bundle.patch])
       for (const resource of resources) {
         const file = resource.replace(/^\.\//u, '')
-        expect(body('dsh-doc'), file).toContain(`\`templates/${name}/${file.startsWith('locale/') ? 'locale' : file}\``)
+        expect(body('deepersonal-doc'), file).toContain(`\`templates/${name}/${file.startsWith('locale/') ? 'locale' : file}\``)
         expect(statSync(join(dir, file)).isFile(), file).toBe(true)
       }
     }
   })
 
   it('publishes template metadata through the same package check as CI', (test) => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-template-meta-'))
+    const root = mkdtempSync(join(tmpdir(), 'deepersonal-template-meta-'))
     test.onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     for (const name of readdirSync(templates)) {
       const destination = join(root, 'packages', 'templates', name)
@@ -161,7 +161,7 @@ describe('the shipped dsh-doc skill', () => {
     } finally { window.close() }
   })
 
-  it.for(readdirSync(join(skills, 'dsh-doc', 'templates')))('shows one packaged SVG in the %s template detail document', async (name, test) => {
+  it.for(readdirSync(join(skills, 'deepersonal-doc', 'templates')))('shows one packaged SVG in the %s template detail document', async (name, test) => {
     const dir = join(templates, name)
     const files = localFiles(dir, '1.0.0')
     const locale = JSON.parse(readFileSync(join(dir, 'locale', 'en.json'), 'utf8')) as { meta: { detail: string } }
@@ -210,15 +210,15 @@ describe('the shipped dsh-doc skill', () => {
 
   // The POSIX example runs through bash; the PowerShell form has its own test below.
   it.skipIf(process.platform === 'win32')('documents shell commands that locate a package and list upgrade index sections', (test) => {
-    const install = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-doc-commands-')))
+    const install = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-doc-commands-')))
     test.onTestFinished(() => { rmSync(install, { recursive: true, force: true }) })
-    const pkg = join(install, 'node_modules', '@deepersonal', 'dsh-tool-bash')
+    const pkg = join(install, 'node_modules', '@deepersonal', 'deepersonal-tool-bash')
     mkdirSync(pkg, { recursive: true })
     writeFileSync(join(pkg, 'package.json'), '{"name":"@deepersonal/tool-bash"}\n')
     mkdirSync(join(install, 'docs', 'upgrade-guide'), { recursive: true })
     writeFileSync(join(install, 'docs', 'upgrade-guide', 'README.md'), '# Upgrade guides\r\n\r\n## v2.0.0\r\n\r\n| row |\n## v1.0.0\n')
     const cwd = join(install, 'unrelated-workspace')
-    const decoy = join(cwd, 'node_modules', '@deepersonal', 'dsh-tool-bash')
+    const decoy = join(cwd, 'node_modules', '@deepersonal', 'deepersonal-tool-bash')
     mkdirSync(decoy, { recursive: true })
     writeFileSync(join(decoy, 'package.json'), '{"name":"@deepersonal/tool-bash"}\n')
     mkdirSync(join(pkg, 'src'))
@@ -240,9 +240,9 @@ describe('the shipped dsh-doc skill', () => {
 
   // Desktop's real Electron and archive run in apps/desktop/tests/installed-docs-asar.built.e2e.ts.
   it.skipIf(spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).status !== 0)('documents a PowerShell process form that waits for the runtime', (test) => {
-    const install = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-doc-pwsh-')))
+    const install = realpathSync(mkdtempSync(join(tmpdir(), 'deepersonal-doc-pwsh-')))
     test.onTestFinished(() => { rmSync(install, { recursive: true, force: true }) })
-    const pkg = join(install, 'node_modules', '@deepersonal', 'dsh-tool-bash')
+    const pkg = join(install, 'node_modules', '@deepersonal', 'deepersonal-tool-bash')
     mkdirSync(pkg, { recursive: true })
     writeFileSync(join(pkg, 'package.json'), '{"name":"@deepersonal/tool-bash"}\n')
     const command = /```powershell\n([\s\S]+?)\n```/u.exec(readFileSync(join(skill, 'references', 'locate-docs.md'), 'utf8'))?.[1]
@@ -260,10 +260,10 @@ describe('the shipped dsh-doc skill', () => {
     expect(missing.stderr).toContain('@deepersonal/missing')
   })
 
-  it('never forbid reading DSH package sources and never route skill files through the shell', () => {
+  it('never forbid reading DEEPERSONAL package sources and never route skill files through the shell', () => {
     for (const file of markdownFiles(skill)) {
       const text = readFileSync(file, 'utf8')
-      expect(text, file).not.toMatch(/do not read (DSH |package |DSH package )?sources/i)
+      expect(text, file).not.toMatch(/do not read (DEEPERSONAL |package |DEEPERSONAL package )?sources/i)
       // Desktop ships the skill directory inside app.asar, which only the Host process can open.
       expect(text, file).not.toMatch(/`(cat|cp|ls) /)
     }

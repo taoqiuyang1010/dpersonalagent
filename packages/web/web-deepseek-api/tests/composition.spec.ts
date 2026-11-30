@@ -60,7 +60,7 @@ async function bootComposition(
     return Response.json(url.endsWith('/search') ? { results: [] } : { content: '# Page' })
   })
   vi.stubGlobal('fetch', fetchMock)
-  const root = await mkdtemp(join(tmpdir(), 'dsh-web-deepseek-api-composition-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-web-deepseek-api-composition-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
   const previousHome = process.env.DEEPERSONAL_HOME
   process.env.DEEPERSONAL_HOME = root
@@ -99,7 +99,7 @@ async function bootComposition(
   const sent = (): Sent[] => fetchMock.mock.calls.flatMap(([endpoint, init]) => {
     if (!endpoint.includes('/v1/tools/')) return []
     const headers = new Headers(init?.headers)
-    return [{ endpoint, authorization: headers.get('authorization'), token: headers.get('x-dsh-auth-token') }]
+    return [{ endpoint, authorization: headers.get('authorization'), token: headers.get('x-deepersonal-auth-token') }]
   })
   return { ctx, sent }
 }

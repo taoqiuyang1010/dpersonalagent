@@ -27,7 +27,7 @@ if (process.isMainFrame && location.origin === allowedOrigin) {
     token = value.token
     locale = value.locale
   }
-  contextBridge.exposeInMainWorld('dsh', {
+  contextBridge.exposeInMainWorld('deepersonal', {
     protocolVersion: 1,
     displayMode: 'embedded',
     getLocale: (): PlatformLocale => {

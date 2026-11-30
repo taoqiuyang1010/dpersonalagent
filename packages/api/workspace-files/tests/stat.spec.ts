@@ -9,7 +9,7 @@ import { failureOf, openWorkspace, signal, type Harness } from './harness.ts'
 let harness: Harness
 
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-files-stat-')
+  harness = await openWorkspace('deepersonal-workspace-files-stat-')
 })
 
 afterEach(async () => {

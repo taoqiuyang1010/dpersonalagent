@@ -2,16 +2,16 @@
 
 [English](enterprise-client-visual-theme.md) | 中文
 
-本文定义 DSH 客户端（含 Web 与桌面外壳）企业增强部分的视觉要求。全局 token 与明暗行为仍由 DSH `ui-theme` 负责；本文约束企业 bundle 新增的登录、会话、模型、遥测与策略界面，使这些界面看起来、用起来都属于同一产品。
+本文定义 DEEPERSONAL 客户端（含 Web 与桌面外壳）企业增强部分的视觉要求。全局 token 与明暗行为仍由 DEEPERSONAL `ui-theme` 负责；本文约束企业 bundle 新增的登录、会话、模型、遥测与策略界面，使这些界面看起来、用起来都属于同一产品。
 
 ## 设计方向
 
-客户端保持 DSH 的视觉语言。企业增强保持安静、面向任务，并与周围对话界面一致；它提供信任与身份信息，但不会把产品变成品牌门户。
+客户端保持 DEEPERSONAL 的视觉语言。企业增强保持安静、面向任务，并与周围对话界面一致；它提供信任与身份信息，但不会把产品变成品牌门户。
 
 - 继承而不 fork：产品界面消费 `--dsw-alias-*` 语义 token 与既有字体、圆角、elevation。
 - 品牌只出现在划定的 chrome：登录页、标题栏徽标、关于页与账户菜单；对话与工具界面仍归产品所有。
 - 安静的认证：只有一个主操作，不使用营销图，也不做装饰性动效。
-- 与 DSH 一致的状态语言：加载、空、错误、离线与禁用状态都显式且可恢复。
+- 与 DEEPERSONAL 一致的状态语言：加载、空、错误、离线与禁用状态都显式且可恢复。
 
 ## 主题继承
 
@@ -19,7 +19,7 @@
 
 - 使用 `--dsw-alias-*` token；字面色、静态色板引用与局部主题分支在评审中被拒绝。
 - 不新增第二套全局样式表或主题。企业专用值使用 `--enterprise-*` 前缀，只作用于企业 chrome，绝不替换 `--dsw-*` token。
-- 明暗主题跟随 DSH 偏好；每个企业界面都要在两种主题下验证。
+- 明暗主题跟随 DEEPERSONAL 偏好；每个企业界面都要在两种主题下验证。
 - 先复用 `ui-primitives` 再考虑新控件；新官方图标遵循仓库的图标绘制规范。
 - 字体角色、0.5 px 细线、elevation 材质与动效都来自主题，企业代码不重新定义。
 
@@ -47,8 +47,8 @@
 
 - 企业 profile 提供 `brandName`、`brandLogoLight`、`brandLogoDark` 与 `brandPrimary`；资源随企业 bundle 交付，而不是远程 URL。
 - 品牌 chrome 只出现在登录页、标题栏徽标、关于页与账户菜单底部；不替换对话画布、工具卡片或消息样式。
-- `brandPrimary` 只能用于登录主操作与品牌标记；DSH 语义 token 保持其已验收的对比度。
-- 产品可以声明 built on DSH，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo。
+- `brandPrimary` 只能用于登录主操作与品牌标记；DEEPERSONAL 语义 token 保持其已验收的对比度。
+- 产品可以声明 built on DEEPERSONAL，但不得以暗示官方背书的方式使用 Deepersonal 名称或 logo。
 - 标题栏 logo 为 24 px，登录页为 32 px 或 40 px，四周留白等于 logo 高度的一半。
 - 对话内容背后不得出现品牌水印，品牌色也不得用于消息气泡。
 
@@ -96,9 +96,9 @@
 
 ## 动效与反馈
 
-- 动效使用 DSH 的时长 token：hover 100 ms、常规过渡 200 ms、较大表面 300 ms；reduced motion 下移除不必要的过渡。
+- 动效使用 DEEPERSONAL 的时长 token：hover 100 ms、常规过渡 200 ms、较大表面 300 ms；reduced motion 下移除不必要的过渡。
 - 认证与策略界面不循环、不回弹、不做吸引注意力的动画。
-- 反馈遵循 DSH 的表面：瞬时结果用 Toast，需要处理的失败用就地提示，列表加载用骨架。
+- 反馈遵循 DEEPERSONAL 的表面：瞬时结果用 Toast，需要处理的失败用就地提示，列表加载用骨架。
 
 ## 可访问性与国际化
 

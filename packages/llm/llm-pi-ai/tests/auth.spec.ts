@@ -31,7 +31,7 @@ async function stored(
   layers?: Parameters<typeof createLaunchEnvironmentSnapshot>[0],
   initialRefs?: Record<string, string>,
 ): Promise<Context> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-pi-auth-'))
+  const dir = await mkdtemp(join(tmpdir(), 'deepersonal-pi-auth-'))
   dirs.push(dir)
   const ctx = new Context()
   if (layers !== undefined) ctx.provide(DEEPERSONAL_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot(layers))
@@ -231,7 +231,7 @@ describe('pi-ai ambient auth context', () => {
   })
 
   it('answers about the host filesystem, expanding a leading ~', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-pi-home-'))
+    const dir = await mkdtemp(join(tmpdir(), 'deepersonal-pi-home-'))
     dirs.push(dir)
     await writeFile(join(dir, 'creds'), 'x')
     // Both spellings of "home": os.homedir() reads HOME on POSIX and
@@ -247,7 +247,7 @@ describe('pi-ai ambient auth context', () => {
   })
 
   it('checks an absolute path without reading the home directory', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-pi-home-'))
+    const dir = await mkdtemp(join(tmpdir(), 'deepersonal-pi-home-'))
     dirs.push(dir)
     await writeFile(join(dir, 'creds'), 'x')
     const context = authContextFrom(await stored())

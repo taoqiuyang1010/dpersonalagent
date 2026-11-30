@@ -1,5 +1,5 @@
 /**
- * User patch-layer behavior of `dsh-app-boot`: the optional patch-list loader
+ * User patch-layer behavior of `deepersonal-app-boot`: the optional patch-list loader
  * (a profile's `deepersonal.patch.yml`) and `boot()` applying the user layer over
  * a real Loader tree with live file watching.
  */
@@ -21,7 +21,7 @@ import {
   StartupError,
 } from '../src/index.ts'
 
-const NAME = 'dsh-test-bin'
+const NAME = 'deepersonal-test-bin'
 
 const tempRoots: string[] = []
 afterAll(() => {
@@ -29,7 +29,7 @@ afterAll(() => {
 })
 
 const tmp = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-user-patches-'))
+  const dir = mkdtempSync(join(tmpdir(), 'deepersonal-user-patches-'))
   tempRoots.push(dir)
   return dir
 }

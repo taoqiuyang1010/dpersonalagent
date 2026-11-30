@@ -12,7 +12,7 @@ import * as persistence from '../src/index.ts'
 import { SqliteStore } from '../src/sqlite.ts'
 
 it('public list emits an identity once when first materialization completes after pending capture', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-list-once-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-session-list-once-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await ctx.plugin(persistence, { root, compression: 'none' })
@@ -37,7 +37,7 @@ it('public list emits an identity once when first materialization completes afte
 })
 
 it.each(['corrupt', 'unsupported'] as const)('omits %s headers whose first commit landed after the pending listing snapshot', async (kind) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-list-omitted-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-session-list-omitted-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await ctx.plugin(persistence, { root, compression: 'none' })
@@ -73,7 +73,7 @@ it.each(['corrupt', 'unsupported'] as const)('omits %s headers whose first commi
 })
 
 it('lists 201 durable SQLite sessions with one metadata query and no event payload reads', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-list-query-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-session-list-query-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await ctx.plugin(persistence, { root, compression: 'none' })

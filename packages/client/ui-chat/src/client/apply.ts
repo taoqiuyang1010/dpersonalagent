@@ -187,7 +187,7 @@ export function apply(ctx: Context): void {
       }),
     }, LinkOpeningRow))
   })
-  const transcriptView = new TranscriptViewPolicy(chatSettings, 'dshDesktop' in globalThis ? 'standard' : DEFAULT_TRANSCRIPT_VIEW_MODE)
+  const transcriptView = new TranscriptViewPolicy(chatSettings, 'deepersonalDesktop' in globalThis ? 'standard' : DEFAULT_TRANSCRIPT_VIEW_MODE)
   const presentation = derivePresentationPolicy(transcriptView.mode, transcriptView.collapseTiming, transcriptView.foldedReplies)
   const performancePolicy = new PerformanceUsagePolicy(chatSettings)
   ctx.effect(() => () => { transcriptView.dispose(); performancePolicy.dispose() })
@@ -281,7 +281,7 @@ export function apply(ctx: Context): void {
           // it. An absolute path names its file wherever the Session works. A
           // relative path resolves from the Session's directory at click time,
           // so one written before a directory move follows the move. The
-          // address, `dsh-resource://file/session/<id>/<absolute path>`,
+          // address, `deepersonal-resource://file/session/<id>/<absolute path>`,
           // carries the resolved path: the opened tab keeps its file across
           // later moves. Which tab type claims the address is the Sidebar's
           // decision, not this call site's.

@@ -111,7 +111,7 @@ export default class RemoteConnection extends TypertRemoteService {
       })
       yield ctx.on('webserver/request', async (request, response, next) => {
         /* v8 ignore next -- node:http always supplies the incoming request URL. */
-        const url = new URL(request.url ?? '/', 'http://dsh.invalid')
+        const url = new URL(request.url ?? '/', 'http://deepersonal.invalid')
         if (request.method !== 'POST' || url.pathname !== '/' || !isQrLogin(url) || this.stopped) {
           await next()
           return

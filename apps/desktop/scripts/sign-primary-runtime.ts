@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   const thumbprint = new X509Certificate(await readFile(certificateFile)).fingerprint.replaceAll(':', '')
   const record = (event: object): void => { recordPackagingEvent(runDirectory, event) }
   try {
-    await withWindowsSigningStage({ stage: process.argv.includes('--dsh') ? 'dsh-runtime' : 'primary-runtime', record }, async () => {
+    await withWindowsSigningStage({ stage: process.argv.includes('--deepersonal') ? 'deepersonal-runtime' : 'primary-runtime', record }, async () => {
       const paths = resolveDesktopTargetBuildPaths()
       const sign = createWindowsTokenSigner({ certificateFile, signTool: process.env.DEEPERSONAL_DESKTOP_WINDOWS_SIGNTOOL,
         keyContainer: process.env.DEEPERSONAL_DESKTOP_WINDOWS_KEY_CONTAINER, tokenPin: process.env.DEEPERSONAL_DESKTOP_WINDOWS_TOKEN_PIN })
@@ -73,10 +73,10 @@ async function main(): Promise<void> {
         cache: { restore: cachedSign.restore, concurrency: signatureCacheConcurrency } }
       record({ type: 'signature-cache-open', root: cachedSign.summary().root, identity })
       try {
-        if (process.argv.includes('--dsh')) {
-          const version = JSON.parse(await readFile(join(paths.dsh, 'package.json'), 'utf8')).version as string
-          await signWindowsDesktopRuntime(paths.dsh, version, { ...options,
-            smoke: descriptor => smokePreparedRuntime(paths.dsh, join(paths.electron, 'electron.exe'), paths.runtime, descriptor),
+        if (process.argv.includes('--deepersonal')) {
+          const version = JSON.parse(await readFile(join(paths.deepersonal, 'package.json'), 'utf8')).version as string
+          await signWindowsDesktopRuntime(paths.deepersonal, version, { ...options,
+            smoke: descriptor => smokePreparedRuntime(paths.deepersonal, join(paths.electron, 'electron.exe'), paths.runtime, descriptor),
           })
         } else {
           await signWindowsPrimaryRuntime(join(paths.runtime, 'primary-runtime'), { ...options, smoke: smokePrimaryRuntime })

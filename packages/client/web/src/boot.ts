@@ -7,7 +7,7 @@
  */
 import { Context } from '@deepersonal/cordis'
 import type {
-  BootManifest, ClientModuleCreateOptions, ClientModuleSystem, DshWindow,
+  BootManifest, ClientModuleCreateOptions, ClientModuleSystem, DeepersonalWindow,
 } from '@deepersonal/client-modules/client'
 import { bootClient } from './boot-client.ts'
 import { BootPage } from './boot-page.ts'
@@ -57,7 +57,7 @@ export class AppWebEntry {
       // row, or rejects it into the failure rendering below. An absent global
       // means no bootstrap owns the document and there is nothing to wait for.
       await (globalThis as { __DEEPERSONAL_BOOT_READY__?: { promise: Promise<void> } }).__DEEPERSONAL_BOOT_READY__?.promise
-      const win = globalThis as DshWindow
+      const win = globalThis as DeepersonalWindow
       const moduleLoader = win.__ModuleLoader__
       if (moduleLoader === undefined) {
         throw new Error('web boot: window.__ModuleLoader__ bootstrap facade is missing')

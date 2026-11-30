@@ -233,7 +233,7 @@ const PTC_MODULES = [
  * the Node program runtime, and the sandbox services that runtime requires.
  */
 async function load(mode: 'native' | 'ptc' = 'native') {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-forge-session-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-forge-session-loader-')))
   const bin = join(root, 'bin')
   await mkdir(bin)
   await writeFile(join(root, 'fake-gh.mjs'), FAKE_GH)
@@ -267,7 +267,7 @@ async function load(mode: 'native' | 'ptc' = 'native') {
   ])
   const configs: Record<string, readonly string[]> = {
     '@deepersonal/agent-loop': ['agents: []'],
-    '@deepersonal/shell-env': [`dshHome: ${JSON.stringify(join(root, 'dsh-home'))}`],
+    '@deepersonal/shell-env': [`deepersonalHome: ${JSON.stringify(join(root, 'deepersonal-home'))}`],
     '@deepersonal/sandbox-policy': ['mode: danger-full-access'],
     '@deepersonal/bash-local': ['timeoutMs: 20000'],
     '@deepersonal/experimental-forge': ['activeIntervalMs: 600000', 'idleIntervalMs: 600000'],

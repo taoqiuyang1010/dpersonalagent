@@ -254,12 +254,12 @@ describe('registering package', () => {
       outer = ctx
       ctx.plugin({ inject: ['slots'], apply: (child: Context) => { inner = child } })
     } })
-    Object.assign(outer!.fiber, { entry: { options: { name: '@acme/dsh-rows' } } })
+    Object.assign(outer!.fiber, { entry: { options: { name: '@acme/deepersonal-rows' } } })
     inner!.slots.register({ name: 't.rows', id: 'nested' }, C)
     outer!.slots.register({ name: 't.rows', id: 'outer' }, C)
     b.erased.register({ name: 't.rows', id: 'root' }, C)
     expect(b.svc.entries('t.rows').map(entry => [entry.options.id, entry.module])).toEqual([
-      ['nested', '@acme/dsh-rows'], ['outer', '@acme/dsh-rows'], ['root', undefined],
+      ['nested', '@acme/deepersonal-rows'], ['outer', '@acme/deepersonal-rows'], ['root', undefined],
     ])
   })
 })

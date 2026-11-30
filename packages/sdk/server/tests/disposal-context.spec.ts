@@ -26,7 +26,7 @@ const TIME = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z`
  * The server observes the test's own root context as its runtime.
  */
 async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = () => undefined) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-disposal-'))
+  const root = await mkdtemp(join(tmpdir(), 'deepersonal-sdk-disposal-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)

@@ -24,7 +24,7 @@ import * as toolSkill from '@deepersonal/tool-skill'
 
 declare module '@deepersonal/llm' {
   interface MessageSourceMap {
-    'dsh-tool-skill': { kind: 'dsh-tool-skill' } & ContextFormed
+    'deepersonal-tool-skill': { kind: 'deepersonal-tool-skill' } & ContextFormed
     'later-contribution': { kind: 'later-contribution' } & ContextFormed
   }
 }
@@ -45,7 +45,7 @@ afterEach(async () => {
 })
 
 async function tempDir(name: string): Promise<string> {
-  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `dsh-${name}-`)))
+  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `deepersonal-${name}-`)))
   tempDirs.push(dir)
   return dir
 }
@@ -65,7 +65,7 @@ async function setup(home: string, config: toolSkill.Config = {}): Promise<Conte
   await ctx.plugin(NativeToolExecutor)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(SkillRegistry)
-  await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+  await ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
   await ctx.plugin(toolSkill, config)
   return ctx
 }
@@ -195,7 +195,7 @@ async function mintAgentScope(ctx: Context, subject: string | Agent): Promise<{ 
   return { agent, scope }
 }
 
-describe('dsh-tool-skill', () => {
+describe('deepersonal-tool-skill', () => {
   it('registers the skill tool schema and removes it on dispose', async () => {
     const ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
@@ -206,7 +206,7 @@ describe('dsh-tool-skill', () => {
     await ctx.plugin(AgentRegistry)
     const home = await tempDir('tool-schema')
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
     ctx.skills.register({ name: 'lifecycle-skill', description: 'Lifecycle', source: 'runtime', content: 'body' })
 
     const fiber = await ctx.plugin(toolSkill)
@@ -609,7 +609,7 @@ describe('dsh-tool-skill', () => {
     }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({
       content: catalogContent(['- `resumed-skill`: Resumed skill']),
-      source: { kind: 'dsh-tool-skill' },
+      source: { kind: 'deepersonal-tool-skill' },
     }), { surfaceOp: 'append' })
 
     await fireStep(ctx, agent, 1, 1)
@@ -899,7 +899,7 @@ describe('dsh-tool-skill', () => {
     await ctx.plugin(NativeToolExecutor)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { deepersonalHome: join(home, '.deepersonal'), agentsHome: join(home, '.deepersonal-agents'), watch: false })
 
     await expect(ctx.plugin(toolSkill, { catalogDescriptionMaxLength: 2 })).rejects.toThrow('greater than or equal to 3')
   })

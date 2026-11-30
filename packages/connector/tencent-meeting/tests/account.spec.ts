@@ -185,7 +185,7 @@ describe('Tencent Meeting guide the plugin downloads', () => {
   let archive: () => Promise<Response>
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-home-'))
+    home = await mkdtemp(join(tmpdir(), 'deepersonal-tencent-meeting-home-'))
     vi.stubEnv('DEEPERSONAL_HOME', home)
     vi.stubGlobal('fetch', () => archive())
   })

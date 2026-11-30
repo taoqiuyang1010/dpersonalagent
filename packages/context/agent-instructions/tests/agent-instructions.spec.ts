@@ -125,7 +125,7 @@ let nextStubSession = 1
 // The shared agents root defaults to the developer's real ~/.deepersonal-agents, whose
 // AGENTS.md would otherwise join every discovery result. Tests that exercise
 // that root pin `DEEPERSONAL_AGENTS_HOME`; the rest read this absent root.
-const absentAgentsHome = await mkdtemp(join(tmpdir(), 'dsh-absent-agents-'))
+const absentAgentsHome = await mkdtemp(join(tmpdir(), 'deepersonal-absent-agents-'))
 beforeEach(() => {
   vi.stubEnv('DEEPERSONAL_AGENTS_HOME', absentAgentsHome)
 })
@@ -143,7 +143,7 @@ function claimInbox(agent: Agent, target: 'next-turn' | 'next-step'): UserMessag
 const requestTimeoutMs = process.platform === 'win32' ? 5_000 : 1_000
 
 async function tempRepo(): Promise<string> {
-  return mkdtemp(join(tmpdir(), 'dsh-workspace-context-'))
+  return mkdtemp(join(tmpdir(), 'deepersonal-workspace-context-'))
 }
 
 async function write(path: string, content: string): Promise<void> {
@@ -776,8 +776,8 @@ describe('workspace context instruction discovery', () => {
       await write(join(envHome, 'AGENTS.md'), 'environment rule')
       pinHarnessHome(envHome)
 
-      const files = await discoverBaselineInstructionFiles({ cwd: root, dshHome: ownerHome })
-      const loaded = await loadBaselineInstructions({ cwd: root, dshHome: ownerHome, maxBytes: 65536 })
+      const files = await discoverBaselineInstructionFiles({ cwd: root, deepersonalHome: ownerHome })
+      const loaded = await loadBaselineInstructions({ cwd: root, deepersonalHome: ownerHome, maxBytes: 65536 })
 
       expect(files).toEqual([{ absolutePath: join(ownerHome, 'AGENTS.md'), displayPath: '$DEEPERSONAL_HOME/AGENTS.md' }])
       expect(loaded?.text).toContain('owner-resolved rule')
@@ -877,7 +877,7 @@ describe('workspace context instruction discovery', () => {
     }
   })
 
-  it('labels the default DSH home as ~/.deepersonal when HOME points at the configured default', async () => {
+  it('labels the default DEEPERSONAL home as ~/.deepersonal when HOME points at the configured default', async () => {
     const root = await tempRepo()
     const home = await tempRepo()
     try {
@@ -1817,7 +1817,7 @@ describe('workspace context request injection', () => {
       await write(join(rowHome, 'AGENTS.md'), 'stale row instruction')
       pinHarnessHome(processHome)
       // Schemastery retains unknown row keys, so the actual plugin must ignore them.
-      const rowConfig = { maxBytes: 65536, dshHome: rowHome, agentsHome: rowHome }
+      const rowConfig = { maxBytes: 65536, deepersonalHome: rowHome, agentsHome: rowHome }
       await mountAgentInstructions(ctx, rowConfig)
       const agent = await stubAgent(root)
 

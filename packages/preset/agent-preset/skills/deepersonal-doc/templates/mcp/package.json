@@ -1,0 +1,9 @@
+{
+  "name": "@local/demo-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["deepersonal.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "deepersonal": { "bundle": { "patch": "./deepersonal.patch.yml" } }
+}

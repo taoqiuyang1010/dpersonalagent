@@ -10,7 +10,7 @@ import AgentRegistry from '@deepersonal/agent'
 import { loadOverlayPatches } from '@deepersonal/app-boot'
 import { provideWorkingDirectoryFixture } from '@deepersonal/agent-loop-testkit'
 import LocalFileSystem from '@deepersonal/fs-local'
-import { dshHomePath } from '@deepersonal/home-paths'
+import { deepersonalHomePath } from '@deepersonal/home-paths'
 import { brandString } from '@deepersonal/brand'
 import type { ToolCallId } from '@deepersonal/llm'
 import OfficeKit from '@deepersonal/office-kit'
@@ -58,7 +58,7 @@ it('mounts the Office tools in the standard and PTC presets and omits it from th
 })
 
 async function boot(profile: string, primaryRuntime: (root: string) => string | undefined, mounted: readonly string[] = ROWS) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-desktop-office-rows-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'deepersonal-desktop-office-rows-')))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   vi.stubEnv('DEEPERSONAL_HOME', join(root, 'home'))
   vi.stubEnv('DEEPERSONAL_PRIMARY_RUNTIME', primaryRuntime(root))
@@ -73,7 +73,7 @@ async function boot(profile: string, primaryRuntime: (root: string) => string | 
     name: profile, dir: '/profile', patchPath: '/profile/deepersonal.patch.yml', installAnchor: join(root, 'package.json'),
     cwd: workspace, home: '/home', startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
   })
-  ctx.provide('dshHomePath', dshHomePath)
+  ctx.provide('deepersonalHomePath', deepersonalHomePath)
   provideWorkingDirectoryFixture(ctx, workspace)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
@@ -120,7 +120,7 @@ it('mounts packaged Desktop skills with the primary runtime Python beside the Of
   const { ctx, root } = await boot('desktop', root => join(root, 'primary-runtime'))
   expect(ctx.loader.resolve('skill-office').fiber?.effectiveConfig).toStrictEqual({ pythonEnvironment: 'workspace-dependencies' })
   expect(ctx.loader.resolve('workspace-dependencies').fiber?.effectiveConfig).toEqual({
-    source: join(root, 'primary-runtime'), root: join(root, 'home', 'dsh-runtimes', 'dsh-primary-runtime'),
+    source: join(root, 'primary-runtime'), root: join(root, 'home', 'deepersonal-runtimes', 'deepersonal-primary-runtime'),
   })
   expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(names)
   expect((await ctx.skills.get('office'))?.resourceBase).toEqual({ kind: 'directory', path: join(assets, 'office').split(sep).join('/') })

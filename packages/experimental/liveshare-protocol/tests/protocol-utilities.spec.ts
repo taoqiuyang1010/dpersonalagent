@@ -197,7 +197,7 @@ describe('tunnel worker commands', () => {
       { ...spec(), ownerDisplayName: 4 },
       { ...spec(), ownerProviderId: 4 },
       { ...spec(), ownerTenantId: 4 },
-      { ...spec(), dshVersion: 4 },
+      { ...spec(), deepersonalVersion: 4 },
       { ...spec(), platform: 4 },
       { ...spec(), platform: 'darwin' },
       { ...spec(), platform: 'macOS' },
@@ -220,7 +220,7 @@ describe('tunnel worker commands', () => {
 
     const allOptional = {
       ...spec(),
-      ownerProviderId: 'p', ownerTenantId: 't', dshVersion: '1.0.0', ownerInstanceId: 'i',
+      ownerProviderId: 'p', ownerTenantId: 't', deepersonalVersion: '1.0.0', ownerInstanceId: 'i',
       ownerCredential: 'credential', expiresAt: '2026-10-03T00:00:00.000Z',
       allowsFork: true, sessionMode: 'write',
     }

@@ -1,2 +1,2 @@
-dsh: reasoning:
+deepersonal: reasoning:
 Inspecting the task before the tool call.

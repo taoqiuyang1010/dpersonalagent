@@ -2,18 +2,18 @@
 
 English | [中文](github-review.zh.md)
 
-This opt-in overlay adds a signed GitHub endpoint to `dsh web`. When a pull request in the configured repository changes from draft to ready for review, the rule creates a titled root Session under the repository's Web Workspace and starts a read-only review prompt.
+This opt-in overlay adds a signed GitHub endpoint to `deepersonal web`. When a pull request in the configured repository changes from draft to ready for review, the rule creates a titled root Session under the repository's Web Workspace and starts a read-only review prompt.
 
 ## Prerequisites
 
-- A local checkout that DSH may register as a Web Workspace.
+- A local checkout that DEEPERSONAL may register as a Web Workspace.
 - A high-entropy GitHub webhook secret available through the `DEEPERSONAL_GITHUB_WEBHOOK_SECRET` credential reference.
 - A TLS reverse proxy or tunnel that can forward one public URL to the loopback listener.
 - GitHub webhook subscription to the Pull requests event with content type `application/json`.
 
 The overlay defaults the Workspace to the launch directory and the listener to `127.0.0.1:3081`. Override them with `DEEPERSONAL_GITHUB_REVIEW_WORKSPACE` and `DEEPERSONAL_GITHUB_WEBHOOK_PORT`.
 
-## Start DSH
+## Start DEEPERSONAL
 
 Generate a secret and retain the same value across restarts:
 
@@ -25,9 +25,9 @@ printf '%s\n' "$DEEPERSONAL_GITHUB_WEBHOOK_SECRET"
 Install both experimental packages into the Web profile first. Profiles do not install peers automatically; the GitHub adapter needs the webhook runtime explicitly:
 
 ```sh
-dsh plugin --profile web add @deepersonal/webhook @deepersonal/webhook-github
-export DEEPERSONAL_GITHUB_REVIEW_WORKSPACE=/path/to/deepseek-harness
-dsh web --patch "${DEEPERSONAL_HOME:-$HOME/.deepersonal}/profiles/web/node_modules/@deepersonal/webhook-github/examples/github-review/deepersonal.yml"
+deepersonal plugin --profile web add @deepersonal/webhook @deepersonal/webhook-github
+export DEEPERSONAL_GITHUB_REVIEW_WORKSPACE=/path/to/deepersonal
+deepersonal web --patch "${DEEPERSONAL_HOME:-$HOME/.deepersonal}/profiles/web/node_modules/@deepersonal/webhook-github/examples/github-review/deepersonal.yml"
 ```
 
 The adapter distributes the example, which loads from the profile's installation directory so its rule module can resolve profile-installed peers. Do not run the rule from an arbitrary directory outside the profile. To customize it, copy both example files to `$DEEPERSONAL_HOME/profiles/web/github-review/`, edit the configuration, and point `--patch` at that copy of `deepersonal.yml`; use `~/.deepersonal` when `DEEPERSONAL_HOME` is unset.
@@ -62,7 +62,7 @@ Active:       yes
 
 ## Rule behavior
 
-The rule accepts only source `primary-github`, repository `deepseek-ai/deepseek-harness`, event `pull_request`, and action `ready_for_review`. It passes the exact head SHA plus selected PR fields to the review prompt, labeling the JSON as untrusted metadata and forbidding file, branch, PR, or GitHub mutation.
+The rule accepts only source `primary-github`, repository `deepseek-ai/deepersonal`, event `pull_request`, and action `ready_for_review`. It passes the exact head SHA plus selected PR fields to the review prompt, labeling the JSON as untrusted metadata and forbidding file, branch, PR, or GitHub mutation.
 
 The Session request selects the `standard` agent preset and `read-only` permission preset. `workspacePath` is canonicalized through `WorkspaceRegistry.create()`, so the first matching delivery creates the Web Workspace when absent and later deliveries reuse it.
 
@@ -86,8 +86,8 @@ It can also map repositories to different local paths:
 
 ```js
 const workspacePath = {
-  'deepseek-ai/deepseek-harness': '/path/to/deepseek-harness',
-  'deepseek-harness/dsh-sdk': '/path/to/dsh-sdk',
+  'deepseek-ai/deepersonal': '/path/to/deepersonal',
+  'deepersonal/deepersonal-sdk': '/path/to/deepersonal-sdk',
 }[payload.repository.full_name]
 if (workspacePath === undefined) return null
 ```

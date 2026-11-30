@@ -60,7 +60,7 @@ afterEach(async () => {
 
 it('loads from deepersonal.yml and logs the native screenshot before the next model request', async () => {
   resetFixture()
-  root = await mkdtemp(join(tmpdir(), 'dsh-native-composition-'))
+  root = await mkdtemp(join(tmpdir(), 'deepersonal-native-composition-'))
   const configPath = join(root, 'deepersonal.yml')
   const modules = new Map<string, unknown>([
     ['@deepersonal/llm', LlmRuntime],
@@ -78,7 +78,7 @@ it('loads from deepersonal.yml and logs the native screenshot before the next mo
   ])
   await writeFile(configPath, [...modules.keys()].flatMap(name => [
     `- name: '${name}'`,
-    ...name === '@deepersonal/attachment-local' ? ['  config:', `    dshHome: ${JSON.stringify(root)}`] : [],
+    ...name === '@deepersonal/attachment-local' ? ['  config:', `    deepersonalHome: ${JSON.stringify(root)}`] : [],
   ]).join('\n') + '\n')
 
   const context = ctx = new Context()

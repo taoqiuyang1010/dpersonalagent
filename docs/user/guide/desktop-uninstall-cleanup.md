@@ -1,4 +1,4 @@
-# Uninstall DSH Desktop
+# Uninstall DEEPERSONAL Desktop
 
 English | [中文](desktop-uninstall-cleanup.zh.md)
 
@@ -6,7 +6,7 @@ Use this guide to uninstall Deepersonal Desktop on macOS or Windows. Local data 
 
 ## 1. Uninstall the app
 
-Finish any commands using Desktop's bundled CLI. If you installed the `dsh` command through Desktop, first select **Manage dsh Command… → Remove** in the application menu. This removes Desktop's command registration without uninstalling independent CLI programs.
+Finish any commands using Desktop's bundled CLI. If you installed the `deepersonal` command through Desktop, first select **Manage deepersonal Command… → Remove** in the application menu. This removes Desktop's command registration without uninstalling independent CLI programs.
 
 Quit Deepersonal, then uninstall it using your platform's procedure:
 
@@ -34,7 +34,7 @@ rm -rf -- \
   "$HOME/Library/Caches/com.deepseek.deepersonal" \
   "$HOME/Library/Caches/com.deepseek.deepersonal.ShipIt" \
   "$HOME/Library/HTTPStorages/com.deepseek.deepersonal" \
-  "$HOME/Library/Caches/@deepersonaldsh-desktop-updater" \
+  "$HOME/Library/Caches/@deepersonaldeepersonal-desktop-updater" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.deepersonal" \
   "$(getconf DARWIN_USER_CACHE_DIR)/com.deepseek.deepersonal.helper"
 '
@@ -44,8 +44,8 @@ rm -rf -- \
 $ErrorActionPreference = 'Stop'
 @(
     (Join-Path $env:USERPROFILE '.deepersonal'),
-    (Join-Path $env:APPDATA '@deepersonal\dsh-desktop'),
-    (Join-Path $env:LOCALAPPDATA '@deepersonaldsh-desktop-updater')
+    (Join-Path $env:APPDATA '@deepersonal\deepersonal-desktop'),
+    (Join-Path $env:LOCALAPPDATA '@deepersonaldeepersonal-desktop-updater')
 ) | ForEach-Object {
     if (Test-Path -LiteralPath $_) {
         Remove-Item -LiteralPath $_ -Recurse -Force

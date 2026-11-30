@@ -6,6 +6,7 @@ import type { DesktopLocale } from './locale.ts'
 
 /** Private native welcome channels, installed only while its window exists. */
 export const WELCOME_IPC = {
+  login: 'deepersonal-welcome:login',
   saveApiKey: 'deepersonal-welcome:save-api-key',
   analytics: 'deepersonal-welcome:analytics',
   analyticsEnabled: 'deepersonal-welcome:analytics-enabled',
@@ -19,6 +20,7 @@ export const WELCOME_IPC = {
 
 /** Credential writes return a safe outcome without exposing Host diagnostics. */
 export type WelcomeSaveResult = { readonly ok: true } | { readonly ok: false }
+export type WelcomeLoginResult = { readonly ok: true } | { readonly ok: false; readonly message: string }
 
 /** One-time notification retained by the main process until Welcome receives it. */
 export type WelcomeNotice = 'session-expired'
@@ -27,6 +29,8 @@ type WelcomeEventName = 'auth_page_view' | 'auth_page_click' | 'api_key_save_cli
 
 /** Host-owned operations used by the welcome window. */
 export interface WelcomeOperations {
+  /** @param login - server account login. @param password - server password. @returns a safe login outcome. */
+  login(login: string, password: string): Promise<WelcomeLoginResult>
   /** @param eventName - allowed welcome event. @param attributes - approved fields without credentials. */
   analytics?<K extends WelcomeEventName>(eventName: K, attributes: ProductEventMap[K]): Promise<void>
   /** @returns the Host's current effective collection policy. */

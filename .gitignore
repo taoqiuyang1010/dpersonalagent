@@ -55,3 +55,9 @@ native/system/test/bin/
 /packages/experimental/cua-macos/cua-helper.json
 
 .desktop-build/
+
+.jdk17/
+.jdk17.zip
+
+apps/admin-web/admin-dev.log
+server/backend-*.log

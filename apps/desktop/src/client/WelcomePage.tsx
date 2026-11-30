@@ -24,6 +24,11 @@ export function Welcome({ api }: { api: WelcomeApi }) {
   const attemptRef = useRef<AccountView['attempt']>(null)
   const [starting, setStarting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [loginError, setLoginError] = useState('')
+  const [loggingIn, setLoggingIn] = useState(false)
+  const loginBusy = useRef(false)
   const [copyFeedback, setCopyFeedback] = useState<{ status: 'idle' | 'busy' | 'copied' | 'failed' }>({ status: 'idle' })
   const copyState = copyFeedback.status
   const [draft, setDraft] = useState('')
@@ -84,6 +89,27 @@ export function Welcome({ api }: { api: WelcomeApi }) {
     const timer = setTimeout(() => { setCopyFeedback({ status: 'idle' }) }, 2000)
     return () => { clearTimeout(timer) }
   }, [copyFeedback])
+
+  async function submitLogin(event: FormEvent) {
+    event.preventDefault()
+    if (loginBusy.current) return
+    if (username.trim() === '' || password === '') {
+      setLoginError(api.id === 'zh-CN' ? '请输入用户名和密码' : 'Enter your username and password')
+      return
+    }
+    loginBusy.current = true
+    setLoggingIn(true)
+    setLoginError('')
+    try {
+      const result = await api.login(username.trim(), password)
+      if (!result.ok && mounted.current) setLoginError(result.message)
+    } catch {
+      if (mounted.current) setLoginError(api.id === 'zh-CN' ? '登录失败，请重试' : 'Sign in failed. Please try again.')
+    } finally {
+      loginBusy.current = false
+      if (mounted.current) setLoggingIn(false)
+    }
+  }
 
   async function saveKey(event: FormEvent) {
     event.preventDefault()
@@ -191,6 +217,23 @@ export function Welcome({ api }: { api: WelcomeApi }) {
           <p id="key-error" className="key-error" role="alert" hidden={error === ''}>{error}</p>
         </div>
       </form>
+      <form id="login-form" className="key-form" hidden={page !== 'entry'} noValidate onSubmit={(event) => { void submitLogin(event) }} aria-busy={loggingIn}>
+        <header className="key-heading">
+          <h1 id="login-title">{m.welcomeSignIn}</h1>
+          <p id="login-description">{api.id === 'zh-CN' ? '使用 Deepersonal 账号登录' : 'Sign in with your Deepersonal account'}</p>
+        </header>
+        <div className="key-field">
+          <label className="visually-hidden" htmlFor="login-username">{api.id === 'zh-CN' ? '用户名' : 'Username'}</label>
+          <input id="login-username" type="text" autoComplete="username" autoCapitalize="off" spellCheck={false} required
+            aria-describedby="login-description login-error" placeholder={api.id === 'zh-CN' ? '用户名' : 'Username'}
+            value={username} disabled={loggingIn} onChange={(event) => { setUsername(event.target.value); setLoginError('') }} />
+          <label className="visually-hidden" htmlFor="login-password">{api.id === 'zh-CN' ? '密码' : 'Password'}</label>
+          <input id="login-password" type="password" autoComplete="current-password" required
+            aria-describedby="login-description login-error" placeholder={api.id === 'zh-CN' ? '密码' : 'Password'}
+            value={password} disabled={loggingIn} onChange={(event) => { setPassword(event.target.value); setLoginError('') }} />
+          <p id="login-error" className="key-error" role="alert" hidden={loginError === ''}>{loginError}</p>
+        </div>
+      </form>
       <section id="auth-page" className={`key-heading ${waiting ? 'auth-waiting' : phase === 'expired' ? 'auth-expired' : ''}`}
         hidden={page !== 'account'} aria-live="polite">
         <h1 id="auth-status">{title}</h1>
@@ -210,7 +253,9 @@ export function Welcome({ api }: { api: WelcomeApi }) {
           onClick={() => { void cancel() }}>{m.welcomeAuthCancel}</button>
       </div>
       <div id="entry-actions" className="actions" hidden={page !== 'entry'}>
-        <button id="sign-in" className="primary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'sign_in' }); void start() }}>{m.welcomeSignIn}</button>
+        <button id="sign-in" className="primary" type="submit" form="login-form" disabled={loggingIn || username.trim() === '' || password === ''}>
+          {loggingIn ? (api.id === 'zh-CN' ? '登录中…' : 'Signing in…') : m.welcomeSignIn}
+        </button>
         <button ref={keyButton} id="api-key" className="secondary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'api-key' }); navigate('key') }}>{m.welcomeApiKey}</button>
       </div>
       <div id="key-actions" className="actions" hidden={page !== 'key'}>

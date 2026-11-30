@@ -341,3 +341,10 @@ body {
 .actions .welcome-loading { color: inherit; }
 
 .auth-waiting .copy-link:disabled { cursor: default; }
+
+/* Username/password sign-in fields share the key form's input treatment. */
+#login-form .key-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

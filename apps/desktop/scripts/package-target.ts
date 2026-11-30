@@ -377,7 +377,8 @@ async function main(): Promise<void> {
   let success = false
   try {
     await packagingStep(run.directory, 'configuration', async () => { validateDesktopPackageEnvironment(environment, target, invocation) }, secrets)
-    await packagingStep(run.directory, 'toolchain', () => invocation.unsigned && invocation.directory
+    await packagingStep(run.directory, 'toolchain', () => invocation.unsigned
+      && (invocation.directory || process.env.DEEPERSONAL_DESKTOP_SKIP_INSTALLER_UI === '1')
       ? Promise.resolve()
       : requireDesktopToolchain(target.platform, environment), secrets)
     if (target.platform === 'darwin') {

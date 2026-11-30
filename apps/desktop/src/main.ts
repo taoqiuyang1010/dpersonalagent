@@ -1381,6 +1381,9 @@ async function main(): Promise<void> {
   const enterWorkspace = async ({ activate = true }: { activate?: boolean } = {}): Promise<void> => {
     if (quitting) return
     const window = mainWindow ?? createMainWindow()
+    // The startup navigation can complete before the Host is ready; the first workspace
+    // entry must reload rather than reuse that cached blank document.
+    if (!enteredWorkspace) navigation = undefined
     await navigateMain(applicationUrl)
     if (isQuitting() || recovery.active || window.isDestroyed()) return
     if (process.platform === 'win32') window.setBackgroundColor(chromeFallbackFill())

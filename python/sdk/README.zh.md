@@ -2,10 +2,10 @@
 
 [English](README.md) | 中文
 
-用于通过 stdio 上按行分隔的 JSON-RPC 驱动 Deepersonal 的 Python 子进程 SDK。安装 `deepseek-harness-sdk` 时，会同时安装当前平台上版本完全相同的 `deepseek-harness-runtime-bin` wheel 包。
+用于通过 stdio 上按行分隔的 JSON-RPC 驱动 Deepersonal 的 Python 子进程 SDK。安装 `deepersonal-sdk` 时，会同时安装当前平台上版本完全相同的 `deepersonal-runtime-bin` wheel 包。
 
 ```sh
-python -m pip install deepseek-harness-sdk
+python -m pip install deepersonal-sdk
 ```
 
 ## 可选 Office 操作
@@ -13,8 +13,8 @@ python -m pip install deepseek-harness-sdk
 显式下载 Office 运行时后，即可调用本地 API，无需 agent、Session、模型请求、API key 或 Harness home：
 
 ```py
-from deepseek_harness_runtime import download_office
-from deepseek_harness.office import convert, recalculate, render_images
+from deepersonal_runtime import download_office
+from deepersonal.office import convert, recalculate, render_images
 
 download_office()
 pdf = convert("report.docx", "report.pdf")
@@ -24,7 +24,7 @@ preview = render_images("report.docx", "report-preview", pages=[1])
 
 输出文件或图片目录必须不存在。调用方拥有成功输出；Kit 删除失败输出。`OfficeOptions` 提供操作限制和字体偏好。结果包含类型化路径、缺失字体和图片元数据。`OfficeError` 保留 CLI 失败代码；无效结果抛出 `SdkProtocolError`。重算不验证业务逻辑或 Excel 兼容性。Ctrl+C 会等待 CLI 清理；再次中断会强制终止，可能留下未完成输出。Windows 要求绝对 `SystemRoot` 路径，并通过共享控制台传递 Ctrl+C。
 
-创作环境可通过 `deepseek_harness_runtime.download_primary_runtime()` 独立选择。缓存选择、资源启用与下载行为见[运行时参考](../sdk-runtime/README.zh.md)。SDK 启动和 Office 操作都不会自动获取缺失资源。
+创作环境可通过 `deepersonal_runtime.download_primary_runtime()` 独立选择。缓存选择、资源启用与下载行为见[运行时参考](../sdk-runtime/README.zh.md)。SDK 启动和 Office 操作都不会自动获取缺失资源。
 
 ## 启动运行时
 
@@ -33,7 +33,7 @@ Python SDK 没有独立的应用入口。它以 `--profile sdk` 启动内置的 
 每次启动都必须显式指定 Harness home。请传入 `dsh_home`，或在子进程环境中提供非空的 `DEEPERSONAL_HOME`。SDK 刻意不会发现 `~/.deepersonal`。
 
 ```py
-from deepseek_harness import DeepSeekHarness
+from deepersonal import DeepSeekHarness
 
 with DeepSeekHarness(
     dsh_home="/absolute/path/to/isolated-dsh-home",
@@ -50,7 +50,7 @@ print(result.final_response)
 
 `DeepSeekHarness` 延迟启动运行时，并在调用 `close()` 或退出上下文管理器前复用该进程。首次 profile 握手通过 `initialize_timeout_seconds` 使用独立的 30 秒默认上限；普通活动在协议响应后仍不设时限；`request_timeout_seconds` 可以限制协议响应的等待。超时诊断会指明所选 profile，并包含保留的运行时诊断。`cwd` 是 agent workspace；`runtime_cwd` 独立选择子进程工作目录。两者都会在启动前转成绝对路径。`provider`、`model`、可选的 `reasoning_effort` 和可选的正整数 `max_tokens` 通过 JSON-RPC 初始化发送。`base_url` 与 `api_key` 会显式覆盖子进程环境中的 `DEEPERSONAL_DEEPSEEK_BASE_URL` 与 `DEEPERSONAL_DEEPSEEK_API_KEY`。
 
-SDK 把运行时写到 stderr 的每一行实时记录到 Python logger `deepseek_harness.runtime`，级别为 `INFO`，前缀为 `dsh runtime[<pid>] stderr:`。该输出包含运行时的致命错误报告，包括导致进程结束的未捕获异常或未处理拒绝的堆栈。宿主把日志配置为 `INFO`（例如 `logging.basicConfig(level=logging.INFO)`）后，这些行会进入宿主自己的日志；未配置日志时，Python 不显示低于 `WARNING` 的记录。调整该 logger 的级别即可关闭。
+SDK 把运行时写到 stderr 的每一行实时记录到 Python logger `deepersonal.runtime`，级别为 `INFO`，前缀为 `dsh runtime[<pid>] stderr:`。该输出包含运行时的致命错误报告，包括导致进程结束的未捕获异常或未处理拒绝的堆栈。宿主把日志配置为 `INFO`（例如 `logging.basicConfig(level=logging.INFO)`）后，这些行会进入宿主自己的日志；未配置日志时，Python 不显示低于 `WARNING` 的记录。调整该 logger 的级别即可关闭。
 
 `harness.resume_session(saved_session_id)` 恢复持久化历史，并返回可调用 `run()` 的 `Session`。请保存原会话 id，并沿用其 `dsh_home` 和工作区。恢复会保留存储的目录、修复最后一个被中断的轮次，且不发送新输入。会话缺失、不可读、不兼容或被占用时会抛出异常，不创建替代会话。`start_session(id)` 只打开惰性句柄，不会请求持久化恢复。此 API 不恢复 shell、浏览器或其他外部进程。
 
@@ -93,7 +93,7 @@ with DeepSeekHarness(dsh_home="/absolute/path/to/saved-home") as harness:
 此底层示例接收一次审批并拒绝。完整运行应使用专门处理请求的线程或循环：`next_request()` 会阻塞，请求处理器必须与 `session/wait` 或高层 `run()` 并行运行。仅在处理器就绪时，在 `HarnessClient.initialize()` 或 `DeepSeekHarnessConfig` 设置 `approval_requests=True`；省略时保留运行时应答链。决定只作用于单次操作；无效响应和断连会拒绝放行，取消后丢弃迟到响应。构造决定时，可用 `ApprovalRequestResult` 校验响应值。
 
 ```py
-from deepseek_harness import ApprovalRequestParams, HarnessClient, HarnessConfig
+from deepersonal import ApprovalRequestParams, HarnessClient, HarnessConfig
 
 with HarnessClient(HarnessConfig(dsh_home="/absolute/path/to/dsh-home")) as client:
     client.initialize(cwd="/absolute/path/to/workspace", provider="deepseek-official",

@@ -10,9 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from deepseek_harness.models import CommandExecution
-from deepseek_harness import DeepSeekHarness, Notification, RunResult, SdkProtocolError
-from deepseek_harness.errors import JsonRpcError
+from deepersonal.models import CommandExecution
+from deepersonal import DeepSeekHarness, Notification, RunResult, SdkProtocolError
+from deepersonal.errors import JsonRpcError
 
 
 class Ack(BaseModel):

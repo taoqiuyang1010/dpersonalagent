@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from deepersonal import DeepSeekHarness
 
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "examples/goal.py"

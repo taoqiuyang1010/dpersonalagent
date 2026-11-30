@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from deepersonal import DeepSeekHarness
 
 
 EXPECTED_ROOT = Path(__file__).parent / "expected"

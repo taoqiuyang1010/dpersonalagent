@@ -7,7 +7,7 @@ import argparse
 import os
 from pathlib import Path
 
-from deepseek_harness import DeepSeekHarness, RunResult
+from deepersonal import DeepSeekHarness, RunResult
 
 
 def display(result: RunResult) -> None:

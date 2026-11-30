@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness, HarnessClient, ResumeSessionOptions
-from deepseek_harness.errors import JsonRpcError
+from deepersonal import DeepSeekHarness, HarnessClient, ResumeSessionOptions
+from deepersonal.errors import JsonRpcError
 
 
 @pytest.mark.parametrize(("outcome", "options", "expected_params"), [

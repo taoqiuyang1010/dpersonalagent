@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from deepseek_harness import ApprovalRequestParams, ApprovalRequestResult, DeepSeekHarnessConfig, HarnessClient
+from deepersonal import ApprovalRequestParams, ApprovalRequestResult, DeepSeekHarnessConfig, HarnessClient
 
 
 @pytest.mark.parametrize("enabled", [False, True])

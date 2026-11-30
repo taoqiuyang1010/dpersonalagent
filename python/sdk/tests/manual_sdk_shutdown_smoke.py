@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 from time import monotonic
 
-from deepseek_harness import DeepSeekHarness, DeepSeekHarnessConfig
+from deepersonal import DeepSeekHarness, DeepSeekHarnessConfig
 
 root = Path(mkdtemp(prefix="dsh-shutdown-"))
 config = DeepSeekHarnessConfig(

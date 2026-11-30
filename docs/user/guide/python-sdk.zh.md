@@ -26,7 +26,7 @@ git clone https://github.com/deepseek-ai/deepseek-harness.git
 cd deepseek-harness
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install deepseek-harness-sdk
+python -m pip install deepersonal-sdk
 ```
 
 ```powershell [Windows PowerShell]
@@ -34,7 +34,7 @@ git clone https://github.com/deepseek-ai/deepseek-harness.git
 Set-Location deepseek-harness
 py -3.10 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install deepseek-harness-sdk
+python -m pip install deepersonal-sdk
 ```
 
 :::
@@ -98,7 +98,7 @@ python python/sdk/examples/minimal.py `
 ```python
 from pathlib import Path
 
-from deepseek_harness import DeepSeekHarness
+from deepersonal import DeepSeekHarness
 
 workspace = Path("/absolute/path/to/disposable-workspace").resolve()
 dsh_home = Path("/absolute/path/to/example-dsh-home").resolve()

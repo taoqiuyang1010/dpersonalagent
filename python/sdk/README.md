@@ -2,10 +2,10 @@
 
 English | [中文](README.zh.md)
 
-Python subprocess SDK for driving Deepersonal over newline-delimited JSON-RPC on stdio. Install `deepseek-harness-sdk`; it installs the exact same-version `deepseek-harness-runtime-bin` wheel for the current platform.
+Python subprocess SDK for driving Deepersonal over newline-delimited JSON-RPC on stdio. Install `deepersonal-sdk`; it installs the exact same-version `deepersonal-runtime-bin` wheel for the current platform.
 
 ```sh
-python -m pip install deepseek-harness-sdk
+python -m pip install deepersonal-sdk
 ```
 
 ## Optional Office operations
@@ -13,8 +13,8 @@ python -m pip install deepseek-harness-sdk
 Download the Office runtime explicitly, then call the local API without an agent, Session, model request, API key, or Harness home:
 
 ```py
-from deepseek_harness_runtime import download_office
-from deepseek_harness.office import convert, recalculate, render_images
+from deepersonal_runtime import download_office
+from deepersonal.office import convert, recalculate, render_images
 
 download_office()
 pdf = convert("report.docx", "report.pdf")
@@ -24,7 +24,7 @@ preview = render_images("report.docx", "report-preview", pages=[1])
 
 The output file or image directory must not exist. Successful outputs belong to the caller; Kit removes failed outputs. `OfficeOptions` supplies operation limits and font preferences. Results expose typed paths, missing fonts, and image metadata. `OfficeError` retains CLI failure codes; malformed results raise `SdkProtocolError`. Recalculation does not verify business logic or Excel fidelity. Ctrl+C waits for CLI cleanup; a second interrupt forces termination and may leave partial output. Windows requires an absolute `SystemRoot` and a shared console for Ctrl+C delivery.
 
-The authoring environment is independently optional through `deepseek_harness_runtime.download_primary_runtime()`. See the [runtime reference](../sdk-runtime/README.md) for cache selection, resource activation, and download behavior. SDK startup and Office operations never acquire missing resources automatically.
+The authoring environment is independently optional through `deepersonal_runtime.download_primary_runtime()`. See the [runtime reference](../sdk-runtime/README.md) for cache selection, resource activation, and download behavior. SDK startup and Office operations never acquire missing resources automatically.
 
 ## Start a runtime
 
@@ -33,7 +33,7 @@ The Python SDK has no separate application entrypoint. It launches the bundled `
 Every launch requires an explicit Harness home. Pass `dsh_home` or provide a non-empty `DEEPERSONAL_HOME` in the child environment. The SDK deliberately never discovers `~/.deepersonal`.
 
 ```py
-from deepseek_harness import DeepSeekHarness
+from deepersonal import DeepSeekHarness
 
 with DeepSeekHarness(
     dsh_home="/absolute/path/to/isolated-dsh-home",
@@ -50,7 +50,7 @@ print(result.final_response)
 
 `DeepSeekHarness` starts lazily and reuses its runtime until `close()` or context-manager exit. The initial profile handshake has an independent 30-second default bound through `initialize_timeout_seconds`; ordinary activity remains unbounded after its protocol response, whose wait can be limited with `request_timeout_seconds`. A timeout names the selected profile and includes retained runtime diagnostics. `cwd` is the agent workspace; `runtime_cwd` independently selects the subprocess working directory. Both become absolute before launch. `provider`, `model`, optional `reasoning_effort`, and optional positive `max_tokens` are sent during JSON-RPC initialization. `base_url` and `api_key` explicitly override `DEEPERSONAL_DEEPSEEK_BASE_URL` and `DEEPERSONAL_DEEPSEEK_API_KEY` in the child environment.
 
-The SDK logs every line the runtime writes to stderr, as it arrives, to the Python logger `deepseek_harness.runtime` at `INFO`, prefixed with `dsh runtime[<pid>] stderr:`. That stream carries the runtime's fatal reports, including the stack of an uncaught exception or unhandled rejection that ends the process. A host that configures logging at `INFO`, for example with `logging.basicConfig(level=logging.INFO)`, receives these lines in its own log; without logging configuration Python shows nothing below `WARNING`. Set that logger's level to silence it.
+The SDK logs every line the runtime writes to stderr, as it arrives, to the Python logger `deepersonal.runtime` at `INFO`, prefixed with `dsh runtime[<pid>] stderr:`. That stream carries the runtime's fatal reports, including the stack of an uncaught exception or unhandled rejection that ends the process. A host that configures logging at `INFO`, for example with `logging.basicConfig(level=logging.INFO)`, receives these lines in its own log; without logging configuration Python shows nothing below `WARNING`. Set that logger's level to silence it.
 
 `harness.resume_session(saved_session_id)` restores persisted history and returns a `Session` ready for `run()`. Save the original session id and reuse its `dsh_home` and workspace. Restoration preserves the stored directory, repairs an interrupted final turn, and sends no new input. Missing, unreadable, incompatible, or occupied sessions raise without creating a replacement. `start_session(id)` only opens a lazy handle; it does not request persisted restoration. This API does not restore shell, browser, or other external processes.
 
@@ -93,7 +93,7 @@ For an interactive full-profile example that explicitly prepares Node/pnpm and a
 This low-level example receives one approval and rejects it. Use a dedicated request-handling thread or loop for a full run: `next_request()` blocks, and the request handler must run concurrently with `session/wait` or a high-level `run()`. Set `approval_requests=True` on `HarnessClient.initialize()` or `DeepSeekHarnessConfig` only when that handler is ready. Omission preserves the runtime's answerer chain. Decisions are one-shot; invalid responses and lost connections fail closed, and cancellation discards late replies. `ApprovalRequestResult` validates response values when constructing decisions.
 
 ```py
-from deepseek_harness import ApprovalRequestParams, HarnessClient, HarnessConfig
+from deepersonal import ApprovalRequestParams, HarnessClient, HarnessConfig
 
 with HarnessClient(HarnessConfig(dsh_home="/absolute/path/to/dsh-home")) as client:
     client.initialize(cwd="/absolute/path/to/workspace", provider="deepseek-official",

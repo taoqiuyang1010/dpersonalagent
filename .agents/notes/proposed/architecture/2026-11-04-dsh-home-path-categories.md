@@ -62,7 +62,7 @@ These entries have no user-facing convention. Each row names the category it bel
 
 ### Outside the home
 
-These locations are out of scope: `~/.deepersonal-agents` (`DEEPERSONAL_AGENTS_HOME`), shared with other agent tools; Electron `userData` and `logs`, managed by Electron; the Python SDK resource cache `~/.cache/deepseek-harness/resources` (`DEEPERSONAL_RESOURCE_CACHE`), shared across homes; spill and subprocess output directories under the operating-system temporary directory; and developer or release script state such as `~/.deepersonal-desktop-signing`.
+These locations are out of scope: `~/.deepersonal-agents` (`DEEPERSONAL_AGENTS_HOME`), shared with other agent tools; Electron `userData` and `logs`, managed by Electron; the Python SDK resource cache `~/.cache/deepersonal/resources` (`DEEPERSONAL_RESOURCE_CACHE`), shared across homes; spill and subprocess output directories under the operating-system temporary directory; and developer or release script state such as `~/.deepersonal-desktop-signing`.
 
 ## Alternatives considered
 

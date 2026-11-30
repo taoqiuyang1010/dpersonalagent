@@ -8,8 +8,8 @@ Python packages for driving Deepersonal as a subprocess. The client SDK communic
 
 | Directory | Dist / module | Role |
 |---|---|---|
-| [sdk](sdk/README.md) | `deepseek-harness-sdk` / `deepseek_harness` | High-level turns API and lower-level JSON-RPC client |
-| [sdk-runtime](sdk-runtime/README.md) | `deepseek-harness-runtime-bin` / `deepseek_harness_runtime` | Bundled `dsh` CLI executable and native sidecars |
+| [sdk](sdk/README.md) | `deepersonal-sdk` / `deepersonal` | High-level turns API and lower-level JSON-RPC client |
+| [sdk-runtime](sdk-runtime/README.md) | `deepersonal-runtime-bin` / `deepersonal_runtime` | Bundled `dsh` CLI executable and native sidecars |
 
 ## Behavior
 

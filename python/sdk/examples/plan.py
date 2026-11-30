@@ -10,8 +10,8 @@ import sys
 import threading
 from pathlib import Path
 
-from deepseek_harness import DeepSeekHarness, Notification, UserQuestionRequest
-from deepseek_harness.api import final_response
+from deepersonal import DeepSeekHarness, Notification, UserQuestionRequest
+from deepersonal.api import final_response
 
 
 class _PlanReviews:

@@ -31,7 +31,7 @@ describe('repository link policy', () => {
   })
 
   it('preserves frozen archived Agent Notes', () => {
-    const unavailableRepository = ['deepseek-ai', 'deepseek-harness-sdk'].join('/')
+    const unavailableRepository = ['deepseek-ai', 'deepersonal-sdk'].join('/')
 
     expect(findUnavailableRepositoryReferences(
       '.deepersonal-agents/notes/archived/process/historical-record.md',

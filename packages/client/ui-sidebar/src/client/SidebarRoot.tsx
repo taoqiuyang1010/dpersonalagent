@@ -18,7 +18,7 @@
  * scrollbar indirection away while it is elsewhere, so a list the user is not
  * pointing at carries no bar.
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { PointerEvent as ReactPointerEvent } from 'react'
@@ -133,19 +133,21 @@ function OfficeNav({
         <span className={css.officeGroupText}>{group.label}</span>
       </div>
       <div className={css.officeItems}>
-        {group.items.map(item => <button key={item.id} type="button"
-          className={clsx(css.officeItem, (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen)) && css.officeItemActive)}
-          aria-current={activePanelId === item.id || (item.id === 'sessions' && sessionsOpen) ? 'page' : undefined}
-          onClick={() => {
-            if (item.id === 'sessions') { openSessions(); return }
-            if (item.page !== undefined) openPage(item.page)
-            else selectPanel(item.id)
-          }}>
-          <span>{item.label}</span>
-        </button>)}
-        {group.id === 'mine' && sessionsOpen && sessionsSlot !== undefined && (
-          <div className={css.officeSessionSlot}>{sessionsSlot}</div>
-        )}
+        {group.items.map(item => <Fragment key={item.id}>
+          <button type="button"
+            className={clsx(css.officeItem, (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen)) && css.officeItemActive)}
+            aria-current={activePanelId === item.id || (item.id === 'sessions' && sessionsOpen) ? 'page' : undefined}
+            onClick={() => {
+              if (item.id === 'sessions') { openSessions(); return }
+              if (item.page !== undefined) openPage(item.page)
+              else selectPanel(item.id)
+            }}>
+            <span>{item.label}</span>
+          </button>
+          {item.id === 'sessions' && sessionsOpen && sessionsSlot !== undefined && (
+            <div className={css.officeSessionSlot}>{sessionsSlot}</div>
+          )}
+        </Fragment>)}
       </div>
     </section>)}
   </nav>

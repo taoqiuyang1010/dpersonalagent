@@ -87,3 +87,8 @@
 
 .closePage { margin-left: auto; border: 0; background: transparent; color: var(--dsw-alias-label-tertiary); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 6px; }
 .closePage:hover { color: var(--dsw-alias-label-primary); }
+
+/* The overlay starts at the window chrome; buttons must opt out of the drag region. */
+.root { z-index: 130; -webkit-app-region: no-drag; }
+.topbar, .back, .closePage { -webkit-app-region: no-drag; }
+.back { position: relative; z-index: 2; }

@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ModelAdminService {
 
   private static final Set<String> KINDS =
-      Set.of("DEEPSEEK", "OPENAI", "AZURE_OPENAI", "ANTHROPIC");
+      Set.of("DEEPSEEK", "OPENAI", "AZURE_OPENAI", "ANTHROPIC", "GLM", "QWEN", "OPENAI_COMPATIBLE");
   private static final List<String> DEFAULT_CAPABILITIES = List.of("text");
 
   private final ProviderMapper providers;

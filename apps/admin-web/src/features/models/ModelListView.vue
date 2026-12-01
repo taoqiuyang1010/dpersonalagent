@@ -131,7 +131,7 @@ const providerForm = reactive<CreateProviderInput>({
   enabled: true,
 })
 const providerError = ref('')
-const kindOptions = ['DEEPSEEK', 'OPENAI', 'AZURE_OPENAI', 'ANTHROPIC']
+const kindOptions = ['DEEPSEEK', 'OPENAI', 'AZURE_OPENAI', 'ANTHROPIC', 'GLM', 'QWEN', 'OPENAI_COMPATIBLE']
 
 const editOpen = ref(false)
 const editingId = ref<string | null>(null)

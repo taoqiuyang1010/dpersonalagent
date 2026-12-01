@@ -41,7 +41,12 @@ import tools.jackson.databind.node.ObjectNode;
 public class ChatGatewayService {
 
   private static final Logger LOG = LoggerFactory.getLogger(ChatGatewayService.class);
-  private static final Set<String> STREAMING_KINDS = Set.of("DEEPSEEK", "OPENAI");
+  private static final Set<String> STREAMING_KINDS = Set.of(
+      "DEEPSEEK",
+      "OPENAI",
+      "GLM",
+      "QWEN",
+      "OPENAI_COMPATIBLE");
 
   private final ModelMapper models;
   private final ProviderMapper providers;

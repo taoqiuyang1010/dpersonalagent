@@ -16,24 +16,27 @@ public interface UserMapper {
    * Finds one page of users.
    *
    * @param query optional search text
-   * @param status optional exact status
+   * @param status optional exact status; deleted users are hidden unless requested
+   * @param departmentId optional direct department filter
    * @param limit page size
    * @param offset row offset
    * @return matching rows
    */
   @Select("""
-      SELECT id, org_id, login, display_name, status, created_at
+      SELECT id, org_id, department_id, login, display_name, status, deleted_at, created_at
       FROM app_user
       WHERE (#{query} IS NULL
              OR login LIKE CONCAT('%', #{query}, '%')
              OR display_name LIKE CONCAT('%', #{query}, '%'))
-        AND (#{status} IS NULL OR status = #{status})
+        AND ((#{status} IS NULL AND status <> 'DELETED') OR status = #{status})
+        AND (#{departmentId} IS NULL OR department_id = #{departmentId})
       ORDER BY created_at DESC
       LIMIT #{limit} OFFSET #{offset}
       """)
   List<UserRow> findUsers(
       @Param("query") String query,
       @Param("status") String status,
+      @Param("departmentId") String departmentId,
       @Param("limit") int limit,
       @Param("offset") long offset);
 
@@ -41,7 +44,8 @@ public interface UserMapper {
    * Counts users with the same filters as {@link #findUsers}.
    *
    * @param query optional search text
-   * @param status optional exact status
+   * @param status optional exact status; deleted users are hidden unless requested
+   * @param departmentId optional direct department filter
    * @return total matching rows
    */
   @Select("""
@@ -50,9 +54,13 @@ public interface UserMapper {
       WHERE (#{query} IS NULL
              OR login LIKE CONCAT('%', #{query}, '%')
              OR display_name LIKE CONCAT('%', #{query}, '%'))
-        AND (#{status} IS NULL OR status = #{status})
+        AND ((#{status} IS NULL AND status <> 'DELETED') OR status = #{status})
+        AND (#{departmentId} IS NULL OR department_id = #{departmentId})
       """)
-  long countUsers(@Param("query") String query, @Param("status") String status);
+  long countUsers(
+      @Param("query") String query,
+      @Param("status") String status,
+      @Param("departmentId") String departmentId);
 
   /**
    * Finds one user by id.
@@ -61,14 +69,14 @@ public interface UserMapper {
    * @return the row, or {@code null}
    */
   @Select("""
-      SELECT id, org_id, login, display_name, status, created_at
+      SELECT id, org_id, department_id, login, display_name, status, deleted_at, created_at
       FROM app_user
       WHERE id = #{id}
       """)
   UserRow findById(@Param("id") String id);
 
   /**
-   * Counts users with a login in one organization.
+   * Counts users with a login in one organization, including deleted users.
    *
    * @param orgId organization id
    * @param login login name
@@ -82,6 +90,7 @@ public interface UserMapper {
    *
    * @param id user id
    * @param orgId organization id
+   * @param departmentId primary department id
    * @param login login name
    * @param displayName display name
    * @param passwordHash password hash
@@ -89,25 +98,80 @@ public interface UserMapper {
    */
   @Insert("""
       INSERT INTO app_user
-        (id, org_id, login, display_name, status, password_hash, created_at)
+        (id, org_id, department_id, login, display_name, status, password_hash, created_at)
       VALUES
-        (#{id}, #{orgId}, #{login}, #{displayName}, 'ACTIVE', #{passwordHash}, #{createdAt})
+        (#{id}, #{orgId}, #{departmentId}, #{login}, #{displayName}, 'ACTIVE', #{passwordHash}, #{createdAt})
       """)
   void insertUser(
       @Param("id") String id,
       @Param("orgId") String orgId,
+      @Param("departmentId") String departmentId,
       @Param("login") String login,
       @Param("displayName") String displayName,
       @Param("passwordHash") String passwordHash,
       @Param("createdAt") Instant createdAt);
 
   /**
-   * Updates a user's status.
+   * Updates editable profile fields.
+   *
+   * @param id user id
+   * @param displayName display name
+   * @param departmentId primary department
+   * @param status ACTIVE or DISABLED
+   * @return affected row count
+   */
+  @Update("""
+      UPDATE app_user
+      SET display_name = #{displayName}, department_id = #{departmentId}, status = #{status}
+      WHERE id = #{id} AND status <> 'DELETED'
+      """)
+  int updateProfile(
+      @Param("id") String id,
+      @Param("displayName") String displayName,
+      @Param("departmentId") String departmentId,
+      @Param("status") String status);
+
+  /**
+   * Updates a user's non-deleted status.
    *
    * @param id user id
    * @param status new status
    * @return affected row count
    */
-  @Update("UPDATE app_user SET status = #{status} WHERE id = #{id}")
+  @Update("UPDATE app_user SET status = #{status} WHERE id = #{id} AND status <> 'DELETED'")
   int updateStatus(@Param("id") String id, @Param("status") String status);
+
+  /**
+   * Soft-deletes a user.
+   *
+   * @param id user id
+   * @param now deletion instant
+   * @return affected row count
+   */
+  @Update("UPDATE app_user SET status = 'DELETED', deleted_at = #{now} WHERE id = #{id} AND status <> 'DELETED'")
+  int softDelete(@Param("id") String id, @Param("now") Instant now);
+
+  /**
+   * Restores a soft-deleted user to active.
+   *
+   * @param id user id
+   * @return affected row count
+   */
+  @Update("UPDATE app_user SET status = 'ACTIVE', deleted_at = NULL WHERE id = #{id} AND status = 'DELETED'")
+  int restore(@Param("id") String id);
+
+  /**
+   * Counts active users with the admin role in an organization.
+   *
+   * @param orgId organization id
+   * @return active administrator count
+   */
+  @Select("""
+      SELECT COUNT(DISTINCT u.id)
+      FROM app_user u
+      JOIN app_user_role ur ON ur.user_id = u.id
+      JOIN app_role r ON r.id = ur.role_id
+      WHERE u.org_id = #{orgId} AND u.status = 'ACTIVE' AND r.code = 'ADMIN'
+      """)
+  long countActiveAdmins(@Param("orgId") String orgId);
 }

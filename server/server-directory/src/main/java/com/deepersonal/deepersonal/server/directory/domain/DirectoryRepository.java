@@ -11,20 +11,22 @@ public interface DirectoryRepository {
    *
    * @param query optional search text
    * @param status optional exact status
+   * @param departmentId optional direct department filter
    * @param limit page size
    * @param offset row offset
    * @return matching rows
    */
-  List<UserSummary> findUsers(String query, String status, int limit, long offset);
+  List<UserSummary> findUsers(String query, String status, String departmentId, int limit, long offset);
 
   /**
    * Counts users with the same filters as {@link #findUsers}.
    *
    * @param query optional search text
    * @param status optional exact status
+   * @param departmentId optional direct department filter
    * @return total matching rows
    */
-  long countUsers(String query, String status);
+  long countUsers(String query, String status, String departmentId);
 
   /**
    * Lists all roles.
@@ -63,10 +65,47 @@ public interface DirectoryRepository {
   void insertUser(
       String id,
       String orgId,
+      String departmentId,
       String login,
       String displayName,
       String passwordHash,
       Instant createdAt);
+
+  /**
+   * Updates a non-deleted user's profile, department, and status.
+   *
+   * @param id user id
+   * @param displayName display name
+   * @param departmentId primary department
+   * @param status ACTIVE or DISABLED
+   * @return affected row count
+   */
+  int updateProfile(String id, String displayName, String departmentId, String status);
+
+  /**
+   * Soft-deletes a user.
+   *
+   * @param id user id
+   * @param deletedAt deletion instant
+   * @return affected row count
+   */
+  int softDelete(String id, Instant deletedAt);
+
+  /**
+   * Restores a soft-deleted user.
+   *
+   * @param id user id
+   * @return affected row count
+   */
+  int restore(String id);
+
+  /**
+   * Counts active administrators in an organization.
+   *
+   * @param orgId organization id
+   * @return active administrator count
+   */
+  long countActiveAdmins(String orgId);
 
   /**
    * Checks whether a role code exists in an organization.

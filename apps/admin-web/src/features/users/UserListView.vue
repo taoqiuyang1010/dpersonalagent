@@ -11,6 +11,7 @@ import {
   type CreateUserInput,
   type UserSummary,
 } from '../../api/users'
+import { fetchDepartments, type DepartmentNode } from '../../api/organization'
 
 const queryClient = useQueryClient()
 
@@ -62,8 +63,25 @@ const createForm = reactive<CreateUserInput>({
   login: '',
   displayName: '',
   password: '',
+  departmentId: '',
   roleCodes: ['USER'],
 })
+const departments = ref<DepartmentNode[]>([])
+const departmentOptions = computed(() => {
+  const rows: Array<{ title: string; value: string }> = []
+  const walk = (nodes: DepartmentNode[], depth: number) => {
+    for (const node of nodes) {
+      rows.push({ title: `${'　'.repeat(depth)}${node.name}`, value: node.id })
+      walk(node.children, depth + 1)
+    }
+  }
+  walk(departments.value, 0)
+  return rows
+})
+fetchDepartments().then(value => {
+  departments.value = value
+  createForm.departmentId = value[0]?.children[0]?.id ?? value[0]?.id ?? ''
+}).catch(() => undefined)
 const createError = ref('')
 const snackbar = ref(false)
 const snackbarText = ref('')
@@ -77,6 +95,7 @@ const createMutation = useMutation({
     createForm.displayName = ''
     createForm.password = ''
     createForm.roleCodes = ['USER']
+    createForm.departmentId = departments.value[0]?.children[0]?.id ?? departments.value[0]?.id ?? ''
     createError.value = ''
     snackbarText.value = `已创建用户 ${created.login}`
     snackbarColor.value = 'success'
@@ -108,6 +127,7 @@ const canSubmit = computed(() =>
   createForm.login.trim().length > 0
   && createForm.displayName.trim().length > 0
   && createForm.password.length >= 8
+  && createForm.departmentId.length > 0
   && createForm.roleCodes.length > 0,
 )
 
@@ -193,6 +213,7 @@ function submitCreate() {
     login: createForm.login.trim(),
     displayName: createForm.displayName.trim(),
     password: createForm.password,
+    departmentId: createForm.departmentId,
     roleCodes: createForm.roleCodes,
   })
 }
@@ -297,6 +318,11 @@ function submitCreate() {
             v-model="createForm.password"
             label="初始密码（至少 8 位）"
             type="password"
+          />
+          <v-select
+            v-model="createForm.departmentId"
+            :items="departmentOptions"
+            label="所属部门"
           />
           <v-select
             v-model="createForm.roleCodes"

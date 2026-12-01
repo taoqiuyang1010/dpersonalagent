@@ -3,6 +3,7 @@ import { api } from './client'
 export interface UserSummary {
   id: string
   orgId: string
+  departmentId: string | null
   login: string
   displayName: string
   status: string
@@ -28,13 +29,21 @@ export interface UserQuery {
   size: number
   query?: string
   status?: string
+  departmentId?: string
 }
 
 export interface CreateUserInput {
   login: string
   displayName: string
   password: string
+  departmentId: string
   roleCodes: string[]
+}
+
+export interface UpdateUserInput {
+  displayName: string
+  departmentId: string
+  status: string
 }
 
 export async function fetchUsers(params: UserQuery): Promise<PagedUsers> {
@@ -44,6 +53,7 @@ export async function fetchUsers(params: UserQuery): Promise<PagedUsers> {
       size: params.size,
       query: params.query || undefined,
       status: params.status || undefined,
+      departmentId: params.departmentId || undefined,
     },
   })
   return data
@@ -56,6 +66,20 @@ export async function fetchRoles(): Promise<RoleSummary[]> {
 
 export async function createUser(input: CreateUserInput): Promise<UserSummary> {
   const { data } = await api.post<UserSummary>('/admin/v1/users', input)
+  return data
+}
+
+export async function updateUser(id: string, input: UpdateUserInput): Promise<UserSummary> {
+  const { data } = await api.put<UserSummary>(`/admin/v1/users/${id}`, input)
+  return data
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await api.delete(`/admin/v1/users/${id}`)
+}
+
+export async function restoreUser(id: string): Promise<UserSummary> {
+  const { data } = await api.post<UserSummary>(`/admin/v1/users/${id}/restore`)
   return data
 }
 

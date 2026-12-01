@@ -17,7 +17,7 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(login.value, password.value)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/models'
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/organization'
     await router.replace(redirect)
   } catch (cause) {
     const detail = (cause as { response?: { data?: { detail?: string } } }).response?.data?.detail

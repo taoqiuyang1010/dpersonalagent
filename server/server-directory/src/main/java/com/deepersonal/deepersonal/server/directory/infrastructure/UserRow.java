@@ -7,9 +7,11 @@ public class UserRow {
 
   private String id;
   private String orgId;
+  private String departmentId;
   private String login;
   private String displayName;
   private String status;
+  private Instant deletedAt;
   private Instant createdAt;
 
   public String getId() {
@@ -26,6 +28,14 @@ public class UserRow {
 
   public void setOrgId(String orgId) {
     this.orgId = orgId;
+  }
+
+  public String getDepartmentId() {
+    return departmentId;
+  }
+
+  public void setDepartmentId(String departmentId) {
+    this.departmentId = departmentId;
   }
 
   public String getLogin() {
@@ -50,6 +60,14 @@ public class UserRow {
 
   public void setStatus(String status) {
     this.status = status;
+  }
+
+  public Instant getDeletedAt() {
+    return deletedAt;
+  }
+
+  public void setDeletedAt(Instant deletedAt) {
+    this.deletedAt = deletedAt;
   }
 
   public Instant getCreatedAt() {

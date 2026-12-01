@@ -15,8 +15,11 @@
 - 总览图：[assets/organization-overview.png](assets/organization-overview.png)
 - 新建部门：[assets/organization-dept-create.png](assets/organization-dept-create.png)
 - 编辑用户：[assets/organization-user-edit.png](assets/organization-user-edit.png)
+- 已实现页面：[assets/admin-organization-implemented.png](assets/admin-organization-implemented.png)
 
 原型中的部门树、部门 CRUD、用户创建/编辑/删除、分配部门、添加已有成员均可点击操作，数据保存在浏览器内存中，刷新后重置。
+
+实现状态（v0.2）：部门树、部门 CRUD、根部门改名、用户创建/编辑/删除/恢复、部门分配、按部门成员列表已接入管理端与后端接口。
 
 ## 1. 背景与目标
 

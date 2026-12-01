@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,9 +50,10 @@ public class AdminDirectoryController {
   public PagedResult<UserSummary> users(
       @RequestParam(required = false) String query,
       @RequestParam(required = false) String status,
+      @RequestParam(required = false) String departmentId,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
-    return directoryService.listUsers(query, status, page, size);
+    return directoryService.listUsers(query, status, departmentId, page, size);
   }
 
   /**
@@ -78,10 +80,50 @@ public class AdminDirectoryController {
       @AuthenticationPrincipal Jwt jwt) {
     return directoryService.createUser(
         jwt.getClaimAsString("org_id"),
+        request.departmentId(),
         request.login(),
         request.displayName(),
         request.password(),
         request.roleCodes());
+  }
+
+  /**
+   * Updates a user's display name, department, and active state.
+   *
+   * @param id user id
+   * @param request update payload
+   * @return the updated user
+   */
+  @PutMapping("/users/{id}")
+  public UserSummary updateUser(
+      @PathVariable String id,
+      @Valid @RequestBody UpdateUserRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return directoryService.updateUser(
+        jwt.getClaimAsString("org_id"), id, request.displayName(), request.departmentId(), request.status());
+  }
+
+  /**
+   * Soft-deletes a user while retaining history.
+   *
+   * @param id user id
+   * @param jwt authenticated administrator
+   */
+  @DeleteMapping("/users/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteUser(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    directoryService.deleteUser(jwt.getClaimAsString("org_id"), id, jwt.getSubject());
+  }
+
+  /**
+   * Restores a soft-deleted user.
+   *
+   * @param id user id
+   * @return the restored user
+   */
+  @PostMapping("/users/{id}/restore")
+  public UserSummary restoreUser(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    return directoryService.restoreUser(jwt.getClaimAsString("org_id"), id);
   }
 
   /**

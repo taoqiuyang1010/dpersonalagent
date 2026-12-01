@@ -29,15 +29,15 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
   }
 
   @Override
-  public List<UserSummary> findUsers(String query, String status, int limit, long offset) {
-    return users.findUsers(query, status, limit, offset).stream()
+  public List<UserSummary> findUsers(String query, String status, String departmentId, int limit, long offset) {
+    return users.findUsers(query, status, departmentId, limit, offset).stream()
         .map(MyBatisDirectoryRepository::toUser)
         .toList();
   }
 
   @Override
-  public long countUsers(String query, String status) {
-    return users.countUsers(query, status);
+  public long countUsers(String query, String status, String departmentId) {
+    return users.countUsers(query, status, departmentId);
   }
 
   @Override
@@ -62,11 +62,32 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
   public void insertUser(
       String id,
       String orgId,
+      String departmentId,
       String login,
       String displayName,
       String passwordHash,
       Instant createdAt) {
-    users.insertUser(id, orgId, login, displayName, passwordHash, createdAt);
+    users.insertUser(id, orgId, departmentId, login, displayName, passwordHash, createdAt);
+  }
+
+  @Override
+  public int updateProfile(String id, String displayName, String departmentId, String status) {
+    return users.updateProfile(id, displayName, departmentId, status);
+  }
+
+  @Override
+  public int softDelete(String id, Instant deletedAt) {
+    return users.softDelete(id, deletedAt);
+  }
+
+  @Override
+  public int restore(String id) {
+    return users.restore(id);
+  }
+
+  @Override
+  public long countActiveAdmins(String orgId) {
+    return users.countActiveAdmins(orgId);
   }
 
   @Override
@@ -98,6 +119,7 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
     return new UserSummary(
         row.getId(),
         row.getOrgId(),
+        row.getDepartmentId(),
         row.getLogin(),
         row.getDisplayName(),
         row.getStatus(),

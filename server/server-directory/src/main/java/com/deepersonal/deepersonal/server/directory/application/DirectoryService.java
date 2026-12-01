@@ -1,5 +1,7 @@
 package com.deepersonal.deepersonal.server.directory.application;
 
+import com.deepersonal.deepersonal.server.directory.infrastructure.DepartmentMapper;
+import com.deepersonal.deepersonal.server.directory.infrastructure.DepartmentRow;
 import com.deepersonal.deepersonal.server.directory.domain.DirectoryRepository;
 import com.deepersonal.deepersonal.server.directory.domain.PagedResult;
 import com.deepersonal.deepersonal.server.directory.domain.RoleSummary;
@@ -7,9 +9,11 @@ import com.deepersonal.deepersonal.server.directory.domain.UserSummary;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Directory read and write use cases for the admin console. */
 @Service
@@ -19,16 +23,19 @@ public class DirectoryService {
   private static final String DEFAULT_ROLE = "USER";
 
   private final DirectoryRepository repository;
+  private final DepartmentMapper departments;
   private final PasswordEncoder passwordEncoder;
 
   /**
    * Creates the service.
    *
    * @param repository directory repository
+   * @param departments department mapper for assignment validation
    * @param passwordEncoder password encoder
    */
-  public DirectoryService(DirectoryRepository repository, PasswordEncoder passwordEncoder) {
+  public DirectoryService(DirectoryRepository repository, DepartmentMapper departments, PasswordEncoder passwordEncoder) {
     this.repository = repository;
+    this.departments = departments;
     this.passwordEncoder = passwordEncoder;
   }
 
@@ -37,19 +44,22 @@ public class DirectoryService {
    *
    * @param query optional search text
    * @param status optional exact status
+   * @param departmentId optional direct department filter
    * @param page zero-based page index
    * @param size page size, clamped to 1..100
    * @return one page of users
    */
-  public PagedResult<UserSummary> listUsers(String query, String status, int page, int size) {
+  public PagedResult<UserSummary> listUsers(String query, String status, String departmentId, int page, int size) {
     int safePage = Math.max(page, 0);
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     String normalizedQuery = normalize(query);
     String normalizedStatus = normalize(status);
-    long total = repository.countUsers(normalizedQuery, normalizedStatus);
+    String normalizedDepartment = normalize(departmentId);
+    long total = repository.countUsers(normalizedQuery, normalizedStatus, normalizedDepartment);
     List<UserSummary> items = repository.findUsers(
         normalizedQuery,
         normalizedStatus,
+        normalizedDepartment,
         safeSize,
         (long) safePage * safeSize);
     return new PagedResult<>(items, total, safePage, safeSize);
@@ -68,6 +78,7 @@ public class DirectoryService {
    * Creates an active user and assigns roles.
    *
    * @param orgId organization id
+   * @param departmentId primary department id
    * @param login login name
    * @param displayName display name
    * @param password raw password
@@ -77,11 +88,13 @@ public class DirectoryService {
   @Transactional
   public UserSummary createUser(
       String orgId,
+      String departmentId,
       String login,
       String displayName,
       String password,
       List<String> roleCodes) {
     String normalizedLogin = login.trim();
+    requireAssignableDepartment(orgId, departmentId);
     if (repository.existsByLogin(orgId, normalizedLogin)) {
       throw new DuplicateLoginException();
     }
@@ -99,6 +112,7 @@ public class DirectoryService {
     repository.insertUser(
         id,
         orgId,
+        departmentId,
         normalizedLogin,
         displayName.trim(),
         passwordEncoder.encode(password),
@@ -118,10 +132,96 @@ public class DirectoryService {
    */
   @Transactional
   public UserSummary updateStatus(String id, String status) {
-    if (repository.updateStatus(id, status) == 0) {
+    String normalized = normalizeStatus(status);
+    UserSummary current = requireUser(id);
+    if ("DELETED".equals(current.status())) throw conflict("已删除用户请使用恢复操作");
+    if (repository.updateStatus(id, normalized) == 0) {
       throw new UserNotFoundException();
     }
     return repository.findUserById(id);
+  }
+
+  /**
+   * Updates a user's display name, department, and active state.
+   *
+   * @param id user id
+   * @param displayName display name
+   * @param departmentId primary department id
+   * @param status ACTIVE or DISABLED
+   * @return updated user
+   */
+  @Transactional
+  public UserSummary updateUser(String orgId, String id, String displayName, String departmentId, String status) {
+    UserSummary current = requireUserInOrg(orgId, id);
+    if ("DELETED".equals(current.status())) throw conflict("已删除用户请先恢复再修改");
+    String normalizedName = displayName == null ? "" : displayName.trim();
+    if (normalizedName.length() < 2 || normalizedName.length() > 100) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "显示名称需要 2-100 个字符");
+    }
+    requireAssignableDepartment(current.orgId(), departmentId);
+    String normalizedStatus = normalizeStatus(status);
+    if (repository.updateProfile(id, normalizedName, departmentId, normalizedStatus) == 0) {
+      throw new UserNotFoundException();
+    }
+    return repository.findUserById(id);
+  }
+
+  /**
+   * Soft-deletes a user while preserving history.
+   *
+   * @param orgId administrator organization id
+   * @param id user id
+   * @param actorId signed-in administrator id
+   */
+  @Transactional
+  public void deleteUser(String orgId, String id, String actorId) {
+    UserSummary current = requireUserInOrg(orgId, id);
+    if (id.equals(actorId)) throw conflict("不能删除当前登录用户");
+    if ("DELETED".equals(current.status())) return;
+    if (repository.findRoleCodes(id).contains("ADMIN") && repository.countActiveAdmins(current.orgId()) <= 1) {
+      throw conflict("不能删除最后一个可用的管理员");
+    }
+    repository.softDelete(id, Instant.now());
+  }
+
+  /**
+   * Restores a soft-deleted user to active state.
+   *
+   * @param orgId administrator organization id
+   * @param id user id
+   * @return restored user
+   */
+  @Transactional
+  public UserSummary restoreUser(String orgId, String id) {
+    UserSummary current = requireUserInOrg(orgId, id);
+    if (!"DELETED".equals(current.status())) throw conflict("只有已删除用户可以恢复");
+    repository.restore(id);
+    return repository.findUserById(id);
+  }
+
+  private void requireAssignableDepartment(String orgId, String departmentId) {
+    if (departmentId == null || departmentId.isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择所属部门");
+    }
+    DepartmentRow department = departments.findById(orgId, departmentId);
+    if (department == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "所属部门不存在");
+    }
+    if (!"ACTIVE".equals(department.getStatus())) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不能分配到已停用的部门");
+    }
+  }
+
+  private static String normalizeStatus(String status) {
+    String normalized = status == null ? "" : status.trim().toUpperCase();
+    if (!"ACTIVE".equals(normalized) && !"DISABLED".equals(normalized) && !"SUSPENDED".equals(normalized)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "用户状态必须是 ACTIVE、DISABLED 或 SUSPENDED");
+    }
+    return normalized;
+  }
+
+  private static ResponseStatusException conflict(String message) {
+    return new ResponseStatusException(HttpStatus.CONFLICT, message);
   }
 
   /**
@@ -163,6 +263,14 @@ public class DirectoryService {
   private UserSummary requireUser(String id) {
     UserSummary user = repository.findUserById(id);
     if (user == null) {
+      throw new UserNotFoundException();
+    }
+    return user;
+  }
+
+  private UserSummary requireUserInOrg(String orgId, String id) {
+    UserSummary user = repository.findUserById(id);
+    if (user == null || !orgId.equals(user.orgId())) {
       throw new UserNotFoundException();
     }
     return user;

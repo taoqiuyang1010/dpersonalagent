@@ -185,7 +185,8 @@ public class ChatGatewayService {
     });
 
     Future<?> future = executor.submit(
-        () -> forward(emitter, closed, uri, apiKey, payload, orgId, userId, modelId, sourcePrefix, model.getUpstreamName()));
+        () -> forward(emitter, closed, uri, apiKey, payload, orgId, userId, modelId, sourcePrefix,
+            model.getUpstreamName(), hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible)));
     task.set(future);
     return emitter;
   }
@@ -235,7 +236,6 @@ public class ChatGatewayService {
     String instructions = """
         你是企业知识库助手。回答必须严格依据下面提供的知识库资料，不得编造资料中没有的内容。
         如果资料不足以回答，必须明确说明“知识库中没有找到足够信息”。
-        回答末尾必须单独询问用户：“以上回答来自知识库，是否需要我使用大模型的能力补充回答？”
         不要输出资料之外的常识作为确定事实。
 
         知识库资料：
@@ -278,7 +278,11 @@ public class ChatGatewayService {
   }
 
   private void sendPrefix(SseEmitter emitter, String prefix, String modelName) throws IOException {
-    if (prefix.isEmpty()) return;
+    sendSyntheticContent(emitter, prefix, modelName);
+  }
+
+  private void sendSyntheticContent(SseEmitter emitter, String content, String modelName) throws IOException {
+    if (content.isEmpty()) return;
     ObjectNode chunk = objectMapper.createObjectNode();
     chunk.put("id", "knowledge-source");
     chunk.put("object", "chat.completion.chunk");
@@ -288,7 +292,7 @@ public class ChatGatewayService {
     choice.put("index", 0);
     var delta = choice.putObject("delta");
     delta.put("role", "assistant");
-    delta.put("content", prefix);
+    delta.put("content", content);
     choice.putNull("finish_reason");
     emitter.send(SseEmitter.event().data(objectMapper.writeValueAsString(chunk)));
   }
@@ -303,7 +307,8 @@ public class ChatGatewayService {
       String userId,
       String modelId,
       String sourcePrefix,
-      String modelName) {
+      String modelName,
+      boolean grounded) {
     try {
       TokenUsage usage = null;
       HttpRequest request = HttpRequest.newBuilder(uri)
@@ -337,10 +342,14 @@ public class ChatGatewayService {
           if (parsed != null) {
             usage = parsed;
           }
-          emitter.send(SseEmitter.event().data(data));
           if ("[DONE]".equals(data)) {
+            if (grounded && !closed.get()) {
+              sendSyntheticContent(emitter, "\n\n以上回答来自知识库，是否需要我使用大模型的能力补充回答？", modelName);
+            }
+            emitter.send(SseEmitter.event().data(data));
             break;
           }
+          emitter.send(SseEmitter.event().data(data));
         }
         if (!closed.get()) {
           recordUsage(orgId, userId, modelId, usage);

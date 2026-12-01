@@ -686,6 +686,13 @@ async function main(): Promise<void> {
     if (catalog === undefined || token === undefined) return
     await welcomeBackend.configureServerModels(catalog, token, serverSession.serverUrl)
   }
+  const serverModelRefresh = setInterval(() => {
+    void syncServerModels().catch((error: unknown) => {
+      console.error('desktop server model refresh failed', error)
+    })
+  }, 5 * 60_000)
+  serverModelRefresh.unref()
+  app.once('before-quit', () => { clearInterval(serverModelRefresh) })
   stopForRecovery = async () => {
     const reports = stopOperationReports()
     try { await backend.close() }

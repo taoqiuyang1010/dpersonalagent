@@ -135,9 +135,9 @@ export class DesktopServerSession {
     try { writeFileSync(this.catalogFile, `${JSON.stringify(catalog, undefined, 2)}\n`) } catch { /* cache is best effort */ }
   }
 
-  /** @returns true when a non-expired access token is available. */
+  /** @returns true when a non-expired access token is available with refresh headroom. */
   hasSession(): boolean {
-    return this.session !== undefined && this.session.expiresAt > Date.now() + 5_000
+    return this.session !== undefined && this.session.expiresAt > Date.now() + 5 * 60_000
   }
 
   /**

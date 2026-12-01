@@ -63,3 +63,6 @@ apps/admin-web/admin-dev.log
 server/backend-*.log
 
 .dev-bin/
+
+.dev-desktop*.log
+server/server-*-build.log

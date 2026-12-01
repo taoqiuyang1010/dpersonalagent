@@ -1,6 +1,7 @@
 package com.deepersonal.deepersonal.server.model.application;
 
 import com.deepersonal.deepersonal.server.model.domain.ClientModel;
+import com.deepersonal.deepersonal.server.model.domain.ClientModelCatalog;
 import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
 import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
 import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
@@ -10,7 +11,11 @@ import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -287,6 +292,42 @@ public class ModelAdminService {
             row.getMaxOutputTokens(),
             readCapabilities(row.getCapabilities())))
         .toList();
+  }
+
+  /**
+   * Returns a versioned catalog for client cache validation.
+   *
+   * <p>The version changes whenever the visible model set or any exposed model field changes.
+   * It deliberately excludes provider credentials and upstream URLs, which do not affect the
+   * client catalog.</p>
+   *
+   * @param orgId organization id
+   * @param userId user id
+   * @param roles role codes
+   * @return catalog version and visible models
+   */
+  public ClientModelCatalog clientModelCatalog(String orgId, String userId, List<String> roles) {
+    List<ClientModel> catalog = listClientModels(orgId, userId, roles);
+    StringBuilder canonical = new StringBuilder();
+    catalog.stream()
+        .sorted(Comparator.comparing(ClientModel::id))
+        .forEach(model -> canonical
+            .append(model.id()).append('\u0000')
+            .append(model.providerName()).append('\u0000')
+            .append(model.displayName()).append('\u0000')
+            .append(model.contextWindow()).append('\u0000')
+            .append(model.maxOutputTokens()).append('\u0000')
+            .append(String.join(",", model.capabilities())).append('\n'));
+    return new ClientModelCatalog(digest(canonical.toString()), catalog);
+  }
+
+  private static String digest(String value) {
+    try {
+      return HexFormat.of().formatHex(
+          MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    } catch (NoSuchAlgorithmException error) {
+      throw new IllegalStateException("SHA-256 is unavailable", error);
+    }
   }
 
   private ProviderRow requireProvider(String orgId, String id) {

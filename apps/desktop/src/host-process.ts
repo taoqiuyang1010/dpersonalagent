@@ -235,7 +235,7 @@ export class DesktopHostProcess {
       ...this.packageManager === undefined ? [] : [this.packageManager.pnpm, this.packageManager.nodeBin],
     ], {
       cwd: this.projectDir,
-      env: desktopNodeEnvironment(this.node, undefined, this.environment),
+      env: { ...desktopNodeEnvironment(this.node, undefined, this.environment), DEEPERSONAL_SERVER_AUTH: '1' },
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     })
     this.child = child

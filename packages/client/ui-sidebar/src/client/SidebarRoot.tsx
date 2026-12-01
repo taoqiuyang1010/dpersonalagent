@@ -19,6 +19,7 @@
  * pointing at carries no bar.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import clsx from 'clsx'
@@ -115,11 +116,12 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function OfficeNav({
-  wide, activePanelId, sessionsOpen, selectPanel, openPage, openSessions,
+  wide, activePanelId, sessionsOpen, sessionsSlot, selectPanel, openPage, openSessions,
 }: {
   wide: boolean
   activePanelId: string | null
   sessionsOpen: boolean
+  sessionsSlot?: ReactNode
   selectPanel: (id: string) => void
   openPage: (page: OfficePage) => void
   openSessions: () => void
@@ -141,6 +143,9 @@ function OfficeNav({
           }}>
           <span>{item.label}</span>
         </button>)}
+        {group.id === 'mine' && sessionsOpen && sessionsSlot !== undefined && (
+          <div className={css.officeSessionSlot}>{sessionsSlot}</div>
+        )}
       </div>
     </section>)}
   </nav>
@@ -486,14 +491,18 @@ export function SidebarRoot({
       )}
 
       <div className={css.scrollRegion}>
-        {wide && <OfficeNav wide={wide} activePanelId={activePanelId} sessionsOpen={sessionsOpen}
-          selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page); setSessionsOpen(false) }}
-          openSessions={() => { setOfficePage(null); setSessionsOpen(value => !value) }} />}
         <div
           ref={scrollHandoff.bindViewportRef}
           className={css.scrollArea}
           data-sidebar-scrollport={wide ? '' : undefined}
         >
+          {wide && <OfficeNav wide={wide} activePanelId={activePanelId} sessionsOpen={sessionsOpen}
+            sessionsSlot={sessionsOpen ? renderSlot('sidebar.workspaces', {
+              wide,
+              expandSidebar: () => { if (collapsed) toggleSidebar() },
+            }, { hookContext: sectionHookContext }) : undefined}
+            selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page); setSessionsOpen(false) }}
+            openSessions={() => { setOfficePage(null); setSessionsOpen(value => !value) }} />}
           {panels.length > 0 && (
             <nav className={clsx(css.panelList, css.legacyPanelList)} aria-label={t('panels.label')}>
               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
@@ -531,12 +540,7 @@ export function SidebarRoot({
               )}
             </nav>
           )}
-          <div className={css.regionArea}>
-            {sessionsOpen && renderSlot('sidebar.workspaces', {
-              wide,
-              expandSidebar: () => { if (collapsed) toggleSidebar() },
-            }, { hookContext: sectionHookContext })}
-          </div>
+          <div className={css.regionArea} />
         </div>
         <span className={css.scrollFade} aria-hidden="true" />
       </div>

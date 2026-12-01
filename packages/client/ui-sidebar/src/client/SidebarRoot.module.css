@@ -912,3 +912,6 @@
 .officeOverlayCard > p:not(.officeOverlayEyebrow) { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 15px; line-height: 1.7; }
 .officePlaceholder { display: flex; flex-direction: column; gap: 6px; margin-top: 40px; padding: 48px; border: 1px dashed var(--dsw-alias-border-l3); border-radius: 14px; color: var(--dsw-alias-label-secondary); text-align: center; }
 .officePlaceholder small { color: var(--dsw-alias-label-tertiary); }
+
+.officeSessionSlot { margin: 2px 0 8px 22px; padding-left: 8px; min-width: 0; }
+.officeSessionSlot [data-sidebar-workspace-header] { display: none; }

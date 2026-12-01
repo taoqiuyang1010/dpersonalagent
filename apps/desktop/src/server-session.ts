@@ -82,7 +82,6 @@ export class DesktopServerSession {
   async fetchCatalog(): Promise<ServerCatalog | undefined> {
     if (!(await this.ensureAccess()) || this.session === undefined) return undefined
     const cached = this.readCatalog()
-    if (cached !== undefined && Date.now() - cached.fetchedAt < 5 * 60_000) return cached
     const load = async (): Promise<ServerCatalog | undefined> => {
       const response = await fetch(`${this.baseUrl}/api/v1/client/model-catalog`, {
         headers: {

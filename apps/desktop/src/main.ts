@@ -380,8 +380,18 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
   return window
 }
 
-async function main(): Promise<void> {
-  const serverSession = new DesktopServerSession(app.getPath('userData'))
+function knowledgeBaseBody(input: unknown): { name: string; description: string; visibility: string } {
+  if (typeof input !== 'object' || input === null) throw new Error('知识库参数无效')
+  const record = input as Record<string, unknown>
+  if (typeof record.name !== 'string' || typeof record.visibility !== 'string') throw new Error('知识库参数无效')
+  return {
+    name: record.name,
+    description: typeof record.description === 'string' ? record.description : '',
+    visibility: record.visibility,
+  }
+}
+
+async function main(): Promise<void> {  const serverSession = new DesktopServerSession(app.getPath('userData'))
   const configuredHome = process.env.DEEPERSONAL_HOME
   const baseHome = configuredHome === undefined
     ? resolveDeepersonalHome()
@@ -862,6 +872,53 @@ async function main(): Promise<void> {
   ipcMain.handle(DESKTOP_IPC.serverAccountLogout, async (event) => {
     assertDesktopSender(event, ['app'])
     await logoutServerUser()
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeBases, async (event, visibility: unknown, query: unknown) => {
+    assertDesktopSender(event, ['app'])
+    const params = new URLSearchParams()
+    if (typeof visibility === 'string' && visibility !== '' && visibility !== 'ALL') params.set('visibility', visibility)
+    if (typeof query === 'string' && query.trim() !== '') params.set('query', query.trim())
+    const suffix = params.size === 0 ? '' : `?${params.toString()}`
+    return serverSession.knowledgeJson('GET', `/api/v1/knowledge/bases${suffix}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeCreateBase, async (event, input: unknown) => {
+    assertDesktopSender(event, ['app'])
+    const body = knowledgeBaseBody(input)
+    return serverSession.knowledgeJson('POST', '/api/v1/knowledge/bases', body)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeUpdateBase, async (event, id: unknown, input: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('知识库 id 无效')
+    return serverSession.knowledgeJson('PUT', `/api/v1/knowledge/bases/${encodeURIComponent(id)}`, knowledgeBaseBody(input))
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeDeleteBase, async (event, id: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('知识库 id 无效')
+    await serverSession.knowledgeJson('DELETE', `/api/v1/knowledge/bases/${encodeURIComponent(id)}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeDocuments, async (event, baseId: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof baseId !== 'string') throw new Error('知识库 id 无效')
+    return serverSession.knowledgeJson('GET', `/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents`)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeUpload, async (event, baseId: unknown, fileName: unknown, mimeType: unknown, bytes: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof baseId !== 'string' || typeof fileName !== 'string' || !(bytes instanceof Uint8Array)) {
+      throw new Error('上传参数无效')
+    }
+    return serverSession.knowledgeUpload(baseId, fileName, typeof mimeType === 'string' ? mimeType : 'application/octet-stream', bytes)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeDeleteDocument, async (event, baseId: unknown, documentId: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof baseId !== 'string' || typeof documentId !== 'string') throw new Error('文档 id 无效')
+    await serverSession.knowledgeJson('DELETE',
+      `/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents/${encodeURIComponent(documentId)}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.knowledgeReparse, async (event, baseId: unknown, documentId: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof baseId !== 'string' || typeof documentId !== 'string') throw new Error('文档 id 无效')
+    return serverSession.knowledgeJson('POST',
+      `/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents/${encodeURIComponent(documentId)}/reparse`)
   })
 
   ipcMain.handle(DESKTOP_IPC.bootFailed, (event, message: unknown) => {

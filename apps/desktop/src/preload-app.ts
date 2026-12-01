@@ -26,6 +26,16 @@ function createProductApi(): DeepersonalDesktopProductApi {
       profile: () => ipcRenderer.invoke(DESKTOP_IPC.serverAccountProfile) as Promise<import('./ipc.ts').DesktopServerAccountProfile | null>,
       logout: () => ipcRenderer.invoke(DESKTOP_IPC.serverAccountLogout) as Promise<void>,
     },
+    knowledge: {
+      bases: (visibility, query) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeBases, visibility, query) as Promise<unknown>,
+      createBase: input => ipcRenderer.invoke(DESKTOP_IPC.knowledgeCreateBase, input) as Promise<unknown>,
+      updateBase: (id, input) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeUpdateBase, id, input) as Promise<unknown>,
+      deleteBase: id => ipcRenderer.invoke(DESKTOP_IPC.knowledgeDeleteBase, id) as Promise<void>,
+      documents: baseId => ipcRenderer.invoke(DESKTOP_IPC.knowledgeDocuments, baseId) as Promise<unknown>,
+      upload: (baseId, fileName, mimeType, bytes) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeUpload, baseId, fileName, mimeType, bytes) as Promise<unknown>,
+      deleteDocument: (baseId, documentId) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeDeleteDocument, baseId, documentId) as Promise<void>,
+      reparse: (baseId, documentId) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeReparse, baseId, documentId) as Promise<unknown>,
+    },
     fileDrag: {
       prepare: (source, requestId) => ipcRenderer.invoke(DESKTOP_IPC.fileDragPrepare, source, requestId) as
         Promise<FileDragHandle | undefined>,

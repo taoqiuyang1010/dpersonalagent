@@ -35,6 +35,7 @@ import type {
 } from './contract/slots.ts'
 import { FIXED_PANEL_ID } from './panel-pins.ts'
 import { createScrollHandoff } from './scroll-handoff.ts'
+import { KnowledgePage } from './KnowledgePage.tsx'
 import css from './SidebarRoot.module.css'
 
 /** Wide-content unmount delay; matches the 150ms wide-content fade-out. */
@@ -154,6 +155,7 @@ function OfficeNav({
 }
 
 function OfficePageOverlay({ page, onClose }: { page: OfficePage; onClose: () => void }) {
+  if (page === 'knowledge') return <KnowledgePage onClose={onClose} />
   const info = OFFICE_PAGES[page]
   return createPortal(<div className={css.officeOverlay} role="dialog" aria-modal="true" aria-label={info.title}>
     <div className={css.officeOverlayCard}>

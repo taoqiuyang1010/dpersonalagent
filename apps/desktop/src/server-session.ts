@@ -61,6 +61,19 @@ function isTokenPair(value: unknown): value is TokenPair {
     && typeof record.refreshToken === 'string' && record.refreshToken !== ''
 }
 
+async function problemMessage(response: Response): Promise<string> {
+  try {
+    const value: unknown = await response.json()
+    if (typeof value === 'object' && value !== null) {
+      const detail = (value as Record<string, unknown>).detail
+      if (typeof detail === 'string' && detail !== '') return detail
+    }
+  } catch {
+    // Fall through to the status-only message.
+  }
+  return `服务端请求失败（${String(response.status)}）`
+}
+
 /**
  * Own the signed-in server session for the desktop shell.
  *
@@ -139,6 +152,51 @@ export class DesktopServerSession {
   /** @returns the current access token, or undefined when signed out. */
   accessToken(): string | undefined {
     return this.session?.accessToken
+  }
+
+  /**
+   * Call the authenticated knowledge API.
+   * @param method HTTP method
+   * @param path absolute API path beginning with `/`
+   * @param body optional JSON body
+   * @returns decoded JSON or undefined for an empty response
+   */
+  async knowledgeJson(method: string, path: string, body?: unknown): Promise<unknown> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${this.session.accessToken}`,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    })
+    if (!response.ok) throw new Error(await problemMessage(response))
+    if (response.status === 204) return undefined
+    return response.json()
+  }
+
+  /**
+   * Upload one document to a knowledge base.
+   * @param baseId knowledge base id
+   * @param fileName original file name
+   * @param mimeType file MIME type
+   * @param bytes file bytes
+   * @returns decoded JSON document
+   */
+  async knowledgeUpload(baseId: string, fileName: string, mimeType: string, bytes: Uint8Array): Promise<unknown> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const form = new FormData()
+    const copy = new Uint8Array(bytes.byteLength)
+    copy.set(bytes)
+    form.append('file', new Blob([copy.buffer as ArrayBuffer], { type: mimeType || 'application/octet-stream' }), fileName)
+    const response = await fetch(`${this.baseUrl}/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${this.session.accessToken}` },
+      body: form,
+    })
+    if (!response.ok) throw new Error(await problemMessage(response))
+    return response.json()
   }
 
   /**

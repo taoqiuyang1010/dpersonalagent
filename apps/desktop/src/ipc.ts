@@ -21,6 +21,14 @@ export const DESKTOP_IPC = {
   boot: 'deepersonal-desktop:boot',
   serverAccountProfile: 'deepersonal-desktop:server-account-profile',
   serverAccountLogout: 'deepersonal-desktop:server-account-logout',
+  knowledgeBases: 'deepersonal-desktop:knowledge-bases',
+  knowledgeCreateBase: 'deepersonal-desktop:knowledge-create-base',
+  knowledgeUpdateBase: 'deepersonal-desktop:knowledge-update-base',
+  knowledgeDeleteBase: 'deepersonal-desktop:knowledge-delete-base',
+  knowledgeDocuments: 'deepersonal-desktop:knowledge-documents',
+  knowledgeUpload: 'deepersonal-desktop:knowledge-upload',
+  knowledgeDeleteDocument: 'deepersonal-desktop:knowledge-delete-document',
+  knowledgeReparse: 'deepersonal-desktop:knowledge-reparse',
   enterWorkspace: 'deepersonal-desktop:enter-workspace',
   onboardingActive: 'deepersonal-desktop:onboarding-active',
   onboardingApiKey: 'deepersonal-desktop:onboarding-api-key',
@@ -109,6 +117,16 @@ export interface DeepersonalDesktopProductApi {
   readonly serverAccount: {
     profile(): Promise<DesktopServerAccountProfile | null>
     logout(): Promise<void>
+  }
+  readonly knowledge: {
+    bases(visibility: string, query: string): Promise<unknown>
+    createBase(input: { name: string; description: string; visibility: string }): Promise<unknown>
+    updateBase(id: string, input: { name: string; description: string; visibility: string }): Promise<unknown>
+    deleteBase(id: string): Promise<void>
+    documents(baseId: string): Promise<unknown>
+    upload(baseId: string, fileName: string, mimeType: string, bytes: Uint8Array): Promise<unknown>
+    deleteDocument(baseId: string, documentId: string): Promise<void>
+    reparse(baseId: string, documentId: string): Promise<unknown>
   }
   /**
    * Local machine description for the feedback questionnaire.

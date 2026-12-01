@@ -187,10 +187,17 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
     const files = [...(event.target.files ?? [])]
     event.target.value = ''
     if (!files.length) return
-    const queue: Array<{ name: string; state: string }> = files.map(file => ({ name: file.name, state: '上传中' }))
+    const allowed = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'html', 'json', 'png', 'jpg', 'jpeg', 'webp'])
+    const queue: Array<{ name: string; state: string }> = files.map(file => {
+      const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
+      if (!allowed.has(ext)) return { name: file.name, state: '不支持的文件格式' }
+      if (file.size > 100 * 1024 * 1024) return { name: file.name, state: '文件超过 100 MB' }
+      return { name: file.name, state: '上传中' }
+    })
     setUploading(queue)
     for (let index = 0; index < files.length; index++) {
       const file = files[index]!
+      if (queue[index]!.state !== '上传中') continue
       try {
         setUploading(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, state: '上传中' } : item))
         const bytes = new Uint8Array(await file.arrayBuffer())

@@ -107,6 +107,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
   const [baseError, setBaseError] = useState('')
   const [form, setForm] = useState({ name: '', description: '', visibility: 'PRIVATE' })
   const [uploading, setUploading] = useState<Array<{ name: string; state: string }>>([])
+  const [dragActive, setDragActive] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -192,10 +193,13 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
   }
 
   async function uploadFiles(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    if (knowledge === undefined || selected === null) return
     const files = [...(event.target.files ?? [])]
     event.target.value = ''
-    if (!files.length) return
+    await uploadSelectedFiles(files)
+  }
+
+  async function uploadSelectedFiles(files: File[]): Promise<void> {
+    if (knowledge === undefined || selected === null || !files.length) return
     const allowed = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'html', 'json', 'png', 'jpg', 'jpeg', 'webp'])
     const queue: Array<{ name: string; state: string }> = files.map(file => {
       const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
@@ -259,7 +263,9 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
         onEdit={openEdit} onDelete={removeBase}
       /> : <KnowledgeDetail
         base={selected} documents={documents} loading={documentsLoading} uploading={uploading}
+        dragActive={dragActive} onDragActive={setDragActive}
         onBack={() => setSelected(null)} onEdit={() => openEdit(selected)} onUpload={() => fileInput.current?.click()}
+        onDropFiles={(files) => { setDragActive(false); void uploadSelectedFiles(files) }}
         onDeleteDocument={removeDocument} onReparse={reparse}
       />}
     </div>
@@ -326,6 +332,9 @@ function KnowledgeDetail(props: {
   documents: KnowledgeDocument[]
   loading: boolean
   uploading: Array<{ name: string; state: string }>
+  dragActive: boolean
+  onDragActive: (active: boolean) => void
+  onDropFiles: (files: File[]) => void
   onBack: () => void
   onEdit: () => void
   onUpload: () => void
@@ -336,9 +345,17 @@ function KnowledgeDetail(props: {
     <div className={css.detailHead}>
       <div><div className={css.detailTitle}><ScopeIcon scope={props.base.visibility} /><h1>{props.base.name}</h1><span className={css.badge}>{VISIBILITY_LABEL[props.base.visibility]}</span></div>
         <p>{props.base.description || '暂无说明'}</p></div>
-      <div className={css.headActions}><button type="button" className={css.secondary} onClick={props.onEdit}>编辑知识库</button><button type="button" className={css.primary} onClick={props.onUpload}>＋ 上传文档</button></div>
+      <div className={css.headActions}><button type="button" className={css.secondary} onClick={props.onEdit}>编辑知识库</button><button type="button" className={css.primary} onClick={props.onUpload}>＋ 上传文档（可多选）</button></div>
     </div>
     <div className={css.summary}><span>文件总数 <b>{props.documents.length}</b></span><span>可用 <b>{props.documents.filter(d => d.status === 'READY').length}</b></span><span>所属部门 <b>{props.base.departmentName ?? '—'}</b></span><span>所有者 <b>{props.base.ownerName}</b></span></div>
+    <div className={props.dragActive ? css.dropzoneActive : css.dropzone}
+      onClick={props.onUpload}
+      onDragOver={(event) => { event.preventDefault(); props.onDragActive(true) }}
+      onDragLeave={() => props.onDragActive(false)}
+      onDrop={(event) => { event.preventDefault(); props.onDropFiles([...(event.dataTransfer.files ?? [])]) }}>
+      <b>拖拽多个文件到这里，或点击选择文件</b>
+      <small>支持多选 PDF、Word、Excel、PowerPoint、TXT、Markdown、CSV、图片，单个文件不超过 100 MB</small>
+    </div>
     {props.uploading.length > 0 && <div className={css.uploadQueue}>{props.uploading.map(item => <div key={item.name}><span>{item.name}</span><em>{item.state}</em></div>)}</div>}
     {props.loading ? <div className={css.empty}>正在加载文件…</div>
       : props.documents.length === 0 ? <div className={css.empty}><b>这个知识库还没有文件</b><span>上传 PDF、Word、Excel、PPT 或文本文件开始构建知识。</span><button type="button" className={css.primary} onClick={props.onUpload}>＋ 上传文档</button></div>

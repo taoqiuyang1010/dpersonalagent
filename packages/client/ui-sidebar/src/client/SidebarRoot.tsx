@@ -117,16 +117,18 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function OfficeNav({
-  wide, activePanelId, sessionsOpen, sessionsSlot, selectPanel, openPage, openSessions,
+  wide, activePanelId, sessionsOpen, sessionsSlot, activePage, selectPanel, openPage, openSessions,
 }: {
   wide: boolean
   activePanelId: string | null
   sessionsOpen: boolean
   sessionsSlot?: ReactNode
+  activePage: OfficePage | null
   selectPanel: (id: string) => void
   openPage: (page: OfficePage) => void
   openSessions: () => void
 }) {
+  const pageOpen = activePage !== null
   return <nav className={css.officeNav} aria-label="功能导航" data-wide={wide ? '' : undefined}>
     {OFFICE_GROUPS.map(group => <section key={group.id} className={css.officeGroup}>
       <div className={css.officeGroupLabel}>
@@ -134,21 +136,26 @@ function OfficeNav({
         <span className={css.officeGroupText}>{group.label}</span>
       </div>
       <div className={css.officeItems}>
-        {group.items.map(item => <Fragment key={item.id}>
-          <button type="button"
-            className={clsx(css.officeItem, (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen)) && css.officeItemActive)}
-            aria-current={activePanelId === item.id || (item.id === 'sessions' && sessionsOpen) ? 'page' : undefined}
-            onClick={() => {
-              if (item.id === 'sessions') { openSessions(); return }
-              if (item.page !== undefined) openPage(item.page)
-              else selectPanel(item.id)
-            }}>
-            <span>{item.label}</span>
-          </button>
-          {item.id === 'sessions' && sessionsOpen && sessionsSlot !== undefined && (
-            <div className={css.officeSessionSlot}>{sessionsSlot}</div>
-          )}
-        </Fragment>)}
+        {group.items.map(item => {
+          const active = item.page !== undefined
+            ? activePage === item.page
+            : !pageOpen && (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen))
+          return <Fragment key={item.id}>
+            <button type="button"
+              className={clsx(css.officeItem, active && css.officeItemActive)}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => {
+                if (item.id === 'sessions') { openSessions(); return }
+                if (item.page !== undefined) openPage(item.page)
+                else selectPanel(item.id)
+              }}>
+              <span>{item.label}</span>
+            </button>
+            {item.id === 'sessions' && sessionsOpen && sessionsSlot !== undefined && (
+              <div className={css.officeSessionSlot}>{sessionsSlot}</div>
+            )}
+          </Fragment>
+        })}
       </div>
     </section>)}
   </nav>
@@ -501,6 +508,7 @@ export function SidebarRoot({
           data-sidebar-scrollport={wide ? '' : undefined}
         >
           {wide && <OfficeNav wide={wide} activePanelId={activePanelId} sessionsOpen={sessionsOpen}
+          activePage={officePage}
             sessionsSlot={sessionsOpen ? renderSlot('sidebar.workspaces', {
               wide,
               expandSidebar: () => { if (collapsed) toggleSidebar() },

@@ -249,7 +249,18 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
     }
   }
 
+  useEffect(() => {
+    // Clear any conversation drop overlay left active before this page opened.
+    window.dispatchEvent(new DragEvent('dragend'))
+  }, [])
+
   return <div className={css.root}
+    onDragEnter={(event) => {
+      if (selected === null) return
+      event.preventDefault()
+      event.stopPropagation()
+      setDragActive(true)
+    }}
     onDragOver={(event) => {
       if (selected === null) return
       event.preventDefault()
@@ -257,6 +268,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
       setDragActive(true)
     }}
     onDragLeave={(event) => {
+      event.stopPropagation()
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragActive(false)
     }}
     onDrop={(event) => {

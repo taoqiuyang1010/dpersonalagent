@@ -391,6 +391,26 @@ function knowledgeBaseBody(input: unknown): { name: string; description: string;
   }
 }
 
+function bytePayload(value: unknown): Uint8Array | undefined {
+  if (value instanceof Uint8Array) return value
+  if (value instanceof ArrayBuffer) return new Uint8Array(value)
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+  if (Array.isArray(value)) return Uint8Array.from(value)
+  if (typeof value === 'object' && value !== null) {
+    const record = value as { type?: unknown; data?: unknown; buffer?: unknown }
+    if (Array.isArray(record.data)) return Uint8Array.from(record.data)
+    if (record.type === 'Buffer' && Array.isArray(record.data)) return Uint8Array.from(record.data)
+    if (record.buffer instanceof ArrayBuffer) return new Uint8Array(record.buffer)
+    const numericKeys = Object.keys(record).filter(key => /^\d+$/.test(key))
+    if (numericKeys.length > 0) {
+      const ordered = numericKeys.sort((a, b) => Number(a) - Number(b))
+        .map(key => Number((record as Record<string, unknown>)[key]))
+      if (ordered.every(Number.isFinite)) return Uint8Array.from(ordered)
+    }
+  }
+  return undefined
+}
+
 async function main(): Promise<void> {  const serverSession = new DesktopServerSession(app.getPath('userData'))
   const configuredHome = process.env.DEEPERSONAL_HOME
   const baseHome = configuredHome === undefined
@@ -903,10 +923,11 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
   })
   ipcMain.handle(DESKTOP_IPC.knowledgeUpload, async (event, baseId: unknown, fileName: unknown, mimeType: unknown, bytes: unknown) => {
     assertDesktopSender(event, ['app'])
-    if (typeof baseId !== 'string' || typeof fileName !== 'string' || !(bytes instanceof Uint8Array)) {
+    const payload = typeof bytes === 'string' ? Uint8Array.from(Buffer.from(bytes, 'base64')) : bytePayload(bytes)
+    if (typeof baseId !== 'string' || typeof fileName !== 'string' || payload === undefined) {
       throw new Error('上传参数无效')
     }
-    return serverSession.knowledgeUpload(baseId, fileName, typeof mimeType === 'string' ? mimeType : 'application/octet-stream', bytes)
+    return serverSession.knowledgeUpload(baseId, fileName, typeof mimeType === 'string' ? mimeType : 'application/octet-stream', payload)
   })
   ipcMain.handle(DESKTOP_IPC.knowledgeDeleteDocument, async (event, baseId: unknown, documentId: unknown) => {
     assertDesktopSender(event, ['app'])

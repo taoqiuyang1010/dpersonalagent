@@ -124,7 +124,7 @@ export interface DeepersonalDesktopProductApi {
     updateBase(id: string, input: { name: string; description: string; visibility: string }): Promise<unknown>
     deleteBase(id: string): Promise<void>
     documents(baseId: string): Promise<unknown>
-    upload(baseId: string, fileName: string, mimeType: string, bytes: Uint8Array): Promise<unknown>
+    upload(baseId: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
     deleteDocument(baseId: string, documentId: string): Promise<void>
     reparse(baseId: string, documentId: string): Promise<unknown>
   }

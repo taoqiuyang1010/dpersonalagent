@@ -32,7 +32,7 @@ interface KnowledgeApi {
   updateBase(id: string, input: { name: string; description: string; visibility: string }): Promise<unknown>
   deleteBase(id: string): Promise<void>
   documents(baseId: string): Promise<unknown>
-  upload(baseId: string, fileName: string, mimeType: string, bytes: Uint8Array): Promise<unknown>
+  upload(baseId: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
   deleteDocument(baseId: string, documentId: string): Promise<void>
   reparse(baseId: string, documentId: string): Promise<unknown>
 }
@@ -71,6 +71,15 @@ function relTime(value: string): string {
 function sizeText(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunk))
+  }
+  return btoa(binary)
 }
 
 function extension(name: string): string {
@@ -201,7 +210,8 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
       try {
         setUploading(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, state: '上传中' } : item))
         const bytes = new Uint8Array(await file.arrayBuffer())
-        await knowledge.upload(selected.id, file.name, file.type, bytes)
+        const encoded = bytesToBase64(bytes)
+        await knowledge.upload(selected.id, file.name, file.type, encoded)
         setUploading(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, state: '解析中' } : item))
       } catch (reason) {
         setUploading(current => current.map((item, itemIndex) => itemIndex === index

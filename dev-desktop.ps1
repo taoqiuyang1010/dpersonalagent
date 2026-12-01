@@ -37,6 +37,12 @@ if ($pnpm.EndsWith('.mjs')) {
 }
 $env:Path = "$nodeDir;$shimDir;$env:Path"
 
+# The packaged Electron dist is complete even when the package-local binary is absent.
+$electronDist = Join-Path $root 'apps\desktop\.desktop-build\targets\win-x64\electron'
+if (Test-Path (Join-Path $electronDist 'electron.exe')) {
+  $env:ELECTRON_OVERRIDE_DIST_PATH = $electronDist
+}
+
 Write-Host "Using Node: $node"
 Write-Host "Using pnpm: $pnpm"
 if ($pnpm.EndsWith('.mjs')) {

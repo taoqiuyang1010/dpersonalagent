@@ -61,3 +61,5 @@ native/system/test/bin/
 
 apps/admin-web/admin-dev.log
 server/backend-*.log
+
+.dev-bin/

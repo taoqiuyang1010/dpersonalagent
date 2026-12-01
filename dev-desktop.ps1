@@ -25,6 +25,18 @@ if (-not $pnpm) {
 if (-not $node) { throw 'Node.js was not found. Add node to PATH or install the Deepersonal runtime.' }
 if (-not $pnpm) { throw 'pnpm was not found. Add pnpm to PATH or install the Deepersonal runtime.' }
 
+# Nested package scripts call bare `pnpm` and `node`; expose both to child processes.
+$nodeDir = Split-Path -Parent $node
+$shimDir = Join-Path $root '.dev-bin'
+New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+if ($pnpm.EndsWith('.mjs')) {
+  $pnpmShim = Join-Path $shimDir 'pnpm.cmd'
+  Set-Content -Path $pnpmShim -Encoding ASCII -Value "@echo off`r`n`"$node`" `"$pnpm`" %*`r`n"
+} else {
+  $shimDir = Split-Path -Parent $pnpm
+}
+$env:Path = "$nodeDir;$shimDir;$env:Path"
+
 Write-Host "Using Node: $node"
 Write-Host "Using pnpm: $pnpm"
 if ($pnpm.EndsWith('.mjs')) {

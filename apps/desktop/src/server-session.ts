@@ -7,6 +7,23 @@ import { join } from 'node:path'
 /** Outcome returned to the welcome renderer without exposing server diagnostics. */
 export type ServerLoginResult = { readonly ok: true } | { readonly ok: false; readonly message: string }
 
+/** One model entry returned by the server catalog. */
+export interface ServerCatalogModel {
+  readonly id: string
+  readonly providerName?: string
+  readonly displayName: string
+  readonly contextWindow: number
+  readonly maxOutputTokens: number
+  readonly capabilities?: readonly string[]
+}
+
+/** Cached server model catalog. */
+export interface ServerCatalog {
+  readonly version: string
+  readonly fetchedAt: number
+  readonly models: readonly ServerCatalogModel[]
+}
+
 interface StoredSession {
   readonly accessToken: string
   readonly refreshToken: string
@@ -37,12 +54,85 @@ function isTokenPair(value: unknown): value is TokenPair {
 export class DesktopServerSession {
   private session: StoredSession | undefined
   private readonly file: string
+  private readonly catalogFile: string
   private readonly baseUrl: string
 
   constructor(userData: string, environment: NodeJS.ProcessEnv = process.env) {
     this.file = join(userData, 'server-session.bin')
+    this.catalogFile = join(userData, 'server-model-cache.json')
     this.baseUrl = (environment.DEEPERSONAL_SERVER_URL ?? 'http://127.0.0.1:8080').replace(/\/+$/u, '')
     this.session = this.read()
+  }
+
+  /** @returns the configured server origin without a trailing slash. */
+  get serverUrl(): string {
+    return this.baseUrl
+  }
+
+  /** @returns the current access token, or undefined when signed out. */
+  accessToken(): string | undefined {
+    return this.session?.accessToken
+  }
+
+  /**
+   * Read the server catalog, using the local cache for five minutes.
+   * A 304 reuses the cached models and refreshes its fetch time.
+   * @returns the cached or freshly fetched catalog, or undefined without a session.
+   */
+  async fetchCatalog(): Promise<ServerCatalog | undefined> {
+    if (!(await this.ensureAccess()) || this.session === undefined) return undefined
+    const cached = this.readCatalog()
+    if (cached !== undefined && Date.now() - cached.fetchedAt < 5 * 60_000) return cached
+    const load = async (): Promise<ServerCatalog | undefined> => {
+      const response = await fetch(`${this.baseUrl}/api/v1/client/model-catalog`, {
+        headers: {
+          authorization: `Bearer ${this.session!.accessToken}`,
+          ...(cached === undefined ? {} : { 'if-none-match': `"${cached.version}"` }),
+        },
+      })
+      if (response.status === 304 && cached !== undefined) {
+        const next = { ...cached, fetchedAt: Date.now() }
+        this.writeCatalog(next)
+        return next
+      }
+      if (!response.ok) return undefined
+      const payload: unknown = await response.json()
+      if (typeof payload !== 'object' || payload === null) return undefined
+      const record = payload as Record<string, unknown>
+      if (typeof record.version !== 'string' || !Array.isArray(record.models)) return undefined
+      const models = record.models.filter((model): model is ServerCatalogModel => {
+        if (typeof model !== 'object' || model === null) return false
+        const row = model as Record<string, unknown>
+        return typeof row.id === 'string' && row.id !== ''
+          && typeof row.displayName === 'string'
+          && typeof row.contextWindow === 'number'
+          && typeof row.maxOutputTokens === 'number'
+      })
+      const next: ServerCatalog = { version: record.version, fetchedAt: Date.now(), models }
+      this.writeCatalog(next)
+      return next
+    }
+    const first = await load().catch(() => undefined)
+    if (first !== undefined) return first
+    if (cached !== undefined) return cached
+    return undefined
+  }
+
+  private readCatalog(): ServerCatalog | undefined {
+    if (!existsSync(this.catalogFile)) return undefined
+    try {
+      const parsed: unknown = JSON.parse(readFileSync(this.catalogFile, 'utf8'))
+      if (typeof parsed !== 'object' || parsed === null) return undefined
+      const record = parsed as Record<string, unknown>
+      if (typeof record.version !== 'string' || typeof record.fetchedAt !== 'number' || !Array.isArray(record.models)) return undefined
+      return { version: record.version, fetchedAt: record.fetchedAt, models: record.models as ServerCatalogModel[] }
+    } catch {
+      return undefined
+    }
+  }
+
+  private writeCatalog(catalog: ServerCatalog): void {
+    try { writeFileSync(this.catalogFile, `${JSON.stringify(catalog, undefined, 2)}\n`) } catch { /* cache is best effort */ }
   }
 
   /** @returns true when a non-expired access token is available. */
@@ -91,6 +181,7 @@ export class DesktopServerSession {
       const pair: unknown = await response.json()
       if (!isTokenPair(pair)) return { ok: false, message: '服务端返回的登录凭证无效' }
       this.store(pair)
+      try { unlinkSync(this.catalogFile) } catch { /* no previous cache */ }
       return { ok: true }
     } catch {
       return { ok: false, message: '无法连接登录服务，请确认后端已启动' }

@@ -3,6 +3,7 @@ import type { ProductEvent } from '@deepersonal/client-product-analytics/types'
 
 import { randomUUID } from 'node:crypto'
 import { desktopAccountBackend, type DesktopAccountBackend } from './account-backend.ts'
+import type { ServerCatalog } from './server-session.ts'
 
 /** Metadata needed before the native entry or workspace becomes visible. */
 export interface WelcomeState {
@@ -25,6 +26,13 @@ export interface DesktopWelcomeBackend {
   read(): Promise<WelcomeState>
   /** @returns The saved UI language without account or provider requests. */
   readLocalePreference(): Promise<string | null>
+  /**
+   * Install the server model route from a versioned catalog.
+   * @param catalog - server model catalog.
+   * @param accessToken - current server access token.
+   * @param serverUrl - server origin.
+   */
+  configureServerModels(catalog: ServerCatalog, accessToken: string, serverUrl: string): Promise<void>
   /**
    * @param apiKey - User-entered official provider key.
    * @returns A safe write outcome without provider diagnostics.
@@ -142,6 +150,48 @@ export function connectDesktopWelcome(
       const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
       if (!record(settings) || !Array.isArray(settings.namespaces)) throw new Error('desktop welcome: missing settings namespaces')
       return localePreference(settings.namespaces)
+    },
+    async configureServerModels(catalog, accessToken, serverUrl) {
+      const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
+      if (!record(settings) || !Array.isArray(settings.namespaces)) throw new Error('desktop welcome: missing settings namespaces')
+      const providerNamespace: unknown = settings.namespaces.find((item: unknown) => record(item) && item.ns === 'llm-pi-ai')
+      if (!record(providerNamespace) || typeof providerNamespace.revision !== 'number') {
+        throw new Error('desktop welcome: llm-pi-ai settings namespace is unavailable')
+      }
+      const current = record(providerNamespace.value) && record(providerNamespace.value.providers)
+        ? providerNamespace.value.providers
+        : {}
+      const models = catalog.models.map(model => ({
+        id: model.id,
+        name: model.displayName,
+        contextWindow: model.contextWindow,
+        maxTokens: model.maxOutputTokens,
+      }))
+      await invoke({
+        namespace: 'credentials',
+        method: 'set',
+        args: { ref: 'DEEPERSONAL_SERVER_TOKEN', value: accessToken },
+      })
+      await invoke({
+        namespace: 'settings',
+        method: 'update',
+        args: {
+          ns: 'llm-pi-ai',
+          patch: {
+            providers: {
+              ...current,
+              'deepersonal-server': {
+                displayName: 'Deepersonal Server',
+                api: 'openai-completions',
+                baseURL: `${serverUrl}/v1`,
+                apiKeyEnv: 'DEEPERSONAL_SERVER_TOKEN',
+                models,
+              },
+            },
+          },
+          expectedRevision: providerNamespace.revision,
+        },
+      })
     },
     async save(apiKey) {
       if (!/^[\x21-\x7e]+$/.test(apiKey)) return { ok: false }

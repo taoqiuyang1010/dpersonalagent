@@ -679,6 +679,13 @@ async function main(): Promise<void> {
     if (backend.host === undefined || welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
     return welcomeBackend.read()
   }
+  const syncServerModels = async (): Promise<void> => {
+    if (welcomeBackend === undefined) return
+    const catalog = await serverSession.fetchCatalog()
+    const token = serverSession.accessToken()
+    if (catalog === undefined || token === undefined) return
+    await welcomeBackend.configureServerModels(catalog, token, serverSession.serverUrl)
+  }
   stopForRecovery = async () => {
     const reports = stopOperationReports()
     try { await backend.close() }
@@ -1421,7 +1428,12 @@ async function main(): Promise<void> {
         analyticsEnabled: () => Promise.resolve(analyticsEnabled),
         login: async (login, password) => {
           const result = await serverSession.login(login, password)
-          if (result.ok) await enterWorkspace()
+          if (result.ok) {
+            await syncServerModels().catch((error: unknown) => {
+              console.error('desktop server model sync failed', error)
+            })
+            await enterWorkspace()
+          }
           return result
         },
         takeNotice: () => {
@@ -1488,6 +1500,9 @@ async function main(): Promise<void> {
       raiseAfterUpdate = false
       await showWelcome()
     } else {
+      await syncServerModels().catch((error: unknown) => {
+        console.error('desktop server model sync failed', error)
+      })
       await enterWorkspace()
     }
   }

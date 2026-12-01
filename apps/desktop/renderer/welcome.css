@@ -348,3 +348,11 @@ body {
   flex-direction: column;
   gap: 12px;
 }
+
+/* Recent server accounts on the login form. */
+.login-history { width: 100%; margin-bottom: 12px; }
+.login-history > p { margin: 0 0 8px; color: var(--dsw-alias-label-caption); font-size: 12px; text-align: left; }
+.login-history-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.login-history-entry { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--dsw-alias-border-l4); border-radius: 10px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; cursor: pointer; }
+.login-history-entry:hover { background: var(--dsw-alias-button-floating-hover); }
+.login-history-avatar { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--dsw-alias-bg-skeleton); color: var(--dsw-alias-label-tertiary); font-size: 11px; font-weight: 600; }

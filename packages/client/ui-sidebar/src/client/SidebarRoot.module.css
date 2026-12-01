@@ -915,3 +915,8 @@
 
 .officeSessionSlot { margin: 2px 0 8px 22px; padding-left: 8px; min-width: 0; }
 .officeSessionSlot [data-sidebar-workspace-header] { display: none; }
+
+.officeNav { width: 100%; min-width: 0; box-sizing: border-box; grid-column: 1 / -1; }
+.officeGroupLabel, .officeItem { white-space: nowrap; }
+.officeItem > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.officeSessionSlot { width: 100%; min-width: 0; overflow: hidden; }

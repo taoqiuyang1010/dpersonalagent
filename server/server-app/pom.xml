@@ -35,6 +35,11 @@
     </dependency>
     <dependency>
       <groupId>com.deepersonal</groupId>
+      <artifactId>server-knowledge</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.deepersonal</groupId>
       <artifactId>server-gateway</artifactId>
       <version>${project.version}</version>
     </dependency>

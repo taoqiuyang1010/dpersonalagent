@@ -1,6 +1,10 @@
 spring:
   application:
     name: deepersonal-server
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 110MB
   datasource:
     url: ${SERVER_DB_URL:jdbc:mysql://localhost:3306/deepersonal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${SERVER_DB_USER:deepersonal}
@@ -23,6 +27,8 @@ security:
     cookie-secure: ${ADMIN_COOKIE_SECURE:false}
 model:
   secret-key: ${MODEL_SECRET_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+knowledge:
+  storage-root: ${DEEPERSONAL_KNOWLEDGE_STORAGE:./data/knowledge}
 management:
   endpoints:
     web:

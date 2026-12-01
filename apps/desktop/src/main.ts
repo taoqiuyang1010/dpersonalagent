@@ -27,6 +27,7 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron'
 import { resolveDesktopPaths } from './paths.ts'
+import { resolveDeepersonalHome } from '@deepersonal/home-paths'
 import { DesktopProjectManager } from './project-manager.ts'
 import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError } from './host-process.ts'
 import { DesktopPlatformView, PLATFORM_IPC, platformBounds } from './platform-view.ts'
@@ -381,6 +382,14 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
 
 async function main(): Promise<void> {
   const serverSession = new DesktopServerSession(app.getPath('userData'))
+  const configuredHome = process.env.DEEPERSONAL_HOME
+  const baseHome = configuredHome === undefined
+    ? resolveDeepersonalHome()
+    : configuredHome.replace(/[\\/]users[\\/][^\\/]+$/u, '')
+  const activeServerProfile = serverSession.cachedProfile()
+  if (activeServerProfile !== undefined) {
+    process.env.DEEPERSONAL_HOME = join(baseHome, 'users', activeServerProfile.id)
+  }
   const desktopSettings = await readDesktopSettings(app.getPath('userData'))
   void pruneCrashReports(app.getPath('logs'))
   const journalDirectory = process.env.DEEPERSONAL_DESKTOP_UPDATE_JOURNAL_DIR
@@ -1446,13 +1455,17 @@ async function main(): Promise<void> {
       welcomeWindow = await openWelcomeWindow(locale, {
         analytics: track,
         analyticsEnabled: () => Promise.resolve(analyticsEnabled),
+        history: () => Promise.resolve(serverSession.history()),
         login: async (login, password) => {
           const result = await serverSession.login(login, password)
           if (result.ok) {
-            await syncServerModels().catch((error: unknown) => {
-              console.error('desktop server model sync failed', error)
-            })
-            await enterWorkspace()
+            const profile = await serverSession.profile()
+            if (profile !== undefined) {
+              serverSession.remember(profile)
+              process.env.DEEPERSONAL_HOME = join(baseHome, 'users', profile.id)
+            }
+            app.relaunch()
+            quitWithoutConfirmation()
           }
           return result
         },
@@ -1509,11 +1522,9 @@ async function main(): Promise<void> {
     if (quitting) return
     await serverSession.logout()
     serverSession.clearCatalog()
-    enteredWorkspace = false
-    raiseAfterUpdate = false
-    mainWindow?.hide()
-    await showWelcome()
-    refreshApplicationMenu()
+    process.env.DEEPERSONAL_HOME = baseHome
+    app.relaunch()
+    quitWithoutConfirmation()
   }
   const switchServerUser = async (): Promise<void> => {
     await logoutServerUser()

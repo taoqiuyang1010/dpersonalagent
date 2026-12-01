@@ -65,7 +65,7 @@ export async function openWelcomeWindow(locale: DesktopLocale, operations: Welco
     if (!active) return
     active = false
     for (const channel of [
-      WELCOME_IPC.analyticsEnabled, WELCOME_IPC.analytics, WELCOME_IPC.takeNotice, WELCOME_IPC.login,
+      WELCOME_IPC.analyticsEnabled, WELCOME_IPC.analytics, WELCOME_IPC.takeNotice, WELCOME_IPC.login, WELCOME_IPC.history,
       WELCOME_IPC.saveApiKey, WELCOME_IPC.skip, WELCOME_IPC.start, WELCOME_IPC.cancel, WELCOME_IPC.copyLink,
     ]) {
       ipcMain.removeHandler(channel)
@@ -100,6 +100,10 @@ export async function openWelcomeWindow(locale: DesktopLocale, operations: Welco
       return { ok: false, message: '请输入用户名和密码' }
     }
     return operations.login(login, password)
+  })
+  ipcMain.handle(WELCOME_IPC.history, async (event) => {
+    assertSender(event)
+    return operations.history()
   })
   ipcMain.handle(WELCOME_IPC.saveApiKey, async (event, value: unknown) => {
     assertSender(event)

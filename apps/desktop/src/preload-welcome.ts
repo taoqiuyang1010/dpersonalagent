@@ -3,7 +3,7 @@ import type { AccountView, SignInAttemptId } from '@deepersonal/deepseek-account
 
 import { contextBridge, ipcRenderer } from 'electron'
 import { resolveDesktopLocale } from './locale.ts'
-import { WELCOME_IPC, type WelcomeApi, type WelcomeLoginResult, type WelcomeNotice, type WelcomeSaveResult } from './welcome-api.ts'
+import { WELCOME_IPC, type WelcomeApi, type WelcomeHistoryEntry, type WelcomeLoginResult, type WelcomeNotice, type WelcomeSaveResult } from './welcome-api.ts'
 
 const prefix = '--deepersonal-welcome-locale='
 const locale = process.argv.find(argument => argument.startsWith(prefix))?.slice(prefix.length)
@@ -11,6 +11,7 @@ if (locale === undefined) throw new Error('desktop welcome: missing window local
 const api: WelcomeApi = {
   ...resolveDesktopLocale(locale),
   login: (login: string, password: string) => ipcRenderer.invoke(WELCOME_IPC.login, login, password) as Promise<WelcomeLoginResult>,
+  history: () => ipcRenderer.invoke(WELCOME_IPC.history) as Promise<WelcomeHistoryEntry[]>,
   analytics: async (eventName, attributes) => {
     if (await api.analyticsEnabled()) await ipcRenderer.invoke(WELCOME_IPC.analytics, eventName, attributes)
   },

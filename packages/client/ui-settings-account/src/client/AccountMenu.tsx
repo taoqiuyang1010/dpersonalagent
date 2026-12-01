@@ -30,7 +30,7 @@ export function AccountMenu(props: AccountMenuProps) {
   return api === undefined ? <DeepSeekAccountMenu {...props} /> : <ServerAccountMenu {...props} api={api} />
 }
 
-function ServerAccountMenu({ api, wide, settingsShortcut, openSettings, contactUs, t }: AccountMenuProps & { api: ServerAccountApi }) {
+function ServerAccountMenu({ api, wide, settingsShortcut, openSettings, t }: AccountMenuProps & { api: ServerAccountApi }) {
   const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState<{ login: string; displayName: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -52,13 +52,11 @@ function ServerAccountMenu({ api, wide, settingsShortcut, openSettings, contactU
       items={[
         { id: 'settings', label: t('settings'), icon: <IconSettingsOutlineRegular size={14} />,
           ...(settingsShortcut === undefined ? {} : { shortcut: settingsShortcut }) },
-        { id: 'contact', label: t('contactUs'), icon: <IconPaperPlaneOutlineRegular size={14} /> },
         { id: 'signout', label: t('signOut'), icon: <LogoutIcon />, disabled: busy },
       ]}
       onClose={() => { setOpen(false) }}
       onSelect={(id) => {
         if (id === 'settings') { setOpen(false); openSettings() }
-        else if (id === 'contact') { setOpen(false); contactUs() }
         else {
           setBusy(true)
           setOpen(false)

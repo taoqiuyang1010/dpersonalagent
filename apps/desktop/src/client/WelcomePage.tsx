@@ -26,6 +26,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
   const [cancelling, setCancelling] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [history, setHistory] = useState<readonly import('../welcome-api.ts').WelcomeHistoryEntry[]>([])
   const [loginError, setLoginError] = useState('')
   const [loggingIn, setLoggingIn] = useState(false)
   const loginBusy = useRef(false)
@@ -38,6 +39,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
   const mounted = useRef(true)
   const revision = useRef(0)
   const input = useRef<HTMLInputElement>(null)
+  const passwordInput = useRef<HTMLInputElement>(null)
   const keyButton = useRef<HTMLButtonElement>(null)
   const focusEntry = useRef(false)
 
@@ -58,6 +60,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
     mounted.current = true
     document.documentElement.lang = api.id
     document.title = m.welcomeTitle
+    void api.history().then(entries => { if (mounted.current) setHistory(entries) }).catch(() => undefined)
     const takeNotice = (): void => {
       void api.takeNotice().then((notice) => {
         if (mounted.current && notice === 'session-expired') setExpiryNotice(true)
@@ -219,12 +222,23 @@ export function Welcome({ api }: { api: WelcomeApi }) {
           <p id="login-description">{api.id === 'zh-CN' ? '使用 Deepersonal 账号登录' : 'Sign in with your Deepersonal account'}</p>
         </header>
         <div className="key-field">
+          <div className="login-history" hidden={history.length === 0}>
+            <p>{api.id === 'zh-CN' ? '最近登录' : 'Recent accounts'}</p>
+            <div className="login-history-list">
+              {history.map(entry => <button key={entry.id} type="button" className="login-history-entry"
+                title={entry.displayName}
+                onClick={() => { setUsername(entry.login); setLoginError(''); passwordInput.current?.focus() }}>
+                <span className="login-history-avatar">{entry.displayName.slice(0, 1).toUpperCase()}</span>
+                <span>{entry.displayName || entry.login}</span>
+              </button>)}
+            </div>
+          </div>
           <label className="visually-hidden" htmlFor="login-username">{api.id === 'zh-CN' ? '用户名' : 'Username'}</label>
           <input id="login-username" type="text" autoComplete="username" autoCapitalize="off" spellCheck={false} required
             aria-describedby="login-description login-error" placeholder={api.id === 'zh-CN' ? '用户名' : 'Username'}
             value={username} disabled={loggingIn} onChange={(event) => { setUsername(event.target.value); setLoginError('') }} />
           <label className="visually-hidden" htmlFor="login-password">{api.id === 'zh-CN' ? '密码' : 'Password'}</label>
-          <input id="login-password" type="password" autoComplete="current-password" required
+          <input ref={passwordInput} id="login-password" type="password" autoComplete="current-password" required
             aria-describedby="login-description login-error" placeholder={api.id === 'zh-CN' ? '密码' : 'Password'}
             value={password} disabled={loggingIn} onChange={(event) => { setPassword(event.target.value); setLoginError('') }} />
           <p id="login-error" className="key-error" role="alert" hidden={loginError === ''}>{loginError}</p>

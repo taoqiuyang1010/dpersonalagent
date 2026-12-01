@@ -8,6 +8,7 @@ import type { DesktopLocale } from './locale.ts'
 export const WELCOME_IPC = {
   login: 'deepersonal-welcome:login',
   saveApiKey: 'deepersonal-welcome:save-api-key',
+  history: 'deepersonal-welcome:history',
   analytics: 'deepersonal-welcome:analytics',
   analyticsEnabled: 'deepersonal-welcome:analytics-enabled',
   skip: 'deepersonal-welcome:skip',
@@ -22,6 +23,14 @@ export const WELCOME_IPC = {
 export type WelcomeSaveResult = { readonly ok: true } | { readonly ok: false }
 export type WelcomeLoginResult = { readonly ok: true } | { readonly ok: false; readonly message: string }
 
+/** Recently used server account shown on the login form. */
+export interface WelcomeHistoryEntry {
+  readonly id: string
+  readonly login: string
+  readonly displayName: string
+  readonly lastLoginAt: number
+}
+
 /** One-time notification retained by the main process until Welcome receives it. */
 export type WelcomeNotice = 'session-expired'
 
@@ -31,6 +40,8 @@ type WelcomeEventName = 'auth_page_view' | 'auth_page_click' | 'api_key_save_cli
 export interface WelcomeOperations {
   /** @param login - server account login. @param password - server password. @returns a safe login outcome. */
   login(login: string, password: string): Promise<WelcomeLoginResult>
+  /** @returns remembered server accounts, newest first. */
+  history(): Promise<WelcomeHistoryEntry[]>
   /** @param eventName - allowed welcome event. @param attributes - approved fields without credentials. */
   analytics?<K extends WelcomeEventName>(eventName: K, attributes: ProductEventMap[K]): Promise<void>
   /** @returns the Host's current effective collection policy. */

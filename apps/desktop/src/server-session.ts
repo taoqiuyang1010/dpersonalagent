@@ -32,6 +32,14 @@ export interface ServerProfile {
   readonly orgId?: string
 }
 
+/** One remembered username on the login screen. */
+export interface LoginHistoryEntry {
+  readonly id: string
+  readonly login: string
+  readonly displayName: string
+  readonly lastLoginAt: number
+}
+
 interface StoredSession {
   readonly accessToken: string
   readonly refreshToken: string
@@ -64,6 +72,7 @@ export class DesktopServerSession {
   private readonly file: string
   private readonly catalogFile: string
   private readonly profileFile: string
+  private readonly historyFile: string
   private readonly baseUrl: string
   private profileCache: ServerProfile | undefined
 
@@ -71,8 +80,55 @@ export class DesktopServerSession {
     this.file = join(userData, 'server-session.bin')
     this.catalogFile = join(userData, 'server-model-cache.json')
     this.profileFile = join(userData, 'server-profile.json')
+    this.historyFile = join(userData, 'login-history.json')
     this.baseUrl = (environment.DEEPERSONAL_SERVER_URL ?? 'http://127.0.0.1:8080').replace(/\/+$/u, '')
     this.session = this.read()
+  }
+
+  /** @returns the cached profile without requiring a live access token. */
+  cachedProfile(): ServerProfile | undefined {
+    if (this.profileCache !== undefined) return this.profileCache
+    if (!existsSync(this.profileFile)) return undefined
+    try {
+      const value: unknown = JSON.parse(readFileSync(this.profileFile, 'utf8'))
+      if (typeof value !== 'object' || value === null) return undefined
+      const record = value as Record<string, unknown>
+      if (typeof record.id !== 'string' || typeof record.login !== 'string' || typeof record.displayName !== 'string') return undefined
+      const profile: ServerProfile = { id: record.id, login: record.login, displayName: record.displayName }
+      this.profileCache = profile
+      return profile
+    } catch {
+      return undefined
+    }
+  }
+
+  /** @returns remembered accounts, newest first. */
+  history(): LoginHistoryEntry[] {
+    if (!existsSync(this.historyFile)) return []
+    try {
+      const value: unknown = JSON.parse(readFileSync(this.historyFile, 'utf8'))
+      if (!Array.isArray(value)) return []
+      return value.filter((entry): entry is LoginHistoryEntry => {
+        if (typeof entry !== 'object' || entry === null) return false
+        const row = entry as Record<string, unknown>
+        return typeof row.id === 'string' && typeof row.login === 'string'
+          && typeof row.displayName === 'string' && typeof row.lastLoginAt === 'number'
+      }).slice(0, 8)
+    } catch {
+      return []
+    }
+  }
+
+  /** Remember a successful account without storing its password. */
+  remember(profile: ServerProfile): void {
+    const entry: LoginHistoryEntry = {
+      id: profile.id,
+      login: profile.login,
+      displayName: profile.displayName,
+      lastLoginAt: Date.now(),
+    }
+    const next = [entry, ...this.history().filter(item => item.id !== profile.id)].slice(0, 8)
+    try { writeFileSync(this.historyFile, `${JSON.stringify(next)}\n`) } catch { /* history is best effort */ }
   }
 
   /** @returns the configured server origin without a trailing slash. */

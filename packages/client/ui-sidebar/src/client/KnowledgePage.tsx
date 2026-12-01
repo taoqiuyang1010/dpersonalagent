@@ -249,12 +249,27 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
     }
   }
 
-  return <div className={css.root}>
+  return <div className={css.root}
+    onDragOver={(event) => {
+      if (selected === null) return
+      event.preventDefault()
+      event.stopPropagation()
+      setDragActive(true)
+    }}
+    onDragLeave={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragActive(false)
+    }}
+    onDrop={(event) => {
+      if (selected === null) return
+      event.preventDefault()
+      event.stopPropagation()
+      setDragActive(false)
+      void uploadSelectedFiles([...(event.dataTransfer.files ?? [])])
+    }}>
     <div className={css.topbar}>
-      <button type="button" className={css.back} onClick={selected === null ? onClose : () => setSelected(null)}>
-        {selected === null ? '返回工作区' : '‹ 返回知识库'}
-      </button>
+      {selected !== null && <button type="button" className={css.back} onClick={() => setSelected(null)}>‹ 返回知识库</button>}
       <span className={css.topPath}>知识库</span>
+      {selected === null && <button type="button" className={css.closePage} aria-label="关闭知识库" onClick={onClose}>×</button>}
     </div>
     <div className={css.page}>
       {selected === null ? <KnowledgeList
@@ -349,10 +364,7 @@ function KnowledgeDetail(props: {
     </div>
     <div className={css.summary}><span>文件总数 <b>{props.documents.length}</b></span><span>可用 <b>{props.documents.filter(d => d.status === 'READY').length}</b></span><span>所属部门 <b>{props.base.departmentName ?? '—'}</b></span><span>所有者 <b>{props.base.ownerName}</b></span></div>
     <div className={props.dragActive ? css.dropzoneActive : css.dropzone}
-      onClick={props.onUpload}
-      onDragOver={(event) => { event.preventDefault(); props.onDragActive(true) }}
-      onDragLeave={() => props.onDragActive(false)}
-      onDrop={(event) => { event.preventDefault(); props.onDropFiles([...(event.dataTransfer.files ?? [])]) }}>
+      onClick={props.onUpload}>
       <b>拖拽多个文件到这里，或点击选择文件</b>
       <small>支持多选 PDF、Word、Excel、PowerPoint、TXT、Markdown、CSV、图片，单个文件不超过 100 MB</small>
     </div>

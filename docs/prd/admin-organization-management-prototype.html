@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>组织管理 · Deepersonal 管理端原型</title>
+<style>
+  :root {
+    --brand: #1677ff;
+    --brand-soft: #eef6ff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e8edf3;
+    --bg: #f5f7fb;
+    --white: #fff;
+    --green: #16a34a;
+    --orange: #d97706;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    color: var(--ink); background: var(--bg); font-size: 14px;
+  }
+  button, input, select { font: inherit; }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 248px; flex: none; display: flex; flex-direction: column; background: var(--white); border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 22px 22px 26px; font-size: 21px; font-weight: 600; letter-spacing: .2px; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(145deg, #1677ff, #0b4fd6); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; letter-spacing: .06em; }
+  .nav { padding: 4px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; color: #4b5563; font-size: 15px; cursor: pointer; }
+  .nav-item:hover { background: #f5f7fa; }
+  .nav-item.active { color: var(--brand); background: var(--brand-soft); font-weight: 500; }
+  .nav-icon { width: 18px; height: 18px; display: grid; place-items: center; color: currentColor; }
+  .sidebar-foot { margin-top: auto; padding: 16px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; color: #4b5563; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #e8f1ff; color: var(--brand); font-size: 12px; font-weight: 600; flex: none; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { height: 64px; flex: none; background: var(--white); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 28px; gap: 8px; }
+  .topbar .crumb { color: var(--muted); font-size: 13px; }
+  .topbar .crumb b { color: var(--ink); font-weight: 500; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--muted); }
+  .page { padding: 26px 30px; overflow: auto; flex: 1; }
+  .page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+  .page-title { margin: 0; font-size: 24px; font-weight: 600; }
+  .page-desc { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+  .page-actions { margin-left: auto; display: flex; gap: 10px; }
+  .btn { height: 36px; padding: 0 15px; border-radius: 7px; border: 1px solid #d7dee8; background: var(--white); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .btn:hover { border-color: #b9c5d4; background: #fafcff; }
+  .btn.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #0f66e0; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.danger { border-color: #fecaca; color: var(--red); background: #fff; }
+  .btn.small { height: 30px; padding: 0 10px; font-size: 13px; }
+  .workspace { display: grid; grid-template-columns: 318px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .03); }
+  .tree-panel { min-height: 590px; padding: 16px 12px 18px; }
+  .panel-head { display: flex; align-items: center; padding: 0 6px 12px; border-bottom: 1px solid #f1f4f8; }
+  .panel-title { font-size: 15px; font-weight: 600; }
+  .panel-sub { margin-left: 6px; color: var(--muted); font-size: 12px; }
+  .icon-btn { width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; }
+  .icon-btn:hover { background: #f3f6fa; color: var(--brand); }
+  .tree { margin-top: 8px; }
+  .tree-row { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 5px 8px; border-radius: 7px; cursor: pointer; color: #4b5563; }
+  .tree-row:hover { background: #f6f8fb; }
+  .tree-row.selected { color: var(--brand); background: var(--brand-soft); font-weight: 500; }
+  .tree-twist { width: 18px; height: 18px; border: 0; background: transparent; color: #94a3b8; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .tree-twist svg { transition: transform .15s; }
+  .tree-twist.collapsed svg { transform: rotate(-90deg); }
+  .tree-folder { color: #64748b; flex: none; }
+  .tree-row.selected .tree-folder { color: var(--brand); }
+  .tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-count { margin-left: auto; color: #9aa5b4; font-size: 12px; flex: none; }
+  .tree-row.selected .tree-count { color: #5b9df9; }
+  .tree-actions { display: none; gap: 1px; flex: none; }
+  .tree-row:hover .tree-actions { display: flex; }
+  .tree-actions .icon-btn { width: 22px; height: 22px; font-size: 13px; }
+  .children { margin-left: 18px; border-left: 1px solid #f1f4f8; padding-left: 4px; }
+  .members { min-width: 0; }
+  .members-head { padding: 18px 20px 15px; display: flex; align-items: flex-start; gap: 14px; }
+  .dept-title { margin: 0; font-size: 18px; font-weight: 600; }
+  .dept-path { color: var(--muted); font-size: 12px; margin-top: 5px; }
+  .members-actions { margin-left: auto; display: flex; gap: 8px; }
+  .toolbar { padding: 0 20px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .search { position: relative; width: 240px; }
+  .search input { width: 100%; height: 34px; padding: 0 10px 0 32px; border: 1px solid #dbe3ec; border-radius: 7px; background: #fff; color: var(--ink); }
+  .search svg { position: absolute; left: 10px; top: 9px; color: #9aa5b4; }
+  .select { height: 34px; padding: 0 9px; border: 1px solid #dbe3ec; border-radius: 7px; background: #fff; color: #4b5563; }
+  .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .table-wrap { overflow: auto; border-top: 1px solid #f1f4f8; }
+  table { width: 100%; border-collapse: collapse; min-width: 860px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: #8a94a3; background: #fafbfd; padding: 11px 14px; border-bottom: 1px solid #f1f4f8; white-space: nowrap; }
+  td { padding: 12px 14px; border-bottom: 1px solid #f4f6f9; color: #475467; vertical-align: middle; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .person { display: flex; align-items: center; gap: 9px; }
+  .person .avatar { width: 26px; height: 26px; font-size: 11px; }
+  .person-name { color: var(--ink); font-weight: 500; }
+  .person-login { color: #98a2b3; font-size: 12px; margin-top: 2px; }
+  .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; }
+  .badge.active { color: var(--green); background: #ecfdf3; }
+  .badge.disabled { color: var(--orange); background: #fffaeb; }
+  .badge.deleted { color: var(--red); background: #fef2f2; }
+  .row-actions { display: flex; gap: 2px; }
+  .link-btn { border: 0; background: transparent; color: var(--brand); cursor: pointer; padding: 4px 5px; font-size: 13px; }
+  .link-btn.danger { color: var(--red); }
+  .link-btn:hover { text-decoration: underline; }
+  .empty { padding: 54px 20px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 6px; }
+  .pager { display: flex; align-items: center; padding: 12px 18px; color: var(--muted); font-size: 12px; border-top: 1px solid #f4f6f9; }
+  .pager-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .pager button { width: 28px; height: 28px; border: 1px solid #e3e9f1; background: #fff; border-radius: 6px; color: #667085; cursor: pointer; }
+  .pager button.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+  .modal-mask { position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .35); display: grid; place-items: center; padding: 24px; }
+  .modal { width: 520px; max-width: 100%; max-height: 90vh; overflow: auto; background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, .22); }
+  .modal-head { display: flex; align-items: center; padding: 20px 22px 12px; }
+  .modal-head h3 { margin: 0; font-size: 18px; font-weight: 600; }
+  .modal-head .x { margin-left: auto; }
+  .modal-body { padding: 4px 22px 18px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 20px; border-top: 1px solid #f1f4f8; }
+  .field { margin-top: 14px; }
+  .field label { display: block; color: #475467; font-size: 13px; margin-bottom: 6px; }
+  .field .req { color: var(--red); margin-left: 2px; }
+  .field input, .field select { width: 100%; height: 38px; padding: 0 11px; border: 1px solid #dbe3ec; border-radius: 7px; background: #fff; }
+  .field input:focus, .field select:focus { outline: 2px solid #dbeafe; border-color: #93c5fd; }
+  .field .hint { margin-top: 5px; color: #98a2b3; font-size: 12px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .error { color: var(--red); background: #fef2f2; border-radius: 7px; padding: 9px 11px; font-size: 13px; margin-top: 14px; display: none; }
+  .role-list { display: flex; gap: 16px; padding-top: 5px; }
+  .role-list label { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 13px; white-space: nowrap; }
+  .confirm-text { color: #475467; line-height: 1.8; margin: 4px 0 0; }
+  .confirm-text b { color: var(--ink); }
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 80; background: #111827; color: #fff; border-radius: 8px; padding: 10px 16px; font-size: 13px; box-shadow: 0 8px 24px rgba(15, 23, 42, .2); opacity: 0; pointer-events: none; transition: opacity .18s; }
+  .toast.show { opacity: 1; }
+  .member-picker { max-height: 280px; overflow: auto; border: 1px solid #edf0f5; border-radius: 8px; margin-top: 10px; }
+  .member-option { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #f4f6f9; cursor: pointer; }
+  .member-option:last-child { border-bottom: 0; }
+  .member-option:hover { background: #fafcff; }
+  .member-option .meta { margin-left: auto; color: #98a2b3; font-size: 12px; }
+  .sidenote { color: #98a2b3; font-size: 12px; }
+  @media (max-width: 1120px) {
+    .sidebar { width: 210px; }
+    .workspace { grid-template-columns: 270px minmax(0, 1fr); }
+    .page { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div>Deepersonal<div class="brand-sub">ADMIN CONSOLE</div></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item"><span class="nav-icon">◫</span>仪表盘</div>
+      <div class="nav-item active"><span class="nav-icon">◈</span>组织管理</div>
+      <div class="nav-item"><span class="nav-icon">☷</span>人员管理</div>
+      <div class="nav-item"><span class="nav-icon">▤</span>模型管理</div>
+      <div class="nav-item"><span class="nav-icon">◌</span>系统监控</div>
+    </nav>
+    <div class="sidebar-foot"><span class="avatar">管</span><span>本地管理员</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="crumb">管理端 / <b>组织管理</b></span>
+      <div class="topbar-right"><span class="sidenote">当前组织：总部</span><span class="avatar">管</span></div>
+    </header>
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">组织管理</h1>
+          <p class="page-desc">维护部门结构、部门成员，以及用户的创建、修改与删除。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="refreshAll()">刷新</button>
+          <button class="btn primary" onclick="openDeptModal(null)">＋ 新建部门</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="card tree-panel">
+          <div class="panel-head">
+            <div class="panel-title">组织架构</div>
+            <div class="panel-sub" id="deptTotal"></div>
+            <span style="margin-left:auto"></span>
+            <button class="icon-btn" title="全部展开" onclick="expandAll(true)">⌄</button>
+            <button class="icon-btn" title="新建一级部门" onclick="openDeptModal(null)">＋</button>
+          </div>
+          <div class="tree" id="tree"></div>
+        </section>
+
+        <section class="card members">
+          <div class="members-head">
+            <div>
+              <h2 class="dept-title" id="deptTitle">总部</h2>
+              <div class="dept-path" id="deptPath">总部 · 共 0 人</div>
+            </div>
+            <div class="members-actions">
+              <button class="btn" onclick="openAddMembers()">添加成员</button>
+              <button class="btn primary" onclick="openUserModal(null)">＋ 新建用户</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="search" placeholder="搜索账号或姓名" oninput="state.search=this.value;renderMembers()" />
+            </div>
+            <select class="select" id="statusFilter" onchange="state.status=this.value;renderMembers()">
+              <option value="ALL">全部状态</option>
+              <option value="ACTIVE">启用</option>
+              <option value="DISABLED">停用</option>
+            </select>
+            <label class="check"><input type="checkbox" id="includeSub" onchange="state.includeSub=this.checked;renderMembers()" /> 包含子部门</label>
+            <span class="sidenote" style="margin-left:auto" id="resultCount"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>成员</th><th>状态</th><th>角色</th><th>所属部门</th><th>创建时间</th><th style="width:190px">操作</th></tr></thead>
+              <tbody id="memberRows"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span id="pagerText"></span><div class="pager-right"><button>‹</button><button class="active">1</button><button>›</button></div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script>
+  const state = {
+    departments: [
+      { id: 'd-root', parentId: null, name: '总部', code: 'HQ', sortOrder: 1, status: 'ACTIVE', createdAt: '2026-11-28' },
+      { id: 'd-rd', parentId: 'd-root', name: '研发中心', code: 'RD', sortOrder: 10, status: 'ACTIVE', createdAt: '2026-11-29' },
+      { id: 'd-product', parentId: 'd-rd', name: '产品部', code: 'PD', sortOrder: 10, status: 'ACTIVE', createdAt: '2026-11-29' },
+      { id: 'd-ai', parentId: 'd-rd', name: 'AI 应用组', code: 'AI', sortOrder: 20, status: 'ACTIVE', createdAt: '2026-11-29' },
+      { id: 'd-ops', parentId: 'd-root', name: '运维部', code: 'OPS', sortOrder: 20, status: 'ACTIVE', createdAt: '2026-11-30' },
+      { id: 'd-market', parentId: 'd-root', name: '市场部', code: 'MKT', sortOrder: 30, status: 'DISABLED', createdAt: '2026-11-30' }
+    ],
+    users: [
+      { id: 'u-1', login: 'zhangwei', displayName: '张伟', departmentId: 'd-rd', status: 'ACTIVE', roles: ['USER'], createdAt: '2026-11-29 10:12', deleted: false },
+      { id: 'u-2', login: 'lina', displayName: '李娜', departmentId: 'd-product', status: 'ACTIVE', roles: ['USER', 'ADMIN'], createdAt: '2026-11-29 11:03', deleted: false },
+      { id: 'u-3', login: 'wangqiang', displayName: '王强', departmentId: 'd-ai', status: 'ACTIVE', roles: ['USER'], createdAt: '2026-11-29 14:20', deleted: false },
+      { id: 'u-4', login: 'zhaomin', displayName: '赵敏', departmentId: 'd-ops', status: 'DISABLED', roles: ['USER'], createdAt: '2026-11-30 09:30', deleted: false },
+      { id: 'u-5', login: 'chenchen', displayName: '陈晨', departmentId: 'd-market', status: 'ACTIVE', roles: ['USER'], createdAt: '2026-11-30 15:06', deleted: false },
+      { id: 'u-6', login: 'admin', displayName: '本地管理员', departmentId: 'd-root', status: 'ACTIVE', roles: ['ADMIN'], createdAt: '2026-11-28 18:00', deleted: false },
+      { id: 'u-7', login: 'sunli', displayName: '孙丽', departmentId: 'd-product', status: 'ACTIVE', roles: ['USER'], createdAt: '2026-12-01 09:12', deleted: false }
+    ],
+    selected: 'd-root',
+    expanded: new Set(['d-root', 'd-rd', 'd-ops', 'd-market']),
+    includeSub: false,
+    search: '',
+    status: 'ALL'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const byId = (id) => state.departments.find(d => d.id === id);
+  const activeUsers = () => state.users.filter(u => !u.deleted);
+  const childrenOf = (id) => state.departments.filter(d => d.parentId === id).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh-CN'));
+  const descendants = (id) => {
+    const out = [];
+    const walk = (parent) => childrenOf(parent).forEach(d => { out.push(d.id); walk(d.id); });
+    walk(id);
+    return out;
+  };
+  const directMembers = (id) => activeUsers().filter(u => u.departmentId === id);
+  const memberCount = (id) => directMembers(id).length;
+  const deptPath = (id) => {
+    const names = [];
+    let cur = byId(id);
+    while (cur) { names.unshift(cur.name); cur = cur.parentId ? byId(cur.parentId) : null; }
+    return names.join(' / ');
+  };
+  const roleText = (roles) => roles.map(r => r === 'ADMIN' ? '管理员' : '普通用户').join('、');
+  const statusBadge = (status) => `<span class="badge ${status === 'ACTIVE' ? 'active' : 'disabled'}">${status === 'ACTIVE' ? '启用' : '停用'}</span>`;
+
+  function renderAll() {
+    $('deptTotal').textContent = `${state.departments.length} 个部门`;
+    renderTree();
+    renderMembers();
+  }
+
+  function renderTree() {
+    const root = state.departments.find(d => d.parentId === null);
+    if (!root) { $('tree').innerHTML = '<div class="empty"><b>暂无部门</b>创建第一个部门开始</div>'; return; }
+    $('tree').innerHTML = treeNode(root, 0);
+  }
+
+  function treeNode(dept, depth) {
+    const kids = childrenOf(dept.id);
+    const hasKids = kids.length > 0;
+    const open = state.expanded.has(dept.id);
+    const selected = state.selected === dept.id;
+    const actions = `<span class="tree-actions">
+      <button class="icon-btn" title="新建子部门" onclick="event.stopPropagation();openDeptModal(null,'${dept.id}')">＋</button>
+      <button class="icon-btn" title="编辑部门" onclick="event.stopPropagation();openDeptModal('${dept.id}')">✎</button>
+      ${dept.parentId === null ? '' : `<button class="icon-btn" title="删除部门" onclick="event.stopPropagation();askDeleteDept('${dept.id}')">🗑</button>`}
+    </span>`;
+    return `<div>
+      <div class="tree-row ${selected ? 'selected' : ''}" onclick="selectDept('${dept.id}')">
+        <button class="tree-twist ${hasKids && !open ? 'collapsed' : ''}" ${hasKids ? `onclick="event.stopPropagation();toggleDept('${dept.id}')"` : 'style="visibility:hidden"'}>⌄</button>
+        <span class="tree-folder">${dept.parentId === null ? '▣' : '▢'}</span>
+        <span class="tree-name" title="${esc(dept.name)}">${esc(dept.name)}</span>
+        <span class="tree-count">${memberCount(dept.id)}</span>
+        ${actions}
+      </div>
+      ${hasKids && open ? `<div class="children">${kids.map(k => treeNode(k, depth + 1)).join('')}</div>` : ''}
+    </div>`;
+  }
+
+  function selectDept(id) { state.selected = id; renderAll(); }
+  function toggleDept(id) { state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); renderTree(); }
+  function expandAll(open) { if (open) state.departments.forEach(d => state.expanded.add(d.id)); else state.expanded.clear(); renderTree(); }
+  function refreshAll() { renderAll(); toast('已刷新'); }
+
+  function memberScope() {
+    const ids = [state.selected, ...(state.includeSub ? descendants(state.selected) : [])];
+    const terms = state.search.trim().toLowerCase();
+    return activeUsers().filter(u => ids.includes(u.departmentId))
+      .filter(u => state.status === 'ALL' || u.status === state.status)
+      .filter(u => !terms || u.login.toLowerCase().includes(terms) || u.displayName.toLowerCase().includes(terms));
+  }
+
+  function renderMembers() {
+    const dept = byId(state.selected) || state.departments[0];
+    const list = memberScope();
+    $('deptTitle').textContent = dept.name;
+    $('deptPath').textContent = `${deptPath(dept.id)} · 共 ${list.length} 人${state.includeSub ? '（含子部门）' : ''}`;
+    $('resultCount').textContent = `共 ${list.length} 条`;
+    $('pagerText').textContent = `第 1 页，共 ${Math.max(1, Math.ceil(list.length / 20))} 页`;
+    if (!list.length) {
+      $('memberRows').innerHTML = `<tr><td colspan="6"><div class="empty"><b>该部门暂无成员</b>可以添加已有成员，或直接新建用户</div></td></tr>`;
+      return;
+    }
+    $('memberRows').innerHTML = list.map(u => `<tr>
+      <td><div class="person"><span class="avatar">${esc(u.displayName.slice(0, 1))}</span><div><div class="person-name">${esc(u.displayName)}</div><div class="person-login">${esc(u.login)}</div></div></div></td>
+      <td>${statusBadge(u.status)}</td>
+      <td>${esc(roleText(u.roles))}</td>
+      <td>${esc(deptPath(u.departmentId))}</td>
+      <td>${esc(u.createdAt)}</td>
+      <td><div class="row-actions">
+        <button class="link-btn" onclick="openUserModal('${u.id}')">编辑</button>
+        <button class="link-btn" onclick="openAssignModal('${u.id}')">分配部门</button>
+        <button class="link-btn danger" onclick="askDeleteUser('${u.id}')">删除</button>
+      </div></td>
+    </tr>`).join('');
+  }
+
+  function openModal(html) {
+    $('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  }
+  function closeModal() { $('modal-root').innerHTML = ''; }
+  function toast(text) {
+    const el = $('toast'); el.textContent = text; el.classList.add('show');
+    clearTimeout(window.__toast); window.__toast = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function deptOptions(selected, excludeId) {
+    const blocked = excludeId ? new Set([excludeId, ...descendants(excludeId)]) : new Set();
+    const rows = [];
+    const walk = (parent, depth) => childrenOf(parent).forEach(d => {
+      if (!blocked.has(d.id)) rows.push(`<option value="${d.id}" ${selected === d.id ? 'selected' : ''}>${'　'.repeat(depth)}${esc(d.name)}</option>`);
+      walk(d.id, depth + 1);
+    });
+    const root = state.departments.find(d => d.parentId === null);
+    if (root && !blocked.has(root.id)) rows.unshift(`<option value="${root.id}" ${selected === root.id ? 'selected' : ''}>${esc(root.name)}</option>`);
+    walk(root.id, 1);
+    return rows.join('');
+  }
+
+  function openDeptModal(id, parentId) {
+    const dept = id ? byId(id) : null;
+    const parent = parentId || dept?.parentId || state.selected;
+    openModal(`<div class="modal-head"><h3>${dept ? '编辑部门' : '新建部门'}</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <form onsubmit="saveDept(event)">
+        <div class="modal-body">
+          <div class="field"><label>部门名称<span class="req">*</span></label><input id="deptName" value="${dept ? esc(dept.name) : ''}" placeholder="例如：研发中心" autofocus /></div>
+          <div class="field"><label>上级部门<span class="req">*</span></label><select id="deptParent">${deptOptions(parent, dept?.id)}</select><div class="hint">调整上级时不允许选择自己或自己的下级。</div></div>
+          <div class="field-row">
+            <div class="field"><label>部门编码</label><input id="deptCode" value="${dept ? esc(dept.code || '') : ''}" placeholder="例如：RD" /></div>
+            <div class="field"><label>排序</label><input id="deptSort" type="number" value="${dept ? dept.sortOrder : 100}" /></div>
+          </div>
+          <div class="field"><label>状态</label><select id="deptStatus"><option value="ACTIVE" ${!dept || dept.status === 'ACTIVE' ? 'selected' : ''}>启用</option><option value="DISABLED" ${dept?.status === 'DISABLED' ? 'selected' : ''}>停用</option></select></div>
+          <div class="error" id="deptError"></div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary" type="submit">${dept ? '保存' : '创建部门'}</button></div>
+      </form>`);
+  }
+
+  function saveDept(event) {
+    event.preventDefault();
+    const id = event.target.closest('.modal').querySelector('h3').textContent === '编辑部门' ? getEditingDeptId() : null;
+    const name = $('deptName').value.trim();
+    const parentId = $('deptParent').value;
+    const code = $('deptCode').value.trim();
+    const sortOrder = Number($('deptSort').value) || 100;
+    const status = $('deptStatus').value;
+    const error = $('deptError');
+    const editing = window.__editingDept || null;
+    error.style.display = 'none';
+    if (!name) return showFormError(error, '请输入部门名称');
+    if (name.length < 2) return showFormError(error, '部门名称至少 2 个字符');
+    if (code && !/^[A-Za-z0-9_-]{2,50}$/.test(code)) return showFormError(error, '编码仅支持字母、数字、下划线和短横线');
+    if (state.departments.some(d => d.id !== editing && d.parentId === parentId && d.name === name)) return showFormError(error, '同一上级下已存在同名部门');
+    if (code && state.departments.some(d => d.id !== editing && d.code === code)) return showFormError(error, '部门编码已存在');
+    if (editing && (parentId === editing || descendants(editing).includes(parentId))) return showFormError(error, '不能把部门移动到自己的下级');
+    if (editing) {
+      const dept = byId(editing);
+      Object.assign(dept, { name, parentId, code, sortOrder, status });
+      state.selected = editing;
+      state.expanded.add(parentId);
+      toast('部门已保存');
+    } else {
+      const dept = { id: 'd-' + Date.now(), parentId, name, code, sortOrder, status, createdAt: '2026-12-01' };
+      state.departments.push(dept);
+      state.expanded.add(parentId);
+      state.selected = dept.id;
+      toast('部门已创建');
+    }
+    window.__editingDept = null;
+    closeModal(); renderAll();
+  }
+  function getEditingDeptId() { return window.__editingDept || null; }
+  function showFormError(el, text) { el.textContent = text; el.style.display = 'block'; }
+
+  function askDeleteDept(id) {
+    const dept = byId(id);
+    const kids = childrenOf(id).length;
+    const members = memberCount(id);
+    if (kids) return toast(`请先删除或移动「${dept.name}」下的 ${kids} 个子部门`);
+    if (members) return toast(`请先移动「${dept.name}」下的 ${members} 名成员`);
+    openModal(`<div class="modal-head"><h3>删除部门</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <div class="modal-body"><p class="confirm-text">确定删除部门 <b>${esc(dept.name)}</b> 吗？该操作不可撤销。</p></div>
+      <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn danger" onclick="deleteDept('${id}')">删除</button></div>`);
+  }
+  function deleteDept(id) {
+    const dept = byId(id);
+    state.departments = state.departments.filter(d => d.id !== id);
+    if (state.selected === id) state.selected = dept.parentId;
+    closeModal(); renderAll(); toast(`已删除部门「${dept.name}」`);
+  }
+
+  function openUserModal(id) {
+    const user = id ? state.users.find(u => u.id === id) : null;
+    window.__editingUser = id || null;
+    openModal(`<div class="modal-head"><h3>${user ? '编辑用户' : '新建用户'}</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <form onsubmit="saveUser(event)">
+        <div class="modal-body">
+          <div class="field"><label>登录账号<span class="req">*</span></label><input id="userLogin" value="${user ? esc(user.login) : ''}" ${user ? 'disabled' : ''} placeholder="例如：zhangsan" autofocus /></div>
+          <div class="field"><label>显示名称<span class="req">*</span></label><input id="userName" value="${user ? esc(user.displayName) : ''}" placeholder="例如：张三" /></div>
+          ${user ? '' : `<div class="field"><label>初始密码<span class="req">*</span></label><input id="userPassword" type="password" placeholder="至少 8 位" /></div>`}
+          <div class="field"><label>所属部门<span class="req">*</span></label><select id="userDept">${deptOptions(user?.departmentId || state.selected)}</select></div>
+          <div class="field"><label>状态</label><select id="userStatus"><option value="ACTIVE" ${!user || user.status === 'ACTIVE' ? 'selected' : ''}>启用</option><option value="DISABLED" ${user?.status === 'DISABLED' ? 'selected' : ''}>停用</option></select></div>
+          <div class="field"><label>角色</label><div class="role-list"><label><input type="checkbox" id="roleUser" ${!user || user.roles.includes('USER') ? 'checked' : ''} /> 普通用户</label><label><input type="checkbox" id="roleAdmin" ${user?.roles.includes('ADMIN') ? 'checked' : ''} /> 管理员</label></div></div>
+          <div class="error" id="userError"></div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary" type="submit">${user ? '保存' : '创建用户'}</button></div>
+      </form>`);
+    if (user) window.__editingUser = user.id;
+  }
+
+  function saveUser(event) {
+    event.preventDefault();
+    const editing = window.__editingUser;
+    const login = $('userLogin').value.trim();
+    const displayName = $('userName').value.trim();
+    const departmentId = $('userDept').value;
+    const status = $('userStatus').value;
+    const roles = [...($('roleUser').checked ? ['USER'] : []), ...($('roleAdmin').checked ? ['ADMIN'] : [])];
+    const error = $('userError');
+    error.style.display = 'none';
+    if (!login) return showFormError(error, '请输入登录账号');
+    if (state.users.some(u => u.id !== editing && !u.deleted && u.login === login)) return showFormError(error, '登录账号已存在');
+    if (displayName.length < 2) return showFormError(error, '显示名称至少 2 个字符');
+    if (!editing && $('userPassword').value.length < 8) return showFormError(error, '初始密码至少 8 位');
+    if (!roles.length) return showFormError(error, '至少选择一个角色');
+    if (editing) {
+      const user = state.users.find(u => u.id === editing);
+      Object.assign(user, { displayName, departmentId, status, roles });
+      toast('用户已保存');
+    } else {
+      state.users.push({ id: 'u-' + Date.now(), login, displayName, departmentId, status, roles, createdAt: '2026-12-01 当前时间', deleted: false });
+      toast('用户已创建');
+    }
+    window.__editingUser = null;
+    closeModal(); renderAll();
+  }
+
+  function openAssignModal(id) {
+    const user = state.users.find(u => u.id === id);
+    openModal(`<div class="modal-head"><h3>分配部门</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <form onsubmit="saveAssign(event,'${id}')">
+        <div class="modal-body"><p class="confirm-text">为 <b>${esc(user.displayName)}（${esc(user.login)}）</b> 选择所属部门。</p>
+          <div class="field"><label>所属部门<span class="req">*</span></label><select id="assignDept">${deptOptions(user.departmentId)}</select></div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary" type="submit">保存</button></div>
+      </form>`);
+  }
+  function saveAssign(event, id) {
+    event.preventDefault();
+    const user = state.users.find(u => u.id === id);
+    user.departmentId = $('assignDept').value;
+    closeModal(); renderAll(); toast(`已将 ${user.displayName} 分配到 ${deptPath(user.departmentId)}`);
+  }
+
+  function askDeleteUser(id) {
+    const user = state.users.find(u => u.id === id);
+    if (user.login === 'admin') return toast('不能删除当前登录用户');
+    if (user.roles.includes('ADMIN') && activeUsers().filter(u => u.roles.includes('ADMIN') && u.status === 'ACTIVE').length <= 1) return toast('不能删除最后一个可用的管理员');
+    openModal(`<div class="modal-head"><h3>删除用户</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <div class="modal-body"><p class="confirm-text">确定删除用户 <b>${esc(user.displayName)}（${esc(user.login)}）</b> 吗？<br/>删除后该账号将不能登录，历史数据保留。</p></div>
+      <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn danger" onclick="deleteUser('${id}')">删除</button></div>`);
+  }
+  function deleteUser(id) {
+    const user = state.users.find(u => u.id === id);
+    user.deleted = true;
+    closeModal(); renderAll(); toast(`已删除用户 ${user.displayName}`);
+  }
+
+  function openAddMembers() {
+    const candidates = activeUsers().filter(u => u.departmentId !== state.selected);
+    if (!candidates.length) return toast('没有可添加的成员');
+    openModal(`<div class="modal-head"><h3>添加已有成员</h3><button class="icon-btn x" onclick="closeModal()">✕</button></div>
+      <form onsubmit="saveAddMembers(event)">
+        <div class="modal-body">
+          <div class="field"><label>目标部门</label><select id="addTarget">${deptOptions(state.selected)}</select></div>
+          <div class="member-picker">${candidates.map(u => `<label class="member-option"><input type="checkbox" value="${u.id}" /> <span class="avatar" style="width:24px;height:24px;font-size:10px">${esc(u.displayName.slice(0,1))}</span><span><b style="font-weight:500;color:#1f2937">${esc(u.displayName)}</b><span class="sidenote"> ${esc(u.login)}</span></span><span class="meta">${esc(deptPath(u.departmentId))}</span></label>`).join('')}</div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button class="btn primary" type="submit">添加成员</button></div>
+      </form>`);
+  }
+  function saveAddMembers(event) {
+    event.preventDefault();
+    const target = $('addTarget').value;
+    const ids = [...document.querySelectorAll('.member-picker input:checked')].map(i => i.value);
+    if (!ids.length) return toast('请选择至少一名成员');
+    ids.forEach(id => { state.users.find(u => u.id === id).departmentId = target; });
+    const targetName = byId(target).name;
+    closeModal(); renderAll(); toast(`已添加 ${ids.length} 名成员到「${targetName}」`);
+  }
+
+  // Make edit operations remember the original id.
+  const _openDeptModal = openDeptModal;
+  openDeptModal = function (id, parentId) { window.__editingDept = id || null; _openDeptModal(id, parentId); };
+
+  renderAll();
+
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo === 'dept') openDeptModal(null, 'd-rd');
+  if (demo === 'user') openUserModal('u-1');
+  if (demo === 'assign') openAssignModal('u-1');
+  if (demo === 'members') openAddMembers();
+</script>
+</body>
+</html>

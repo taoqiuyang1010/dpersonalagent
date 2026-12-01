@@ -19,6 +19,7 @@
  * pointing at carries no bar.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import clsx from 'clsx'
 import {
@@ -37,6 +38,38 @@ import css from './SidebarRoot.module.css'
 
 /** Wide-content unmount delay; matches the 150ms wide-content fade-out. */
 const COLLAPSE_SETTLE_MS = 150
+
+type OfficePage = 'workbench' | 'knowledge' | 'agents' | 'skills' | 'sessions' | 'usage'
+
+const OFFICE_PAGES: Readonly<Record<OfficePage, { title: string; description: string }>> = {
+  workbench: { title: '工作台', description: '汇总待办、最近文档和常用入口。' },
+  knowledge: { title: '知识库', description: '集中管理企业知识、文档和检索入口。' },
+  agents: { title: '数字员工', description: '创建和编排面向业务场景的数字员工。' },
+  skills: { title: 'SKILL管理', description: '管理可复用的技能、权限和发布状态。' },
+  sessions: { title: '会话管理', description: '查看、归档和清理当前账号的历史会话。' },
+  usage: { title: '用量明细', description: '查看当前账号的调用量、Token 用量和趋势。' },
+}
+
+const OFFICE_GROUPS: ReadonlyArray<{
+  readonly id: string
+  readonly label: string
+  readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page?: OfficePage }>
+}> = [
+  { id: 'core', label: '核心功能', items: [
+    { id: 'workbench', label: '工作台', page: 'workbench' },
+    { id: 'knowledge', label: '知识库', page: 'knowledge' },
+    { id: 'agents', label: '数字员工', page: 'agents' },
+    { id: 'conversation', label: '智能会话' },
+  ] },
+  { id: 'operations', label: '运维', items: [
+    { id: 'schedules', label: '自动化任务' },
+    { id: 'skills', label: 'SKILL管理', page: 'skills' },
+  ] },
+  { id: 'mine', label: '我的', items: [
+    { id: 'sessions', label: '会话管理', page: 'sessions' },
+    { id: 'usage', label: '用量明细', page: 'usage' },
+  ] },
+]
 
 /** Format complete-build metadata for the local brand badge. */
 function localBuildVersion(): string | undefined {
@@ -60,6 +93,63 @@ type PanelRowProps =
 function officialEntry(id: string): 'plugin' | 'cron' | undefined {
   if (id === 'plugins') return 'plugin'
   return id === 'schedules' ? 'cron' : undefined
+}
+
+/** Each panel row subscribes only to its own selection state. */
+function OfficeNav({
+  wide, activePanelId, selectPanel, openPage,
+}: {
+  wide: boolean
+  activePanelId: string | null
+  selectPanel: (id: string) => void
+  openPage: (page: OfficePage) => void
+}) {
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+  const toggle = (id: string) => {
+    setCollapsed(current => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  return <nav className={css.officeNav} aria-label="功能导航" data-wide={wide ? '' : undefined}>
+    {OFFICE_GROUPS.map(group => <section key={group.id} className={css.officeGroup}>
+      <button type="button" className={css.officeGroupLabel} aria-expanded={!collapsed.has(group.id)}
+        onClick={() => { toggle(group.id) }}>
+        <span>{group.label}</span>
+        <span className={css.officeChevron} aria-hidden="true">{collapsed.has(group.id) ? '›' : '⌄'}</span>
+      </button>
+      {!collapsed.has(group.id) && <div className={css.officeItems}>
+        {group.items.map(item => <button key={item.id} type="button"
+          className={clsx(css.officeItem, activePanelId === item.id && css.officeItemActive)}
+          aria-current={activePanelId === item.id ? 'page' : undefined}
+          onClick={() => {
+            if (item.page !== undefined) openPage(item.page)
+            else selectPanel(item.id)
+          }}>
+          <span className={css.officeDot} aria-hidden="true" />
+          <span>{item.label}</span>
+        </button>)}
+      </div>}
+    </section>)}
+  </nav>
+}
+
+function OfficePageOverlay({ page, onClose }: { page: OfficePage; onClose: () => void }) {
+  const info = OFFICE_PAGES[page]
+  return createPortal(<div className={css.officeOverlay} role="dialog" aria-modal="true" aria-label={info.title}>
+    <div className={css.officeOverlayCard}>
+      <button type="button" className={css.officeOverlayClose} aria-label="关闭" onClick={onClose}>×</button>
+      <p className={css.officeOverlayEyebrow}>DEEPERSONAL</p>
+      <h2>{info.title}</h2>
+      <p>{info.description}</p>
+      <div className={css.officePlaceholder}>
+        <span>功能页面占位</span>
+        <small>后端能力将在后续版本接入</small>
+      </div>
+    </div>
+  </div>, document.body)
 }
 
 /** Each panel row subscribes only to its own selection state. */
@@ -176,6 +266,11 @@ export function SidebarRoot({
   // .collapsed .wide), unmounts at settle, and remounts right away on expand.
   // A closed drawer retains its content with the rail phase already settled.
   const [settled, setSettled] = useState(collapsed)
+  const [officePage, setOfficePage] = useState<OfficePage | null>(null)
+  const openOfficePanel = (id: string): void => {
+    setOfficePage(null)
+    selectPanel(id as Parameters<typeof selectPanel>[0])
+  }
   useEffect(() => {
     if (drawer || !collapsed) { setSettled(collapsed); return }
     const timer = window.setTimeout(() => { setSettled(true) }, COLLAPSE_SETTLE_MS)
@@ -189,6 +284,7 @@ export function SidebarRoot({
   )
   // The Windows titlebar hosts the New Session controls while the sidebar is collapsed.
   const openNewSession = (): void => {
+    setOfficePage(null)
     trackEntryClick({ menu_name: 'new_session', position: windowsTitlebar && collapsed ? 'titlebar' : 'sidebar' })
     startSession()
   }
@@ -377,13 +473,15 @@ export function SidebarRoot({
       )}
 
       <div className={css.scrollRegion}>
+        {wide && <OfficeNav wide={wide} activePanelId={activePanelId}
+          selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page) }} />}
         <div
           ref={scrollHandoff.bindViewportRef}
           className={css.scrollArea}
           data-sidebar-scrollport={wide ? '' : undefined}
         >
           {panels.length > 0 && (
-            <nav className={css.panelList} aria-label={t('panels.label')}>
+            <nav className={clsx(css.panelList, css.legacyPanelList)} aria-label={t('panels.label')}>
               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
                 <PanelRow
                   key={id}
@@ -442,6 +540,7 @@ export function SidebarRoot({
           {renderSlot('sidebar.settings', { wide })}
         </div>
       </div>
+      {officePage !== null && <OfficePageOverlay page={officePage} onClose={() => { setOfficePage(null) }} />}
     </div>
   )
 }

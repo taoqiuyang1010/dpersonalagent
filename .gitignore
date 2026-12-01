@@ -66,3 +66,5 @@ server/backend-*.log
 
 .dev-desktop*.log
 server/server-*-build.log
+
+server/server-app/data/

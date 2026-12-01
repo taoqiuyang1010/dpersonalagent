@@ -1,6 +1,8 @@
 package com.deepersonal.deepersonal.server.gateway.application;
 
 import com.deepersonal.deepersonal.server.gateway.api.GatewayException;
+import com.deepersonal.deepersonal.server.knowledge.application.KnowledgeSearchService;
+import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeSearchHit;
 import com.deepersonal.deepersonal.server.model.application.ModelAccessService;
 import com.deepersonal.deepersonal.server.model.application.ModelUsageService;
 import com.deepersonal.deepersonal.server.model.application.SecretCipher;
@@ -17,6 +19,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -53,6 +56,7 @@ public class ChatGatewayService {
   private final ModelAccessService accessService;
   private final ModelUsageService usageService;
   private final SecretCipher secretCipher;
+  private final KnowledgeSearchService knowledgeSearch;
   private final ObjectMapper objectMapper;
   private final HttpClient client = HttpClient.newBuilder()
       .connectTimeout(Duration.ofSeconds(10))
@@ -71,6 +75,7 @@ public class ChatGatewayService {
    * @param accessService access-rule service
    * @param usageService usage service
    * @param secretCipher provider-secret cipher
+   * @param knowledgeSearch knowledge retrieval
    * @param objectMapper JSON mapper
    */
   public ChatGatewayService(
@@ -79,12 +84,14 @@ public class ChatGatewayService {
       ModelAccessService accessService,
       ModelUsageService usageService,
       SecretCipher secretCipher,
+      KnowledgeSearchService knowledgeSearch,
       ObjectMapper objectMapper) {
     this.models = models;
     this.providers = providers;
     this.accessService = accessService;
     this.usageService = usageService;
     this.secretCipher = secretCipher;
+    this.knowledgeSearch = knowledgeSearch;
     this.objectMapper = objectMapper;
   }
 
@@ -152,6 +159,11 @@ public class ChatGatewayService {
         ? existing
         : upstream.putObject("stream_options");
     streamOptions.put("include_usage", true);
+    List<KnowledgeSearchHit> hits = retrieve(lastUserText(upstream.path("messages")), orgId, userId);
+    if (hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible)) {
+      augmentMessages(upstream, hits);
+    }
+    String sourcePrefix = sourcePrefix(hits);
     String payload = objectMapper.writeValueAsString(upstream);
     URI uri = URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/chat/completions");
 
@@ -173,9 +185,112 @@ public class ChatGatewayService {
     });
 
     Future<?> future = executor.submit(
-        () -> forward(emitter, closed, uri, apiKey, payload, orgId, userId, modelId));
+        () -> forward(emitter, closed, uri, apiKey, payload, orgId, userId, modelId, sourcePrefix, model.getUpstreamName()));
     task.set(future);
     return emitter;
+  }
+
+  private List<KnowledgeSearchHit> retrieve(String query, String orgId, String userId) {
+    if (query == null || query.isBlank()) return List.of();
+    try {
+      return knowledgeSearch.search(orgId, userId, query, 5);
+    } catch (Exception error) {
+      LOG.warn("Knowledge retrieval failed for {}: {}", userId, error.getMessage());
+      return List.of();
+    }
+  }
+
+  private static String lastUserText(JsonNode messages) {
+    if (!messages.isArray()) return "";
+    for (int index = messages.size() - 1; index >= 0; index--) {
+      JsonNode message = messages.get(index);
+      if (!"user".equals(message.path("role").asString(""))) continue;
+      JsonNode content = message.path("content");
+      if (content.isString()) return content.asString();
+      if (content.isArray()) {
+        StringBuilder text = new StringBuilder();
+        for (JsonNode part : content) {
+          if (part.path("type").asString("").equals("text")) {
+            String value = part.path("text").asString("");
+            if (!value.isEmpty()) text.append(value).append('\n');
+          }
+        }
+        return text.toString().trim();
+      }
+    }
+    return "";
+  }
+
+  private void augmentMessages(ObjectNode upstream, List<KnowledgeSearchHit> hits) {
+    List<KnowledgeSearchHit> accessible = hits.stream().filter(KnowledgeSearchHit::baseAccessible).toList();
+    if (accessible.isEmpty()) return;
+    StringBuilder context = new StringBuilder();
+    int index = 1;
+    for (KnowledgeSearchHit hit : accessible) {
+      context.append('[').append(index++).append("] 知识库：").append(hit.baseName())
+          .append(" / 文档：").append(hit.fileName())
+          .append(" / 第 ").append(hit.chunkIndex() + 1).append(" 分块\n")
+          .append(hit.content()).append("\n\n");
+    }
+    String instructions = """
+        你是企业知识库助手。回答必须严格依据下面提供的知识库资料，不得编造资料中没有的内容。
+        如果资料不足以回答，必须明确说明“知识库中没有找到足够信息”。
+        回答末尾必须单独询问用户：“以上回答来自知识库，是否需要我使用大模型的能力补充回答？”
+        不要输出资料之外的常识作为确定事实。
+
+        知识库资料：
+        """ + context;
+    JsonNode original = upstream.get("messages");
+    var messages = objectMapper.createArrayNode();
+    messages.addObject().put("role", "system").put("content", instructions);
+    if (original != null && original.isArray()) {
+      for (JsonNode message : original) messages.add(message);
+    }
+    upstream.set("messages", messages);
+  }
+
+  private String sourcePrefix(List<KnowledgeSearchHit> hits) {
+    if (hits.isEmpty()) return "> 来源：大模型（未命中知识库）\n\n";
+    StringBuilder note = new StringBuilder("> 来源：知识库\n");
+    for (KnowledgeSearchHit hit : hits) {
+      if (!hit.baseAccessible()) {
+        note.append("> 知识库：").append(hit.baseName())
+            .append(" / 文档：").append(hit.fileName())
+            .append(" / 第 ").append(hit.chunkIndex() + 1).append(" 分块")
+            .append("（无访问权限，仅显示来源）\n");
+        continue;
+      }
+      note.append("> [").append(hit.baseName()).append(" / ").append(hit.fileName())
+          .append(" / 第 ").append(hit.chunkIndex() + 1).append(" 分块]")
+          .append("(#knowledge?base=").append(encode(hit.baseId()))
+          .append("&doc=").append(encode(hit.documentId()))
+          .append("&chunk=").append(hit.chunkIndex())
+          .append(")\n");
+    }
+    if (hits.stream().noneMatch(KnowledgeSearchHit::baseAccessible)) {
+      note.append("> 本次未使用知识库内容，由大模型回答。\n");
+    }
+    return note.append('\n').toString();
+  }
+
+  private static String encode(String value) {
+    return java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8);
+  }
+
+  private void sendPrefix(SseEmitter emitter, String prefix, String modelName) throws IOException {
+    if (prefix.isEmpty()) return;
+    ObjectNode chunk = objectMapper.createObjectNode();
+    chunk.put("id", "knowledge-source");
+    chunk.put("object", "chat.completion.chunk");
+    chunk.put("model", modelName);
+    var choices = chunk.putArray("choices");
+    var choice = choices.addObject();
+    choice.put("index", 0);
+    var delta = choice.putObject("delta");
+    delta.put("role", "assistant");
+    delta.put("content", prefix);
+    choice.putNull("finish_reason");
+    emitter.send(SseEmitter.event().data(objectMapper.writeValueAsString(chunk)));
   }
 
   private void forward(
@@ -186,7 +301,9 @@ public class ChatGatewayService {
       String payload,
       String orgId,
       String userId,
-      String modelId) {
+      String modelId,
+      String sourcePrefix,
+      String modelName) {
     try {
       TokenUsage usage = null;
       HttpRequest request = HttpRequest.newBuilder(uri)
@@ -205,6 +322,7 @@ public class ChatGatewayService {
           emitter.complete();
           return;
         }
+        sendPrefix(emitter, sourcePrefix, modelName);
         Iterator<String> iterator = lines.iterator();
         while (iterator.hasNext() && !closed.get()) {
           String line = iterator.next();

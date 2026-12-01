@@ -102,6 +102,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
   const [selected, setSelected] = useState<KnowledgeBase | null>(null)
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([])
   const [documentsLoading, setDocumentsLoading] = useState(false)
+  const [citationNote, setCitationNote] = useState('')
   const [baseDialog, setBaseDialog] = useState(false)
   const [editing, setEditing] = useState<KnowledgeBase | null>(null)
   const [baseError, setBaseError] = useState('')
@@ -142,6 +143,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
   }
 
   function openBase(base: KnowledgeBase): void {
+    setCitationNote('')
     setSelected(base)
     setDocuments([])
     void loadDocuments(base)
@@ -254,6 +256,31 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
     window.dispatchEvent(new DragEvent('dragend'))
   }, [])
 
+  useEffect(() => {
+    const handle = (event: Event): void => {
+      const detail = (event as CustomEvent<{ baseId?: string; documentId?: string | null; chunk?: number }>).detail
+      if (detail?.baseId === undefined || knowledge === undefined) return
+      void (async () => {
+        try {
+          const rows = asArray<KnowledgeBase>(await knowledge.bases('ALL', ''))
+          setBases(rows)
+          const base = rows.find(item => item.id === detail.baseId)
+          if (base === undefined) {
+            setError('该知识库你当前没有访问权限，无法跳转')
+            return
+          }
+          setSelected(base)
+          setCitationNote(`已定位到「${base.name}」${detail.documentId === null || detail.documentId === undefined ? '' : ' / 文档'} / 第 ${Number(detail.chunk ?? 0) + 1} 分块`)
+          await loadDocuments(base)
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : '无法打开知识库')
+        }
+      })()
+    }
+    window.addEventListener('deepersonal:knowledge-link', handle)
+    return () => { window.removeEventListener('deepersonal:knowledge-link', handle) }
+  }, [knowledge, loadDocuments])
+
   return <div className={css.root}
     onDragEnter={(event) => {
       if (selected === null) return
@@ -279,7 +306,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
       void uploadSelectedFiles([...(event.dataTransfer.files ?? [])])
     }}>
     <div className={css.topbar}>
-      {selected !== null && <button type="button" className={css.back} onClick={() => setSelected(null)}>‹ 返回知识库</button>}
+      {selected !== null && <button type="button" className={css.back} onClick={() => { setSelected(null); setCitationNote('') }}>‹ 返回知识库</button>}
       <span className={css.topPath}>知识库</span>
       {selected === null && <button type="button" className={css.closePage} aria-label="关闭知识库" onClick={onClose}>×</button>}
     </div>
@@ -290,6 +317,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
         onEdit={openEdit} onDelete={removeBase}
       /> : <KnowledgeDetail
         base={selected} documents={documents} loading={documentsLoading} uploading={uploading}
+        citationNote={citationNote}
         dragActive={dragActive} onDragActive={setDragActive}
         onBack={() => setSelected(null)} onEdit={() => openEdit(selected)} onUpload={() => fileInput.current?.click()}
         onDropFiles={(files) => { setDragActive(false); void uploadSelectedFiles(files) }}
@@ -359,6 +387,7 @@ function KnowledgeDetail(props: {
   documents: KnowledgeDocument[]
   loading: boolean
   uploading: Array<{ name: string; state: string }>
+  citationNote: string
   dragActive: boolean
   onDragActive: (active: boolean) => void
   onDropFiles: (files: File[]) => void
@@ -375,6 +404,7 @@ function KnowledgeDetail(props: {
       <div className={css.headActions}><button type="button" className={css.secondary} onClick={props.onEdit}>编辑知识库</button><button type="button" className={css.primary} onClick={props.onUpload}>＋ 上传文档（可多选）</button></div>
     </div>
     <div className={css.summary}><span>文件总数 <b>{props.documents.length}</b></span><span>可用 <b>{props.documents.filter(d => d.status === 'READY').length}</b></span><span>所属部门 <b>{props.base.departmentName ?? '—'}</b></span><span>所有者 <b>{props.base.ownerName}</b></span></div>
+    {props.citationNote !== '' && <div className={css.citationNote}>{props.citationNote}</div>}
     <div className={props.dragActive ? css.dropzoneActive : css.dropzone}
       onClick={props.onUpload}>
       <b>拖拽多个文件到这里，或点击选择文件</b>

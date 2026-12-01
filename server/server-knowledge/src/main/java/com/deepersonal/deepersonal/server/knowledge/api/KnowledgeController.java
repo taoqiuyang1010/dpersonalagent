@@ -1,9 +1,11 @@
 package com.deepersonal.deepersonal.server.knowledge.api;
 
+import com.deepersonal.deepersonal.server.knowledge.application.KnowledgeSearchService;
 import com.deepersonal.deepersonal.server.knowledge.application.KnowledgeService;
 import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeBaseView;
 import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeDocumentView;
 import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeDownload;
+import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeSearchHit;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -36,14 +38,31 @@ import org.springframework.web.multipart.MultipartFile;
 public class KnowledgeController {
 
   private final KnowledgeService knowledge;
+  private final KnowledgeSearchService search;
 
   /**
    * Creates the controller.
    *
    * @param knowledge knowledge service
+   * @param search knowledge search service
    */
-  public KnowledgeController(KnowledgeService knowledge) {
+  public KnowledgeController(KnowledgeService knowledge, KnowledgeSearchService search) {
     this.knowledge = knowledge;
+    this.search = search;
+  }
+
+  /**
+   * Searches accessible knowledge for chat grounding.
+   *
+   * @param request search payload
+   * @param jwt authenticated user
+   * @return matching chunks
+   */
+  @PostMapping("/search")
+  public List<KnowledgeSearchHit> search(
+      @Valid @RequestBody KnowledgeSearchRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return search.search(org(jwt), subject(jwt), request.query(), request.topK());
   }
 
   /**

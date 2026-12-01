@@ -294,6 +294,26 @@ export function SidebarRoot({
   const [settled, setSettled] = useState(collapsed)
   const [officePage, setOfficePage] = useState<OfficePage | null>(null)
   const [sessionsOpen, setSessionsOpen] = useState(false)
+  useEffect(() => {
+    const openKnowledgeLink = (): void => {
+      if (!window.location.hash.startsWith('#knowledge?')) return
+      const params = new URLSearchParams(window.location.hash.slice('#knowledge?'.length))
+      const baseId = params.get('base')
+      if (baseId === null) return
+      setOfficePage('knowledge')
+      window.dispatchEvent(new CustomEvent('deepersonal:knowledge-link', {
+        detail: {
+          baseId,
+          documentId: params.get('doc'),
+          chunk: Number(params.get('chunk') ?? '0'),
+        },
+      }))
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    }
+    window.addEventListener('hashchange', openKnowledgeLink)
+    openKnowledgeLink()
+    return () => { window.removeEventListener('hashchange', openKnowledgeLink) }
+  }, [])
   const openOfficePanel = (id: string): void => {
     setOfficePage(null)
     setSessionsOpen(false)

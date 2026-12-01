@@ -280,4 +280,28 @@ public interface KnowledgeMapper {
       @Param("content") String content,
       @Param("tokenCount") int tokenCount,
       @Param("now") Instant now);
+
+  /**
+   * Finds chunk text matching a query across active knowledge bases.
+   *
+   * @param orgId organization id
+   * @param query search text
+   * @param limit maximum rows
+   * @return matching chunk rows
+   */
+  @Select("""
+      SELECT kb.id AS base_id, kb.name AS base_name, kb.visibility, kb.owner_id, kb.department_id,
+             d.id AS document_id, d.file_name, c.id AS chunk_id, c.chunk_index, c.content
+      FROM knowledge_chunk c
+      JOIN knowledge_document d ON d.id = c.document_id
+      JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
+      WHERE kb.org_id = #{orgId} AND kb.status = 'ACTIVE' AND d.status = 'READY'
+        AND c.content LIKE CONCAT('%', #{query}, '%')
+      ORDER BY kb.updated_at DESC, d.created_at DESC
+      LIMIT #{limit}
+      """)
+  List<KnowledgeSearchRow> searchChunks(
+      @Param("orgId") String orgId,
+      @Param("query") String query,
+      @Param("limit") int limit);
 }

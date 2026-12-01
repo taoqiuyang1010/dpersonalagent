@@ -92,3 +92,5 @@
 .root { z-index: 130; -webkit-app-region: no-drag; }
 .topbar, .back, .closePage { -webkit-app-region: no-drag; }
 .back { position: relative; z-index: 2; }
+
+.citationNote { padding: 9px 12px; margin-bottom: 12px; border: 1px solid #bae0ff; border-radius: 6px; background: #f0f7ff; color: #175cd3; font-size: 12px; }

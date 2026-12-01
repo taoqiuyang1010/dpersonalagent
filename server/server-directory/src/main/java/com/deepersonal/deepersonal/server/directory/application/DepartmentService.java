@@ -222,7 +222,8 @@ public class DepartmentService {
             : a.name().compareTo(b.name()))
         .map(child -> toNode(child, children))
         .toList();
+    long totalMembers = row.memberCount() + nodes.stream().mapToLong(DepartmentNode::memberCount).sum();
     return new DepartmentNode(row.id(), row.parentId(), row.name(), row.code(), row.sortOrder(), row.status(),
-        row.memberCount(), nodes);
+        totalMembers, nodes);
   }
 }

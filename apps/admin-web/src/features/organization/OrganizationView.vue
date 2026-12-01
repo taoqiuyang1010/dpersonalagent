@@ -37,6 +37,7 @@ const loadingUsers = ref(false)
 const search = ref('')
 const status = ref<string | null>(null)
 const includeDeleted = ref(false)
+const includeSub = ref(true)
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
@@ -180,27 +181,38 @@ async function loadUsers(): Promise<void> {
   }
   loadingUsers.value = true
   try {
-    const base = {
-      page: 0,
-      size: 100,
-      departmentId: selectedId.value,
-      query: search.value.trim() || undefined,
+    const ids = includeSub.value && selected.value
+      ? [selectedId.value, ...descendantIds(selected.value)]
+      : [selectedId.value]
+    const fetchOne = async (departmentId: string): Promise<UserSummary[]> => {
+      const base = {
+        page: 0,
+        size: 100,
+        departmentId,
+        query: search.value.trim() || undefined,
+      }
+      if (includeDeleted.value) {
+        const [current, deleted] = await Promise.all([
+          fetchUsers({ ...base, status: status.value ?? undefined }),
+          fetchUsers({ ...base, status: 'DELETED' }),
+        ])
+        return [...current.items, ...deleted.items]
+      }
+      return (await fetchUsers({ ...base, status: status.value ?? undefined })).items
     }
-    if (includeDeleted.value) {
-      const [current, deleted] = await Promise.all([
-        fetchUsers({ ...base, status: status.value ?? undefined }),
-        fetchUsers({ ...base, status: 'DELETED' }),
-      ])
-      users.value = [...current.items, ...deleted.items]
-    } else {
-      const result = await fetchUsers({ ...base, status: status.value ?? undefined })
-      users.value = result.items
-    }
+    const rows = await Promise.all(ids.map(fetchOne))
+    const merged = new Map<string, UserSummary>()
+    for (const row of rows.flat()) merged.set(row.id, row)
+    users.value = [...merged.values()]
   } catch (error) {
     notify(problemDetail(error, '成员加载失败'), 'error')
   } finally {
     loadingUsers.value = false
   }
+}
+
+function descendantIds(node: DepartmentNode): string[] {
+  return node.children.flatMap(child => [child.id, ...descendantIds(child)])
 }
 
 function selectDepartment(node: DepartmentNode): void {
@@ -450,7 +462,7 @@ onMounted(async () => {
             <div>
               <div class="text-h6">{{ selected?.name ?? '选择部门' }}</div>
               <div class="text-caption text-medium-emphasis mt-1">
-                {{ selected ? `${departmentPath(selected.id)} · 共 ${users.length} 人` : '请选择部门' }}
+                {{ selected ? `${departmentPath(selected.id)} · 共 ${users.length} 人${includeSub ? '（含子部门）' : ''}` : '请选择部门' }}
               </div>
             </div>
             <v-spacer />
@@ -463,6 +475,7 @@ onMounted(async () => {
             <div class="d-flex ga-3 mb-4 flex-wrap">
               <v-text-field v-model="search" label="搜索账号或姓名" prepend-inner-icon="mdi-magnify" density="compact" hide-details clearable style="max-width: 280px" @keyup.enter="loadUsers" @click:clear="loadUsers" />
               <v-select v-model="status" :items="[{ title: '全部状态', value: null }, { title: '启用', value: 'ACTIVE' }, { title: '禁用', value: 'DISABLED' }]" item-title="title" item-value="value" label="状态" density="compact" hide-details style="max-width: 160px" @update:model-value="loadUsers" />
+              <v-checkbox v-model="includeSub" label="包含子部门" density="compact" hide-details @update:model-value="loadUsers" />
               <v-checkbox v-model="includeDeleted" label="显示已删除" density="compact" hide-details @update:model-value="loadUsers" />
               <v-btn variant="tonal" @click="loadUsers">搜索</v-btn>
             </div>
@@ -517,7 +530,7 @@ onMounted(async () => {
                 </div>
               </template>
             </v-data-table>
-            <div class="text-caption text-medium-emphasis mt-2">共 {{ users.length }} 条 · 当前部门直属成员</div>
+            <div class="text-caption text-medium-emphasis mt-2">共 {{ users.length }} 条 · {{ includeSub ? '当前部门及子部门' : '当前部门直属成员' }}</div>
             <div v-if="disabledUsers.length" class="text-caption text-medium-emphasis mt-1">含 {{ disabledUsers.length }} 个已删除用户</div>
           </v-card-text>
         </v-card>

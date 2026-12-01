@@ -3,9 +3,12 @@ import { computed, reactive, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   createUser,
+  deleteUser,
   fetchRoles,
   fetchUserRoles,
   fetchUsers,
+  restoreUser,
+  updateUser,
   updateUserRoles,
   updateUserStatus,
   type CreateUserInput,
@@ -22,9 +25,10 @@ const searchDraft = ref('')
 const status = ref<string | null>(null)
 const statusOptions = [
   { title: '全部状态', value: null },
-  { title: 'ACTIVE', value: 'ACTIVE' },
-  { title: 'SUSPENDED', value: 'SUSPENDED' },
-  { title: 'DISABLED', value: 'DISABLED' },
+  { title: '启用', value: 'ACTIVE' },
+  { title: '暂停', value: 'SUSPENDED' },
+  { title: '禁用', value: 'DISABLED' },
+  { title: '已删除', value: 'DELETED' },
 ]
 
 const query = useQuery({
@@ -86,6 +90,76 @@ const createError = ref('')
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
+
+const editOpen = ref(false)
+const editUser = ref<UserSummary | null>(null)
+const editError = ref('')
+const editForm = reactive({ displayName: '', departmentId: '', status: 'ACTIVE' })
+
+const editMutation = useMutation({
+  mutationFn: () => updateUser(editUser.value!.id, {
+    displayName: editForm.displayName.trim(),
+    departmentId: editForm.departmentId,
+    status: editForm.status,
+  }),
+  onSuccess: async () => {
+    editOpen.value = false
+    snackbarText.value = '用户已保存'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    await queryClient.invalidateQueries({ queryKey: ['users'] })
+  },
+  onError: (error) => { editError.value = problemDetail(error, '保存用户失败') },
+})
+
+const deleteMutation = useMutation({
+  mutationFn: (id: string) => deleteUser(id),
+  onSuccess: async () => {
+    snackbarText.value = '用户已删除，可在 DELETED 状态中恢复'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    await queryClient.invalidateQueries({ queryKey: ['users'] })
+  },
+  onError: (error) => {
+    snackbarText.value = problemDetail(error, '删除用户失败')
+    snackbarColor.value = 'error'
+    snackbar.value = true
+  },
+})
+
+const restoreMutation = useMutation({
+  mutationFn: (id: string) => restoreUser(id),
+  onSuccess: async () => {
+    snackbarText.value = '用户已恢复'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    await queryClient.invalidateQueries({ queryKey: ['users'] })
+  },
+  onError: (error) => {
+    snackbarText.value = problemDetail(error, '恢复用户失败')
+    snackbarColor.value = 'error'
+    snackbar.value = true
+  },
+})
+
+function openEdit(user: UserSummary): void {
+  editUser.value = user
+  editForm.displayName = user.displayName
+  editForm.departmentId = user.departmentId ?? departmentOptions.value[0]?.value ?? ''
+  editForm.status = user.status === 'DELETED' ? 'ACTIVE' : user.status
+  editError.value = ''
+  editOpen.value = true
+}
+
+function removeUser(user: UserSummary): void {
+  if (!window.confirm(`确定删除用户「${user.displayName}（${user.login}）」吗？删除后可恢复。`)) return
+  deleteMutation.mutate(user.id)
+}
+
+function restoreDeleted(user: UserSummary): void {
+  if (!window.confirm(`确定恢复用户「${user.displayName}（${user.login}）」吗？`)) return
+  restoreMutation.mutate(user.id)
+}
 
 const createMutation = useMutation({
   mutationFn: (input: CreateUserInput) => createUser(input),
@@ -169,7 +243,15 @@ function onOptions(options: { page: number; itemsPerPage: number }) {
 function statusColor(value: string): string {
   if (value === 'ACTIVE') return 'success'
   if (value === 'SUSPENDED') return 'warning'
-  return 'error'
+  if (value === 'DELETED') return 'error'
+  return 'warning'
+}
+
+function statusText(value: string): string {
+  if (value === 'ACTIVE') return '启用'
+  if (value === 'SUSPENDED') return '暂停'
+  if (value === 'DELETED') return '已删除'
+  return '禁用'
 }
 
 function formatDate(value: string): string {
@@ -281,23 +363,30 @@ function submitCreate() {
       >
         <template #[`item.status`]="{ item }">
           <v-chip :color="statusColor(item.status)" size="small" variant="tonal">
-            {{ item.status }}
+            {{ statusText(item.status) }}
           </v-chip>
         </template>
         <template #[`item.createdAt`]="{ item }">
           {{ formatDate(item.createdAt) }}
         </template>
         <template #[`item.actions`]="{ item }">
-          <v-btn size="small" variant="text" @click="openRoles(item)">角色</v-btn>
-          <v-btn
-            size="small"
-            variant="text"
-            :color="item.status === 'ACTIVE' ? 'error' : 'success'"
-            :loading="statusMutation.isPending.value"
-            @click="toggleStatus(item)"
-          >
-            {{ item.status === 'ACTIVE' ? '停用' : '启用' }}
-          </v-btn>
+          <template v-if="item.status === 'DELETED'">
+            <v-btn size="small" variant="text" color="success" @click="restoreDeleted(item)">恢复</v-btn>
+          </template>
+          <template v-else>
+            <v-btn size="small" variant="text" @click="openRoles(item)">角色</v-btn>
+            <v-btn size="small" variant="text" color="primary" @click="openEdit(item)">编辑</v-btn>
+            <v-btn
+              size="small"
+              variant="text"
+              :color="item.status === 'ACTIVE' ? 'error' : 'success'"
+              :loading="statusMutation.isPending.value"
+              @click="toggleStatus(item)"
+            >
+              {{ item.status === 'ACTIVE' ? '停用' : '启用' }}
+            </v-btn>
+            <v-btn size="small" variant="text" color="error" @click="removeUser(item)">删除</v-btn>
+          </template>
         </template>
         <template #no-data>
           <div class="py-8 text-body-2 text-medium-emphasis">没有匹配的用户。</div>
@@ -345,6 +434,25 @@ function submitCreate() {
           >
             创建
           </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="editOpen" max-width="560">
+      <v-card class="pa-2">
+        <v-card-title>编辑用户 · {{ editUser?.login }}</v-card-title>
+        <v-card-text>
+          <v-alert v-if="editError" type="error" variant="tonal" density="compact" class="mb-4">
+            {{ editError }}
+          </v-alert>
+          <v-text-field v-model="editForm.displayName" label="显示名称" />
+          <v-select v-model="editForm.departmentId" :items="departmentOptions" label="所属部门" />
+          <v-select v-model="editForm.status" :items="[{ title: '启用', value: 'ACTIVE' }, { title: '禁用', value: 'DISABLED' }]" label="状态" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="editOpen = false">取消</v-btn>
+          <v-btn color="primary" :loading="editMutation.isPending.value" @click="editMutation.mutate()">保存</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

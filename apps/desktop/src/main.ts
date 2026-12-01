@@ -1250,11 +1250,6 @@ async function main(): Promise<void> {
     shortcuts.settingsMenuItem(currentDesktopLocale().messages.settingsMenu,
       enteredWorkspace && !isMandatory(), () => { focusPrimaryWindow() }),
     { type: 'separator' },
-    { label: currentDesktopLocale().id === 'zh-CN' ? '切换用户' : 'Switch user',
-      click: () => { void switchServerUser() } },
-    { label: currentDesktopLocale().id === 'zh-CN' ? '退出登录' : 'Sign out',
-      click: () => { void logoutServerUser() } },
-    { type: 'separator' },
     { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
     ...process.platform === 'darwin' || process.platform === 'win32'
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],
@@ -1525,9 +1520,6 @@ async function main(): Promise<void> {
     process.env.DEEPERSONAL_HOME = baseHome
     app.relaunch()
     quitWithoutConfirmation()
-  }
-  const switchServerUser = async (): Promise<void> => {
-    await logoutServerUser()
   }
   const openInitialWindow = async (): Promise<void> => {
     if (quitting || recovery.active) return

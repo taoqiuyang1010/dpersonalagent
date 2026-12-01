@@ -53,23 +53,41 @@ const OFFICE_PAGES: Readonly<Record<OfficePage, { title: string; description: st
 const OFFICE_GROUPS: ReadonlyArray<{
   readonly id: string
   readonly label: string
+  readonly icon: 'grid' | 'ops' | 'user'
   readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page?: OfficePage }>
 }> = [
-  { id: 'core', label: '核心功能', items: [
+  { id: 'core', label: '核心功能', icon: 'grid', items: [
     { id: 'workbench', label: '工作台', page: 'workbench' },
     { id: 'knowledge', label: '知识库', page: 'knowledge' },
     { id: 'agents', label: '数字员工', page: 'agents' },
     { id: 'conversation', label: '智能会话' },
   ] },
-  { id: 'operations', label: '运维', items: [
+  { id: 'operations', label: '运维', icon: 'ops', items: [
     { id: 'schedules', label: '自动化任务' },
     { id: 'skills', label: 'SKILL管理', page: 'skills' },
   ] },
-  { id: 'mine', label: '我的', items: [
+  { id: 'mine', label: '我的', icon: 'user', items: [
     { id: 'sessions', label: '会话管理', page: 'sessions' },
     { id: 'usage', label: '用量明细', page: 'usage' },
   ] },
 ]
+
+function OfficeIcon({ name }: { name: 'grid' | 'ops' | 'user' }) {
+  if (name === 'grid') return <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <rect x="3" y="3" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="12" y="3" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="3" y="12" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="12" y="12" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+  if (name === 'ops') return <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.05 5.05l2.12 2.12M12.83 12.83l2.12 2.12M14.95 5.05l-2.12 2.12M7.17 12.83l-2.12 2.12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+  return <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <circle cx="10" cy="7" r="3" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M4.5 16c.7-2.6 2.7-4 5.5-4s4.8 1.4 5.5 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+}
 
 /** Format complete-build metadata for the local brand badge. */
 function localBuildVersion(): string | undefined {
@@ -117,8 +135,9 @@ function OfficeNav({
     {OFFICE_GROUPS.map(group => <section key={group.id} className={css.officeGroup}>
       <button type="button" className={css.officeGroupLabel} aria-expanded={!collapsed.has(group.id)}
         onClick={() => { toggle(group.id) }}>
-        <span>{group.label}</span>
-        <span className={css.officeChevron} aria-hidden="true">{collapsed.has(group.id) ? '›' : '⌄'}</span>
+        <span className={css.officeGroupIcon}><OfficeIcon name={group.icon} /></span>
+        <span className={css.officeGroupText}>{group.label}</span>
+        <span className={css.officeChevron} aria-hidden="true">{collapsed.has(group.id) ? '›' : '⌃'}</span>
       </button>
       {!collapsed.has(group.id) && <div className={css.officeItems}>
         {group.items.map(item => <button key={item.id} type="button"

@@ -115,42 +115,33 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function OfficeNav({
-  wide, activePanelId, selectPanel, openPage,
+  wide, activePanelId, sessionsOpen, selectPanel, openPage, openSessions,
 }: {
   wide: boolean
   activePanelId: string | null
+  sessionsOpen: boolean
   selectPanel: (id: string) => void
   openPage: (page: OfficePage) => void
+  openSessions: () => void
 }) {
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
-  const toggle = (id: string) => {
-    setCollapsed(current => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
   return <nav className={css.officeNav} aria-label="功能导航" data-wide={wide ? '' : undefined}>
     {OFFICE_GROUPS.map(group => <section key={group.id} className={css.officeGroup}>
-      <button type="button" className={css.officeGroupLabel} aria-expanded={!collapsed.has(group.id)}
-        onClick={() => { toggle(group.id) }}>
+      <div className={css.officeGroupLabel}>
         <span className={css.officeGroupIcon}><OfficeIcon name={group.icon} /></span>
         <span className={css.officeGroupText}>{group.label}</span>
-        <span className={css.officeChevron} aria-hidden="true">{collapsed.has(group.id) ? '›' : '⌃'}</span>
-      </button>
-      {!collapsed.has(group.id) && <div className={css.officeItems}>
+      </div>
+      <div className={css.officeItems}>
         {group.items.map(item => <button key={item.id} type="button"
-          className={clsx(css.officeItem, activePanelId === item.id && css.officeItemActive)}
-          aria-current={activePanelId === item.id ? 'page' : undefined}
+          className={clsx(css.officeItem, (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen)) && css.officeItemActive)}
+          aria-current={activePanelId === item.id || (item.id === 'sessions' && sessionsOpen) ? 'page' : undefined}
           onClick={() => {
+            if (item.id === 'sessions') { openSessions(); return }
             if (item.page !== undefined) openPage(item.page)
             else selectPanel(item.id)
           }}>
-          <span className={css.officeDot} aria-hidden="true" />
           <span>{item.label}</span>
         </button>)}
-      </div>}
+      </div>
     </section>)}
   </nav>
 }
@@ -286,8 +277,10 @@ export function SidebarRoot({
   // A closed drawer retains its content with the rail phase already settled.
   const [settled, setSettled] = useState(collapsed)
   const [officePage, setOfficePage] = useState<OfficePage | null>(null)
+  const [sessionsOpen, setSessionsOpen] = useState(false)
   const openOfficePanel = (id: string): void => {
     setOfficePage(null)
+    setSessionsOpen(false)
     selectPanel(id as Parameters<typeof selectPanel>[0])
   }
   useEffect(() => {
@@ -304,6 +297,7 @@ export function SidebarRoot({
   // The Windows titlebar hosts the New Session controls while the sidebar is collapsed.
   const openNewSession = (): void => {
     setOfficePage(null)
+    setSessionsOpen(false)
     trackEntryClick({ menu_name: 'new_session', position: windowsTitlebar && collapsed ? 'titlebar' : 'sidebar' })
     startSession()
   }
@@ -492,8 +486,9 @@ export function SidebarRoot({
       )}
 
       <div className={css.scrollRegion}>
-        {wide && <OfficeNav wide={wide} activePanelId={activePanelId}
-          selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page) }} />}
+        {wide && <OfficeNav wide={wide} activePanelId={activePanelId} sessionsOpen={sessionsOpen}
+          selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page); setSessionsOpen(false) }}
+          openSessions={() => { setOfficePage(null); setSessionsOpen(value => !value) }} />}
         <div
           ref={scrollHandoff.bindViewportRef}
           className={css.scrollArea}
@@ -537,7 +532,7 @@ export function SidebarRoot({
             </nav>
           )}
           <div className={css.regionArea}>
-            {renderSlot('sidebar.workspaces', {
+            {sessionsOpen && renderSlot('sidebar.workspaces', {
               wide,
               expandSidebar: () => { if (collapsed) toggleSidebar() },
             }, { hookContext: sectionHookContext })}

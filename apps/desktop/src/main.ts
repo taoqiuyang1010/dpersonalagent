@@ -810,7 +810,7 @@ async function main(): Promise<void> {
     if (url.hostname === 'app') {
       if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/assets/')
         || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) {
-        return serveWebDocument(request, join(resources.deepersonal, 'node_modules', '@deepersonal', 'deepersonal-web-frontend', 'dist'))
+        return serveWebDocument(request, join(resources.deepersonal, 'node_modules', '@deepersonal', 'web-frontend', 'dist'))
       }
       if (backend.host === undefined || hostUrl === undefined || hostCookie === undefined) {
         return Promise.resolve(new Response(null, { status: 503 }))

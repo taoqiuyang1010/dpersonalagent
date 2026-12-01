@@ -167,11 +167,22 @@ export function connectDesktopWelcome(
         contextWindow: model.contextWindow,
         maxTokens: model.maxOutputTokens,
       }))
+      const desired = {
+        displayName: 'Deepersonal Server',
+        api: 'openai-completions',
+        baseURL: `${serverUrl}/v1`,
+        apiKeyEnv: 'DEEPERSONAL_SERVER_TOKEN',
+        models,
+      }
       await invoke({
         namespace: 'credentials',
         method: 'set',
         args: { ref: 'DEEPERSONAL_SERVER_TOKEN', value: accessToken },
       })
+      // Only a catalog change reloads the provider plugin. Token renewal alone
+      // updates credentials and must not tear down the client plugin graph.
+      const previous = record(current['deepersonal-server']) ? current['deepersonal-server'] : undefined
+      if (JSON.stringify(previous) === JSON.stringify(desired)) return
       await invoke({
         namespace: 'settings',
         method: 'update',
@@ -180,13 +191,7 @@ export function connectDesktopWelcome(
           patch: {
             providers: {
               ...current,
-              'deepersonal-server': {
-                displayName: 'Deepersonal Server',
-                api: 'openai-completions',
-                baseURL: `${serverUrl}/v1`,
-                apiKeyEnv: 'DEEPERSONAL_SERVER_TOKEN',
-                models,
-              },
+              'deepersonal-server': desired,
             },
           },
           expectedRevision: providerNamespace.revision,

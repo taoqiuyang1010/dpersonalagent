@@ -41,7 +41,13 @@ $env:Path = "$nodeDir;$shimDir;$env:Path"
 $electronDist = Join-Path $root 'apps\desktop\.desktop-build\targets\win-x64\electron'
 if (Test-Path (Join-Path $electronDist 'electron.exe')) {
   $env:ELECTRON_OVERRIDE_DIST_PATH = $electronDist
+  $electronPathFile = Join-Path $root 'apps\desktop\node_modules\electron\path.txt'
+  if (Test-Path $electronPathFile) {
+    [IO.File]::WriteAllText($electronPathFile, 'electron.exe', (New-Object System.Text.UTF8Encoding($false)))
+  }
 }
+# A parent shell can inherit this from Electron's Node mode; the GUI process must not.
+Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 
 Write-Host "Using Node: $node"
 Write-Host "Using pnpm: $pnpm"

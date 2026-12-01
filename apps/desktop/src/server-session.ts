@@ -234,4 +234,9 @@ export class DesktopServerSession {
     this.session = undefined
     try { unlinkSync(this.file) } catch { /* already absent */ }
   }
+
+  /** Remove the cached model catalog when the current user signs out. */
+  clearCatalog(): void {
+    try { unlinkSync(this.catalogFile) } catch { /* already absent */ }
+  }
 }

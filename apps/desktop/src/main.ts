@@ -1233,6 +1233,11 @@ async function main(): Promise<void> {
     shortcuts.settingsMenuItem(currentDesktopLocale().messages.settingsMenu,
       enteredWorkspace && !isMandatory(), () => { focusPrimaryWindow() }),
     { type: 'separator' },
+    { label: currentDesktopLocale().id === 'zh-CN' ? '切换用户' : 'Switch user',
+      click: () => { void switchServerUser() } },
+    { label: currentDesktopLocale().id === 'zh-CN' ? '退出登录' : 'Sign out',
+      click: () => { void logoutServerUser() } },
+    { type: 'separator' },
     { label: currentDesktopLocale().messages.checkUpdatesMenu, click: () => { void openUpdatePrompt(true) } },
     ...process.platform === 'darwin' || process.platform === 'win32'
       ? [{ label: currentDesktopLocale().messages.cliCommandMenu, click: () => { void commandManager.show() } }] : [],
@@ -1491,6 +1496,19 @@ async function main(): Promise<void> {
       else mainWindow?.hide()
     })().finally(() => { openingWelcome = undefined })
     return openingWelcome
+  }
+  const logoutServerUser = async (): Promise<void> => {
+    if (quitting) return
+    await serverSession.logout()
+    serverSession.clearCatalog()
+    enteredWorkspace = false
+    raiseAfterUpdate = false
+    mainWindow?.hide()
+    await showWelcome()
+    refreshApplicationMenu()
+  }
+  const switchServerUser = async (): Promise<void> => {
+    await logoutServerUser()
   }
   const openInitialWindow = async (): Promise<void> => {
     if (quitting || recovery.active) return

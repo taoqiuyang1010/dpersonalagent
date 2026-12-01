@@ -9,10 +9,10 @@ import { productWebBundleIsolation } from './product-isolation.ts'
 import { katexWoff2Fonts } from './katex-fonts.ts'
 
 const src = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url))
-const STANDALONE_ERROR = 'apps/web is not a standalone application: bare Vite cannot inject window.__DEEPERSONAL_BOOT__. '
+const STANDALONE_ERROR = 'apps/web is not a standalone application: bare Vite cannot inject window.__Deepersonal_BOOT__. '
   + 'From a repository checkout, run `pnpm deepersonal web`; an installed package uses `deepersonal web`. '
   + 'For client-plugin HMR, run `pnpm run dev:web`, which starts `deepersonal web` and the rebuild watchers together.'
-const DEFAULT_CLIENT_TITLE = 'DEEPERSONAL Local Build'
+const DEFAULT_CLIENT_TITLE = 'Deepersonal Local Build'
 
 /** Escape build-time text before placing it in the HTML title element. */
 function escapeHtmlText(value: string): string {
@@ -21,11 +21,11 @@ function escapeHtmlText(value: string): string {
 
 /** Project the public build title into the initial HTML document. */
 function clientDocumentTitle(): Plugin {
-  const title = escapeHtmlText(process.env.DEEPERSONAL_CLIENT_TITLE ?? DEFAULT_CLIENT_TITLE)
+  const title = escapeHtmlText(process.env.Deepersonal_CLIENT_TITLE ?? DEFAULT_CLIENT_TITLE)
   return {
     name: 'deepersonal-client-document-title',
     transformIndexHtml(html) {
-      return html.replace('<title>DEEPERSONAL Local Build</title>', `<title>${title}</title>`)
+      return html.replace('<title>Deepersonal Local Build</title>', `<title>${title}</title>`)
     },
   }
 }

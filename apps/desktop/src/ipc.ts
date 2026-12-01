@@ -19,6 +19,8 @@ export const DESKTOP_IPC = {
   shortcutsChanged: 'deepersonal-desktop:shortcuts-changed',
   shortcutsRecording: 'deepersonal-desktop:shortcuts-recording',
   boot: 'deepersonal-desktop:boot',
+  serverAccountProfile: 'deepersonal-desktop:server-account-profile',
+  serverAccountLogout: 'deepersonal-desktop:server-account-logout',
   enterWorkspace: 'deepersonal-desktop:enter-workspace',
   onboardingActive: 'deepersonal-desktop:onboarding-active',
   onboardingApiKey: 'deepersonal-desktop:onboarding-api-key',
@@ -89,6 +91,13 @@ export interface DesktopUpdatePresentation {
   readonly configurationError?: DesktopChannelState['error']
 }
 
+/** Signed-in server identity for the desktop account launcher. */
+export interface DesktopServerAccountProfile {
+  readonly id: string
+  readonly login: string
+  readonly displayName: string
+}
+
 /** Product documents cannot supply update versions, package URLs, or installation authorization. */
 export interface DeepersonalDesktopProductApi {
   readonly fileActions: DesktopFileActions
@@ -97,6 +106,10 @@ export interface DeepersonalDesktopProductApi {
   readonly fileDrag: DesktopFileDrag
   readonly keyboard: DesktopKeyboardApi
   readonly shortcuts: DesktopShortcutsApi
+  readonly serverAccount: {
+    profile(): Promise<DesktopServerAccountProfile | null>
+    logout(): Promise<void>
+  }
   /**
    * Local machine description for the feedback questionnaire.
    * @returns `name=value` fields separated by `; `, with no hostname, user name, or serial number.

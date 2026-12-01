@@ -24,6 +24,14 @@ export interface ServerCatalog {
   readonly models: readonly ServerCatalogModel[]
 }
 
+/** Signed-in server user shown by the desktop account menu. */
+export interface ServerProfile {
+  readonly id: string
+  readonly login: string
+  readonly displayName: string
+  readonly orgId?: string
+}
+
 interface StoredSession {
   readonly accessToken: string
   readonly refreshToken: string
@@ -55,11 +63,14 @@ export class DesktopServerSession {
   private session: StoredSession | undefined
   private readonly file: string
   private readonly catalogFile: string
+  private readonly profileFile: string
   private readonly baseUrl: string
+  private profileCache: ServerProfile | undefined
 
   constructor(userData: string, environment: NodeJS.ProcessEnv = process.env) {
     this.file = join(userData, 'server-session.bin')
     this.catalogFile = join(userData, 'server-model-cache.json')
+    this.profileFile = join(userData, 'server-profile.json')
     this.baseUrl = (environment.DEEPERSONAL_SERVER_URL ?? 'http://127.0.0.1:8080').replace(/\/+$/u, '')
     this.session = this.read()
   }
@@ -72,6 +83,36 @@ export class DesktopServerSession {
   /** @returns the current access token, or undefined when signed out. */
   accessToken(): string | undefined {
     return this.session?.accessToken
+  }
+
+  /**
+   * Read the signed-in user's display profile.
+   * @returns profile data, or undefined without a valid session.
+   */
+  async profile(): Promise<ServerProfile | undefined> {
+    if (!(await this.ensureAccess()) || this.session === undefined) return undefined
+    if (this.profileCache !== undefined) return this.profileCache
+    try {
+      const response = await fetch(`${this.baseUrl}/api/v1/client/me`, {
+        headers: { authorization: `Bearer ${this.session.accessToken}` },
+      })
+      if (!response.ok) return undefined
+      const value: unknown = await response.json()
+      if (typeof value !== 'object' || value === null) return undefined
+      const record = value as Record<string, unknown>
+      if (typeof record.id !== 'string' || typeof record.login !== 'string' || typeof record.displayName !== 'string') return undefined
+      const profile: ServerProfile = {
+        id: record.id,
+        login: record.login,
+        displayName: record.displayName,
+        ...(typeof record.orgId === 'string' ? { orgId: record.orgId } : {}),
+      }
+      this.profileCache = profile
+      try { writeFileSync(this.profileFile, `${JSON.stringify(profile)}\n`) } catch { /* cache is best effort */ }
+      return profile
+    } catch {
+      return undefined
+    }
   }
 
   /**
@@ -181,6 +222,9 @@ export class DesktopServerSession {
       if (!isTokenPair(pair)) return { ok: false, message: '服务端返回的登录凭证无效' }
       this.store(pair)
       try { unlinkSync(this.catalogFile) } catch { /* no previous cache */ }
+      this.profileCache = undefined
+      try { unlinkSync(this.profileFile) } catch { /* no previous profile */ }
+      await this.profile()
       return { ok: true }
     } catch {
       return { ok: false, message: '无法连接登录服务，请确认后端已启动' }
@@ -238,5 +282,7 @@ export class DesktopServerSession {
   /** Remove the cached model catalog when the current user signs out. */
   clearCatalog(): void {
     try { unlinkSync(this.catalogFile) } catch { /* already absent */ }
+    try { unlinkSync(this.profileFile) } catch { /* already absent */ }
+    this.profileCache = undefined
   }
 }

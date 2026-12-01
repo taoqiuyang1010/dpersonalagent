@@ -145,7 +145,6 @@
     # reports an actionable error when its settings-domain provider is absent.
     - id: ui-settings-account
       name: '@deepersonal/client-ui-settings-account'
-      disabled: !!js process.env.DEEPERSONAL_SERVER_AUTH === '1'
 
     - id: ui-account-notifications
       name: '@deepersonal/client-ui-account-notifications'

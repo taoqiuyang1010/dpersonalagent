@@ -846,6 +846,14 @@ async function main(): Promise<void> {
     if (backend.host === undefined || hostUrl === undefined) throw new Error('Desktop Host is unavailable')
     return { injections, streamBaseUrl: new URL(hostUrl).origin }
   })
+  ipcMain.handle(DESKTOP_IPC.serverAccountProfile, async (event) => {
+    assertDesktopSender(event, ['app'])
+    return (await serverSession.profile()) ?? null
+  })
+  ipcMain.handle(DESKTOP_IPC.serverAccountLogout, async (event) => {
+    assertDesktopSender(event, ['app'])
+    await logoutServerUser()
+  })
 
   ipcMain.handle(DESKTOP_IPC.bootFailed, (event, message: unknown) => {
     assertDesktopSender(event, ['app'])

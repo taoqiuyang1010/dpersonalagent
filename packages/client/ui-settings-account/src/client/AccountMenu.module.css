@@ -9,6 +9,7 @@
 }
 .avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
   corner-shape: round; background: var(--dsw-alias-bg-skeleton); color: var(--dsw-alias-label-tertiary); }
+.avatarFallback { font-size: 12px; font-weight: 600; line-height: 1; }
 .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Signed-out launcher: a 32px More row carrying the 14px ellipsis. */
 .trigger[data-signed-out='true']:not([data-collapsed='true']) { height: 32px; padding: 6px calc(var(--deepersonal-sidebar-row-padding) - var(--deepersonal-sidebar-paint-inset)); line-height: 20px; }

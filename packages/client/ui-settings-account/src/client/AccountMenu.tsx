@@ -15,11 +15,60 @@ import css from './AccountMenu.module.css'
 /** Account launcher composed by the settings shell. */
 export type AccountMenuProps = PropsRuntime<'settings.launcher'> & PropsLocale<'settings.account'> & InjectFace<AccountSectionInjected>
 
-/** The signed-in label stays empty while the profile loads.
- * @param props - sidebar geometry, settings navigation and account operations.
- * @returns account menu launcher.
- */
-export function AccountMenu({
+interface ServerAccountApi {
+  profile(): Promise<{ id: string; login: string; displayName: string } | null>
+  logout(): Promise<void>
+}
+
+function serverAccountApi(): ServerAccountApi | undefined {
+  return (globalThis as { deepersonalDesktop?: { serverAccount?: ServerAccountApi } }).deepersonalDesktop?.serverAccount
+}
+
+/** Choose the server-backed launcher when the desktop shell exposes one. */
+export function AccountMenu(props: AccountMenuProps) {
+  const api = serverAccountApi()
+  return api === undefined ? <DeepSeekAccountMenu {...props} /> : <ServerAccountMenu {...props} api={api} />
+}
+
+function ServerAccountMenu({ api, wide, settingsShortcut, openSettings, contactUs, t }: AccountMenuProps & { api: ServerAccountApi }) {
+  const [open, setOpen] = useState(false)
+  const [profile, setProfile] = useState<{ login: string; displayName: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let active = true
+    void api.profile().then(value => { if (active) setProfile(value) }).catch(() => undefined)
+    return () => { active = false }
+  }, [api])
+  const name = profile?.displayName || profile?.login || (t('signedIn') as string)
+  return <div className={css.root}>
+    <Menu open={open} side="top" portal autoFocus className={css.anchor}
+      anchor={<button type="button" className={css.trigger} data-collapsed={!wide} aria-label={name}
+        aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(value => !value) }}>
+        <span className={css.avatar} data-avatar-status="ready">
+          <span className={css.avatarFallback}>{name.slice(0, 1).toUpperCase()}</span>
+        </span>
+        {wide && <span className={css.label}>{name}</span>}
+      </button>}
+      items={[
+        { id: 'settings', label: t('settings'), icon: <IconSettingsOutlineRegular size={14} />,
+          ...(settingsShortcut === undefined ? {} : { shortcut: settingsShortcut }) },
+        { id: 'contact', label: t('contactUs'), icon: <IconPaperPlaneOutlineRegular size={14} /> },
+        { id: 'signout', label: t('signOut'), icon: <LogoutIcon />, disabled: busy },
+      ]}
+      onClose={() => { setOpen(false) }}
+      onSelect={(id) => {
+        if (id === 'settings') { setOpen(false); openSettings() }
+        else if (id === 'contact') { setOpen(false); contactUs() }
+        else {
+          setBusy(true)
+          setOpen(false)
+          void api.logout().catch(() => undefined).finally(() => { setBusy(false) })
+        }
+      }} />
+  </div>
+}
+
+function DeepSeekAccountMenu({
   subscribeSessionExpired, subscribeModelSignInRequired, wide, settingsShortcut, openSettings, openOnboarding, settingsOpen,
   useAccount, useTheme, signOut, hasRunningAccountTasks, refreshAccount,
   contactUs, showLogin, start, cancel, avatarFailed, t,

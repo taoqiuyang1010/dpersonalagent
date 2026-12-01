@@ -22,6 +22,10 @@ function createProductApi(): DeepersonalDesktopProductApi {
         Promise<{ bytes: Uint8Array; mediaType: string }>,
     },
     browser: createDesktopBrowserBridge(),
+    serverAccount: {
+      profile: () => ipcRenderer.invoke(DESKTOP_IPC.serverAccountProfile) as Promise<import('./ipc.ts').DesktopServerAccountProfile | null>,
+      logout: () => ipcRenderer.invoke(DESKTOP_IPC.serverAccountLogout) as Promise<void>,
+    },
     fileDrag: {
       prepare: (source, requestId) => ipcRenderer.invoke(DESKTOP_IPC.fileDragPrepare, source, requestId) as
         Promise<FileDragHandle | undefined>,

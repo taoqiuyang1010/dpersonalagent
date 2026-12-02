@@ -252,19 +252,17 @@ public class ChatGatewayService {
   private String sourcePrefix(List<KnowledgeSearchHit> hits) {
     if (hits.isEmpty()) return "> 来源：大模型（未命中知识库）\n\n";
     StringBuilder note = new StringBuilder("> 来源：知识库\n");
+    java.util.Set<String> documents = new java.util.HashSet<>();
     for (KnowledgeSearchHit hit : hits) {
+      if (!documents.add(hit.documentId())) continue;
       if (!hit.baseAccessible()) {
-        note.append("> 知识库：").append(hit.baseName())
-            .append(" / 文档：").append(hit.fileName())
-            .append(" / 第 ").append(hit.chunkIndex() + 1).append(" 分块")
+        note.append("> ").append(hit.baseName()).append(" / ").append(hit.fileName())
             .append("（无访问权限，仅显示来源）\n");
         continue;
       }
-      note.append("> [").append(hit.baseName()).append(" / ").append(hit.fileName())
-          .append(" / 第 ").append(hit.chunkIndex() + 1).append(" 分块]")
+      note.append("> [").append(hit.baseName()).append(" / ").append(hit.fileName()).append("]")
           .append("(#knowledge?base=").append(encode(hit.baseId()))
           .append("&doc=").append(encode(hit.documentId()))
-          .append("&chunk=").append(hit.chunkIndex())
           .append(")\n");
     }
     if (hits.stream().noneMatch(KnowledgeSearchHit::baseAccessible)) {

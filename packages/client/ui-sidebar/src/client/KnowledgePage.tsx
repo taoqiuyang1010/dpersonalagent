@@ -270,7 +270,7 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
             return
           }
           setSelected(base)
-          setCitationNote(`已定位到「${base.name}」${detail.documentId === null || detail.documentId === undefined ? '' : ' / 文档'} / 第 ${Number(detail.chunk ?? 0) + 1} 分块`)
+          setCitationNote(`已从对话来源打开知识库「${base.name}」`)
           await loadDocuments(base)
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : '无法打开知识库')

@@ -30,6 +30,11 @@ const router = createRouter({
       name: 'monitoring',
       component: () => import('../features/monitoring/MonitoringView.vue'),
     },
+    {
+      path: '/rag-settings',
+      name: 'rag-settings',
+      component: () => import('../features/settings/RagSettingsView.vue'),
+    },
   ],
 })
 

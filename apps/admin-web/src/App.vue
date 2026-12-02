@@ -13,6 +13,7 @@ const nav = [
   { title: '组织管理', path: '/organization', icon: 'mdi-sitemap-outline' },
   { title: '人员管理', path: '/users', icon: 'mdi-account-group-outline' },
   { title: '模型管理', path: '/models', icon: 'mdi-robot-outline' },
+  { title: '知识库设置', path: '/rag-settings', icon: 'mdi-database-cog-outline' },
   { title: '监控', path: '/monitoring', icon: 'mdi-chart-line' },
 ]
 

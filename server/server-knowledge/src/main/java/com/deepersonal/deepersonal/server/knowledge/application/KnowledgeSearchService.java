@@ -11,7 +11,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -27,7 +26,7 @@ public class KnowledgeSearchService {
   private final KnowledgeAccess access;
   private final KnowledgeEmbeddingClient embeddings;
   private final ObjectMapper objectMapper;
-  private final double threshold;
+  private final RagSettingsService ragSettings;
 
   /**
    * Creates the search service.
@@ -36,19 +35,19 @@ public class KnowledgeSearchService {
    * @param access permission resolver
    * @param embeddings embedding client
    * @param objectMapper JSON mapper
-   * @param threshold global relevance threshold
+   * @param ragSettings global RAG settings
    */
   public KnowledgeSearchService(
       KnowledgeMapper mapper,
       KnowledgeAccess access,
       KnowledgeEmbeddingClient embeddings,
       ObjectMapper objectMapper,
-      @Value("${knowledge.rag.threshold:0.65}") double threshold) {
+      RagSettingsService ragSettings) {
     this.mapper = mapper;
     this.access = access;
     this.embeddings = embeddings;
     this.objectMapper = objectMapper;
-    this.threshold = threshold;
+    this.ragSettings = ragSettings;
   }
 
   /**
@@ -65,6 +64,7 @@ public class KnowledgeSearchService {
     String normalized = query == null ? "" : query.trim();
     if (normalized.length() < 2) return List.of();
     KnowledgeUser user = access.actor(orgId, userId);
+    double threshold = ragSettings.threshold(orgId);
     int limit = Math.min(Math.max(topK, 1), 10);
     List<String> candidates = candidateQueries(normalized);
     Map<String, KnowledgeSearchRow> keywordRows = new LinkedHashMap<>();
@@ -181,7 +181,7 @@ public class KnowledgeSearchService {
 
   private static List<String> candidateQueries(String query) {
     String cleaned = query
-        .replaceAll("请问|请|帮我|根据|知识库|回答|一下|是什么|什么|怎么计算|如何计算|怎么|如何|多少|为什么|吗|呢|的|？|。|，|,|\\?", "")
+        .replaceAll("璇烽棶|璇穦甯垜|鏍规嵁|鐭ヨ瘑搴搢鍥炵瓟|涓€涓媩鏄粈涔坾浠€涔坾鎬庝箞璁＄畻|濡備綍璁＄畻|鎬庝箞|濡備綍|澶氬皯|涓轰粈涔坾鍚梶鍛鐨剕锛焲銆倈锛寍,|\\?", "")
         .trim();
     List<String> candidates = new ArrayList<>();
     if (cleaned.length() >= 2) candidates.add(cleaned);
@@ -199,3 +199,4 @@ public class KnowledgeSearchService {
     return compact.length() > SNIPPET_LIMIT ? compact.substring(0, SNIPPET_LIMIT) : compact;
   }
 }
+

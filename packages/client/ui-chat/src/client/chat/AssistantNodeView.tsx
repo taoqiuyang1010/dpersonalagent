@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import type { InjectFace, PropsRenderSlots } from '@deepersonal/client-ui-slots'
 import type { ChatFileMentions, ChatNodeViewProps, PresentationInjected, TurnTailOwnerProps } from '../contract/slots.ts'
 import { AssistantMarkdown } from './AssistantMarkdown.tsx'
@@ -46,22 +46,48 @@ export const AssistantNodeView = memo(function AssistantNodeView({
       : turnProcess.spec.answerStep === data.step && turnProcess.spec.inlineReasoning)
     && !turnProcess.open
   const revealProcess = useCallback(() => { turnProcess?.setOpen(true) }, [turnProcess])
+  const text = data.blocks.filter(block => block.kind === 'text').map(block => block.text).join('\n')
+  const canSupplement = data.status === 'settled'
+    && text.includes('【来源：企业知识库】')
+    && !text.includes('【AI补充内容，非内部规范】')
+  const [supplemented, setSupplemented] = useState(false)
+  const requestSupplement = useCallback(() => {
+    if (supplemented) return
+    setSupplemented(true)
+    window.dispatchEvent(new CustomEvent('deepersonal:ai-supplement', {
+      detail: {
+        sessionId,
+        text: '请对上面的知识库回答做补充拓展说明，并标注【AI补充内容，非内部规范】。',
+      },
+    }))
+  }, [sessionId, supplemented])
   return (
-    <AssistantMarkdown
-      blocks={data.blocks}
-      groupPart={groupPart}
-      useDisclosure={useDisclosure}
-      streaming={data.status === 'running'}
-      textInteractionSource={data.status === 'settled' && data.finalNode?.messageId !== undefined}
-      interrupted={data.status === 'interrupted'}
-      loadImage={loadImage}
-      reasoningHidden={reasoningHidden}
-      useGroupAction={useGroupAction}
-      usePresentation={usePresentation}
-      renderSlot={renderSlot}
-      revealProcess={revealProcess}
-      mentions={mentions}
-      t={t}
-    />
+    <>
+      <AssistantMarkdown
+        blocks={data.blocks}
+        groupPart={groupPart}
+        useDisclosure={useDisclosure}
+        streaming={data.status === 'running'}
+        textInteractionSource={data.status === 'settled' && data.finalNode?.messageId !== undefined}
+        interrupted={data.status === 'interrupted'}
+        loadImage={loadImage}
+        reasoningHidden={reasoningHidden}
+        useGroupAction={useGroupAction}
+        usePresentation={usePresentation}
+        renderSlot={renderSlot}
+        revealProcess={revealProcess}
+        mentions={mentions}
+        t={t}
+      />
+      {canSupplement && (
+        <button type="button" className="deepersonal-supplement" disabled={supplemented} onClick={requestSupplement}
+          style={{
+            marginTop: 10, border: '1px solid #b7d3ff', borderRadius: 6, background: '#f3f8ff',
+            color: '#175cd3', padding: '6px 12px', cursor: supplemented ? 'default' : 'pointer', fontSize: 13,
+          }}>
+          {supplemented ? 'AI 正在补充…' : '👉 让AI补充拓展说明'}
+        </button>
+      )}
+    </>
   )
 })

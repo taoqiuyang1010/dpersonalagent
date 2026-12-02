@@ -159,11 +159,15 @@ public class ChatGatewayService {
         ? existing
         : upstream.putObject("stream_options");
     streamOptions.put("include_usage", true);
-    List<KnowledgeSearchHit> hits = retrieve(lastUserText(upstream.path("messages")), orgId, userId);
+    String query = lastUserText(upstream.path("messages"));
+    boolean supplement = isSupplementRequest(query);
+    List<KnowledgeSearchHit> hits = supplement ? List.of() : retrieve(query, orgId, userId);
     if (hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible)) {
       augmentMessages(upstream, hits);
+    } else if (supplement) {
+      augmentSupplement(upstream);
     }
-    String sourcePrefix = sourcePrefix(hits);
+    String sourcePrefix = supplement ? "> 【AI补充内容，非内部规范】\n\n" : sourcePrefix(hits);
     String payload = objectMapper.writeValueAsString(upstream);
     URI uri = URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/chat/completions");
 
@@ -222,6 +226,27 @@ public class ChatGatewayService {
     return "";
   }
 
+  private static boolean isSupplementRequest(String query) {
+    return query != null && (query.contains("AI补充") || query.contains("补充拓展说明") || query.contains("补充说明"));
+  }
+
+  private void augmentSupplement(ObjectNode upstream) {
+    String instructions = """
+        你是 AI 补充说明助手。用户刚刚收到知识库答案，点击了“让AI补充拓展说明”。
+        你的任务是基于上一条知识库答案做通俗解释、延伸思路和参考建议。
+        不得声称公司制度、内部规范或标准要求；不得编造内部人员、联系方式或文档。
+        所有内容都是 AI 补充，不是内部规范。
+        如果涉及推测，使用“可能”“通常”“建议确认”等措辞。
+        """;
+    JsonNode original = upstream.get("messages");
+    var messages = objectMapper.createArrayNode();
+    messages.addObject().put("role", "system").put("content", instructions);
+    if (original != null && original.isArray()) {
+      for (JsonNode message : original) messages.add(message);
+    }
+    upstream.set("messages", messages);
+  }
+
   private void augmentMessages(ObjectNode upstream, List<KnowledgeSearchHit> hits) {
     List<KnowledgeSearchHit> accessible = hits.stream().filter(KnowledgeSearchHit::baseAccessible).toList();
     if (accessible.isEmpty()) return;
@@ -250,8 +275,10 @@ public class ChatGatewayService {
   }
 
   private String sourcePrefix(List<KnowledgeSearchHit> hits) {
-    if (hits.isEmpty()) return "> 来源：大模型（未命中知识库）\n\n";
-    StringBuilder note = new StringBuilder("> 来源：知识库\n");
+    if (hits.isEmpty()) {
+      return "> 当前知识库未检索到匹配规范。\n\n> 以下内容仅为通用参考，不可作为公司执行标准。\n\n";
+    }
+    StringBuilder note = new StringBuilder("> 【来源：企业知识库】\n");
     java.util.Set<String> documents = new java.util.HashSet<>();
     for (KnowledgeSearchHit hit : hits) {
       if (!documents.add(hit.documentId())) continue;

@@ -157,6 +157,17 @@ export function apply(ctx: Context): void {
 
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-chat: dictionaries')
   const t = ctx.locale.bind(NS)
+  ctx.effect(() => {
+    const handleSupplement = (event: Event): void => {
+      const detail = (event as CustomEvent<{ sessionId?: string; text?: string }>).detail
+      if (detail?.sessionId === undefined || detail.text === undefined) return
+      const binding = ctx.sessions.binding(detail.sessionId as SessionId)
+      if (binding === undefined) return
+      void binding.session.prompt([{ type: 'text', text: detail.text }], 'queue')
+    }
+    window.addEventListener('deepersonal:ai-supplement', handleSupplement)
+    return () => { window.removeEventListener('deepersonal:ai-supplement', handleSupplement) }
+  }, 'ui-chat: AI supplement')
   const chatStore = createChatStore()
   const chatScrollPositions = new Map<SessionId, ChatScrollPosition>()
   const chatSettings = ctx.configForms.get<ChatSettings>(CHAT_SETTINGS_NAMESPACE)

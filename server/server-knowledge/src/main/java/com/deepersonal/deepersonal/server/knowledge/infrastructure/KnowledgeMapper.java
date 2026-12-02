@@ -269,8 +269,10 @@ public interface KnowledgeMapper {
    * @param now creation instant
    */
   @Insert("""
-      INSERT INTO knowledge_chunk (id, document_id, org_id, chunk_index, content, token_count, created_at)
-      VALUES (#{id}, #{documentId}, #{orgId}, #{index}, #{content}, #{tokenCount}, #{now})
+      INSERT INTO knowledge_chunk
+        (id, document_id, org_id, chunk_index, content, token_count, embedding, embedding_model, embedding_dimension, created_at)
+      VALUES
+        (#{id}, #{documentId}, #{orgId}, #{index}, #{content}, #{tokenCount}, #{embedding}, #{embeddingModel}, #{dimension}, #{now})
       """)
   void insertChunk(
       @Param("id") String id,
@@ -279,7 +281,29 @@ public interface KnowledgeMapper {
       @Param("index") int index,
       @Param("content") String content,
       @Param("tokenCount") int tokenCount,
+      @Param("embedding") String embedding,
+      @Param("embeddingModel") String embeddingModel,
+      @Param("dimension") Integer dimension,
       @Param("now") Instant now);
+
+  /**
+   * Finds embedded chunks for vector scoring.
+   *
+   * @param orgId organization id
+   * @param limit maximum rows
+   * @return embedded chunks
+   */
+  @Select("""
+      SELECT kb.id AS base_id, kb.name AS base_name, kb.visibility, kb.owner_id, kb.department_id,
+             d.id AS document_id, d.file_name, c.id AS chunk_id, c.chunk_index, c.content, c.embedding
+      FROM knowledge_chunk c
+      JOIN knowledge_document d ON d.id = c.document_id
+      JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
+      WHERE kb.org_id = #{orgId} AND kb.status = 'ACTIVE' AND d.status = 'READY'
+        AND c.embedding IS NOT NULL
+      LIMIT #{limit}
+      """)
+  List<KnowledgeEmbeddingRow> findEmbeddingCandidates(@Param("orgId") String orgId, @Param("limit") int limit);
 
   /**
    * Finds chunk text matching a query across active knowledge bases.

@@ -11,6 +11,7 @@ package com.deepersonal.deepersonal.server.knowledge.domain;
  * @param chunkId chunk id
  * @param chunkIndex zero-based chunk index
  * @param content chunk content, empty when the base is not accessible
+ * @param score combined retrieval score
  */
 public record KnowledgeSearchHit(
     String baseId,
@@ -20,5 +21,6 @@ public record KnowledgeSearchHit(
     String fileName,
     String chunkId,
     int chunkIndex,
-    String content) {
+    String content,
+    double score) {
 }

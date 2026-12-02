@@ -8,7 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /** Parses a document into chunks and updates its state asynchronously. */
 @Service
@@ -16,10 +19,13 @@ public class KnowledgeIngestionService {
 
   private static final int CHUNK_SIZE = 800;
   private static final int CHUNK_OVERLAP = 100;
+  private static final Logger LOG = LoggerFactory.getLogger(KnowledgeIngestionService.class);
 
   private final KnowledgeMapper mapper;
   private final KnowledgeStorage storage;
   private final KnowledgeParser parser;
+  private final KnowledgeEmbeddingClient embeddings;
+  private final ObjectMapper objectMapper;
 
   /**
    * Creates the ingestion service.
@@ -27,11 +33,20 @@ public class KnowledgeIngestionService {
    * @param mapper knowledge mapper
    * @param storage document storage
    * @param parser text parser
+   * @param embeddings Qwen embedding client
+   * @param objectMapper JSON mapper
    */
-  public KnowledgeIngestionService(KnowledgeMapper mapper, KnowledgeStorage storage, KnowledgeParser parser) {
+  public KnowledgeIngestionService(
+      KnowledgeMapper mapper,
+      KnowledgeStorage storage,
+      KnowledgeParser parser,
+      KnowledgeEmbeddingClient embeddings,
+      ObjectMapper objectMapper) {
     this.mapper = mapper;
     this.storage = storage;
     this.parser = parser;
+    this.embeddings = embeddings;
+    this.objectMapper = objectMapper;
   }
 
   /**
@@ -49,11 +64,33 @@ public class KnowledgeIngestionService {
       Path path = storage.resolve(document.getStorageKey());
       String text = parser.extract(path, extension);
       List<String> chunks = chunks(text);
+      List<double[]> vectors = new ArrayList<>();
+      try {
+        for (int start = 0; start < chunks.size(); start += 10) {
+          EmbeddingResult result = embeddings.embed(
+              document.getOrgId(), chunks.subList(start, Math.min(start + 10, chunks.size())));
+          vectors.addAll(result.vectors());
+        }
+      } catch (Exception error) {
+        LOG.warn("Knowledge embedding unavailable for {}: {}", document.getFileName(), error.getMessage());
+        vectors.clear();
+      }
       mapper.deleteChunks(document.getId());
       for (int index = 0; index < chunks.size(); index++) {
         String content = chunks.get(index);
         int tokens = Math.max(1, content.length() / 4);
-        mapper.insertChunk(UUID.randomUUID().toString(), document.getId(), document.getOrgId(), index, content, tokens, Instant.now());
+        double[] vector = vectors.size() == chunks.size() ? vectors.get(index) : null;
+        mapper.insertChunk(
+            UUID.randomUUID().toString(),
+            document.getId(),
+            document.getOrgId(),
+            index,
+            content,
+            tokens,
+            vector == null ? null : objectMapper.writeValueAsString(vector),
+            vector == null ? null : embeddings.model(),
+            vector == null ? null : vector.length,
+            Instant.now());
       }
       mapper.updateDocumentState(document.getId(), "READY", chunks.size(), null, Instant.now());
     } catch (Exception error) {

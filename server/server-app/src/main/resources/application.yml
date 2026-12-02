@@ -29,6 +29,11 @@ model:
   secret-key: ${MODEL_SECRET_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
 knowledge:
   storage-root: ${DEEPERSONAL_KNOWLEDGE_STORAGE:./data/knowledge}
+  embedding:
+    model: ${DEEPERSONAL_EMBEDDING_MODEL:text-embedding-v4}
+    dimensions: ${DEEPERSONAL_EMBEDDING_DIMENSIONS:1024}
+  rag:
+    threshold: ${DEEPERSONAL_RAG_THRESHOLD:0.65}
 management:
   endpoints:
     web:

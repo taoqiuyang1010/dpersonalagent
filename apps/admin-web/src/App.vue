@@ -53,10 +53,7 @@ async function signOut() {
     </v-navigation-drawer>
 
     <v-app-bar flat height="64" class="admin-topbar">
-      <v-app-bar-nav-icon />
-      <v-app-bar-title class="text-body-1 font-weight-medium">Enterprise Console</v-app-bar-title>
       <v-spacer />
-      <v-btn icon="mdi-theme-light-dark" variant="text" aria-label="切换主题" />
       <v-menu>
         <template #activator="{ props }">
           <v-btn v-bind="props" variant="text" prepend-icon="mdi-account-circle-outline">

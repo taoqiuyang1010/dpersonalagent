@@ -394,15 +394,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <div class="d-flex align-start mb-5">
+  <div class="org-page">
+    <div class="page-head">
       <div>
-        <div class="text-h5 mb-1">组织管理</div>
-        <div class="text-body-2 text-medium-emphasis">维护部门结构、部门成员，以及用户的创建、修改与删除。</div>
+        <h1>组织管理</h1>
+        <p>维护部门结构、部门成员，以及用户的创建、修改与删除。</p>
       </div>
-      <v-spacer />
-      <v-btn variant="text" prepend-icon="mdi-refresh" :loading="loadingTree" @click="loadTree">刷新</v-btn>
-      <v-btn color="primary" prepend-icon="mdi-plus" @click="openDepartmentDialog(null)">新建部门</v-btn>
+      <div class="head-actions">
+        <button class="btn" type="button" :disabled="loadingTree" @click="loadTree">↻ 刷新</button>
+        <button class="btn primary" type="button" @click="openDepartmentDialog(null)">＋ 新建部门</button>
+      </div>
     </div>
 
     <v-row dense>
@@ -620,4 +621,25 @@ onMounted(async () => {
 <style scoped>
 .org-card { border-radius: 12px; }
 .org-tree { max-height: 620px; overflow-y: auto; }
+</style>
+
+<style scoped>
+.org-page { color: #1f2937; }
+.page-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px; }
+.page-head h1 { margin: 0 0 6px; font-size: 26px; font-weight: 650; letter-spacing: -.2px; }
+.page-head p { margin: 0; color: #667085; font-size: 14px; }
+.head-actions { margin-left: auto; display: flex; gap: 10px; }
+.btn { border: 1px solid #e6ebf2; background: #fff; color: #1f2937; border-radius: 7px; padding: 8px 13px; cursor: pointer; }
+.btn.primary { border-color: #1677ff; background: #1677ff; color: #fff; }
+.btn:disabled { opacity: .55; }
+.org-card { border-radius: 10px !important; border: 1px solid #e6ebf2 !important; box-shadow: none !important; }
+.org-tree { max-height: 620px; overflow-y: auto; }
+.org-page :deep(.v-card-title) { font-size: 15px; font-weight: 600; color: #1f2937; }
+.org-page :deep(.v-data-table) { background: #fff; }
+.org-page :deep(.v-data-table th) { background: #fafbfd; color: #667085; font-size: 12px; font-weight: 600; }
+.org-page :deep(.v-data-table td) { border-bottom: 1px solid #f1f4f8; }
+.org-page :deep(.v-data-table-footer) { display: none; }
+.org-page :deep(.v-btn) { text-transform: none; letter-spacing: 0; }
+.org-page :deep(.v-field) { border-radius: 7px; }
+@media (max-width: 760px) { .page-head { flex-wrap: wrap; } .head-actions { width: 100%; margin-left: 0; } }
 </style>

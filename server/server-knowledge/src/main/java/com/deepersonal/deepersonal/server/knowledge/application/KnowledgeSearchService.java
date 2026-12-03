@@ -135,14 +135,39 @@ public class KnowledgeSearchService {
    */
   private static boolean isKeywordRelevant(String query, String content) {
     if (query == null || content == null || content.isBlank()) return false;
+    if (containsCjk(query) && !hasSpecificTerm(query, content)) return false;
     String matched = longestCommonSubstring(query, content);
     if (matched.length() < (query.length() <= 4 ? 2 : 3)) return false;
     return !isGeneric(matched);
   }
 
+  private static boolean containsCjk(String value) {
+    return value.codePoints().anyMatch(code -> code >= 0x4E00 && code <= 0x9FFF);
+  }
+
+  /**
+   * Requires at least one non-generic two-character term from the question.
+   * This stops documents that only share words like "管理" or "流程".
+   */
+  private static boolean hasSpecificTerm(String query, String content) {
+    boolean foundSpecific = false;
+    for (int index = 0; index + 2 <= query.length(); index++) {
+      String term = query.substring(index, index + 2);
+      if (GENERIC_TERMS.contains(term)) continue;
+      foundSpecific = true;
+      if (content.contains(term)) return true;
+    }
+    return !foundSpecific;
+  }
+
+  private static final java.util.Set<String> GENERIC_TERMS = java.util.Set.of(
+      "公司", "管理", "流程", "问题", "解决", "客户", "用户", "标准", "时间",
+      "需要", "出现", "相关", "信息", "规定", "多长", "长时", "间内", "给用", "户解");
+
   private static boolean isGeneric(String value) {
     return switch (value) {
-      case "问题", "解决", "客户", "用户", "公司", "标准", "时间", "需要", "出现", "相关", "信息", "流程", "规定", "管理" -> true;
+      case "问题", "解决", "客户", "用户", "公司", "标准", "时间", "需要", "出现", "相关", "信息", "流程", "规定", "管理",
+          "管理流程", "运维客户", "公司管理", "问题解决", "客户出现", "多长时间", "间内解决", "长时" -> true;
       default -> false;
     };
   }

@@ -29,11 +29,60 @@ public interface DirectoryRepository {
   long countUsers(String query, String status, String departmentId);
 
   /**
-   * Lists all roles.
+   * Lists roles in one organization.
    *
+   * @param orgId organization id
    * @return roles ordered by code
    */
-  List<RoleSummary> findRoles();
+  List<RoleSummary> findRoles(String orgId);
+
+  /**
+   * Finds one role.
+   *
+   * @param orgId organization id
+   * @param id role id
+   * @return the role, or {@code null}
+   */
+  RoleSummary findRoleById(String orgId, String id);
+
+  /**
+   * Counts users assigned to one role.
+   *
+   * @param roleId role id
+   * @return assignment count
+   */
+  long countRoleAssignments(String roleId);
+
+  /**
+   * Inserts one role.
+   *
+   * @param id role id
+   * @param orgId organization id
+   * @param code role code
+   * @param name display name
+   * @param description description
+   */
+  void insertRole(String id, String orgId, String code, String name, String description);
+
+  /**
+   * Updates one role's display name and description.
+   *
+   * @param orgId organization id
+   * @param id role id
+   * @param name display name
+   * @param description description
+   * @return affected row count
+   */
+  int updateRole(String orgId, String id, String name, String description);
+
+  /**
+   * Deletes one unassigned role.
+   *
+   * @param orgId organization id
+   * @param id role id
+   * @return affected row count
+   */
+  int deleteRole(String orgId, String id);
 
   /**
    * Finds one user by id.

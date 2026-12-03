@@ -15,6 +15,20 @@ export interface RoleSummary {
   orgId: string
   code: string
   name: string
+  description: string | null
+  builtIn: boolean
+  userCount: number
+}
+
+export interface CreateRoleInput {
+  code: string
+  name: string
+  description?: string
+}
+
+export interface UpdateRoleInput {
+  name: string
+  description?: string
 }
 
 export interface PagedUsers {
@@ -62,6 +76,20 @@ export async function fetchUsers(params: UserQuery): Promise<PagedUsers> {
 export async function fetchRoles(): Promise<RoleSummary[]> {
   const { data } = await api.get<RoleSummary[]>('/admin/v1/roles')
   return data
+}
+
+export async function createRole(input: CreateRoleInput): Promise<RoleSummary> {
+  const { data } = await api.post<RoleSummary>('/admin/v1/roles', input)
+  return data
+}
+
+export async function updateRole(id: string, input: UpdateRoleInput): Promise<RoleSummary> {
+  const { data } = await api.put<RoleSummary>(`/admin/v1/roles/${id}`, input)
+  return data
+}
+
+export async function deleteRole(id: string): Promise<void> {
+  await api.delete(`/admin/v1/roles/${id}`)
 }
 
 export async function createUser(input: CreateUserInput): Promise<UserSummary> {

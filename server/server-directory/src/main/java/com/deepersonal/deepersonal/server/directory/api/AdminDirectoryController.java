@@ -59,11 +59,78 @@ public class AdminDirectoryController {
   /**
    * Lists all roles.
    *
+   * @param jwt administrator token
    * @return roles ordered by code
    */
   @GetMapping("/roles")
-  public List<RoleSummary> roles() {
-    return directoryService.listRoles();
+  public List<RoleSummary> roles(@AuthenticationPrincipal Jwt jwt) {
+    return directoryService.listRoles(jwt.getClaimAsString("org_id"));
+  }
+
+  /**
+   * Creates a custom role.
+   *
+   * @param request create payload
+   * @param jwt administrator token
+   * @return the created role
+   */
+  @PostMapping("/roles")
+  @ResponseStatus(HttpStatus.CREATED)
+  public RoleSummary createRole(
+      @Valid @RequestBody CreateRoleRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return directoryService.createRole(
+        jwt.getClaimAsString("org_id"), request.code(), request.name(), request.description());
+  }
+
+  /**
+   * Updates a role's name and description.
+   *
+   * @param id role id
+   * @param request update payload
+   * @param jwt administrator token
+   * @return the updated role
+   */
+  @PutMapping("/roles/{id}")
+  public RoleSummary updateRole(
+      @PathVariable String id,
+      @Valid @RequestBody UpdateRoleRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return directoryService.updateRole(
+        jwt.getClaimAsString("org_id"), id, request.name(), request.description());
+  }
+
+  /**
+   * Deletes an unassigned custom role.
+   *
+   * @param id role id
+   * @param jwt administrator token
+   */
+  @DeleteMapping("/roles/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteRole(
+      @PathVariable String id,
+      @AuthenticationPrincipal Jwt jwt) {
+    directoryService.deleteRole(jwt.getClaimAsString("org_id"), id);
+  }
+
+  /**
+   * Create-role payload.
+   *
+   * @param code stable role code
+   * @param name display name
+   * @param description optional description
+   */
+  public record CreateRoleRequest(String code, String name, String description) {
+  }
+
+  /**
+   * Update-role payload.
+   *
+   * @param name display name
+   * @param description optional description
+   */
+  public record UpdateRoleRequest(String name, String description) {
   }
 
   /**

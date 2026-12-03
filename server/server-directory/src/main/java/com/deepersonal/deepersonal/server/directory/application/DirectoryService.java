@@ -66,12 +66,89 @@ public class DirectoryService {
   }
 
   /**
-   * Lists all roles.
+   * Lists all roles in one organization.
    *
+   * @param orgId organization id
    * @return roles ordered by code
    */
-  public List<RoleSummary> listRoles() {
-    return repository.findRoles();
+  public List<RoleSummary> listRoles(String orgId) {
+    return repository.findRoles(orgId);
+  }
+
+  /**
+   * Creates a custom role.
+   *
+   * @param orgId organization id
+   * @param code stable role code
+   * @param name display name
+   * @param description optional description
+   * @return the created role
+   */
+  @Transactional
+  public RoleSummary createRole(String orgId, String code, String name, String description) {
+    String normalizedCode = code == null ? "" : code.trim().toUpperCase();
+    if (!normalizedCode.matches("[A-Z][A-Z0-9_]{1,63}")) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "角色编码需以字母开头，只含大写字母、数字和下划线");
+    }
+    String normalizedName = requireRoleName(name);
+    if (repository.roleExists(orgId, normalizedCode)) {
+      throw conflict("角色编码已存在");
+    }
+    String id = UUID.randomUUID().toString();
+    repository.insertRole(id, orgId, normalizedCode, normalizedName, normalizeDescription(description));
+    return repository.findRoleById(orgId, id);
+  }
+
+  /**
+   * Updates a role's display name and description; the code is immutable.
+   *
+   * @param orgId organization id
+   * @param id role id
+   * @param name display name
+   * @param description optional description
+   * @return the updated role
+   */
+  @Transactional
+  public RoleSummary updateRole(String orgId, String id, String name, String description) {
+    RoleSummary current = requireRole(orgId, id);
+    String normalizedName = requireRoleName(name);
+    repository.updateRole(orgId, current.id(), normalizedName, normalizeDescription(description));
+    return repository.findRoleById(orgId, id);
+  }
+
+  /**
+   * Deletes an unassigned custom role.
+   *
+   * @param orgId organization id
+   * @param id role id
+   */
+  @Transactional
+  public void deleteRole(String orgId, String id) {
+    RoleSummary current = requireRole(orgId, id);
+    if (current.builtIn()) throw conflict("内置角色不能删除");
+    if (repository.countRoleAssignments(id) > 0) throw conflict("该角色仍有成员，请先移除成员");
+    repository.deleteRole(orgId, id);
+  }
+
+  private RoleSummary requireRole(String orgId, String id) {
+    RoleSummary role = repository.findRoleById(orgId, id);
+    if (role == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "角色不存在");
+    return role;
+  }
+
+  private static String requireRoleName(String name) {
+    String normalized = name == null ? "" : name.trim();
+    if (normalized.length() < 2 || normalized.length() > 100) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "角色名称需为 2-100 个字符");
+    }
+    return normalized;
+  }
+
+  private static String normalizeDescription(String description) {
+    if (description == null) return "";
+    String normalized = description.trim();
+    if (normalized.length() > 500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "角色说明不能超过 500 个字符");
+    return normalized;
   }
 
   /**

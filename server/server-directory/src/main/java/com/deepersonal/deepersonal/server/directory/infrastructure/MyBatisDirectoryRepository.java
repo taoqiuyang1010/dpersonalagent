@@ -41,10 +41,40 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
   }
 
   @Override
-  public List<RoleSummary> findRoles() {
-    return roles.findRoles().stream()
-        .map(row -> new RoleSummary(row.getId(), row.getOrgId(), row.getCode(), row.getName()))
-        .toList();
+  public List<RoleSummary> findRoles(String orgId) {
+    return roles.findRoles(orgId).stream().map(MyBatisDirectoryRepository::toRole).toList();
+  }
+
+  @Override
+  public RoleSummary findRoleById(String orgId, String id) {
+    RoleRow row = roles.findById(orgId, id);
+    return row == null ? null : toRole(row);
+  }
+
+  @Override
+  public long countRoleAssignments(String roleId) {
+    return roles.countAssignments(roleId);
+  }
+
+  @Override
+  public void insertRole(String id, String orgId, String code, String name, String description) {
+    RoleRow row = new RoleRow();
+    row.setId(id);
+    row.setOrgId(orgId);
+    row.setCode(code);
+    row.setName(name);
+    row.setDescription(description);
+    roles.insert(row);
+  }
+
+  @Override
+  public int updateRole(String orgId, String id, String name, String description) {
+    return roles.update(orgId, id, name, description);
+  }
+
+  @Override
+  public int deleteRole(String orgId, String id) {
+    return roles.delete(orgId, id);
   }
 
   @Override
@@ -113,6 +143,13 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
   @Override
   public void clearRoles(String userId) {
     userRoles.clearRoles(userId);
+  }
+
+  private static RoleSummary toRole(RoleRow row) {
+    boolean builtIn = "ADMIN".equals(row.getCode()) || "USER".equals(row.getCode());
+    return new RoleSummary(
+        row.getId(), row.getOrgId(), row.getCode(), row.getName(), row.getDescription(),
+        builtIn, row.getUserCount() == null ? 0 : row.getUserCount());
   }
 
   private static UserSummary toUser(UserRow row) {

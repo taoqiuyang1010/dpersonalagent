@@ -68,9 +68,12 @@ public class KnowledgeSearchService {
     int limit = Math.min(Math.max(topK, 1), 10);
     List<String> candidates = candidateQueries(normalized);
     Map<String, KnowledgeSearchRow> keywordRows = new LinkedHashMap<>();
+    String keywordQuery = candidates.get(0);
     for (String candidate : candidates) {
       for (KnowledgeSearchRow row : mapper.searchChunks(orgId, candidate, CANDIDATE_LIMIT)) {
-        keywordRows.putIfAbsent(row.getChunkId(), row);
+        if (isKeywordRelevant(keywordQuery, row.getContent())) {
+          keywordRows.putIfAbsent(row.getChunkId(), row);
+        }
       }
       if (!keywordRows.isEmpty()) break;
     }
@@ -90,6 +93,7 @@ public class KnowledgeSearchService {
       KnowledgeSearchHit hit = toHit(user, row, 0.0);
       merged.put(row.getChunkId(), new Candidate(hit, keywordRank++, 0.65));
     }
+    boolean vectorHit = false;
     if (queryVector != null) {
       List<ScoredVector> scored = new ArrayList<>();
       for (KnowledgeEmbeddingRow row : vectorRows) {
@@ -101,6 +105,7 @@ public class KnowledgeSearchService {
       int vectorRank = 0;
       for (ScoredVector item : scored) {
         if (item.score() < threshold) break;
+        vectorHit = true;
         KnowledgeSearchHit hit = toVectorHit(user, item.row(), item.score());
         Candidate existing = merged.get(item.row().getChunkId());
         if (existing == null) merged.put(item.row().getChunkId(), new Candidate(hit, Integer.MAX_VALUE, item.score(), vectorRank++));
@@ -108,7 +113,9 @@ public class KnowledgeSearchService {
       }
     }
 
+    boolean keepKeywordOnly = !vectorHit;
     return merged.values().stream()
+        .filter(candidate -> keepKeywordOnly || candidate.vectorScore() >= threshold)
         .filter(candidate -> Math.max(candidate.vectorScore(), candidate.keywordScore()) >= threshold)
         .sorted((a, b) -> Double.compare(rrf(b), rrf(a)))
         .limit(limit)
@@ -120,6 +127,48 @@ public class KnowledgeSearchService {
     double score = 1.0 / (60 + (candidate.keywordRank() == Integer.MAX_VALUE ? 1000 : candidate.keywordRank() + 1));
     if (candidate.vectorRank() != Integer.MAX_VALUE) score += 1.0 / (60 + candidate.vectorRank() + 1);
     return score;
+  }
+
+  /**
+   * Rejects generic word overlap such as "问题" or "解决" that would otherwise
+   * make an unrelated document look like a knowledge hit.
+   */
+  private static boolean isKeywordRelevant(String query, String content) {
+    if (query == null || content == null || content.isBlank()) return false;
+    String matched = longestCommonSubstring(query, content);
+    if (matched.length() < (query.length() <= 4 ? 2 : 3)) return false;
+    return !isGeneric(matched);
+  }
+
+  private static boolean isGeneric(String value) {
+    return switch (value) {
+      case "问题", "解决", "客户", "用户", "公司", "标准", "时间", "需要", "出现", "相关", "信息", "流程", "规定", "管理" -> true;
+      default -> false;
+    };
+  }
+
+  private static String longestCommonSubstring(String left, String right) {
+    int bestStart = 0;
+    int bestLength = 0;
+    int[] previous = new int[right.length() + 1];
+    int[] current = new int[right.length() + 1];
+    for (int i = 1; i <= left.length(); i++) {
+      for (int j = 1; j <= right.length(); j++) {
+        if (left.charAt(i - 1) == right.charAt(j - 1)) {
+          current[j] = previous[j - 1] + 1;
+          if (current[j] > bestLength) {
+            bestLength = current[j];
+            bestStart = i - bestLength;
+          }
+        } else {
+          current[j] = 0;
+        }
+      }
+      int[] swap = previous;
+      previous = current;
+      current = swap;
+    }
+    return left.substring(bestStart, bestStart + bestLength);
   }
 
   private KnowledgeSearchHit toHit(KnowledgeUser user, KnowledgeSearchRow row, double score) {

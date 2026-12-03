@@ -59,13 +59,18 @@ public class ModelUsageService {
    * @param query optional user login or display-name search
    * @param modelId optional model id
    * @param limit row limit, clamped to 1..500
+   * @param from inclusive start date, or null
+   * @param to exclusive end date, or null
    * @return usage rows ordered by total tokens
    */
-  public List<UsageSummary> listUsage(String orgId, String query, String modelId, int limit) {
+  public List<UsageSummary> listUsage(
+      String orgId, String query, String modelId, int limit, java.time.LocalDate from, java.time.LocalDate to) {
     int safeLimit = Math.min(Math.max(limit, 1), 500);
     String normalizedQuery = query == null || query.isBlank() ? null : query.trim();
     String normalizedModel = modelId == null || modelId.isBlank() ? null : modelId.trim();
-    return usage.findUsage(orgId, normalizedQuery, normalizedModel, safeLimit).stream()
+    java.time.Instant fromInstant = from == null ? null : from.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
+    java.time.Instant toInstant = to == null ? null : to.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
+    return usage.findUsage(orgId, normalizedQuery, normalizedModel, fromInstant, toInstant, safeLimit).stream()
         .map(ModelUsageService::toSummary)
         .toList();
   }

@@ -32,6 +32,8 @@ public class AdminUsageController {
    * @param query optional user login or display-name search
    * @param modelId optional model id
    * @param limit row limit
+   * @param from optional inclusive start date (YYYY-MM-DD)
+   * @param to optional inclusive end date (YYYY-MM-DD)
    * @param jwt administrator token
    * @return usage rows ordered by total tokens
    */
@@ -40,7 +42,19 @@ public class AdminUsageController {
       @RequestParam(required = false) String query,
       @RequestParam(required = false) String modelId,
       @RequestParam(defaultValue = "100") int limit,
+      @RequestParam(required = false) String from,
+      @RequestParam(required = false) String to,
       @AuthenticationPrincipal Jwt jwt) {
-    return usageService.listUsage(jwt.getClaimAsString("org_id"), query, modelId, limit);
+    return usageService.listUsage(
+        jwt.getClaimAsString("org_id"), query, modelId, limit, parseDate(from), parseDate(to));
+  }
+
+  private static java.time.LocalDate parseDate(String value) {
+    if (value == null || value.isBlank()) return null;
+    try {
+      return java.time.LocalDate.parse(value);
+    } catch (Exception ignored) {
+      return null;
+    }
   }
 }

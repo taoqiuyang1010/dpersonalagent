@@ -17,6 +17,8 @@ export interface UsageQuery {
   query?: string
   modelId?: string
   limit?: number
+  from?: string
+  to?: string
 }
 
 export async function fetchUsage(params: UsageQuery = {}): Promise<UsageSummary[]> {
@@ -24,7 +26,9 @@ export async function fetchUsage(params: UsageQuery = {}): Promise<UsageSummary[
     params: {
       query: params.query || undefined,
       modelId: params.modelId || undefined,
-      limit: params.limit ?? 200,
+      from: params.from || undefined,
+      to: params.to || undefined,
+      limit: params.limit ?? 500,
     },
   })
   return data

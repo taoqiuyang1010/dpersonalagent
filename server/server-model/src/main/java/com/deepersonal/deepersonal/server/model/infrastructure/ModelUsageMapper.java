@@ -65,6 +65,8 @@ public interface ModelUsageMapper {
    * @param orgId organization id
    * @param query optional user login or display-name search
    * @param modelId optional model id
+   * @param from inclusive start instant
+   * @param to exclusive end instant
    * @param limit row limit
    * @return usage rows ordered by total tokens
    */
@@ -81,6 +83,8 @@ public interface ModelUsageMapper {
              OR au.login LIKE CONCAT('%', #{query}, '%')
              OR au.display_name LIKE CONCAT('%', #{query}, '%'))
         AND (#{modelId} IS NULL OR u.model_id = #{modelId})
+        AND (#{from} IS NULL OR u.updated_at >= #{from})
+        AND (#{to} IS NULL OR u.updated_at < #{to})
       ORDER BY u.total_tokens DESC
       LIMIT #{limit}
       """)
@@ -88,5 +92,7 @@ public interface ModelUsageMapper {
       @Param("orgId") String orgId,
       @Param("query") String query,
       @Param("modelId") String modelId,
+      @Param("from") java.time.Instant from,
+      @Param("to") java.time.Instant to,
       @Param("limit") int limit);
 }

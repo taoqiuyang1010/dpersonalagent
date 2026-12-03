@@ -85,7 +85,7 @@ public class KnowledgeEmbeddingClient {
       texts.forEach(input::add);
       HttpRequest request = HttpRequest.newBuilder(
               URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/embeddings"))
-          .timeout(Duration.ofSeconds(30))
+          .timeout(Duration.ofSeconds(120))
           .header("Authorization", "Bearer " + secretCipher.decrypt(provider.getApiKeyCiphertext()))
           .header("Content-Type", "application/json")
           .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))

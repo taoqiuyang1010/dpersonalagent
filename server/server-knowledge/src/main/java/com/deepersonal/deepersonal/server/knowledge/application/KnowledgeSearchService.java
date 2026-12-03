@@ -115,6 +115,7 @@ public class KnowledgeSearchService {
 
     boolean keepKeywordOnly = !vectorHit;
     return merged.values().stream()
+        .filter(candidate -> candidate.hit().baseAccessible())
         .filter(candidate -> keepKeywordOnly || candidate.vectorScore() >= threshold)
         .filter(candidate -> Math.max(candidate.vectorScore(), candidate.keywordScore()) >= threshold)
         .sorted((a, b) -> Double.compare(rrf(b), rrf(a)))
@@ -133,10 +134,12 @@ public class KnowledgeSearchService {
    * Rejects generic word overlap such as "问题" or "解决" that would otherwise
    * make an unrelated document look like a knowledge hit.
    */
-  private static boolean isKeywordRelevant(String query, String content) {
+  static boolean isKeywordRelevant(String query, String content) {
     if (query == null || content == null || content.isBlank()) return false;
-    if (containsCjk(query) && !hasSpecificTerm(query, content)) return false;
+    boolean specific = !containsCjk(query) || hasSpecificTerm(query, content);
+    if (!specific) return false;
     String matched = longestCommonSubstring(query, content);
+    if (specific && matched.length() >= 2) return true;
     if (matched.length() < (query.length() <= 4 ? 2 : 3)) return false;
     return !isGeneric(matched);
   }
@@ -162,12 +165,14 @@ public class KnowledgeSearchService {
 
   private static final java.util.Set<String> GENERIC_TERMS = java.util.Set.of(
       "公司", "管理", "流程", "问题", "解决", "客户", "用户", "标准", "时间",
-      "需要", "出现", "相关", "信息", "规定", "多长", "长时", "间内", "给用", "户解");
+      "需要", "出现", "相关", "信息", "规定", "多长", "长时", "间内", "给用", "户解",
+      "理流", "司管", "维客", "题解", "户出", "内解");
 
   private static boolean isGeneric(String value) {
     return switch (value) {
       case "问题", "解决", "客户", "用户", "公司", "标准", "时间", "需要", "出现", "相关", "信息", "流程", "规定", "管理",
-          "管理流程", "运维客户", "公司管理", "问题解决", "客户出现", "多长时间", "间内解决", "长时" -> true;
+          "管理流程", "运维客户", "公司管理", "问题解决", "客户出现", "多长时间", "间内解决", "长时",
+          "理流", "司管", "维客", "题解", "户出", "内解" -> true;
       default -> false;
     };
   }

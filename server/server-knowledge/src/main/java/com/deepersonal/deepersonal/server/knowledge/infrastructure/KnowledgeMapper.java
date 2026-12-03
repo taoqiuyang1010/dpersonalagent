@@ -306,6 +306,72 @@ public interface KnowledgeMapper {
   List<KnowledgeEmbeddingRow> findEmbeddingCandidates(@Param("orgId") String orgId, @Param("limit") int limit);
 
   /**
+   * Finds chunks that still need an embedding.
+   *
+   * @param orgId organization id
+   * @param limit maximum rows
+   * @return chunks without embeddings
+   */
+  @Select("""
+      SELECT c.id, c.content
+      FROM knowledge_chunk c
+      JOIN knowledge_document d ON d.id = c.document_id
+      JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
+      WHERE kb.org_id = #{orgId} AND d.status = 'READY' AND c.embedding IS NULL
+      LIMIT #{limit}
+      """)
+  List<KnowledgeChunkEmbeddingRow> findChunksWithoutEmbedding(
+      @Param("orgId") String orgId,
+      @Param("limit") int limit);
+
+  /**
+   * Stores one chunk embedding.
+   *
+   * @param id chunk id
+   * @param embedding serialized vector
+   * @param model embedding model
+   * @param dimension vector dimension
+   */
+  @Update("""
+      UPDATE knowledge_chunk
+      SET embedding = #{embedding}, embedding_model = #{model}, embedding_dimension = #{dimension}
+      WHERE id = #{id}
+      """)
+  int updateChunkEmbedding(
+      @Param("id") String id,
+      @Param("embedding") String embedding,
+      @Param("model") String model,
+      @Param("dimension") int dimension);
+
+  /**
+   * Counts chunks for one organization.
+   *
+   * @param orgId organization id
+   * @return chunk count
+   */
+  @Select("""
+      SELECT COUNT(*) FROM knowledge_chunk c
+      JOIN knowledge_document d ON d.id = c.document_id
+      JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
+      WHERE kb.org_id = #{orgId} AND d.status = 'READY'
+      """)
+  long countChunks(@Param("orgId") String orgId);
+
+  /**
+   * Counts embedded chunks for one organization.
+   *
+   * @param orgId organization id
+   * @return embedded chunk count
+   */
+  @Select("""
+      SELECT COUNT(*) FROM knowledge_chunk c
+      JOIN knowledge_document d ON d.id = c.document_id
+      JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
+      WHERE kb.org_id = #{orgId} AND d.status = 'READY' AND c.embedding IS NOT NULL
+      """)
+  long countEmbeddedChunks(@Param("orgId") String orgId);
+
+  /**
    * Finds chunk text matching a query across active knowledge bases.
    *
    * @param orgId organization id

@@ -10,6 +10,7 @@ const auth = useAuthStore()
 const isLogin = computed(() => route.name === 'login')
 
 const nav = [
+  { title: '工作台', path: '/workbench', icon: 'mdi-view-dashboard-outline' },
   { title: '组织管理', path: '/organization', icon: 'mdi-sitemap-outline' },
   { title: '人员管理', path: '/users', icon: 'mdi-account-group-outline' },
   { title: '模型管理', path: '/models', icon: 'mdi-robot-outline' },
@@ -34,7 +35,7 @@ function closeTab(tab: PageTab): void {
   tabs.value.splice(index, 1)
   if (activePath.value === tab.path) {
     const next = tabs.value[Math.max(0, index - 1)]
-    void router.push(next?.path ?? '/organization')
+    void router.push(next?.path ?? '/workbench')
   }
 }
 

@@ -4,7 +4,12 @@ import { useAuthStore } from '../stores/auth'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/organization' },
+    { path: '/', redirect: '/workbench' },
+    {
+      path: '/workbench',
+      name: 'workbench',
+      component: () => import('../features/workbench/WorkbenchView.vue'),
+    },
     {
       path: '/organization',
       name: 'organization',
@@ -47,7 +52,7 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.name === 'login' && auth.authenticated) {
-    return { name: 'organization' }
+    return { name: 'workbench' }
   }
   return true
 })

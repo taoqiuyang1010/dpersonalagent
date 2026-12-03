@@ -3,6 +3,7 @@ package com.deepersonal.deepersonal.server.gateway.application;
 import com.deepersonal.deepersonal.server.gateway.api.GatewayException;
 import com.deepersonal.deepersonal.server.knowledge.application.KnowledgeSearchService;
 import com.deepersonal.deepersonal.server.knowledge.domain.KnowledgeSearchHit;
+import com.deepersonal.deepersonal.server.model.analytics.WorkbenchService;
 import com.deepersonal.deepersonal.server.model.application.ModelAccessService;
 import com.deepersonal.deepersonal.server.model.application.ModelUsageService;
 import com.deepersonal.deepersonal.server.model.application.SecretCipher;
@@ -57,6 +58,7 @@ public class ChatGatewayService {
   private final ModelUsageService usageService;
   private final SecretCipher secretCipher;
   private final KnowledgeSearchService knowledgeSearch;
+  private final WorkbenchService workbench;
   private final ObjectMapper objectMapper;
   private final HttpClient client = HttpClient.newBuilder()
       .connectTimeout(Duration.ofSeconds(10))
@@ -76,6 +78,7 @@ public class ChatGatewayService {
    * @param usageService usage service
    * @param secretCipher provider-secret cipher
    * @param knowledgeSearch knowledge retrieval
+   * @param workbench workbench question recording
    * @param objectMapper JSON mapper
    */
   public ChatGatewayService(
@@ -85,6 +88,7 @@ public class ChatGatewayService {
       ModelUsageService usageService,
       SecretCipher secretCipher,
       KnowledgeSearchService knowledgeSearch,
+      WorkbenchService workbench,
       ObjectMapper objectMapper) {
     this.models = models;
     this.providers = providers;
@@ -92,6 +96,7 @@ public class ChatGatewayService {
     this.usageService = usageService;
     this.secretCipher = secretCipher;
     this.knowledgeSearch = knowledgeSearch;
+    this.workbench = workbench;
     this.objectMapper = objectMapper;
   }
 
@@ -173,6 +178,13 @@ public class ChatGatewayService {
     String sourcePrefix = supplement
         ? "> 【AI补充内容，非内部规范】\n\n"
         : knowledgeOff ? "> 【来源：大模型（知识库检索已关闭）】\n\n" : sourcePrefix(hits);
+    boolean knowledgeHit = hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible);
+    String answerSource = supplement ? "SUPPLEMENT" : knowledgeOff ? "MODEL_DISABLED" : knowledgeHit ? "KNOWLEDGE" : "MODEL";
+    try {
+      workbench.recordQuestion(orgId, userId, query, knowledgeHit, answerSource);
+    } catch (Exception error) {
+      LOG.warn("Unable to record workbench question for {}: {}", userId, error.getMessage());
+    }
     String payload = objectMapper.writeValueAsString(upstream);
     URI uri = URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/chat/completions");
 

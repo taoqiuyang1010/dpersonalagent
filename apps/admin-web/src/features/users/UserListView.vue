@@ -242,6 +242,9 @@ function saveRole() { roleEditError.value = ''; roleUpdateMutation.mutate() }
 const roleCreateReady = computed(() => roleCreateForm.name.trim().length >= 2 && /^[A-Z][A-Z0-9_]{1,63}$/.test(roleCreateForm.code.trim().toUpperCase()))
 function applySearch() { page.value = 1; search.value = searchDraft.value.trim() }
 function changeStatus() { page.value = 1 }
+async function refreshAll() {
+  await Promise.all([query.refetch(), rolesQuery.refetch()])
+}
 </script>
 
 <template>
@@ -249,7 +252,7 @@ function changeStatus() { page.value = 1 }
     <div class="page-head">
       <div><h1>人员管理</h1><p>管理组织成员、部门归属与角色权限。</p></div>
       <div class="head-actions">
-        <button class="btn" type="button" @click="query.refetch()">↻ 刷新</button>
+        <button class="btn" type="button" @click="refreshAll">↻ 刷新</button>
         <button v-if="activeTab === 'people'" class="btn primary" type="button" @click="createOpen = true">＋ 新建用户</button>
         <button v-else class="btn primary" type="button" @click="roleDialogOpen = true">＋ 新建角色</button>
       </div>

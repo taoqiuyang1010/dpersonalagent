@@ -28,7 +28,10 @@ const save = useMutation({
 
 <template>
   <div class="rag-page">
-    <div class="page-head"><div><h1>知识库设置</h1><p>控制智能对话检索企业知识库时的全局行为。</p></div></div>
+    <div class="page-head">
+      <div><h1>知识库设置</h1><p>控制智能对话检索企业知识库时的全局行为。</p></div>
+      <div class="head-actions"><button class="btn" type="button" :disabled="settingsQuery.isFetching.value" @click="settingsQuery.refetch()">↻ 刷新</button></div>
+    </div>
     <div class="card">
       <div class="card-title">检索命中阈值</div>
       <div class="card-desc">最高相关性分数达到该值才视为命中知识库；低于阈值时由大模型按通用参考回答。</div>
@@ -43,7 +46,9 @@ const save = useMutation({
 
 <style scoped>
 .rag-page { color:#1f2937; }
-.page-head { margin-bottom:22px; }
+.page-head { display:flex; align-items:flex-start; gap:20px; margin-bottom:22px; }
+.head-actions { margin-left:auto; }
+.btn { border:1px solid #e6ebf2; background:#fff; border-radius:7px; padding:8px 14px; cursor:pointer; }
 .page-head h1 { margin:0 0 6px; font-size:26px; font-weight:650; letter-spacing:-.2px; }
 .page-head p { margin:0; color:#667085; font-size:14px; }
 .card { background:#fff; border:1px solid #e6ebf2; border-radius:10px; padding:22px; max-width:720px; }

@@ -230,6 +230,13 @@ function openCatalog(provider: ProviderSummary) {
   modelTab.value = 'chat'
   catalogOpen.value = true
 }
+async function refreshProviders() {
+  await providersQuery.refetch()
+  const list = providers.value
+  await Promise.all(list.map(async (provider) => {
+    try { modelCounts[provider.id] = (await fetchModels(provider.id)).length } catch { modelCounts[provider.id] = 0 }
+  }))
+}
 function openEdit(provider: ProviderSummary) {
   editingId.value = provider.id; editingName.value = provider.name
   editForm.name = provider.name; editForm.kind = provider.kind; editForm.baseUrl = provider.baseUrl
@@ -289,7 +296,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
         <p>管理模型供应商、模型目录与知识库 Embedding 配置。</p>
       </div>
       <div class="head-actions">
-        <button class="btn" type="button" @click="providersQuery.refetch()">↻ 刷新</button>
+        <button class="btn" type="button" @click="refreshProviders">↻ 刷新</button>
         <button class="btn primary" type="button" @click="providerOpen = true">＋ 新建供应商</button>
       </div>
     </div>

@@ -402,7 +402,6 @@ onMounted(async () => {
       </div>
       <div class="head-actions">
         <button class="btn" type="button" :disabled="loadingTree" @click="loadTree">↻ 刷新</button>
-        <button class="btn primary" type="button" @click="openDepartmentDialog(null)">＋ 新建部门</button>
       </div>
     </div>
 
@@ -468,8 +467,8 @@ onMounted(async () => {
             </div>
             <v-spacer />
             <div class="d-flex ga-2">
-              <v-btn variant="outlined" prepend-icon="mdi-account-plus-outline" :disabled="!selected" @click="openAddMembers">添加成员</v-btn>
-              <v-btn color="primary" prepend-icon="mdi-account-plus" :disabled="!selected" @click="openUserDialog(null)">新建用户</v-btn>
+              <button class="btn" type="button" :disabled="!selected" @click="openAddMembers">＋ 添加成员</button>
+              <button class="btn primary" type="button" :disabled="!selected" @click="openUserDialog(null)">＋ 新建用户</button>
             </div>
           </v-card-title>
           <v-card-text>

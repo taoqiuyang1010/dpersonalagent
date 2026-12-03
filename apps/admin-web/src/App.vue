@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 
@@ -16,8 +16,30 @@ const nav = [
   { title: '知识库设置', path: '/rag-settings', icon: 'mdi-database-cog-outline' },
   { title: '监控', path: '/monitoring', icon: 'mdi-chart-line' },
 ]
+const titleOf: Record<string, string> = Object.fromEntries(nav.map(item => [item.path, item.title]))
+interface PageTab { path: string; title: string }
+const tabs = ref<PageTab[]>([])
+const activePath = computed(() => route.path)
+
+function rememberRoute(): void {
+  if (route.name === 'login' || !titleOf[route.path]) return
+  if (!tabs.value.some(tab => tab.path === route.path)) {
+    tabs.value.push({ path: route.path, title: titleOf[route.path] })
+  }
+}
+watch(() => route.fullPath, rememberRoute, { immediate: true })
+function closeTab(tab: PageTab): void {
+  const index = tabs.value.findIndex(item => item.path === tab.path)
+  if (index < 0) return
+  tabs.value.splice(index, 1)
+  if (activePath.value === tab.path) {
+    const next = tabs.value[Math.max(0, index - 1)]
+    void router.push(next?.path ?? '/organization')
+  }
+}
 
 async function signOut() {
+  tabs.value = []
   await auth.logout()
   await router.replace('/login')
 }
@@ -69,8 +91,25 @@ async function signOut() {
     </v-app-bar>
 
     <v-main class="admin-main">
+      <div v-if="tabs.length" class="page-tabs">
+        <button
+          v-for="tab in tabs"
+          :key="tab.path"
+          type="button"
+          class="page-tab"
+          :class="{ active: tab.path === activePath }"
+          @click="router.push(tab.path)"
+        >
+          <span>{{ tab.title }}</span>
+          <span class="page-tab-close" role="button" aria-label="关闭页面" @click.stop="closeTab(tab)">×</span>
+        </button>
+      </div>
       <v-container class="pa-6" max-width="1600">
-        <router-view />
+        <router-view v-slot="{ Component }">
+          <keep-alive>
+            <component :is="Component" />
+          </keep-alive>
+        </router-view>
       </v-container>
     </v-main>
   </v-app>
@@ -91,4 +130,10 @@ async function signOut() {
 .admin-user { display: flex; align-items: center; gap: 9px; padding: 14px 18px; border-top: 1px solid #f1f4f8; color: #4b5563; font-size: 13px; }
 .admin-topbar { background: #fff !important; border-bottom: 1px solid #e8edf3; }
 .admin-main { background: #f5f7fb; }
+.page-tabs { display: flex; align-items: stretch; gap: 4px; padding: 0 24px; background: #fff; border-bottom: 1px solid #e6ebf2; min-height: 42px; overflow-x: auto; }
+.page-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #667085; padding: 10px 12px 9px; cursor: pointer; white-space: nowrap; font-size: 13px; }
+.page-tab:hover { color: #175cd3; background: #f8fbff; }
+.page-tab.active { color: #1677ff; border-bottom-color: #1677ff; font-weight: 500; }
+.page-tab-close { color: #98a2b3; font-size: 15px; line-height: 1; padding: 1px 3px; border-radius: 4px; }
+.page-tab-close:hover { color: #b42318; background: #fef3f2; }
 </style>

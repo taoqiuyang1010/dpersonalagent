@@ -42,6 +42,7 @@ const providersQuery = useQuery({
 
 const providers = computed(() => providersQuery.data.value ?? [])
 const selectedProviderId = ref<string | null>(null)
+const catalogOpen = ref(false)
 const selectedProvider = computed(
   () => providers.value.find((item) => item.id === selectedProviderId.value) ?? null,
 )
@@ -155,7 +156,7 @@ const editForm = reactive<UpdateProviderInput>({
 const editError = ref('')
 
 const modelOpen = ref(false)
-const modelTab = ref<'chat' | 'embedding'>('chat')
+const modelTab = ref<'chat' | 'embedding' | 'rerank'>('chat')
 const modelForm = reactive<CreateModelInput>({
   upstreamName: '',
   displayName: '',
@@ -479,6 +480,8 @@ function submitEdit() {
 
 function selectProvider(provider: ProviderSummary) {
   selectedProviderId.value = provider.id
+  modelTab.value = 'chat'
+  catalogOpen.value = true
 }
 
 function submitProvider() {
@@ -554,7 +557,7 @@ function problemDetail(error: unknown, fallback: string): string {
     </v-alert>
 
     <v-row>
-      <v-col cols="12" lg="5">
+      <v-col cols="12">
         <v-card variant="outlined" class="pa-3">
           <div class="text-subtitle-1 mb-2">供应商</div>
           <v-data-table
@@ -603,7 +606,7 @@ function problemDetail(error: unknown, fallback: string): string {
         </v-card>
       </v-col>
 
-      <v-col cols="12" lg="7">
+      <v-col cols="12" :class="['catalog-panel', { 'catalog-panel--open': catalogOpen }]">
         <v-card variant="outlined" class="pa-3">
           <div class="d-flex align-center mb-2">
             <div class="text-subtitle-1">
@@ -623,11 +626,13 @@ function problemDetail(error: unknown, fallback: string): string {
             >
               新建模型
             </v-btn>
+            <v-btn icon="mdi-close" size="small" variant="text" aria-label="关闭模型目录" @click="catalogOpen = false" />
           </div>
 
           <v-tabs v-model="modelTab" density="compact" class="mb-3">
             <v-tab value="chat">对话模型</v-tab>
             <v-tab value="embedding">Embedding 模型</v-tab>
+            <v-tab value="rerank">重排模型</v-tab>
           </v-tabs>
 
           <template v-if="modelTab === 'chat'">
@@ -697,9 +702,14 @@ function problemDetail(error: unknown, fallback: string): string {
               <span v-if="reindexState.error">· {{ reindexState.error }}</span>
             </div>
           </v-card>
+          <v-card v-if="modelTab === 'rerank'" variant="tonal" class="pa-4">
+            <div class="empty text-medium-emphasis">尚未启用重排模型。</div>
+          </v-card>
         </v-card>
       </v-col>
     </v-row>
+
+    <div v-if="catalogOpen" class="catalog-backdrop" @click="catalogOpen = false" />
 
     <v-dialog v-model="providerOpen" max-width="560">
       <v-card class="pa-2">
@@ -919,3 +929,24 @@ function problemDetail(error: unknown, fallback: string): string {
     </v-snackbar>
   </div>
 </template>
+
+<style scoped>
+.catalog-panel { display: none; }
+.catalog-panel--open {
+  display: block;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(980px, calc(100vw - 64px));
+  max-width: none;
+  padding: 0;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: -18px 0 50px rgba(16, 24, 40, .18);
+  z-index: 1201;
+}
+.catalog-panel--open :deep(.v-card) { border: 0; border-radius: 0; min-height: 100%; padding: 22px 24px !important; }
+.catalog-backdrop { position: fixed; inset: 0; background: rgba(16, 24, 40, .38); z-index: 1200; }
+@media (max-width: 760px) { .catalog-panel--open { width: 100vw; } }
+</style>

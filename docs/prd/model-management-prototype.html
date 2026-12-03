@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>模型管理原型 · Deepersonal</title>
+<style>
+  :root {
+    --blue: #1677ff; --blue-soft: #eef6ff; --ink: #1f2937; --muted: #667085;
+    --line: #e6ebf2; --bg: #f5f7fb; --white: #fff; --green: #12b76a; --red: #f04438;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 "Segoe UI", "Microsoft YaHei", sans-serif; }
+  button, input { font: inherit; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 34px 32px 80px; }
+  .head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 22px; }
+  .head h1 { margin: 0 0 6px; font-size: 26px; font-weight: 650; letter-spacing: -.2px; }
+  .head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .head .actions { margin-left: auto; display: flex; gap: 10px; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 7px; padding: 8px 13px; cursor: pointer; }
+  .btn:hover { border-color: #c7d7ee; }
+  .btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .btn.primary:hover { filter: brightness(.96); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.danger { color: var(--red); }
+  .btn.sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+  .toolbar { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 14px 16px; }
+  .search { flex: 1; max-width: 340px; position: relative; }
+  .search input { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; }
+  .search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
+  .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
+  .count { color: var(--muted); font-size: 13px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); background: #fafbfd; padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 13px 16px; border-bottom: 1px solid #f1f4f8; vertical-align: middle; }
+  tbody tr.supplier { cursor: pointer; transition: background .12s; }
+  tbody tr.supplier:hover { background: #f8fbff; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 8px; font-size: 12px; background: #f2f4f7; color: #475467; }
+  .chip.green { color: #067647; background: #ecfdf3; }
+  .chip.red { color: #b42318; background: #fef3f2; }
+  .chip.blue { color: #175cd3; background: #eef6ff; }
+  .row-actions { display: flex; gap: 2px; justify-content: flex-end; }
+  .row-actions .btn { white-space: nowrap; }
+  .enter { color: var(--blue); font-size: 12px; }
+  .empty { padding: 46px; text-align: center; color: var(--muted); }
+  .foot-note { color: #98a2b3; font-size: 12px; margin-top: 12px; }
+  /* Drawer */
+  .backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.38); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 20; }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(980px, calc(100vw - 64px)); background: #fff; box-shadow: -18px 0 50px rgba(16,24,40,.16); transform: translateX(102%); transition: transform .22s ease; z-index: 21; display: flex; flex-direction: column; }
+  .drawer.open { transform: none; }
+  .drawer-head { padding: 20px 24px 0; border-bottom: 1px solid var(--line); }
+  .drawer-top { display: flex; align-items: flex-start; gap: 14px; }
+  .drawer-top h2 { margin: 0 0 5px; font-size: 20px; font-weight: 650; }
+  .drawer-top .meta { color: var(--muted); font-size: 12px; }
+  .close { margin-left: auto; border: 0; background: transparent; font-size: 22px; color: #98a2b3; cursor: pointer; line-height: 1; padding: 2px 4px; }
+  .close:hover { color: var(--ink); }
+  .tabs { display: flex; gap: 24px; margin-top: 18px; }
+  .tab { border: 0; background: transparent; padding: 0 0 12px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab .n { margin-left: 6px; font-size: 11px; background: #f2f4f7; color: #667085; border-radius: 999px; padding: 1px 6px; }
+  .drawer-body { padding: 20px 24px 26px; overflow: auto; flex: 1; }
+  .drawer-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .drawer-tools .desc { color: var(--muted); font-size: 12px; margin-right: auto; }
+  .table-wrap { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .table-wrap table th { background: #fafbfd; }
+  .table-wrap table td { padding: 11px 13px; }
+  .dialog-backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.36); display: none; align-items: center; justify-content: center; z-index: 30; padding: 24px; }
+  .dialog-backdrop.open { display: flex; }
+  .dialog { width: min(620px, 100%); background: #fff; border-radius: 12px; box-shadow: 0 24px 70px rgba(16,24,40,.24); }
+  .dialog-head { padding: 18px 20px 0; }
+  .dialog-head h3 { margin: 0 0 4px; font-size: 18px; }
+  .dialog-head p { margin: 0; color: var(--muted); font-size: 12px; }
+  .dialog-body { padding: 16px 20px; }
+  .dialog-actions { padding: 0 20px 18px; display: flex; justify-content: flex-end; gap: 8px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; color: #475467; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; outline: none; background: #fff; }
+  .field input:focus, .field select:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
+  .hint { color: #98a2b3; font-size: 11px; margin-top: 4px; }
+  .warn { border: 1px solid #fedf89; background: #fffaeb; color: #93370d; border-radius: 8px; padding: 9px 11px; font-size: 12px; margin-bottom: 12px; }
+  .progress { height: 6px; border-radius: 99px; background: #eef2f6; overflow: hidden; margin-top: 10px; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+  .toast { position: fixed; right: 24px; bottom: 24px; background: #101828; color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: all .18s; z-index: 50; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+  .annotation { margin-top: 22px; border: 1px dashed #c7d7ee; background: #f8fbff; border-radius: 9px; padding: 14px 16px; color: #475467; font-size: 12px; }
+  .annotation b { color: #175cd3; }
+  @media (max-width: 760px) {
+    .page { padding: 22px 16px 60px; }
+    .head { flex-wrap: wrap; } .head .actions { width: 100%; margin-left: 0; }
+    .drawer { width: 100vw; } .hide-sm { display: none; }
+    .tabs { gap: 16px; overflow: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <h1>模型管理</h1>
+      <p>管理模型供应商、模型目录与知识库 Embedding 配置。</p>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="toast('原型：刷新供应商列表')">↻ 刷新</button>
+      <button class="btn primary" onclick="toast('原型：打开新建供应商')">＋ 新建供应商</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search"><input id="supplierSearch" placeholder="搜索供应商名称或类型" oninput="filterSuppliers()" /></div>
+    <span class="count" id="supplierCount">2 个供应商</span>
+    <span style="flex:1"></span>
+    <span class="count">点击供应商行查看模型目录</span>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>供应商</th><th>类型</th><th class="hide-sm">Base URL</th><th>密钥</th><th>模型数</th><th>状态</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="supplierBody"></tbody>
+    </table>
+    <div class="empty" id="supplierEmpty" style="display:none">没有匹配的供应商。</div>
+  </div>
+  <div class="foot-note">供应商列表只展示配置信息；模型目录在点击供应商后打开，避免页面同时堆叠两张表。</div>
+
+  <div class="annotation">
+    <b>原型说明：</b>点击 QWEN 行 → 打开右侧模型目录抽屉 → 顶部按“对话模型 / Embedding 模型 / 重排模型”切换表格。抽屉内右上角可新建模型；Embedding 表格行的“配置”打开模型与维度设置，并可在同一抽屉触发向量重建。
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="模型目录">
+  <div class="drawer-head">
+    <div class="drawer-top">
+      <div class="mark" id="drawerMark">QW</div>
+      <div>
+        <h2 id="drawerTitle">QWEN</h2>
+        <div class="meta" id="drawerMeta">QWEN · https://dashscope.aliyuncs.com/compatible-mode/v1</div>
+      </div>
+      <button class="close" onclick="closeDrawer()" aria-label="关闭">×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="chat" onclick="switchTab('chat')">对话模型 <span class="n" id="chatCount">2</span></button>
+      <button class="tab" data-tab="embedding" onclick="switchTab('embedding')">Embedding 模型 <span class="n">1</span></button>
+      <button class="tab" data-tab="rerank" onclick="switchTab('rerank')">重排模型 <span class="n">0</span></button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div id="tab-chat">
+      <div class="drawer-tools">
+        <span class="desc">该供应商下的对话模型目录。</span>
+        <button class="btn sm" onclick="toast('原型：访问规则')">访问规则</button>
+        <button class="btn primary sm" onclick="toast('原型：新建对话模型')">＋ 新建模型</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>显示名</th><th>上游模型名</th><th>上下文</th><th>最大输出</th><th>能力</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Qwen Plus</b></td><td><code>qwen-plus</code></td><td>131,072</td><td>8,192</td>
+              <td><span class="chip blue">text</span> <span class="chip">tools</span></td>
+              <td><span class="chip green">启用</span></td>
+              <td><div class="row-actions"><button class="btn sm" onclick="toast('原型：编辑 Qwen Plus')">编辑</button><button class="btn sm danger" onclick="toast('原型：删除前确认')">删除</button></div></td>
+            </tr>
+            <tr>
+              <td><b>Qwen3 Max</b></td><td><code>qwen3.8-max</code></td><td>131,072</td><td>8,192</td>
+              <td><span class="chip blue">text</span> <span class="chip">tools</span> <span class="chip">reasoning</span></td>
+              <td><span class="chip green">启用</span></td>
+              <td><div class="row-actions"><button class="btn sm" onclick="toast('原型：编辑 Qwen3 Max')">编辑</button><button class="btn sm danger" onclick="toast('原型：删除前确认')">删除</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-embedding" style="display:none">
+      <div class="drawer-tools">
+        <span class="desc">Embedding 用于文档分块和用户问题的向量化。</span>
+        <button class="btn primary sm" onclick="openEmbedding()">配置 Embedding</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模型</th><th>Provider</th><th>向量维度</th><th>状态</th><th>已向量化分块</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>text-embedding-v4</b><div class="sub">Qwen3-Embedding 系列</div></td>
+              <td>QWEN</td><td>1024</td><td><span class="chip green">启用</span></td><td>269 / 269</td>
+              <td><div class="row-actions"><button class="btn sm" onclick="openEmbedding()">配置</button><button class="btn sm" onclick="startReindex()">重建索引</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn" style="margin-top:14px">修改模型或向量维度后，旧向量不可继续使用，必须点击“重建索引”。</div>
+    </div>
+
+    <div id="tab-rerank" style="display:none">
+      <div class="empty">
+        尚未启用重排模型。<br />
+        <button class="btn sm" style="margin-top:10px" onclick="toast('原型：重排模型暂未接入')">了解接入方式</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="dialog-backdrop" id="embeddingDialog">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3>Embedding 配置</h3>
+      <p>配置成功后用于新文档向量化和用户问题向量化。</p>
+    </div>
+    <div class="dialog-body">
+      <div class="field"><label>Provider</label><input value="QWEN（当前组织已启用）" disabled /></div>
+      <div class="field"><label>上游模型名</label><input id="embeddingModel" value="text-embedding-v4" /></div>
+      <div class="field"><label>向量维度</label><input id="embeddingDims" type="number" value="1024" /></div>
+      <div class="field"><label>状态</label><select><option>启用</option><option>停用</option></select></div>
+      <div class="warn">保存后只影响新的向量化请求；已有向量需要重建索引后才能匹配新模型。</div>
+      <div id="reindexBox" style="display:none">
+        <div class="sub" id="reindexText">正在重建向量索引 0 / 269</div>
+        <div class="progress"><i id="reindexBar"></i></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" onclick="closeEmbedding()">取消</button>
+      <button class="btn primary" onclick="saveEmbedding()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const suppliers = [
+    { id: 'qwen', name: 'QWEN', kind: 'QWEN', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', key: '已配置', models: 3, enabled: true },
+    { id: 'deepseek', name: 'DeepSeek', kind: 'DEEPSEEK', base: 'https://api.deepseek.com', key: '已配置', models: 2, enabled: true },
+  ];
+  let activeTab = 'chat';
+  let currentSupplier = suppliers[0];
+
+  function chip(text, cls = '') { return `<span class="chip ${cls}">${text}</span>`; }
+  function renderSuppliers(list = suppliers) {
+    const body = document.getElementById('supplierBody');
+    body.innerHTML = list.map(s => `
+      <tr class="supplier" onclick="openDrawer('${s.id}')">
+        <td><div class="name"><span class="mark">${s.name.slice(0,2).toUpperCase()}</span><div>${s.name}<div class="sub">模型服务商</div></div></div></td>
+        <td>${chip(s.kind, 'blue')}</td>
+        <td class="hide-sm"><span class="sub">${s.base}</span></td>
+        <td>${s.key === '已配置' ? chip('已配置', 'green') : chip('缺失', 'red')}</td>
+        <td>${s.models}</td>
+        <td>${s.enabled ? chip('启用', 'green') : chip('停用', 'red')}</td>
+        <td><div class="row-actions"><span class="enter">查看模型 →</span></div></td>
+      </tr>`).join('');
+    document.getElementById('supplierCount').textContent = `${list.length} 个供应商`;
+    document.getElementById('supplierEmpty').style.display = list.length ? 'none' : 'block';
+  }
+  function filterSuppliers() {
+    const q = document.getElementById('supplierSearch').value.trim().toLowerCase();
+    renderSuppliers(suppliers.filter(s => `${s.name} ${s.kind} ${s.base}`.toLowerCase().includes(q)));
+  }
+  function openDrawer(id) {
+    currentSupplier = suppliers.find(s => s.id === id) || suppliers[0];
+    document.getElementById('drawerTitle').textContent = currentSupplier.name;
+    document.getElementById('drawerMark').textContent = currentSupplier.name.slice(0,2).toUpperCase();
+    document.getElementById('drawerMeta').textContent = `${currentSupplier.kind} · ${currentSupplier.base}`;
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+    switchTab('chat');
+  }
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+  }
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+    ['chat','embedding','rerank'].forEach(name => {
+      document.getElementById('tab-' + name).style.display = name === tab ? 'block' : 'none';
+    });
+  }
+  function openEmbedding() { document.getElementById('embeddingDialog').classList.add('open'); }
+  function closeEmbedding() { document.getElementById('embeddingDialog').classList.remove('open'); }
+  function saveEmbedding() {
+    closeEmbedding();
+    toast('原型：Embedding 配置已保存，提示需要重建索引');
+  }
+  function startReindex() {
+    openEmbedding();
+    const box = document.getElementById('reindexBox');
+    const bar = document.getElementById('reindexBar');
+    const text = document.getElementById('reindexText');
+    box.style.display = 'block';
+    let value = 0;
+    bar.style.width = '0%';
+    const timer = setInterval(() => {
+      value = Math.min(100, value + 7);
+      bar.style.width = value + '%';
+      text.textContent = `正在重建向量索引 ${Math.round(value * 269 / 100)} / 269`;
+      if (value >= 100) { clearInterval(timer); text.textContent = '重建完成：269 / 269'; toast('原型：向量索引重建完成'); }
+    }, 220);
+  }
+  let toastTimer;
+  function toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  renderSuppliers();
+  if (location.hash === '#qwen') openDrawer('qwen');
+</script>
+</body>
+</html>

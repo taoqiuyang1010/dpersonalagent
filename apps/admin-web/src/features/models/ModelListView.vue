@@ -24,6 +24,13 @@ import {
   fetchAccessRules,
   type AccessRule,
 } from '../../api/accessRules'
+import {
+  fetchKnowledgeReindex,
+  fetchRagSettings,
+  startKnowledgeReindex,
+  updateEmbeddingSettings,
+  type ReindexProgress,
+} from '../../api/rag'
 import { fetchRoles, fetchUsers, type RoleSummary, type UserSummary } from '../../api/users'
 
 const queryClient = useQueryClient()
@@ -148,6 +155,7 @@ const editForm = reactive<UpdateProviderInput>({
 const editError = ref('')
 
 const modelOpen = ref(false)
+const modelTab = ref<'chat' | 'embedding'>('chat')
 const modelForm = reactive<CreateModelInput>({
   upstreamName: '',
   displayName: '',
@@ -167,6 +175,49 @@ const editModelForm = reactive<CreateModelInput>({
   capabilities: ['text'],
 })
 const editModelError = ref('')
+
+const embeddingForm = reactive({
+  model: 'text-embedding-v4',
+  dimensions: 1024,
+  enabled: true,
+})
+const embeddingError = ref('')
+const embeddingSaved = ref(false)
+const ragQuery = useQuery({
+  queryKey: ['rag-settings'],
+  queryFn: fetchRagSettings,
+})
+watch(ragQuery.data, (data) => {
+  if (data === undefined) return
+  embeddingForm.model = data.embeddingModel
+  embeddingForm.dimensions = data.embeddingDimensions
+  embeddingForm.enabled = data.embeddingEnabled
+}, { immediate: true })
+const embeddingSave = useMutation({
+  mutationFn: () => updateEmbeddingSettings(
+    embeddingForm.model.trim(), Number(embeddingForm.dimensions), embeddingForm.enabled),
+  onSuccess: async () => {
+    embeddingSaved.value = true
+    embeddingError.value = ''
+    await queryClient.invalidateQueries({ queryKey: ['rag-settings'] })
+  },
+  onError: (reason) => {
+    embeddingSaved.value = false
+    embeddingError.value = problemDetail(reason, '保存 Embedding 配置失败')
+  },
+})
+const reindexQuery = useQuery({
+  queryKey: ['knowledge-reindex'],
+  queryFn: fetchKnowledgeReindex,
+  refetchInterval: 2000,
+})
+const reindexState = computed<ReindexProgress | undefined>(() => reindexQuery.data.value)
+const reindexMutation = useMutation({
+  mutationFn: startKnowledgeReindex,
+  onSuccess: async () => { await reindexQuery.refetch() },
+  onError: (reason) => notifyError(reason, '启动向量重建失败'),
+})
+function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() }
 const capabilityOptions = ['text', 'tools', 'reasoning', 'vision']
 
 const snackbar = ref(false)
@@ -574,6 +625,12 @@ function problemDetail(error: unknown, fallback: string): string {
             </v-btn>
           </div>
 
+          <v-tabs v-model="modelTab" density="compact" class="mb-3">
+            <v-tab value="chat">对话模型</v-tab>
+            <v-tab value="embedding">Embedding 模型</v-tab>
+          </v-tabs>
+
+          <template v-if="modelTab === 'chat'">
           <v-alert v-if="!selectedProvider" type="info" variant="tonal">
             先选择一个供应商。
           </v-alert>
@@ -608,6 +665,38 @@ function problemDetail(error: unknown, fallback: string): string {
               <div class="py-6 text-body-2 text-medium-emphasis">该供应商还没有模型。</div>
             </template>
           </v-data-table>
+          </template>
+
+          <v-card v-if="modelTab === 'embedding'" variant="tonal" class="pa-4">
+            <div class="text-subtitle-1 mb-1">Embedding 模型</div>
+            <div class="text-body-2 text-medium-emphasis mb-4">
+              用于文档分块和用户问题的向量化。修改模型或维度后，必须重建历史向量索引。
+            </div>
+            <v-alert v-if="embeddingError" type="error" variant="tonal" density="compact" class="mb-4">
+              {{ embeddingError }}
+            </v-alert>
+            <v-alert v-if="embeddingSaved" type="success" variant="tonal" density="compact" class="mb-4">
+              已保存 Embedding 配置。
+            </v-alert>
+            <v-text-field v-model="embeddingForm.model" label="上游模型名" hint="例如 text-embedding-v4" persistent-hint class="mb-3" />
+            <v-text-field v-model.number="embeddingForm.dimensions" label="向量维度" type="number" hint="必须与模型实际输出维度一致" persistent-hint class="mb-3" />
+            <v-switch v-model="embeddingForm.enabled" label="启用 Embedding" color="primary" inset />
+            <div class="d-flex ga-2 mt-2">
+              <v-btn color="primary" :loading="embeddingSave.isPending.value" @click="saveEmbedding">保存配置</v-btn>
+              <v-btn
+                variant="tonal"
+                prepend-icon="mdi-database-refresh"
+                :loading="reindexMutation.isPending.value || reindexState?.running"
+                @click="reindexMutation.mutate()"
+              >
+                {{ reindexState?.running ? `重建中 ${reindexState.processed}/${reindexState.total}` : '重建向量索引' }}
+              </v-btn>
+            </div>
+            <div v-if="reindexState" class="text-caption text-medium-emphasis mt-3">
+              已向量化 {{ reindexState.embedded }} / {{ reindexState.total }} 个分块
+              <span v-if="reindexState.error">· {{ reindexState.error }}</span>
+            </div>
+          </v-card>
         </v-card>
       </v-col>
     </v-row>

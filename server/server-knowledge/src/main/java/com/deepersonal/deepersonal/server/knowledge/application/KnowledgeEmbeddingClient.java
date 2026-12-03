@@ -10,7 +10,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -22,8 +21,7 @@ public class KnowledgeEmbeddingClient {
   private final ProviderMapper providers;
   private final SecretCipher secretCipher;
   private final ObjectMapper objectMapper;
-  private final String model;
-  private final int dimensions;
+  private final RagSettingsService settings;
   private final HttpClient client = HttpClient.newBuilder()
       .connectTimeout(Duration.ofSeconds(10))
       .build();
@@ -34,30 +32,27 @@ public class KnowledgeEmbeddingClient {
    * @param providers provider mapper
    * @param secretCipher provider-secret cipher
    * @param objectMapper JSON mapper
-   * @param model embedding model id
-   * @param dimensions vector dimensions
+   * @param settings RAG settings
    */
   public KnowledgeEmbeddingClient(
       ProviderMapper providers,
       SecretCipher secretCipher,
       ObjectMapper objectMapper,
-      @Value("${knowledge.embedding.model:text-embedding-v4}") String model,
-      @Value("${knowledge.embedding.dimensions:1024}") int dimensions) {
+      RagSettingsService settings) {
     this.providers = providers;
     this.secretCipher = secretCipher;
     this.objectMapper = objectMapper;
-    this.model = model;
-    this.dimensions = dimensions;
+    this.settings = settings;
   }
 
-  /** @return configured embedding model id. */
-  public String model() {
-    return model;
+  /** @param orgId organization id @return configured embedding model id. */
+  public String model(String orgId) {
+    return settings.embedding(orgId).model();
   }
 
-  /** @return configured vector dimensions. */
-  public int dimensions() {
-    return dimensions;
+  /** @param orgId organization id @return configured vector dimensions. */
+  public int dimensions(String orgId) {
+    return settings.embedding(orgId).dimensions();
   }
 
   /**
@@ -68,19 +63,20 @@ public class KnowledgeEmbeddingClient {
    * @return vectors in input order, empty when no Qwen provider is configured
    */
   public EmbeddingResult embed(String orgId, List<String> texts) {
-    if (texts.isEmpty()) return new EmbeddingResult(model, List.of());
+    RagSettingsService.EmbeddingConfig config = settings.embedding(orgId);
+    if (!config.enabled() || texts.isEmpty()) return new EmbeddingResult(config.model(), List.of());
     ProviderRow provider = providers.findByOrg(orgId).stream()
         .filter(ProviderRow::isEnabled)
         .filter(row -> "QWEN".equals(row.getKind()))
         .findFirst()
         .orElse(null);
     if (provider == null || provider.getApiKeyCiphertext() == null) {
-      return new EmbeddingResult(model, List.of());
+      return new EmbeddingResult(config.model(), List.of());
     }
     try {
       var payload = objectMapper.createObjectNode();
-      payload.put("model", model);
-      payload.put("dimensions", dimensions);
+      payload.put("model", config.model());
+      payload.put("dimensions", config.dimensions());
       var input = payload.putArray("input");
       texts.forEach(input::add);
       HttpRequest request = HttpRequest.newBuilder(
@@ -105,7 +101,7 @@ public class KnowledgeEmbeddingClient {
       if (vectors.size() != texts.size()) {
         throw new IllegalStateException("Embedding 返回数量不匹配");
       }
-      return new EmbeddingResult(model, vectors);
+      return new EmbeddingResult(config.model(), vectors);
     } catch (Exception error) {
       throw new IllegalStateException(error.getMessage() == null ? "Embedding 调用失败" : error.getMessage(), error);
     }

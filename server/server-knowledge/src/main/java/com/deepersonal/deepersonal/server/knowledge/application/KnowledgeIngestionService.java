@@ -88,7 +88,7 @@ public class KnowledgeIngestionService {
             content,
             tokens,
             vector == null ? null : objectMapper.writeValueAsString(vector),
-            vector == null ? null : embeddings.model(),
+            vector == null ? null : embeddings.model(document.getOrgId()),
             vector == null ? null : vector.length,
             Instant.now());
       }

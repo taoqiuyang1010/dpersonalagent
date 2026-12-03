@@ -159,15 +159,20 @@ public class ChatGatewayService {
         ? existing
         : upstream.putObject("stream_options");
     streamOptions.put("include_usage", true);
+    String rawQuery = lastUserText(upstream.path("messages"));
+    boolean knowledgeOff = rawQuery.contains("KNOWLEDGE_OFF");
+    if (knowledgeOff) stripKnowledgeMarker(upstream.path("messages"));
     String query = lastUserText(upstream.path("messages"));
     boolean supplement = isSupplementRequest(query);
-    List<KnowledgeSearchHit> hits = supplement ? List.of() : retrieve(query, orgId, userId);
+    List<KnowledgeSearchHit> hits = supplement || knowledgeOff ? List.of() : retrieve(query, orgId, userId);
     if (hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible)) {
       augmentMessages(upstream, hits);
     } else if (supplement) {
       augmentSupplement(upstream);
     }
-    String sourcePrefix = supplement ? "> 【AI补充内容，非内部规范】\n\n" : sourcePrefix(hits);
+    String sourcePrefix = supplement
+        ? "> 【AI补充内容，非内部规范】\n\n"
+        : knowledgeOff ? "> 【来源：大模型（知识库检索已关闭）】\n\n" : sourcePrefix(hits);
     String payload = objectMapper.writeValueAsString(upstream);
     URI uri = URI.create(provider.getBaseUrl().replaceAll("/+$", "") + "/chat/completions");
 
@@ -224,6 +229,17 @@ public class ChatGatewayService {
       }
     }
     return "";
+  }
+
+  private static void stripKnowledgeMarker(JsonNode messages) {
+    if (!messages.isArray()) return;
+    for (JsonNode message : messages) {
+      if (!(message instanceof ObjectNode object)) continue;
+      JsonNode content = object.get("content");
+      if (content != null && content.isString()) {
+        object.put("content", content.asString().replace("\u200B[KNOWLEDGE_OFF]\u200B", "").replace("KNOWLEDGE_OFF", ""));
+      }
+    }
   }
 
   private static boolean isSupplementRequest(String query) {

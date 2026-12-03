@@ -1,3 +1,12 @@
+/** Browser-owned knowledge switch; appended as an invisible marker and removed by the gateway. */
+const KNOWLEDGE_OFF_MARKER = '\u200B[KNOWLEDGE_OFF]\u200B'
+
+function withKnowledgeFlag(text: string): string {
+  return (globalThis as { __deepersonalKnowledgeEnabled?: boolean }).__deepersonalKnowledgeEnabled === false
+    ? `${text}${KNOWLEDGE_OFF_MARKER}`
+    : text
+}
+
 /**
  * Scope-addressed conversation send, cancel, and history orchestration.
  *
@@ -213,7 +222,7 @@ export class ConversationController extends Service implements IConversation {
    */
   async send(text: string): Promise<void> {
     const session = this.scopedSession('send')
-    const result = await session.prompt([{ type: 'text', text }], 'queue')
+    const result = await session.prompt([{ type: 'text', text: withKnowledgeFlag(text) }], 'queue')
     if (!result.ok) throw new Error(`conversation.send failed: ${result.error.code}: ${result.error.message}`)
   }
 
@@ -285,9 +294,10 @@ export class ConversationController extends Service implements IConversation {
     // The composer owns the attachments until the Host accepts the prompt.
     const ownership = { accepted: false, retiredUnobserved: false }
     const acceptance = Promise.withResolvers<undefined>()
+    const flaggedText = withKnowledgeFlag(text)
     const submission = session.beginSubmission({
       mode,
-      text,
+      text: flaggedText,
       attachments: pendingAttachments,
       onAccept: () => {
         ownership.accepted = true
@@ -304,7 +314,7 @@ export class ConversationController extends Service implements IConversation {
     try {
       await nextPaint()
       const uploaded = await serializeAttachments()
-      content = [...uploaded, ...(text === '' ? [] : [{ type: 'text' as const, text }])]
+      content = [...uploaded, ...(flaggedText === '' ? [] : [{ type: 'text' as const, text: flaggedText }])]
     } catch (error) {
       submission.abandon()
       throw error

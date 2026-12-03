@@ -168,6 +168,43 @@ public class AdminModelController {
   }
 
   /**
+   * Updates one model.
+   *
+   * @param id model id
+   * @param request update payload
+   * @param jwt administrator token
+   * @return the updated model
+   */
+  @PutMapping("/models/{id}")
+  public ModelSummary updateModel(
+      @PathVariable String id,
+      @Valid @RequestBody CreateModelRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return modelAdminService.updateModel(
+        jwt.getClaimAsString("org_id"),
+        id,
+        request.upstreamName(),
+        request.displayName(),
+        request.contextWindow(),
+        request.maxOutputTokens(),
+        request.capabilities());
+  }
+
+  /**
+   * Deletes one model.
+   *
+   * @param id model id
+   * @param jwt administrator token
+   */
+  @DeleteMapping("/models/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteModel(
+      @PathVariable String id,
+      @AuthenticationPrincipal Jwt jwt) {
+    modelAdminService.deleteModel(jwt.getClaimAsString("org_id"), id);
+  }
+
+  /**
    * Enables or disables a model.
    *
    * @param id model id

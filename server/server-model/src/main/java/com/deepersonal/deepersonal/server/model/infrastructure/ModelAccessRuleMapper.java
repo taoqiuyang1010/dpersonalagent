@@ -65,4 +65,14 @@ public interface ModelAccessRuleMapper {
    */
   @Delete("DELETE FROM model_access_rule WHERE id = #{id} AND org_id = #{orgId}")
   int delete(@Param("id") String id, @Param("orgId") String orgId);
+
+  /**
+   * Deletes every rule for one model before the model is removed.
+   *
+   * @param orgId organization id
+   * @param modelId model id
+   * @return affected row count
+   */
+  @Delete("DELETE FROM model_access_rule WHERE org_id = #{orgId} AND model_id = #{modelId}")
+  int deleteByModel(@Param("orgId") String orgId, @Param("modelId") String modelId);
 }

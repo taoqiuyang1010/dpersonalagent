@@ -5,6 +5,7 @@ import com.deepersonal.deepersonal.server.model.domain.ClientModelCatalog;
 import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
 import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
 import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelAccessRuleMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
 import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
@@ -37,6 +38,7 @@ public class ModelAdminService {
   private final ObjectMapper objectMapper;
   private final ProviderConnectionTester connectionTester;
   private final ModelAccessService accessService;
+  private final ModelAccessRuleMapper accessRules;
 
   /**
    * Creates the service.
@@ -54,13 +56,15 @@ public class ModelAdminService {
       SecretCipher secretCipher,
       ObjectMapper objectMapper,
       ProviderConnectionTester connectionTester,
-      ModelAccessService accessService) {
+      ModelAccessService accessService,
+      ModelAccessRuleMapper accessRules) {
     this.providers = providers;
     this.models = models;
     this.secretCipher = secretCipher;
     this.objectMapper = objectMapper;
     this.connectionTester = connectionTester;
     this.accessService = accessService;
+    this.accessRules = accessRules;
   }
 
   /**
@@ -250,6 +254,61 @@ public class ModelAdminService {
     row.setCreatedAt(Instant.now());
     models.insert(row);
     return toModel(row);
+  }
+
+  /**
+   * Updates editable model catalog fields.
+   *
+   * @param orgId organization id
+   * @param id model id
+   * @param upstreamName upstream model name
+   * @param displayName display name
+   * @param contextWindow context window
+   * @param maxOutputTokens maximum output tokens
+   * @param capabilities capability tags
+   * @return the updated model
+   */
+  @Transactional
+  public ModelSummary updateModel(
+      String orgId,
+      String id,
+      String upstreamName,
+      String displayName,
+      int contextWindow,
+      int maxOutputTokens,
+      List<String> capabilities) {
+    ModelRow row = models.findById(id);
+    if (row == null) throw new ModelNotFoundException("Model not found");
+    requireProvider(orgId, row.getProviderId());
+    String normalizedUpstream = upstreamName.trim();
+    if (models.countByProviderAndUpstreamExcluding(row.getProviderId(), normalizedUpstream, id) > 0) {
+      throw new ModelConflictException("Model already exists for this provider");
+    }
+    List<String> resolvedCapabilities = capabilities == null || capabilities.isEmpty()
+        ? DEFAULT_CAPABILITIES
+        : capabilities.stream().map(String::trim).distinct().toList();
+    row.setUpstreamName(normalizedUpstream);
+    row.setDisplayName(displayName.trim());
+    row.setContextWindow(contextWindow);
+    row.setMaxOutputTokens(maxOutputTokens);
+    row.setCapabilities(writeCapabilities(resolvedCapabilities));
+    models.update(row);
+    return toModel(row);
+  }
+
+  /**
+   * Soft-deletes a model and removes its access rules.
+   *
+   * @param orgId organization id
+   * @param id model id
+   */
+  @Transactional
+  public void deleteModel(String orgId, String id) {
+    ModelRow row = models.findById(id);
+    if (row == null) throw new ModelNotFoundException("Model not found");
+    requireProvider(orgId, row.getProviderId());
+    accessRules.deleteByModel(orgId, id);
+    models.softDelete(id, Instant.now());
   }
 
   /**

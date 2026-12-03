@@ -101,3 +101,12 @@ export async function updateModelStatus(id: string, enabled: boolean): Promise<M
   const { data } = await api.patch<ModelSummary>(`/admin/v1/models/${id}/status`, { enabled })
   return data
 }
+
+export async function updateModel(id: string, input: CreateModelInput): Promise<ModelSummary> {
+  const { data } = await api.put<ModelSummary>(`/admin/v1/models/${id}`, input)
+  return data
+}
+
+export async function deleteModel(id: string): Promise<void> {
+  await api.delete(`/admin/v1/models/${id}`)
+}

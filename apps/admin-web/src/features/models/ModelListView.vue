@@ -4,9 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   createModel,
   createProvider,
+  deleteModel,
   fetchModels,
   fetchProviders,
   testProvider,
+  updateModel,
   updateModelStatus,
   updateProvider,
   updateProviderStatus,
@@ -154,6 +156,17 @@ const modelForm = reactive<CreateModelInput>({
   capabilities: ['text'],
 })
 const modelError = ref('')
+
+const editModelOpen = ref(false)
+const editingModelId = ref<string | null>(null)
+const editModelForm = reactive<CreateModelInput>({
+  upstreamName: '',
+  displayName: '',
+  contextWindow: 131072,
+  maxOutputTokens: 8192,
+  capabilities: ['text'],
+})
+const editModelError = ref('')
 const capabilityOptions = ['text', 'tools', 'reasoning', 'vision']
 
 const snackbar = ref(false)
@@ -252,6 +265,35 @@ const modelStatusMutation = useMutation({
   onError: (error) => notifyError(error, '更新模型状态失败'),
 })
 
+const editModelMutation = useMutation({
+  mutationFn: (input: CreateModelInput) => {
+    if (!editingModelId.value) throw new Error('No model selected')
+    return updateModel(editingModelId.value, input)
+  },
+  onSuccess: async (updated) => {
+    editModelOpen.value = false
+    editModelError.value = ''
+    snackbarText.value = `已保存模型 ${updated.displayName}`
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    await queryClient.invalidateQueries({ queryKey: ['models', selectedProviderId.value] })
+  },
+  onError: (error) => {
+    editModelError.value = problemDetail(error, '保存模型失败')
+  },
+})
+
+const deleteModelMutation = useMutation({
+  mutationFn: (id: string) => deleteModel(id),
+  onSuccess: async () => {
+    snackbarText.value = '模型已删除'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    await queryClient.invalidateQueries({ queryKey: ['models', selectedProviderId.value] })
+  },
+  onError: (error) => notifyError(error, '删除模型失败'),
+})
+
 const createRuleMutation = useMutation({
   mutationFn: () => {
     if (!rulesModel.value) throw new Error('No model selected')
@@ -300,6 +342,13 @@ const modelReady = computed(() =>
   && modelForm.maxOutputTokens > 0,
 )
 
+const editModelReady = computed(() =>
+  editModelForm.upstreamName.trim().length > 0
+  && editModelForm.displayName.trim().length > 0
+  && editModelForm.contextWindow > 0
+  && editModelForm.maxOutputTokens > 0,
+)
+
 const editReady = computed(() =>
   editForm.name.trim().length > 0 && editForm.baseUrl.trim().length > 0,
 )
@@ -325,6 +374,22 @@ function openRules(model: ModelSummary) {
   ruleForm.tokenQuota = null
   rulesError.value = ''
   rulesOpen.value = true
+}
+
+function openEditModel(model: ModelSummary) {
+  editingModelId.value = model.id
+  editModelForm.upstreamName = model.upstreamName
+  editModelForm.displayName = model.displayName
+  editModelForm.contextWindow = model.contextWindow
+  editModelForm.maxOutputTokens = model.maxOutputTokens
+  editModelForm.capabilities = [...model.capabilities]
+  editModelError.value = ''
+  editModelOpen.value = true
+}
+
+function removeModel(model: ModelSummary) {
+  if (!window.confirm(`确定删除模型“${model.displayName}”吗？`)) return
+  deleteModelMutation.mutate(model.id)
 }
 
 function onRuleTypeChange() {
@@ -381,6 +446,15 @@ function submitModel() {
     ...modelForm,
     upstreamName: modelForm.upstreamName.trim(),
     displayName: modelForm.displayName.trim(),
+  })
+}
+
+function submitEditModel() {
+  editModelError.value = ''
+  editModelMutation.mutate({
+    ...editModelForm,
+    upstreamName: editModelForm.upstreamName.trim(),
+    displayName: editModelForm.displayName.trim(),
   })
 }
 
@@ -526,6 +600,8 @@ function problemDetail(error: unknown, fallback: string): string {
               <v-btn size="small" variant="text" @click="toggleModel(item)">
                 {{ item.enabled ? '停用' : '启用' }}
               </v-btn>
+              <v-btn size="small" variant="text" @click="openEditModel(item)">编辑</v-btn>
+              <v-btn size="small" variant="text" color="error" @click="removeModel(item)">删除</v-btn>
               <v-btn size="small" variant="text" @click="openRules(item)">规则</v-btn>
             </template>
             <template #no-data>
@@ -625,6 +701,40 @@ function problemDetail(error: unknown, fallback: string): string {
             @click="submitModel"
           >
             创建
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="editModelOpen" max-width="560">
+      <v-card class="pa-2">
+        <v-card-title>编辑模型</v-card-title>
+        <v-card-text>
+          <v-alert v-if="editModelError" type="error" variant="tonal" density="compact" class="mb-4">
+            {{ editModelError }}
+          </v-alert>
+          <v-text-field v-model="editModelForm.upstreamName" label="上游模型名" />
+          <v-text-field v-model="editModelForm.displayName" label="显示名" />
+          <v-text-field v-model.number="editModelForm.contextWindow" label="上下文窗口" type="number" />
+          <v-text-field v-model.number="editModelForm.maxOutputTokens" label="最大输出 token" type="number" />
+          <v-select
+            v-model="editModelForm.capabilities"
+            :items="capabilityOptions"
+            label="能力"
+            multiple
+            chips
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="editModelOpen = false">取消</v-btn>
+          <v-btn
+            color="primary"
+            :disabled="!editModelReady"
+            :loading="editModelMutation.isPending.value"
+            @click="submitEditModel"
+          >
+            保存
           </v-btn>
         </v-card-actions>
       </v-card>

@@ -65,6 +65,19 @@ public class WorkbenchService {
    * @return workbench data
    */
   public WorkbenchView view(String orgId, LocalDate from, LocalDate to) {
+    return view(orgId, from, to, null);
+  }
+
+  /**
+   * Builds the workbench view for an organization or one user.
+   *
+   * @param orgId organization id
+   * @param from inclusive start date
+   * @param to inclusive end date
+   * @param userId optional user filter
+   * @return workbench data
+   */
+  public WorkbenchView view(String orgId, LocalDate from, LocalDate to, String userId) {
     LocalDate end = to == null ? LocalDate.now() : to;
     LocalDate start = from == null ? end.minusDays(6) : from;
     if (start.isAfter(end)) start = end.minusDays(6);
@@ -75,13 +88,13 @@ public class WorkbenchService {
     Instant prevStart = start.minusDays(days).atStartOfDay(zone).toInstant();
     Instant prevEnd = startAt;
 
-    long documents = mapper.countDocuments(orgId, null, null);
-    long documentsCurrent = mapper.countDocuments(orgId, startAt, endAt);
-    long documentsPrevious = mapper.countDocuments(orgId, prevStart, prevEnd);
-    long questions = mapper.countQuestions(orgId, startAt, endAt);
-    long questionsPrevious = mapper.countQuestions(orgId, prevStart, prevEnd);
-    long positive = mapper.countFeedback(orgId, startAt, endAt, "POSITIVE");
-    long negative = mapper.countFeedback(orgId, startAt, endAt, "NEGATIVE");
+    long documents = mapper.countDocuments(orgId, userId, null, null);
+    long documentsCurrent = mapper.countDocuments(orgId, userId, startAt, endAt);
+    long documentsPrevious = mapper.countDocuments(orgId, userId, prevStart, prevEnd);
+    long questions = mapper.countQuestions(orgId, userId, startAt, endAt);
+    long questionsPrevious = mapper.countQuestions(orgId, userId, prevStart, prevEnd);
+    long positive = mapper.countFeedback(orgId, userId, startAt, endAt, "POSITIVE");
+    long negative = mapper.countFeedback(orgId, userId, startAt, endAt, "NEGATIVE");
     long feedback = positive + negative;
     Double usefulRate = feedback == 0 ? null : (double) positive / feedback * 100;
 
@@ -97,7 +110,7 @@ public class WorkbenchService {
     LocalDate firstMonday = currentMonday.minusWeeks(7);
     List<TrendPoint> trend = new ArrayList<>();
     Map<String, WorkbenchMapper.WeekRow> weeks = new LinkedHashMap<>();
-    for (WorkbenchMapper.WeekRow row : mapper.weeklyTrend(orgId, firstMonday.atStartOfDay(zone).toInstant())) {
+    for (WorkbenchMapper.WeekRow row : mapper.weeklyTrend(orgId, userId, firstMonday.atStartOfDay(zone).toInstant())) {
       weeks.put(row.getWeekStart(), row);
     }
     for (int index = 0; index < 8; index++) {
@@ -111,10 +124,10 @@ public class WorkbenchService {
           row == null ? 0 : row.getMisses()));
     }
 
-    List<DepartmentUsage> departments = mapper.departments(orgId, startAt, endAt, 5).stream()
+    List<DepartmentUsage> departments = mapper.departments(orgId, userId, startAt, endAt, 5).stream()
         .map(row -> new DepartmentUsage(row.getDepartmentName(), row.getQuestions(), row.getUsers()))
         .toList();
-    List<QuestionUsage> topQuestions = mapper.topQuestions(orgId, startAt, endAt, 5).stream()
+    List<QuestionUsage> topQuestions = mapper.topQuestions(orgId, userId, startAt, endAt, 5).stream()
         .map(row -> new QuestionUsage(truncate(row.getQuestionText()), row.getQuestions()))
         .toList();
     return new WorkbenchView(summary, trend, departments, topQuestions);

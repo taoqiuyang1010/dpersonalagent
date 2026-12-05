@@ -941,6 +941,14 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
     return serverSession.knowledgeJson('POST',
       `/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents/${encodeURIComponent(documentId)}/reparse`)
   })
+  ipcMain.handle(DESKTOP_IPC.workbench, async (event, from: unknown, to: unknown) => {
+    assertDesktopSender(event, ['app'])
+    const params = new URLSearchParams()
+    if (typeof from === 'string' && from !== '') params.set('from', from)
+    if (typeof to === 'string' && to !== '') params.set('to', to)
+    const suffix = params.size === 0 ? '' : `?${params.toString()}`
+    return serverSession.knowledgeJson('GET', `/api/v1/workbench${suffix}`)
+  })
 
   ipcMain.handle(DESKTOP_IPC.bootFailed, (event, message: unknown) => {
     assertDesktopSender(event, ['app'])

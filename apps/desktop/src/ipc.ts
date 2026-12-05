@@ -29,6 +29,7 @@ export const DESKTOP_IPC = {
   knowledgeUpload: 'deepersonal-desktop:knowledge-upload',
   knowledgeDeleteDocument: 'deepersonal-desktop:knowledge-delete-document',
   knowledgeReparse: 'deepersonal-desktop:knowledge-reparse',
+  workbench: 'deepersonal-desktop:workbench',
   enterWorkspace: 'deepersonal-desktop:enter-workspace',
   onboardingActive: 'deepersonal-desktop:onboarding-active',
   onboardingApiKey: 'deepersonal-desktop:onboarding-api-key',
@@ -127,6 +128,9 @@ export interface DeepersonalDesktopProductApi {
     upload(baseId: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
     deleteDocument(baseId: string, documentId: string): Promise<void>
     reparse(baseId: string, documentId: string): Promise<unknown>
+  }
+  readonly workbench: {
+    load(from: string, to: string): Promise<unknown>
   }
   /**
    * Local machine description for the feedback questionnaire.

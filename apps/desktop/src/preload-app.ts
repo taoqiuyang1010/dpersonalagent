@@ -36,6 +36,9 @@ function createProductApi(): DeepersonalDesktopProductApi {
       deleteDocument: (baseId, documentId) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeDeleteDocument, baseId, documentId) as Promise<void>,
       reparse: (baseId, documentId) => ipcRenderer.invoke(DESKTOP_IPC.knowledgeReparse, baseId, documentId) as Promise<unknown>,
     },
+    workbench: {
+      load: (from, to) => ipcRenderer.invoke(DESKTOP_IPC.workbench, from, to) as Promise<unknown>,
+    },
     fileDrag: {
       prepare: (source, requestId) => ipcRenderer.invoke(DESKTOP_IPC.fileDragPrepare, source, requestId) as
         Promise<FileDragHandle | undefined>,

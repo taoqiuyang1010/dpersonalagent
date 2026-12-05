@@ -53,11 +53,17 @@ public interface WorkbenchMapper {
       SELECT COUNT(*) FROM knowledge_document d
       JOIN knowledge_base kb ON kb.id = d.knowledge_base_id
       WHERE kb.org_id = #{orgId} AND d.status = 'READY'
+        AND (#{userId} IS NULL
+             OR kb.owner_id = #{userId}
+             OR kb.visibility IN ('PUBLIC', 'ORGANIZATION')
+             OR (kb.visibility = 'DEPARTMENT'
+                 AND kb.department_id = (SELECT department_id FROM app_user WHERE id = #{userId})))
         AND (#{from} IS NULL OR d.created_at >= #{from})
         AND (#{to} IS NULL OR d.created_at < #{to})
       """)
   long countDocuments(
       @Param("orgId") String orgId,
+      @Param("userId") String userId,
       @Param("from") Instant from,
       @Param("to") Instant to);
 
@@ -72,10 +78,15 @@ public interface WorkbenchMapper {
   @Select("""
       SELECT COUNT(*) FROM qa_event
       WHERE org_id = #{orgId}
+        AND (#{userId} IS NULL OR user_id = #{userId})
         AND (#{from} IS NULL OR asked_at >= #{from})
         AND (#{to} IS NULL OR asked_at < #{to})
       """)
-  long countQuestions(@Param("orgId") String orgId, @Param("from") Instant from, @Param("to") Instant to);
+  long countQuestions(
+      @Param("orgId") String orgId,
+      @Param("userId") String userId,
+      @Param("from") Instant from,
+      @Param("to") Instant to);
 
   /**
    * Counts feedback of one type.
@@ -89,11 +100,13 @@ public interface WorkbenchMapper {
   @Select("""
       SELECT COUNT(*) FROM qa_event
       WHERE org_id = #{orgId} AND feedback = #{feedback}
+        AND (#{userId} IS NULL OR user_id = #{userId})
         AND (#{from} IS NULL OR feedback_at >= #{from})
         AND (#{to} IS NULL OR feedback_at < #{to})
       """)
   long countFeedback(
       @Param("orgId") String orgId,
+      @Param("userId") String userId,
       @Param("from") Instant from,
       @Param("to") Instant to,
       @Param("feedback") String feedback);
@@ -112,10 +125,14 @@ public interface WorkbenchMapper {
              SUM(CASE WHEN knowledge_hit = FALSE THEN 1 ELSE 0 END) AS misses
       FROM qa_event
       WHERE org_id = #{orgId} AND asked_at >= #{from}
+        AND (#{userId} IS NULL OR user_id = #{userId})
       GROUP BY week_start
       ORDER BY week_start
       """)
-  List<WeekRow> weeklyTrend(@Param("orgId") String orgId, @Param("from") Instant from);
+  List<WeekRow> weeklyTrend(
+      @Param("orgId") String orgId,
+      @Param("userId") String userId,
+      @Param("from") Instant from);
 
   /**
    * Department usage rows.
@@ -133,6 +150,7 @@ public interface WorkbenchMapper {
       FROM qa_event q
       LEFT JOIN department d ON d.id = q.department_id
       WHERE q.org_id = #{orgId}
+        AND (#{userId} IS NULL OR q.user_id = #{userId})
         AND (#{from} IS NULL OR q.asked_at >= #{from})
         AND (#{to} IS NULL OR q.asked_at < #{to})
       GROUP BY q.department_id, d.name
@@ -140,7 +158,11 @@ public interface WorkbenchMapper {
       LIMIT #{limit}
       """)
   List<DepartmentRow> departments(
-      @Param("orgId") String orgId, @Param("from") Instant from, @Param("to") Instant to, @Param("limit") int limit);
+      @Param("orgId") String orgId,
+      @Param("userId") String userId,
+      @Param("from") Instant from,
+      @Param("to") Instant to,
+      @Param("limit") int limit);
 
   /**
    * Most frequent normalized questions.
@@ -155,6 +177,7 @@ public interface WorkbenchMapper {
       SELECT MIN(question_text) AS question_text, question_hash, COUNT(*) AS questions
       FROM qa_event
       WHERE org_id = #{orgId}
+        AND (#{userId} IS NULL OR user_id = #{userId})
         AND (#{from} IS NULL OR asked_at >= #{from})
         AND (#{to} IS NULL OR asked_at < #{to})
       GROUP BY question_hash
@@ -162,7 +185,11 @@ public interface WorkbenchMapper {
       LIMIT #{limit}
       """)
   List<QuestionRow> topQuestions(
-      @Param("orgId") String orgId, @Param("from") Instant from, @Param("to") Instant to, @Param("limit") int limit);
+      @Param("orgId") String orgId,
+      @Param("userId") String userId,
+      @Param("from") Instant from,
+      @Param("to") Instant to,
+      @Param("limit") int limit);
 
   /** Weekly aggregate row. */
   class WeekRow {

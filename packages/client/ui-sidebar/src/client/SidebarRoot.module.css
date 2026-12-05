@@ -920,3 +920,9 @@
 .officeGroupLabel, .officeItem { white-space: nowrap; }
 .officeItem > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .officeSessionSlot { width: 100%; min-width: 0; overflow: hidden; }
+
+.officeStandalone { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
+.officeStandalone:hover { background: #f5f7fa; }
+.officeStandalone.officeItemActive { background: #eef6ff; color: #1677ff; box-shadow: inset -3px 0 0 #1677ff; }
+.officeStandaloneIcon { display: flex; align-items: center; justify-content: center; width: 20px; color: #6b7280; flex: none; }
+.officeStandalone.officeItemActive .officeStandaloneIcon { color: #1677ff; }

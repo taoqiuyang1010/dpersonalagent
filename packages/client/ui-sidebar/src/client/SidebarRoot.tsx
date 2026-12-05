@@ -59,19 +59,12 @@ const OFFICE_GROUPS: ReadonlyArray<{
   readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page?: OfficePage }>
 }> = [
   { id: 'core', label: '核心功能', icon: 'grid', items: [
-    { id: 'workbench', label: '工作台', page: 'workbench' },
     { id: 'knowledge', label: '知识库', page: 'knowledge' },
-    { id: 'agents', label: '数字员工', page: 'agents' },
-    { id: 'conversation', label: '智能会话' },
-  ] },
-  { id: 'operations', label: '运维', icon: 'ops', items: [
-    { id: 'schedules', label: '自动化任务' },
     { id: 'skills', label: 'SKILL管理', page: 'skills' },
+    { id: 'agents', label: '数字员工', page: 'agents' },
+    { id: 'schedules', label: '自动化任务' },
   ] },
-  { id: 'mine', label: '我的', icon: 'user', items: [
-    { id: 'sessions', label: '会话管理', page: 'sessions' },
-    { id: 'usage', label: '用量明细', page: 'usage' },
-  ] },
+  { id: 'sessions', label: '会话管理', icon: 'grid', items: [] },
 ]
 
 function OfficeIcon({ name }: { name: 'grid' | 'ops' | 'user' }) {
@@ -117,19 +110,26 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function OfficeNav({
-  wide, activePanelId, sessionsOpen, sessionsSlot, activePage, selectPanel, openPage, openSessions,
+  wide, activePanelId, sessionsSlot, activePage, selectPanel, openPage,
 }: {
   wide: boolean
   activePanelId: string | null
-  sessionsOpen: boolean
   sessionsSlot?: ReactNode
   activePage: OfficePage | null
   selectPanel: (id: string) => void
   openPage: (page: OfficePage) => void
-  openSessions: () => void
 }) {
   const pageOpen = activePage !== null
   return <nav className={css.officeNav} aria-label="功能导航" data-wide={wide ? '' : undefined}>
+    <button
+      type="button"
+      className={clsx(css.officeStandalone, activePage === 'workbench' && css.officeItemActive)}
+      aria-current={activePage === 'workbench' ? 'page' : undefined}
+      onClick={() => { openPage('workbench') }}
+    >
+      <span className={css.officeStandaloneIcon}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><rect x="3" y="4" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" /><path d="M7 17h6M10 14v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg></span>
+      <span>工作台</span>
+    </button>
     {OFFICE_GROUPS.map(group => <section key={group.id} className={css.officeGroup}>
       <div className={css.officeGroupLabel}>
         <span className={css.officeGroupIcon}><OfficeIcon name={group.icon} /></span>
@@ -139,23 +139,22 @@ function OfficeNav({
         {group.items.map(item => {
           const active = item.page !== undefined
             ? activePage === item.page
-            : !pageOpen && (activePanelId === item.id || (item.id === 'sessions' && sessionsOpen))
+            : !pageOpen && activePanelId === item.id
           return <Fragment key={item.id}>
             <button type="button"
               className={clsx(css.officeItem, active && css.officeItemActive)}
               aria-current={active ? 'page' : undefined}
               onClick={() => {
-                if (item.id === 'sessions') { openSessions(); return }
                 if (item.page !== undefined) openPage(item.page)
                 else selectPanel(item.id)
               }}>
               <span>{item.label}</span>
             </button>
-            {item.id === 'sessions' && sessionsOpen && sessionsSlot !== undefined && (
-              <div className={css.officeSessionSlot}>{sessionsSlot}</div>
-            )}
           </Fragment>
         })}
+        {group.id === 'sessions' && sessionsSlot !== undefined && (
+          <div className={css.officeSessionSlot}>{sessionsSlot}</div>
+        )}
       </div>
     </section>)}
   </nav>
@@ -293,7 +292,6 @@ export function SidebarRoot({
   // A closed drawer retains its content with the rail phase already settled.
   const [settled, setSettled] = useState(collapsed)
   const [officePage, setOfficePage] = useState<OfficePage | null>(null)
-  const [sessionsOpen, setSessionsOpen] = useState(false)
   useEffect(() => {
     const openKnowledgeLink = (): void => {
       if (!window.location.hash.startsWith('#knowledge?')) return
@@ -316,7 +314,6 @@ export function SidebarRoot({
   }, [])
   const openOfficePanel = (id: string): void => {
     setOfficePage(null)
-    setSessionsOpen(false)
     selectPanel(id as Parameters<typeof selectPanel>[0])
   }
   useEffect(() => {
@@ -333,7 +330,6 @@ export function SidebarRoot({
   // The Windows titlebar hosts the New Session controls while the sidebar is collapsed.
   const openNewSession = (): void => {
     setOfficePage(null)
-    setSessionsOpen(false)
     trackEntryClick({ menu_name: 'new_session', position: windowsTitlebar && collapsed ? 'titlebar' : 'sidebar' })
     startSession()
   }
@@ -527,14 +523,13 @@ export function SidebarRoot({
           className={css.scrollArea}
           data-sidebar-scrollport={wide ? '' : undefined}
         >
-          {wide && <OfficeNav wide={wide} activePanelId={activePanelId} sessionsOpen={sessionsOpen}
+          {wide && <OfficeNav wide={wide} activePanelId={activePanelId}
           activePage={officePage}
-            sessionsSlot={sessionsOpen ? renderSlot('sidebar.workspaces', {
+            sessionsSlot={renderSlot('sidebar.workspaces', {
               wide,
               expandSidebar: () => { if (collapsed) toggleSidebar() },
-            }, { hookContext: sectionHookContext }) : undefined}
-            selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page); setSessionsOpen(false) }}
-            openSessions={() => { setOfficePage(null); setSessionsOpen(value => !value) }} />}
+            }, { hookContext: sectionHookContext })}
+            selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page) }} />}
           {panels.length > 0 && (
             <nav className={clsx(css.panelList, css.legacyPanelList)} aria-label={t('panels.label')}>
               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (

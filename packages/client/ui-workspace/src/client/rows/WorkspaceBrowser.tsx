@@ -365,10 +365,9 @@ function SessionTree({
     return keys
   }, [currentGroup, parents])
   const expandedGroups = useMemo(() => {
-    const ancestorKeys = new Set<string | undefined>(parents.values())
     return [...workspaces.map(workspace => workspace.workspaceId), UNGROUPED_KEY]
-      .filter(key => groupExpansion[key] ?? ancestorKeys.has(key))
-  }, [groupExpansion, parents, workspaces])
+      .filter(key => groupExpansion[key] ?? true)
+  }, [groupExpansion, workspaces])
   const groups = useMemo(
     () => deriveGroups(list, workspaces, rowState, statuses, {
       expandedGroups,

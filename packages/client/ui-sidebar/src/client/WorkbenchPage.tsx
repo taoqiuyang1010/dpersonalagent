@@ -70,7 +70,6 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
   }
   return <div className={css.root}>
     <div className={css.topbar}>
-      <button type="button" className={css.back} onClick={onClose}>‹ 返回</button>
       <span className={css.path}>工作台</span>
       <div className={css.actions}>
         <button type="button" className={css.preset} onClick={() => preset(7)}>最近7天</button>

@@ -111,7 +111,7 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function OfficeNav({
-  wide, activePanelId, sessionsSlot, activePage, selectPanel, openPage,
+  wide, activePanelId, sessionsSlot, activePage, selectPanel, openPage, closePage,
 }: {
   wide: boolean
   activePanelId: string | null
@@ -119,6 +119,7 @@ function OfficeNav({
   activePage: OfficePage | null
   selectPanel: (id: string) => void
   openPage: (page: OfficePage) => void
+  closePage: () => void
 }) {
   const pageOpen = activePage !== null
   return <nav className={css.officeNav} aria-label="功能导航" data-wide={wide ? '' : undefined}>
@@ -154,7 +155,11 @@ function OfficeNav({
           </Fragment>
         })}
         {group.id === 'sessions' && sessionsSlot !== undefined && (
-          <div className={css.officeSessionSlot}>{sessionsSlot}</div>
+          <div className={css.officeSessionSlot} onClickCapture={(event) => {
+            if (activePage === null) return
+            const target = event.target
+            if (target instanceof Element && target.closest('[data-row-key^="session:"]') !== null) closePage()
+          }}>{sessionsSlot}</div>
         )}
       </div>
     </section>)}
@@ -531,7 +536,8 @@ export function SidebarRoot({
               wide,
               expandSidebar: () => { if (collapsed) toggleSidebar() },
             }, { hookContext: sectionHookContext })}
-            selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page) }} />}
+            selectPanel={openOfficePanel} openPage={(page) => { setOfficePage(page) }}
+            closePage={() => { setOfficePage(null) }} />}
           {panels.length > 0 && (
             <nav className={clsx(css.panelList, css.legacyPanelList)} aria-label={t('panels.label')}>
               {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (

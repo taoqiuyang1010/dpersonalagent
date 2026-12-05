@@ -45,6 +45,10 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
   const today = new Date()
   const [from, setFrom] = useState(iso(addDays(today, -6)))
   const [to, setTo] = useState(iso(today))
+  const [rangeLabel, setRangeLabel] = useState('最近 7 天')
+  const [rangeOpen, setRangeOpen] = useState(false)
+  const [draftFrom, setDraftFrom] = useState(from)
+  const [draftTo, setDraftTo] = useState(to)
   const [data, setData] = useState<WorkbenchData>()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -64,20 +68,51 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
   const preset = (days: number): void => {
     const nextFrom = iso(addDays(new Date(), -days + 1))
     const nextTo = iso(new Date())
-    setFrom(nextFrom)
-    setTo(nextTo)
-    load(nextFrom, nextTo)
+    setDraftFrom(nextFrom)
+    setDraftTo(nextTo)
+  }
+  const openRange = (): void => {
+    setDraftFrom(from)
+    setDraftTo(to)
+    setRangeOpen(true)
+  }
+  const applyRange = (): void => {
+    if (draftFrom === '' || draftTo === '') return
+    setFrom(draftFrom)
+    setTo(draftTo)
+    setRangeLabel(`${draftFrom} → ${draftTo}`)
+    setRangeOpen(false)
+    load(draftFrom, draftTo)
   }
   return <div className={css.root}>
     <div className={css.topbar}>
       <span className={css.path}>工作台</span>
       <div className={css.actions}>
-        <button type="button" className={css.preset} onClick={() => preset(7)}>最近7天</button>
-        <button type="button" className={css.preset} onClick={() => preset(30)}>最近30天</button>
+        <button type="button" className={css.rangeButton} onClick={openRange}>▣ {rangeLabel} ▾</button>
         <button type="button" className={css.refresh} onClick={() => load()}>刷新</button>
         <button type="button" className={css.close} onClick={onClose} aria-label="关闭工作台">×</button>
       </div>
     </div>
+    {rangeOpen && <div className={css.rangeBackdrop} onClick={() => setRangeOpen(false)}>
+      <div className={css.rangePanel} onClick={(event) => { event.stopPropagation() }}>
+        <div className={css.rangePresets}>
+          <button type="button" onClick={() => preset(7)}>最近 7 天</button>
+          <button type="button" onClick={() => preset(30)}>最近 30 天</button>
+          <button type="button" onClick={() => preset(90)}>最近 90 天</button>
+        </div>
+        <div className={css.rangeMain}>
+          <div className={css.rangeTitle}>选择统计周期</div>
+          <div className={css.rangeInputs}>
+            <label><span>开始日期</span><input type="date" value={draftFrom} onChange={(event) => { setDraftFrom(event.target.value) }} /></label>
+            <label><span>结束日期</span><input type="date" value={draftTo} onChange={(event) => { setDraftTo(event.target.value) }} /></label>
+          </div>
+          <div className={css.rangeActions}>
+            <button type="button" className={css.rangeCancel} onClick={() => setRangeOpen(false)}>取消</button>
+            <button type="button" className={css.rangeApply} onClick={applyRange}>应用</button>
+          </div>
+        </div>
+      </div>
+    </div>}
     <div className={css.page}>
       {error !== '' && <div className={css.error}>{error}</div>}
       {loading && data === undefined && <div className={css.empty}>正在加载工作台…</div>}

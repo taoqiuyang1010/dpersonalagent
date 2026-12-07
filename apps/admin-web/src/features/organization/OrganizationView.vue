@@ -101,23 +101,6 @@ const selected = computed<DepartmentNode | null>(() => {
 })
 
 const disabledUsers = computed(() => users.value.filter(user => user.status === 'DELETED'))
-const treeWidth = ref(360)
-function startResize(event: PointerEvent): void {
-  if (window.innerWidth < 900) return
-  const startX = event.clientX
-  const startWidth = treeWidth.value
-  const move = (moveEvent: PointerEvent): void => {
-    treeWidth.value = Math.min(560, Math.max(280, startWidth + moveEvent.clientX - startX))
-  }
-  const up = (): void => {
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', up)
-    document.body.style.cursor = ''
-  }
-  document.body.style.cursor = 'col-resize'
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
-}
 
 const parentOptions = computed(() => {
   const rows: Array<{ id: string; title: string }> = []
@@ -424,138 +407,141 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div class="org-split">
-      <div class="tree-pane" :style="{ width: `${treeWidth}px` }">
-        <v-card variant="outlined" class="org-card tree-card">
-          <div class="tree-head">
-            <span class="tree-title">组织架构</span>
-            <span class="tree-count">{{ flat.length }} 个部门</span>
+    <v-row dense>
+      <v-col cols="12" md="4" lg="3">
+        <v-card variant="outlined" class="org-card">
+          <v-card-title class="d-flex align-center text-body-1 font-weight-medium">
+            组织架构
+            <v-chip class="ml-2" size="x-small" variant="tonal">{{ flat.length }} 个部门</v-chip>
             <v-spacer />
-            <button class="icon-btn" type="button" aria-label="新建一级部门" @click="openDepartmentDialog(null)">＋</button>
-          </div>
-          <div class="tree-scroll">
-            <v-list density="compact" nav class="py-2 org-tree">
-              <v-list-item
-                v-for="row in flat"
-                :key="row.node.id"
-                :active="row.node.id === selectedId"
-                :style="{ paddingLeft: depthLabel(row.depth) }"
-                @click="selectDepartment(row.node)"
-              >
-                <template #prepend>
-                  <v-btn
-                    v-if="row.hasChildren"
-                    :icon="expanded.has(row.node.id) ? 'mdi-chevron-down' : 'mdi-chevron-right'"
-                    size="x-small"
-                    variant="text"
-                    density="compact"
-                    class="mr-1"
-                    :aria-label="expanded.has(row.node.id) ? '收起部门' : '展开部门'"
-                    @click.stop="toggleDepartment(row.node)"
-                  />
-                  <v-icon v-else size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
-                  <v-icon v-if="row.hasChildren" size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
-                </template>
-                <v-list-item-title class="text-body-2">{{ row.node.name }}</v-list-item-title>
-                <template #append>
-                  <span class="text-caption text-medium-emphasis mr-2">{{ row.node.memberCount }}</span>
-                  <v-menu location="bottom end">
-                    <template #activator="{ props }">
-                      <v-btn v-bind="props" icon="mdi-dots-horizontal" size="x-small" variant="text" aria-label="部门操作" @click.stop />
-                    </template>
-                    <v-list density="compact">
-                      <v-list-item title="新建子部门" prepend-icon="mdi-plus" @click="openDepartmentDialog(null, row.node.id)" />
-                      <v-list-item title="编辑部门" prepend-icon="mdi-pencil-outline" @click="openDepartmentDialog(row.node)" />
-                      <v-list-item v-if="row.node.parentId !== null" title="删除部门" prepend-icon="mdi-trash-can-outline" @click="askDeleteDepartment(row.node)" />
-                    </v-list>
-                  </v-menu>
-                </template>
-              </v-list-item>
-            </v-list>
-          </div>
+            <v-btn icon="mdi-plus" size="small" variant="text" aria-label="新建一级部门" @click="openDepartmentDialog(null)" />
+          </v-card-title>
+          <v-divider />
+          <v-list density="compact" nav class="py-2 org-tree">
+            <v-list-item
+              v-for="row in flat"
+              :key="row.node.id"
+              :active="row.node.id === selectedId"
+              :style="{ paddingLeft: depthLabel(row.depth) }"
+              @click="selectDepartment(row.node)"
+            >
+              <template #prepend>
+                <v-btn
+                  v-if="row.hasChildren"
+                  :icon="expanded.has(row.node.id) ? 'mdi-chevron-down' : 'mdi-chevron-right'"
+                  size="x-small"
+                  variant="text"
+                  density="compact"
+                  class="mr-1"
+                  :aria-label="expanded.has(row.node.id) ? '收起部门' : '展开部门'"
+                  @click.stop="toggleDepartment(row.node)"
+                />
+                <v-icon v-else size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
+                <v-icon v-if="row.hasChildren" size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
+              </template>
+              <v-list-item-title class="text-body-2">{{ row.node.name }}</v-list-item-title>
+              <template #append>
+                <span class="text-caption text-medium-emphasis mr-2">{{ row.node.memberCount }}</span>
+                <v-menu location="bottom end">
+                  <template #activator="{ props }">
+                    <v-btn v-bind="props" icon="mdi-dots-horizontal" size="x-small" variant="text" aria-label="部门操作" @click.stop />
+                  </template>
+                  <v-list density="compact">
+                    <v-list-item title="新建子部门" prepend-icon="mdi-plus" @click="openDepartmentDialog(null, row.node.id)" />
+                    <v-list-item title="编辑部门" prepend-icon="mdi-pencil-outline" @click="openDepartmentDialog(row.node)" />
+                    <v-list-item v-if="row.node.parentId !== null" title="删除部门" prepend-icon="mdi-trash-can-outline" @click="askDeleteDepartment(row.node)" />
+                  </v-list>
+                </v-menu>
+              </template>
+            </v-list-item>
+          </v-list>
         </v-card>
-      </div>
+      </v-col>
 
-      <div class="split-resizer" role="separator" aria-label="拖动调整组织架构宽度" @pointerdown="startResize"><i /></div>
-
-      <div class="member-pane">
-        <v-card variant="outlined" class="org-card member-card">
-          <div class="member-head">
-            <div class="member-title">
-              {{ selected?.name ?? '选择部门' }}
-              <span v-if="selected">· 共 {{ users.length }} 人{{ includeSub ? '（含子部门）' : '' }}</span>
+      <v-col cols="12" md="8" lg="9">
+        <v-card variant="outlined" class="org-card">
+          <v-card-title class="d-flex align-start">
+            <div>
+              <div class="text-h6">{{ selected?.name ?? '选择部门' }}</div>
+              <div class="text-caption text-medium-emphasis mt-1">
+                {{ selected ? `${departmentPath(selected.id)} · 共 ${users.length} 人${includeSub ? '（含子部门）' : ''}` : '请选择部门' }}
+              </div>
             </div>
+            <v-spacer />
             <div class="d-flex ga-2">
               <button class="btn" type="button" :disabled="!selected" @click="openAddMembers">＋ 添加成员</button>
               <button class="btn primary" type="button" :disabled="!selected" @click="openUserDialog(null)">＋ 新建用户</button>
             </div>
-          </div>
-          <div class="member-tools">
-            <label class="search"><input v-model="search" placeholder="搜索账号或显示名" @keyup.enter="loadUsers" /></label>
-            <select v-model="status" class="select" @change="loadUsers">
-              <option :value="null">全部状态</option>
-              <option value="ACTIVE">启用</option>
-              <option value="DISABLED">禁用</option>
-            </select>
-            <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
-            <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
-          </div>
+          </v-card-title>
+          <v-card-text>
+            <div class="member-tools">
+              <label class="search"><input v-model="search" placeholder="搜索账号或姓名" @keyup.enter="loadUsers" /></label>
+              <select v-model="status" class="select" @change="loadUsers">
+                <option :value="null">全部状态</option>
+                <option value="ACTIVE">启用</option>
+                <option value="DISABLED">禁用</option>
+              </select>
+              <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
+              <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
+              <button class="btn primary sm" type="button" @click="loadUsers">搜索</button>
+            </div>
 
-          <v-alert v-if="loadingUsers" type="info" variant="tonal" class="mb-4">正在加载成员…</v-alert>
-          <v-alert v-else-if="!users.length" type="info" variant="tonal" class="mb-4">
-            {{ includeDeleted ? '没有匹配的用户。' : '该部门暂无成员，可以添加已有成员或新建用户。' }}
-          </v-alert>
+            <v-alert v-if="loadingUsers" type="info" variant="tonal" class="mb-4">正在加载成员…</v-alert>
+            <v-alert v-else-if="!users.length" type="info" variant="tonal" class="mb-4">
+              {{ includeDeleted ? '没有匹配的用户。' : '该部门暂无成员，可以添加已有成员或新建用户。' }}
+            </v-alert>
 
-          <v-data-table
-            :headers="[
-              { title: '成员', key: 'displayName' },
-              { title: '状态', key: 'status' },
-              { title: '角色', key: 'roles' },
-              { title: '所属部门', key: 'departmentId' },
-              { title: '创建时间', key: 'createdAt' },
-              { title: '操作', key: 'actions', sortable: false },
-            ]"
-            :items="users"
-            item-value="id"
-            density="compact"
-            class="member-grid"
-          >
-            <template #[`item.displayName`]="{ item }">
-              <div class="d-flex align-center ga-2 py-1">
-                <v-avatar size="28" color="blue-lighten-5" class="text-primary text-caption">{{ item.displayName.slice(0, 1) }}</v-avatar>
-                <div>
-                  <div class="text-body-2">{{ item.displayName }}</div>
-                  <div class="text-caption text-medium-emphasis">{{ item.login }}</div>
+            <v-data-table
+              :headers="[
+                { title: '成员', key: 'displayName' },
+                { title: '状态', key: 'status' },
+                { title: '角色', key: 'roles' },
+                { title: '所属部门', key: 'departmentId' },
+                { title: '创建时间', key: 'createdAt' },
+                { title: '操作', key: 'actions', sortable: false },
+              ]"
+              :items="users"
+              item-value="id"
+              density="compact"
+            >
+              <template #[`item.displayName`]="{ item }">
+                <div class="d-flex align-center ga-2 py-1">
+                  <v-avatar size="28" color="blue-lighten-5" class="text-primary text-caption">{{ item.displayName.slice(0, 1) }}</v-avatar>
+                  <div>
+                    <div class="text-body-2">{{ item.displayName }}</div>
+                    <div class="text-caption text-medium-emphasis">{{ item.login }}</div>
+                  </div>
                 </div>
-              </div>
-            </template>
-            <template #[`item.status`]="{ item }">
-              <v-chip :color="statusColor(item.status)" size="x-small" variant="tonal">{{ statusText(item.status) }}</v-chip>
-            </template>
-            <template #[`item.roles`]="{ item }">
-              <span class="text-body-2">{{ item.status === 'DELETED' ? '—' : '用户' }}</span>
-            </template>
-            <template #[`item.departmentId`]="{ item }">
-              <span class="text-body-2">{{ item.departmentId ? departmentPath(item.departmentId) : '—' }}</span>
-            </template>
-            <template #[`item.createdAt`]="{ item }">
-              <span class="text-body-2">{{ formatDate(item.createdAt) }}</span>
-            </template>
-            <template #[`item.actions`]="{ item }">
-              <div v-if="item.status === 'DELETED'" class="d-flex ga-1">
-                <v-btn size="small" variant="text" color="primary" @click="askRestoreUser(item)">恢复</v-btn>
-              </div>
-              <div v-else class="d-flex ga-1">
-                <v-btn size="small" variant="text" color="primary" @click="openUserDialog(item)">编辑</v-btn>
-                <v-btn size="small" variant="text" color="primary" @click="openUserDialog(item)">分配部门</v-btn>
-                <v-btn size="small" variant="text" color="error" @click="askDeleteUser(item)">删除</v-btn>
-              </div>
-            </template>
-          </v-data-table>
-          <div class="member-foot">共 {{ users.length }} 条 · {{ includeSub ? '当前部门及子部门' : '当前部门直属成员' }}<span v-if="disabledUsers.length"> · 含 {{ disabledUsers.length }} 个已删除用户</span></div>
+              </template>
+              <template #[`item.status`]="{ item }">
+                <v-chip :color="statusColor(item.status)" size="x-small" variant="tonal">{{ statusText(item.status) }}</v-chip>
+              </template>
+              <template #[`item.roles`]="{ item }">
+                <span class="text-body-2">{{ item.status === 'DELETED' ? '—' : '用户' }}</span>
+              </template>
+              <template #[`item.departmentId`]="{ item }">
+                <span class="text-body-2">{{ item.departmentId ? departmentPath(item.departmentId) : '—' }}</span>
+              </template>
+              <template #[`item.createdAt`]="{ item }">
+                <span class="text-body-2">{{ formatDate(item.createdAt) }}</span>
+              </template>
+              <template #[`item.actions`]="{ item }">
+                <div v-if="item.status === 'DELETED'" class="d-flex ga-1">
+                  <v-btn size="small" variant="text" color="primary" @click="askRestoreUser(item)">恢复</v-btn>
+                </div>
+                <div v-else class="d-flex ga-1">
+                  <v-btn size="small" variant="text" color="primary" @click="openUserDialog(item)">编辑</v-btn>
+                  <v-btn size="small" variant="text" color="primary" @click="openUserDialog(item)">分配部门</v-btn>
+                  <v-btn size="small" variant="text" color="error" @click="askDeleteUser(item)">删除</v-btn>
+                </div>
+              </template>
+            </v-data-table>
+            <div class="text-caption text-medium-emphasis mt-2">共 {{ users.length }} 条 · {{ includeSub ? '当前部门及子部门' : '当前部门直属成员' }}</div>
+            <div v-if="disabledUsers.length" class="text-caption text-medium-emphasis mt-1">含 {{ disabledUsers.length }} 个已删除用户</div>
+          </v-card-text>
         </v-card>
-      </div>
-    </div>
+      </v-col>
+    </v-row>
 
     <v-dialog v-model="departmentDialog" max-width="560">
       <v-card>
@@ -672,43 +658,3 @@ onMounted(async () => {
 .member-tools .check { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 12px; white-space: nowrap; }
 .member-tools .check input { accent-color: #1677ff; }
 .member-tools .btn.sm { padding: 7px 11px; }
-
-.org-split { display: flex; align-items: stretch; gap: 0; min-height: 640px; }
-.tree-pane { flex: 0 0 auto; min-width: 280px; max-width: 560px; }
-.member-pane { flex: 1; min-width: 0; }
-.tree-card, .member-card { height: 100%; border-radius: 12px !important; border: 1px solid #e6ebf2 !important; box-shadow: none !important; background: #fff; overflow: hidden; }
-.tree-head { display: flex; align-items: center; gap: 9px; padding: 16px 18px; border-bottom: 1px solid #eef2f6; }
-.tree-title { font-size: 18px; font-weight: 600; color: #1f2937; }
-.tree-count { border-radius: 999px; background: #f2f4f7; color: #667085; padding: 2px 8px; font-size: 11px; }
-.icon-btn { border: 0; background: transparent; color: #667085; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
-.icon-btn:hover { color: #1677ff; }
-.tree-scroll { height: calc(100% - 58px); overflow: auto; }
-.split-resizer { flex: 0 0 12px; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; }
-.split-resizer i { display: block; width: 2px; height: 54px; border-radius: 2px; background: #e6ebf2; transition: background .15s; }
-.split-resizer:hover i, .split-resizer:active i { background: #9cc4ff; }
-.member-card { display: flex; flex-direction: column; }
-.member-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 10px; }
-.member-title { font-size: 20px; font-weight: 600; color: #1f2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.member-title span { color: #475467; font-size: 15px; font-weight: 500; }
-.member-head .d-flex { margin-left: auto; flex: none; }
-.member-tools { display: flex; align-items: center; gap: 10px; padding: 10px 20px 14px; flex-wrap: wrap; }
-.member-tools .search { flex: 1; max-width: 320px; position: relative; }
-.member-tools .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
-.member-tools .search input { width: 100%; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; font-size: 12px; }
-.member-tools .search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
-.member-tools .select { border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 10px; background: #fff; color: #475467; font-size: 12px; }
-.member-tools .check { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 12px; white-space: nowrap; }
-.member-tools .check input { accent-color: #1677ff; }
-.member-grid { flex: 1; margin: 0 20px; border: 0 !important; }
-.member-grid :deep(.v-data-table__wrapper) { border: 0; }
-.member-grid :deep(th) { background: #fafbfd !important; color: #667085 !important; font-size: 11px !important; font-weight: 600 !important; }
-.member-grid :deep(td) { border-bottom: 1px solid #f1f4f8 !important; font-size: 12px; }
-.member-grid :deep(.v-data-table__tr:hover) { background: #f8fbff; }
-.member-foot { padding: 10px 20px 14px; color: #98a2b3; font-size: 11px; }
-@media (max-width: 900px) {
-  .org-split { display: block; }
-  .tree-pane { width: 100% !important; max-width: none; margin-bottom: 14px; }
-  .split-resizer { display: none; }
-  .member-head { flex-wrap: wrap; }
-  .member-title { white-space: normal; }
-}

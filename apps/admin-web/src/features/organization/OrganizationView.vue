@@ -672,3 +672,10 @@ onMounted(async () => {
 .member-options { display: flex; align-items: center; gap: 16px; padding: 0 16px 12px; }
 .member-options .check { display: inline-flex; align-items: center; gap: 7px; color: #475467; font-size: 12px; }
 .member-options .check input { width: 15px; height: 15px; accent-color: #1677ff; }
+
+.member-card,
+.member-card :deep(.v-card-text),
+.member-card :deep(.v-data-table),
+.member-card :deep(.v-data-table__wrapper) {
+  background: #fff !important;
+}

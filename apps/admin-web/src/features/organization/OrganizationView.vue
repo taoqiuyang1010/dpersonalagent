@@ -632,7 +632,7 @@ onMounted(async () => {
 .page-head h1 { margin: 0 0 6px; font-size: 26px; font-weight: 650; letter-spacing: -.2px; }
 .page-head p { margin: 0; color: #667085; font-size: 14px; }
 .head-actions { margin-left: auto; display: flex; gap: 10px; }
-.btn { border: 1px solid #e6ebf2; background: #fff; color: #1f2937; border-radius: 7px; padding: 8px 13px; cursor: pointer; }
+.btn { border: 1px solid #e6ebf2; background: #fff; color: #1f2937; border-radius: 7px; padding: 8px 13px; cursor: pointer; font: inherit; font-weight: 400; }
 .btn.primary { border-color: #1677ff; background: #1677ff; color: #fff; }
 .btn:disabled { opacity: .55; }
 .org-card { border-radius: 10px !important; border: 1px solid #e6ebf2 !important; box-shadow: none !important; }

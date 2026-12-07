@@ -102,6 +102,9 @@
   line-height: 20px;
   padding: 0 12px;
   border-radius: var(--dsw-radius-md);
+  background: #1677FF !important;
+  border-color: #1677FF !important;
+  color: #fff !important;
 }
 
 /* The existing Plugins page's adjacent creation menu. */
@@ -113,6 +116,8 @@
   padding: 0;
   border-radius: 0 var(--dsw-radius-md) var(--dsw-radius-md) 0;
   border-left: 0.5px solid color-mix(in srgb, var(--dsw-alias-label-primary-foreground) 30%, transparent);
+  background: #1677FF !important;
+  color: #fff !important;
 }
 .createMenu [role='menuitem'] { gap: 10px; padding: 6px 12px; }
 .targetMenu { width: 320px; max-width: calc(100vw - 48px); }

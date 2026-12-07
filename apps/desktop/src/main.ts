@@ -979,6 +979,13 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
     return serverSession.skillUpload(id, fileName, typeof mimeType === 'string' ? mimeType : 'application/octet-stream',
       Uint8Array.from(Buffer.from(bytes, 'base64')))
   })
+  ipcMain.handle(DESKTOP_IPC.skillsImport, async (event, fileName: unknown, bytes: unknown, visibility: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof fileName !== 'string' || typeof bytes !== 'string' || typeof visibility !== 'string') {
+      throw new Error('导入参数无效')
+    }
+    return serverSession.skillImport(fileName, Uint8Array.from(Buffer.from(bytes, 'base64')), visibility)
+  })
   ipcMain.handle(DESKTOP_IPC.skillsDeleteResource, async (event, id: unknown, resourceId: unknown) => {
     assertDesktopSender(event, ['app'])
     if (typeof id !== 'string' || typeof resourceId !== 'string') throw new Error('资源 id 无效')

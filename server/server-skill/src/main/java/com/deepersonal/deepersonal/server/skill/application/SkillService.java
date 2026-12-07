@@ -7,7 +7,10 @@ import com.deepersonal.deepersonal.server.skill.infrastructure.SkillMapper;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -208,6 +211,139 @@ public class SkillService {
     }
     return result;
   }
+
+  /** Creates a private or public SKILL from an uploaded ZIP or SKILL.md. */
+  @Transactional
+  public SkillDto.Summary importSkill(String orgId, String userId, MultipartFile file, String visibility) {
+    if (file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "导入文件为空");
+    ImportedSkill imported = parseImport(file);
+    String normalizedVisibility = visibility(visibility);
+    SkillDto.Summary created = create(orgId, userId, new SkillDto.SaveRequest(
+        imported.name(), imported.displayName(), imported.description(), imported.whenToUse(),
+        imported.category(), normalizedVisibility, imported.body(), "从文件导入"));
+    int versionNumber = created.currentVersion() != null ? created.currentVersion() : created.pendingVersion();
+    SkillVersionRow version = skills.findVersion(created.id(), versionNumber);
+    long total = 0;
+    for (ImportedResource resource : imported.resources()) {
+      total += resource.bytes().length;
+      if (total > MAX_TOTAL_BYTES) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+          "资源文件总大小不能超过 100 MB");
+      skills.insertResource(UUID.randomUUID().toString(), version.getId(), resource.path(),
+          resource.mimeType(), resource.bytes().length, resource.bytes(), LocalDateTime.now());
+    }
+    return created;
+  }
+
+  private static ImportedSkill parseImport(MultipartFile file) {
+    String fileName = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
+    try {
+      byte[] bytes = file.getBytes();
+      if (fileName.endsWith(".md")) {
+        String content = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        ParsedMarkdown parsed = parseMarkdown(content);
+        String fallbackName = fileName.substring(0, fileName.length() - 3);
+        return toImported(parsed, fallbackName, List.of());
+      }
+      if (!fileName.endsWith(".zip")) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "只支持 .zip 或 .md 文件");
+      }
+      return parseZip(bytes);
+    } catch (java.io.IOException exception) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "读取导入文件失败", exception);
+    }
+  }
+
+  private static ImportedSkill parseZip(byte[] bytes) throws java.io.IOException {
+    Map<String, byte[]> entries = new LinkedHashMap<>();
+    try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(bytes))) {
+      java.util.zip.ZipEntry entry;
+      while ((entry = zip.getNextEntry()) != null) {
+        if (entry.isDirectory()) continue;
+        String path = entry.getName().replace('\\', '/');
+        if (path.startsWith("__MACOSX/") || path.endsWith(".DS_Store")) continue;
+        if (path.contains("..") || path.startsWith("/")) continue;
+        byte[] content = zip.readAllBytes();
+        if (content.length > MAX_RESOURCE_BYTES) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+            "单个文件不能超过 20 MB");
+        entries.put(path, content);
+      }
+    }
+    String skillPath = entries.keySet().stream()
+        .filter(path -> path.equals("SKILL.md") || path.endsWith("/SKILL.md"))
+        .min(java.util.Comparator.comparingInt(path -> path.split("/").length))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "ZIP 中缺少 SKILL.md"));
+    String root = skillPath.equals("SKILL.md") ? "" : skillPath.substring(0, skillPath.length() - "SKILL.md".length());
+    ParsedMarkdown parsed = parseMarkdown(new String(entries.get(skillPath), java.nio.charset.StandardCharsets.UTF_8));
+    List<ImportedResource> resources = new ArrayList<>();
+    for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+      if (entry.getKey().equals(skillPath) || !entry.getKey().startsWith(root)) continue;
+      String path = entry.getKey().substring(root.length());
+      if (path.isEmpty() || path.contains("..")) continue;
+      resources.add(new ImportedResource(path, mimeType(path), entry.getValue()));
+    }
+    return toImported(parsed, root.isEmpty() ? "imported-skill" : root.replaceAll("/+$", ""), resources);
+  }
+
+  private static ParsedMarkdown parseMarkdown(String raw) {
+    String content = raw.startsWith("\uFEFF") ? raw.substring(1) : raw;
+    Map<String, String> meta = new LinkedHashMap<>();
+    String body = content.trim();
+    if (content.startsWith("---")) {
+      int end = content.indexOf("\n---", 3);
+      if (end >= 0) {
+        String front = content.substring(3, end);
+        for (String line : front.split("\\R")) {
+          int colon = line.indexOf(':');
+          if (colon <= 0) continue;
+          String key = line.substring(0, colon).trim();
+          String value = line.substring(colon + 1).trim();
+          if (value.length() >= 2 && ((value.startsWith("\"") && value.endsWith("\""))
+              || (value.startsWith("'") && value.endsWith("'")))) {
+            value = value.substring(1, value.length() - 1);
+          }
+          meta.put(key, value);
+        }
+        body = content.substring(end + 4).trim();
+      }
+    }
+    return new ParsedMarkdown(meta, body);
+  }
+
+  private static ImportedSkill toImported(ParsedMarkdown parsed, String fallbackName,
+      List<ImportedResource> resources) {
+    String rawName = parsed.meta().getOrDefault("name", fallbackName);
+    String name = rawName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+    if (!name.matches("[a-z0-9]+(?:-[a-z0-9]+)*")) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "SKILL.md 中的 name 不是合法的 kebab-case");
+    }
+    String displayName = parsed.meta().getOrDefault("displayName",
+        parsed.meta().getOrDefault("title", name));
+    String description = parsed.meta().getOrDefault("description", "");
+    if (description.isBlank()) description = "由 " + displayName + " 导入的 SKILL";
+    String whenToUse = parsed.meta().getOrDefault("whenToUse",
+        parsed.meta().getOrDefault("when_to_use", ""));
+    String category = parsed.meta().getOrDefault("category", "导入");
+    String body = parsed.body().isBlank() ? "# " + displayName : parsed.body();
+    return new ImportedSkill(name, displayName, description, whenToUse, category, body, resources);
+  }
+
+  private static String mimeType(String path) {
+    String lower = path.toLowerCase(Locale.ROOT);
+    if (lower.endsWith(".md")) return "text/markdown";
+    if (lower.endsWith(".txt")) return "text/plain";
+    if (lower.endsWith(".json")) return "application/json";
+    if (lower.endsWith(".yaml") || lower.endsWith(".yml")) return "application/yaml";
+    if (lower.endsWith(".csv")) return "text/csv";
+    if (lower.endsWith(".pdf")) return "application/pdf";
+    if (lower.endsWith(".docx")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    if (lower.endsWith(".xlsx")) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    return "application/octet-stream";
+  }
+
+  private record ParsedMarkdown(Map<String, String> meta, String body) {}
+  private record ImportedResource(String path, String mimeType, byte[] bytes) {}
+  private record ImportedSkill(String name, String displayName, String description, String whenToUse,
+      String category, String body, List<ImportedResource> resources) {}
 
   private static String composeSkill(SkillRow row, String body) {
     return "---\n"

@@ -39,6 +39,14 @@ public class SkillController {
     return skills.available(orgId, userId, admin);
   }
 
+  /** Imports a ZIP or SKILL.md as a private or public SKILL. */
+  @PostMapping("/import")
+  public SkillDto.Summary importSkill(@RequestPart("file") MultipartFile file,
+      @RequestParam(defaultValue = "PRIVATE") String visibility,
+      @AuthenticationPrincipal Jwt jwt) {
+    return skills.importSkill(org(jwt), jwt.getSubject(), file, visibility);
+  }
+
   /** Returns one SKILL with body, versions, and resources. */
   @GetMapping("/{id}")
   public SkillDto.Detail detail(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {

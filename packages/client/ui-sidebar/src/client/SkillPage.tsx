@@ -27,6 +27,7 @@ interface SkillApi {
   update(id: string, input: unknown): Promise<unknown>
   disable(id: string): Promise<void>
   upload(id: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
+  importFile(fileName: string, bytes: string, visibility: string): Promise<unknown>
   deleteResource(id: string, resourceId: string): Promise<void>
   review(id: string, decision: string, comment: string): Promise<unknown>
   sync(): Promise<unknown>
@@ -88,7 +89,14 @@ export function SkillPage() {
   const [formError, setFormError] = useState('')
   const [reviewComment, setReviewComment] = useState('')
   const [notice, setNotice] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importFile, setImportFile] = useState<File>()
+  const [importVisibility, setImportVisibility] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE')
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
+  const importInput = useRef<HTMLInputElement>(null)
   const bridge = api()
 
   const load = (): void => {
@@ -184,12 +192,45 @@ export function SkillPage() {
       load()
     }).catch((reason: unknown) => { setNotice(reason instanceof Error ? reason.message : '停用失败') })
   }
+  const chooseImport = (file: File): void => {
+    setImportFile(file)
+    setImportError('')
+    setImportVisibility('PRIVATE')
+    setImportOpen(true)
+  }
+  const runImport = (): void => {
+    if (bridge === undefined || importFile === undefined) return
+    setImporting(true)
+    setImportError('')
+    void importFile.arrayBuffer().then(async (buffer) => {
+      const created = await bridge.importFile(importFile.name, toBase64(new Uint8Array(buffer)), importVisibility) as SkillSummary
+      setImportOpen(false)
+      setNotice(`已导入 ${created.displayName}`)
+      await bridge.sync().catch(() => undefined)
+      load()
+      openDetail(created.id)
+    }).catch((reason: unknown) => {
+      setImportError(reason instanceof Error ? reason.message : '导入失败')
+    }).finally(() => { setImporting(false) })
+  }
 
   return <div className={css.root}>
     <div className={css.page}>
       <div className={css.head}>
         <div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载</p></div>
-        <button className={css.primary} onClick={openCreate}>＋ 新建 SKILL</button>
+        <div className={css.createWrap}>
+          <div className={css.createGroup}>
+            <button className={css.primary} onClick={openCreate}>＋ 新建</button>
+            <button className={css.primaryMore} aria-label="新建方式" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>⌄</button>
+          </div>
+          {menuOpen && <>
+            <div className={css.menuBackdrop} onClick={() => setMenuOpen(false)} />
+            <div className={css.createMenu}>
+              <button onClick={() => { setMenuOpen(false); openCreate() }}>创建技能</button>
+              <button onClick={() => { setMenuOpen(false); importInput.current?.click() }}>导入技能</button>
+            </div>
+          </>}
+        </div>
       </div>
       <div className={css.stats}>
         <div><span>全部 SKILL</span><b>{items.length}</b></div>
@@ -263,6 +304,18 @@ export function SkillPage() {
         <div className={css.modalFoot}><button className={css.secondary} onClick={() => setDialog(false)}>取消</button><button className={css.primary} disabled={saving} onClick={save}>{saving ? '保存中…' : '保存'}</button></div>
       </div>
     </div>}
+    {importOpen && <div className={css.modalMask} onClick={() => setImportOpen(false)}>
+      <div className={css.importModal} onClick={(event) => event.stopPropagation()}>
+        <div className={css.modalHead}><h2>导入 SKILL</h2><button className={css.close} onClick={() => setImportOpen(false)}>×</button></div>
+        <div className={css.modalBody}>
+          {importError !== '' && <div className={css.error}>{importError}</div>}
+          <div className={css.fileBox}><span className={css.icon}>↥</span><div><b>{importFile?.name ?? '未选择文件'}</b><small>支持 ZIP（包含 SKILL.md）或单个 SKILL.md</small></div></div>
+          <label><span>导入为</span><select value={importVisibility} onChange={(event) => setImportVisibility(event.target.value as 'PRIVATE' | 'PUBLIC')}><option value="PRIVATE">私有（仅自己，立即可用）</option><option value="PUBLIC">公开（提交管理员审核）</option></select></label>
+        </div>
+        <div className={css.modalFoot}><button className={css.secondary} onClick={() => setImportOpen(false)}>取消</button><button className={css.primary} disabled={importing || importFile === undefined} onClick={runImport}>{importing ? '导入中…' : '开始导入'}</button></div>
+      </div>
+    </div>}
     <input ref={fileInput} type="file" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = '' }} />
+    <input ref={importInput} type="file" hidden accept=".zip,.md" onChange={(event) => { const file = event.target.files?.[0]; if (file) chooseImport(file); event.target.value = '' }} />
   </div>
 }

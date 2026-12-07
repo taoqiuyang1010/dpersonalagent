@@ -36,6 +36,7 @@ export const DESKTOP_IPC = {
   skillsUpdate: 'deepersonal-desktop:skills-update',
   skillsDisable: 'deepersonal-desktop:skills-disable',
   skillsUpload: 'deepersonal-desktop:skills-upload',
+  skillsImport: 'deepersonal-desktop:skills-import',
   skillsDeleteResource: 'deepersonal-desktop:skills-delete-resource',
   skillsReview: 'deepersonal-desktop:skills-review',
   skillsSync: 'deepersonal-desktop:skills-sync',
@@ -148,6 +149,7 @@ export interface DeepersonalDesktopProductApi {
     update(id: string, input: unknown): Promise<unknown>
     disable(id: string): Promise<void>
     upload(id: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
+    importFile(fileName: string, bytes: string, visibility: string): Promise<unknown>
     deleteResource(id: string, resourceId: string): Promise<void>
     review(id: string, decision: string, comment: string): Promise<unknown>
     sync(): Promise<unknown>

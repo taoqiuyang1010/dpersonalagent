@@ -224,6 +224,29 @@ export class DesktopServerSession {
   }
 
   /**
+   * Imports a ZIP or SKILL.md through the signed-in server session.
+   *
+   * @param fileName source file name
+   * @param bytes source bytes
+   * @param visibility PRIVATE or PUBLIC
+   * @returns the created SKILL summary
+   */
+  async skillImport(fileName: string, bytes: Uint8Array, visibility: string): Promise<unknown> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const form = new FormData()
+    const copy = new Uint8Array(bytes.byteLength)
+    copy.set(bytes)
+    form.append('file', new Blob([copy.buffer as ArrayBuffer], { type: 'application/octet-stream' }), fileName)
+    const response = await fetch(`${this.baseUrl}/api/v1/skills/import?visibility=${encodeURIComponent(visibility)}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${this.session.accessToken}` },
+      body: form,
+    })
+    if (!response.ok) throw new Error(await problemMessage(response))
+    return response.json()
+  }
+
+  /**
    * Read the signed-in user's display profile.
    * @returns profile data, or undefined without a valid session.
    */

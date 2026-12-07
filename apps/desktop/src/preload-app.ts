@@ -46,6 +46,7 @@ function createProductApi(): DeepersonalDesktopProductApi {
       update: (id, input) => ipcRenderer.invoke(DESKTOP_IPC.skillsUpdate, id, input) as Promise<unknown>,
       disable: id => ipcRenderer.invoke(DESKTOP_IPC.skillsDisable, id) as Promise<void>,
       upload: (id, fileName, mimeType, bytes) => ipcRenderer.invoke(DESKTOP_IPC.skillsUpload, id, fileName, mimeType, bytes) as Promise<unknown>,
+      importFile: (fileName, bytes, visibility) => ipcRenderer.invoke(DESKTOP_IPC.skillsImport, fileName, bytes, visibility) as Promise<unknown>,
       deleteResource: (id, resourceId) => ipcRenderer.invoke(DESKTOP_IPC.skillsDeleteResource, id, resourceId) as Promise<void>,
       review: (id, decision, comment) => ipcRenderer.invoke(DESKTOP_IPC.skillsReview, id, decision, comment) as Promise<unknown>,
       sync: () => ipcRenderer.invoke(DESKTOP_IPC.skillsSync) as Promise<unknown>,

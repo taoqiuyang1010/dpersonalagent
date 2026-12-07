@@ -41,7 +41,7 @@ async function submit() {
         </div>
         <div class="brand-message">
           <h1>让知识、技能与数字员工<br />协同工作</h1>
-          <p>统一管理组织知识、SKILL、数字员工和会话数据。</p>
+          <p>统一管理组织知识、SKILL、数字员工和会话数据</p>
         </div>
         <div class="brand-dots" aria-hidden="true"><i /><i /><i /></div>
       </aside>

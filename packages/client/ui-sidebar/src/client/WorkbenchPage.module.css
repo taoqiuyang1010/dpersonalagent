@@ -1,4 +1,4 @@
-﻿.root { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 130; display: flex; flex-direction: column; background: #f5f7fb; -webkit-app-region: no-drag; }
+.root { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 130; display: flex; flex-direction: column; background: #f5f7fb; -webkit-app-region: no-drag; }
 .topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px; background: #fff; border-bottom: 1px solid #e6ebf2; }
 .path { color: #1f2937; font-weight: 600; }
 .actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }

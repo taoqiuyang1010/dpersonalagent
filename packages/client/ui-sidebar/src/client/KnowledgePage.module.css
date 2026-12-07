@@ -1,4 +1,4 @@
-﻿.root { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 90; display: flex; flex-direction: column; background: #fff; color: var(--dsw-alias-label-primary); overflow: hidden; }
+.root { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 90; display: flex; flex-direction: column; background: #fff; color: var(--dsw-alias-label-primary); overflow: hidden; }
 .topbar { height: 42px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 32px; background: #fff; }
 .back { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
 .back:hover { color: var(--brand, #1677ff); }

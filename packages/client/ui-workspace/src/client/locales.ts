@@ -132,7 +132,7 @@ export const zh = {
   'time.now': '刚刚',
   'time.minutes': '{n}分钟',
   'time.hours': '{n}小时',
-  'time.days': '{n}天',
+  'time.days': '{n}天前',
   'time.months': '{n}个月',
   'time.years': '{n}年',
   'time.ago': '{t}前',

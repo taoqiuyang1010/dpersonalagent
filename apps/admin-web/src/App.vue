@@ -141,7 +141,7 @@ async function signOut() {
 
 <style>
 /* Shared admin controls: every management page uses the same radii and typography. */
-.v-btn { border-radius: 7px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500; }
+.v-btn { border-radius: 7px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; }
 .v-btn--size-small { border-radius: 6px !important; }
 .v-card { border-radius: 10px !important; }
 .v-field { border-radius: 7px !important; }

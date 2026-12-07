@@ -353,7 +353,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
           </div>
           <div class="tabs">
             <button type="button" class="tab" :class="{ active: modelTab === 'chat' }" @click="modelTab = 'chat'">对话模型 <span class="tab-count">{{ models.length }}</span></button>
-            <button type="button" class="tab" :class="{ active: modelTab === 'embedding' }" @click="modelTab = 'embedding'">Embedding 模型 <span class="tab-count">1</span></button>
+            <button v-if="selectedProvider?.kind === 'QWEN'" type="button" class="tab" :class="{ active: modelTab === 'embedding' }" @click="modelTab = 'embedding'">Embedding 模型 <span class="tab-count">1</span></button>
             <button type="button" class="tab" :class="{ active: modelTab === 'rerank' }" @click="modelTab = 'rerank'">重排模型 <span class="tab-count">0</span></button>
           </div>
         </div>
@@ -388,7 +388,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
             </div>
           </div>
 
-          <div v-else-if="modelTab === 'embedding'">
+          <div v-else-if="modelTab === 'embedding' && selectedProvider?.kind === 'QWEN'">
             <div class="drawer-tools">
               <span class="desc">Embedding 用于文档分块和用户问题的向量化。</span>
               <button class="btn primary sm" type="button" @click="embeddingOpen = true">配置 Embedding</button>

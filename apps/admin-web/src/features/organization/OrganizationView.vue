@@ -472,12 +472,16 @@ onMounted(async () => {
             </div>
           </v-card-title>
           <v-card-text>
-            <div class="d-flex ga-3 mb-4 flex-wrap">
-              <v-text-field v-model="search" label="搜索账号或姓名" prepend-inner-icon="mdi-magnify" density="compact" hide-details clearable style="max-width: 280px" @keyup.enter="loadUsers" @click:clear="loadUsers" />
-              <v-select v-model="status" :items="[{ title: '全部状态', value: null }, { title: '启用', value: 'ACTIVE' }, { title: '禁用', value: 'DISABLED' }]" item-title="title" item-value="value" label="状态" density="compact" hide-details style="max-width: 160px" @update:model-value="loadUsers" />
-              <v-checkbox v-model="includeSub" label="包含子部门" density="compact" hide-details @update:model-value="loadUsers" />
-              <v-checkbox v-model="includeDeleted" label="显示已删除" density="compact" hide-details @update:model-value="loadUsers" />
-              <v-btn variant="tonal" @click="loadUsers">搜索</v-btn>
+            <div class="member-tools">
+              <label class="search"><input v-model="search" placeholder="搜索账号或姓名" @keyup.enter="loadUsers" /></label>
+              <select v-model="status" class="select" @change="loadUsers">
+                <option :value="null">全部状态</option>
+                <option value="ACTIVE">启用</option>
+                <option value="DISABLED">禁用</option>
+              </select>
+              <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
+              <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
+              <button class="btn primary sm" type="button" @click="loadUsers">搜索</button>
             </div>
 
             <v-alert v-if="loadingUsers" type="info" variant="tonal" class="mb-4">正在加载成员…</v-alert>
@@ -642,3 +646,13 @@ onMounted(async () => {
 .org-page :deep(.v-field) { border-radius: 7px; }
 @media (max-width: 760px) { .page-head { flex-wrap: wrap; } .head-actions { width: 100%; margin-left: 0; } }
 </style>
+
+.member-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.member-tools .search { flex: 1; max-width: 280px; position: relative; }
+.member-tools .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
+.member-tools .search input { width: 100%; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; }
+.member-tools .search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
+.member-tools .select { border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 10px; background: #fff; color: #475467; font-size: 12px; }
+.member-tools .check { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 12px; white-space: nowrap; }
+.member-tools .check input { accent-color: #1677ff; }
+.member-tools .btn.sm { padding: 7px 11px; }

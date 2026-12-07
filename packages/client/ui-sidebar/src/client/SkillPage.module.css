@@ -7,12 +7,13 @@
 .head h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 400; }
 .head p { margin: 5px 0 0; color: #98a2b3; font-size: 12px; }
 .createWrap { position: relative; margin-left: auto; }
-.createGroup { display: inline-flex; align-items: stretch; }
-.createPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--dsw-radius-md) 0 0 var(--dsw-radius-md); font-size: 13px; line-height: 20px; }
-.primaryMore { width: 32px; height: 32px; border: 1px solid #1677ff; border-left: 0.5px solid rgba(255,255,255,.35); border-radius: 0 var(--dsw-radius-md) var(--dsw-radius-md) 0; background: #1677ff; color: #fff; font: inherit; font-size: 12px; line-height: 1; cursor: pointer; }
+.createGroup { display: inline-flex; align-items: stretch; gap: 0; }
+.createGroup .createPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px 0 0 999px; font-size: 15px; font-weight: 500; line-height: 20px; }
+.createPlus { font-size: 20px; font-weight: 300; line-height: 1; }
+.createGroup .primaryMore { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 1px solid #1677ff; border-left: 1px solid rgba(255,255,255,.38); border-radius: 0 999px 999px 0; background: #1677ff; color: #fff; font: inherit; font-size: 13px; line-height: 1; cursor: pointer; }
 .primaryMore:hover { background: #0e66df; }
 .menuBackdrop { position: fixed; inset: 0; z-index: 155; background: transparent; }
-.createMenu { position: absolute; top: 38px; right: 0; z-index: 160; width: 132px; padding: 5px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fff; box-shadow: 0 10px 30px rgba(16,24,40,.14); }
+.createMenu { position: absolute; top: 48px; right: 0; z-index: 160; width: 132px; padding: 5px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fff; box-shadow: 0 10px 30px rgba(16,24,40,.14); }
 .createMenu button { display: block; width: 100%; padding: 8px 9px; border: 0; border-radius: 5px; background: transparent; color: #475467; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .createMenu button:hover { background: #f5f7fa; color: #175cd3; }
 .primary, .secondary, .danger { height: 32px; border: 1px solid #e6ebf2; border-radius: 7px; padding: 0 12px; background: #fff; color: #475467; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }

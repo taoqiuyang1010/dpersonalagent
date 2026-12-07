@@ -74,7 +74,7 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 /** User-facing managed SKILL library. */
-export function SkillPage({ onClose }: { onClose: () => void }) {
+export function SkillPage() {
   const [items, setItems] = useState<SkillSummary[]>([])
   const [tab, setTab] = useState<'all' | 'mine' | 'pending'>('all')
   const [query, setQuery] = useState('')
@@ -186,10 +186,9 @@ export function SkillPage({ onClose }: { onClose: () => void }) {
   }
 
   return <div className={css.root}>
-    <div className={css.topbar}><span className={css.path}>SKILL 管理</span><button className={css.close} onClick={onClose} aria-label="关闭 SKILL 管理">×</button></div>
     <div className={css.page}>
       <div className={css.head}>
-        <div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载。</p></div>
+        <div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载</p></div>
         <button className={css.primary} onClick={openCreate}>＋ 新建 SKILL</button>
       </div>
       <div className={css.stats}>

@@ -24,7 +24,7 @@
 .searchField input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; }
 .searchField input::placeholder { color: var(--dsw-alias-label-tertiary); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.card { position: relative; display: flex; flex-direction: column; min-height: 168px; padding: 16px; border: 1px solid var(--dsw-alias-border-l4); border-radius: 10px; background: #fff; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+.card { position: relative; display: flex; flex-direction: column; min-height: 168px; padding: 16px; border: 1px solid #F1F4F8; border-radius: 10px; background: #fff; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 .card:hover { border-color: #9cc4ff; box-shadow: 0 8px 22px rgba(22,119,255,.08); }
 .cardHead { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .cardIcon { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none; background: #eef6ff; color: #1677ff; }

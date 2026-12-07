@@ -204,7 +204,10 @@ export function TaskManagerPage(props: TaskManagerPageProps) {
         <div className={css.pageScroll}>
           <div className={css.pageContent}>
             <div className={css.pageHeading}>
-              <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
+              <div className={css.headingText}>
+                <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
+                <p className={css.subtitle}>管理定时运行的自动化任务，让重复工作按计划自动执行</p>
+              </div>
               <div className={css.creationActions}>
                 <span className={css.createGroup} role="group" aria-label={t('host.create')}>
                   <Button variant="primary" size="sm" className={clsx(css.headerAction, css.createPrimary)} icon={<IconPlusOutlineRegular size={13} />}

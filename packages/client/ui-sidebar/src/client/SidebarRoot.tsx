@@ -170,7 +170,7 @@ function OfficeNav({
 function OfficePageOverlay({ page, onClose }: { page: OfficePage; onClose: () => void }) {
   if (page === 'workbench') return <WorkbenchPage onClose={onClose} />
   if (page === 'knowledge') return <KnowledgePage />
-  if (page === 'skills') return <SkillPage onClose={onClose} />
+  if (page === 'skills') return <SkillPage />
   const info = OFFICE_PAGES[page]
   return createPortal(<div className={css.officeOverlay} role="dialog" aria-modal="true" aria-label={info.title}>
     <div className={css.officeOverlayCard}>

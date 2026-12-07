@@ -66,6 +66,9 @@
   margin-bottom: 24px;
 }
 
+.headingText { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.subtitle { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 1.6; }
+
 /* macOS hiddenInset titlebar: the Plugins page's head carries the frame's top
    clearance above its own 28px inset, so both pages keep the same 76px total. */
 :global([data-platform='darwin']) .pageHeading {

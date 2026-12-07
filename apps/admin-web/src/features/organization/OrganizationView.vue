@@ -472,7 +472,7 @@ onMounted(async () => {
           </v-card-title>
           <v-card-text>
             <div class="member-tools">
-              <label class="search"><input v-model="search" placeholder="搜索账号或姓名" @keyup.enter="loadUsers" /></label>
+              <label class="search"><input v-model="search" placeholder="搜索账号或显示名" @keyup.enter="loadUsers" /></label>
               <select v-model="status" class="select" @change="loadUsers">
                 <option :value="null">全部状态</option>
                 <option value="ACTIVE">启用</option>
@@ -480,7 +480,8 @@ onMounted(async () => {
               </select>
               <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
               <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
-              <button class="btn primary sm" type="button" @click="loadUsers">搜索</button>
+              <span class="grow" />
+              <button class="btn sm" type="button" @click="loadUsers">搜索</button>
             </div>
 
             <v-alert v-if="loadingUsers" type="info" variant="tonal" class="mb-4">正在加载成员…</v-alert>
@@ -646,12 +647,13 @@ onMounted(async () => {
 @media (max-width: 760px) { .page-head { flex-wrap: wrap; } .head-actions { width: 100%; margin-left: 0; } }
 </style>
 
-.member-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-.member-tools .search { flex: 1; max-width: 280px; position: relative; }
-.member-tools .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
-.member-tools .search input { width: 100%; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; }
+.member-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.member-tools .grow { flex: 1; }
+.member-tools .search { flex: 1; max-width: 420px; position: relative; }
+.member-tools .search::before { content: "⌕"; position: absolute; left: 11px; top: 8px; color: #98a2b3; font-size: 19px; }
+.member-tools .search input { width: 100%; height: 42px; box-sizing: border-box; border: 1px solid #e6ebf2; border-radius: 7px; padding: 0 12px 0 36px; outline: none; background: #fff; font-size: 13px; }
 .member-tools .search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
-.member-tools .select { border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 10px; background: #fff; color: #475467; font-size: 12px; }
-.member-tools .check { display: inline-flex; align-items: center; gap: 6px; color: #475467; font-size: 12px; white-space: nowrap; }
-.member-tools .check input { accent-color: #1677ff; }
-.member-tools .btn.sm { padding: 7px 11px; }
+.member-tools .select { height: 42px; min-width: 145px; border: 1px solid #e6ebf2; border-radius: 7px; padding: 0 10px; background: #fff; color: #475467; font-size: 13px; }
+.member-tools .check { display: inline-flex; align-items: center; gap: 8px; color: #475467; font-size: 13px; white-space: nowrap; }
+.member-tools .check input { width: 16px; height: 16px; accent-color: #1677ff; }
+.member-tools .btn.sm { height: 38px; box-sizing: border-box; padding: 0 16px; font-size: 13px; color: #475467; background: #fff; border-color: #e6ebf2; }

@@ -8,8 +8,8 @@
 .head p { margin: 5px 0 0; color: #98a2b3; font-size: 12px; }
 .createWrap { position: relative; margin-left: auto; }
 .createGroup { display: inline-flex; align-items: stretch; }
-.createGroup .primary { border-radius: 7px 0 0 7px; }
-.primaryMore { width: 30px; border: 1px solid #1677ff; border-left-color: rgba(255,255,255,.35); border-radius: 0 7px 7px 0; background: #1677ff; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.createPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--dsw-radius-md) 0 0 var(--dsw-radius-md); font-size: 13px; line-height: 20px; }
+.primaryMore { width: 32px; height: 32px; border: 1px solid #1677ff; border-left: 0.5px solid rgba(255,255,255,.35); border-radius: 0 var(--dsw-radius-md) var(--dsw-radius-md) 0; background: #1677ff; color: #fff; font: inherit; font-size: 12px; line-height: 1; cursor: pointer; }
 .primaryMore:hover { background: #0e66df; }
 .menuBackdrop { position: fixed; inset: 0; z-index: 155; background: transparent; }
 .createMenu { position: absolute; top: 38px; right: 0; z-index: 160; width: 132px; padding: 5px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fff; box-shadow: 0 10px 30px rgba(16,24,40,.14); }
@@ -77,10 +77,23 @@ tbody tr:hover { background: #f8fbff; }
 .reviewBox h3 { margin-top: 0; }
 .reviewBox textarea { width: 100%; min-height: 64px; box-sizing: border-box; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px; outline: none; font: inherit; font-size: 12px; resize: vertical; }
 .modalMask { display: flex; align-items: center; justify-content: center; padding: 24px; }
-.importModal { width: min(460px, 100%); border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(16,24,40,.24); }
-.fileBox { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fafbfd; }
-.fileBox b { display: block; color: #1f2937; font-size: 12px; font-weight: 600; }
-.fileBox small { display: block; margin-top: 3px; color: #98a2b3; font-size: 10px; }
+.importModal { width: min(520px, 100%); border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(16,24,40,.24); }
+.importDrop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; margin-bottom: 14px; padding: 18px; border: 1px dashed #b8c9e8; border-radius: 10px; background: #f8fbff; color: #667085; text-align: center; cursor: pointer; transition: .15s; }
+.importDrop:hover, .importDropActive { border-color: #1677ff; background: #eef6ff; }
+.importDrop b { color: #1f2937; font-size: 13px; font-weight: 600; }
+.importDrop small { color: #98a2b3; font-size: 11px; }
+.importIcon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #fff; color: #1677ff; font-size: 20px; box-shadow: 0 1px 4px rgba(16,24,40,.08); }
+.selectedFile { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 12px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fff; }
+.selectedFile .importIcon { width: 30px; height: 30px; font-size: 15px; box-shadow: none; background: #eef6ff; }
+.selectedFile b { display: block; color: #1f2937; font-size: 12px; font-weight: 600; }
+.selectedFile small { display: block; margin-top: 2px; color: #98a2b3; font-size: 10px; }
+.selectedFile button { margin-left: auto; border: 0; background: transparent; color: #b42318; font: inherit; font-size: 11px; cursor: pointer; }
+.importFieldLabel { margin-bottom: 7px; color: #475467; font-size: 11px; }
+.visibilityOptions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.visibilityOption, .visibilityActive { display: flex; flex-direction: column; gap: 3px; padding: 10px 11px; border: 1px solid #e6ebf2; border-radius: 8px; background: #fff; text-align: left; color: #475467; cursor: pointer; }
+.visibilityOption b, .visibilityActive b { font-size: 12px; font-weight: 600; color: #1f2937; }
+.visibilityOption small, .visibilityActive small { font-size: 10px; color: #98a2b3; }
+.visibilityActive { border-color: #1677ff; background: #eef6ff; }
 .modal { width: min(760px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(16,24,40,.24); }
 .modalHead { display: flex; align-items: center; padding: 18px 20px 0; }
 .modalHead h2 { margin: 0; font-size: 18px; font-weight: 600; }

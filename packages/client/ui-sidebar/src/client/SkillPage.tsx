@@ -95,6 +95,7 @@ export function SkillPage() {
   const [importVisibility, setImportVisibility] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE')
   const [importing, setImporting] = useState(false)
   const [importError, setImportError] = useState('')
+  const [dragImport, setDragImport] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const importInput = useRef<HTMLInputElement>(null)
   const bridge = api()
@@ -193,10 +194,12 @@ export function SkillPage() {
     }).catch((reason: unknown) => { setNotice(reason instanceof Error ? reason.message : '停用失败') })
   }
   const chooseImport = (file: File): void => {
+    if (!/\.(zip|md)$/i.test(file.name)) {
+      setImportError('只支持 .zip 或 .md 文件')
+      return
+    }
     setImportFile(file)
     setImportError('')
-    setImportVisibility('PRIVATE')
-    setImportOpen(true)
   }
   const runImport = (): void => {
     if (bridge === undefined || importFile === undefined) return
@@ -220,14 +223,14 @@ export function SkillPage() {
         <div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载</p></div>
         <div className={css.createWrap}>
           <div className={css.createGroup}>
-            <button className={css.primary} onClick={openCreate}>＋ 新建</button>
+            <button className={`${css.primary} ${css.createPrimary}`} onClick={openCreate}>＋ 新建</button>
             <button className={css.primaryMore} aria-label="新建方式" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>⌄</button>
           </div>
           {menuOpen && <>
             <div className={css.menuBackdrop} onClick={() => setMenuOpen(false)} />
             <div className={css.createMenu}>
               <button onClick={() => { setMenuOpen(false); openCreate() }}>创建技能</button>
-              <button onClick={() => { setMenuOpen(false); importInput.current?.click() }}>导入技能</button>
+              <button onClick={() => { setMenuOpen(false); setImportFile(undefined); setImportError(''); setImportVisibility('PRIVATE'); setImportOpen(true) }}>导入技能</button>
             </div>
           </>}
         </div>
@@ -309,8 +312,30 @@ export function SkillPage() {
         <div className={css.modalHead}><h2>导入 SKILL</h2><button className={css.close} onClick={() => setImportOpen(false)}>×</button></div>
         <div className={css.modalBody}>
           {importError !== '' && <div className={css.error}>{importError}</div>}
-          <div className={css.fileBox}><span className={css.icon}>↥</span><div><b>{importFile?.name ?? '未选择文件'}</b><small>支持 ZIP（包含 SKILL.md）或单个 SKILL.md</small></div></div>
-          <label><span>导入为</span><select value={importVisibility} onChange={(event) => setImportVisibility(event.target.value as 'PRIVATE' | 'PUBLIC')}><option value="PRIVATE">私有（仅自己，立即可用）</option><option value="PUBLIC">公开（提交管理员审核）</option></select></label>
+          <div className={dragImport ? css.importDropActive : css.importDrop}
+            onClick={() => importInput.current?.click()}
+            onDragOver={(event) => { event.preventDefault(); setDragImport(true) }}
+            onDragLeave={() => setDragImport(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragImport(false)
+              const file = event.dataTransfer.files?.[0]
+              if (file !== undefined) chooseImport(file)
+            }}>
+            <span className={css.importIcon}>↥</span>
+            <b>拖拽 SKILL 包到这里</b>
+            <small>或点击选择文件，支持 ZIP / SKILL.md</small>
+          </div>
+          {importFile !== undefined && <div className={css.selectedFile}>
+            <span className={css.importIcon}>▤</span>
+            <div><b>{importFile.name}</b><small>{(importFile.size / 1024).toFixed(0)} KB</small></div>
+            <button type="button" onClick={() => setImportFile(undefined)}>移除</button>
+          </div>}
+          <div className={css.importFieldLabel}>导入为</div>
+          <div className={css.visibilityOptions}>
+            <button type="button" className={importVisibility === 'PRIVATE' ? css.visibilityActive : css.visibilityOption} onClick={() => setImportVisibility('PRIVATE')}><b>私有</b><small>仅自己可见，立即可用</small></button>
+            <button type="button" className={importVisibility === 'PUBLIC' ? css.visibilityActive : css.visibilityOption} onClick={() => setImportVisibility('PUBLIC')}><b>公开</b><small>提交管理员审核</small></button>
+          </div>
         </div>
         <div className={css.modalFoot}><button className={css.secondary} onClick={() => setImportOpen(false)}>取消</button><button className={css.primary} disabled={importing || importFile === undefined} onClick={runImport}>{importing ? '导入中…' : '开始导入'}</button></div>
       </div>

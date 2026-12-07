@@ -460,8 +460,7 @@ onMounted(async () => {
         <v-card variant="outlined" class="org-card">
           <v-card-title class="d-flex align-start">
             <div>
-              <div class="text-h6">{{ selected?.name ?? '选择部门' }}</div>
-              <div class="text-caption text-medium-emphasis mt-1">
+              <div class="text-caption text-medium-emphasis">
                 {{ selected ? `${departmentPath(selected.id)} · 共 ${users.length} 人${includeSub ? '（含子部门）' : ''}` : '请选择部门' }}
               </div>
             </div>

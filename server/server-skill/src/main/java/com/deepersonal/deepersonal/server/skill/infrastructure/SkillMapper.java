@@ -48,7 +48,8 @@ public interface SkillMapper {
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
       WHERE org_id = #{orgId}
-        AND (owner_id = #{ownerId} OR (visibility = 'PUBLIC' AND status = 'PUBLISHED'))
+        AND ((owner_id = #{ownerId} AND status <> 'DISABLED')
+          OR (visibility = 'PUBLIC' AND status = 'PUBLISHED'))
       ORDER BY name
       """)
   List<SkillRow> findAvailable(@Param("orgId") String orgId, @Param("ownerId") String ownerId);

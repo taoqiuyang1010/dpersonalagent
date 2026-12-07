@@ -457,7 +457,7 @@ onMounted(async () => {
       </v-col>
 
       <v-col cols="12" md="8" lg="9">
-        <v-card variant="outlined" class="org-card member-card">
+        <v-card variant="outlined" class="org-card">
           <v-card-title class="d-flex align-start">
             <div>
               <div class="text-caption text-medium-emphasis">

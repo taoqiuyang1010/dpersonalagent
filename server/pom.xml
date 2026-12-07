@@ -24,6 +24,7 @@
     <module>server-directory</module>
     <module>server-model</module>
     <module>server-knowledge</module>
+    <module>server-skill</module>
     <module>server-gateway</module>
     <module>server-telemetry</module>
     <module>server-audit</module>

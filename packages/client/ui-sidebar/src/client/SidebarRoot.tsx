@@ -36,6 +36,7 @@ import type {
 import { FIXED_PANEL_ID } from './panel-pins.ts'
 import { createScrollHandoff } from './scroll-handoff.ts'
 import { KnowledgePage } from './KnowledgePage.tsx'
+import { SkillPage } from './SkillPage.tsx'
 import { WorkbenchPage } from './WorkbenchPage.tsx'
 import css from './SidebarRoot.module.css'
 
@@ -169,6 +170,7 @@ function OfficeNav({
 function OfficePageOverlay({ page, onClose }: { page: OfficePage; onClose: () => void }) {
   if (page === 'workbench') return <WorkbenchPage onClose={onClose} />
   if (page === 'knowledge') return <KnowledgePage />
+  if (page === 'skills') return <SkillPage onClose={onClose} />
   const info = OFFICE_PAGES[page]
   return createPortal(<div className={css.officeOverlay} role="dialog" aria-modal="true" aria-label={info.title}>
     <div className={css.officeOverlayCard}>

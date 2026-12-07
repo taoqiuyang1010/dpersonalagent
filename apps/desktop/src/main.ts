@@ -7,7 +7,7 @@ import { DesktopUpdateSettings } from './update-settings.ts'
 import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepersonal/client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
-import { access, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -948,6 +948,87 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
     if (typeof to === 'string' && to !== '') params.set('to', to)
     const suffix = params.size === 0 ? '' : `?${params.toString()}`
     return serverSession.knowledgeJson('GET', `/api/v1/workbench${suffix}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsList, async (event, scope: unknown) => {
+    assertDesktopSender(event, ['app'])
+    const suffix = typeof scope === 'string' && scope !== '' ? `?scope=${encodeURIComponent(scope)}` : ''
+    return serverSession.knowledgeJson('GET', `/api/v1/skills${suffix}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsDetail, async (event, id: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('SKILL id 无效')
+    return serverSession.knowledgeJson('GET', `/api/v1/skills/${encodeURIComponent(id)}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsCreate, async (event, input: unknown) => {
+    assertDesktopSender(event, ['app'])
+    return serverSession.knowledgeJson('POST', '/api/v1/skills', input)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsUpdate, async (event, id: unknown, input: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('SKILL id 无效')
+    return serverSession.knowledgeJson('PUT', `/api/v1/skills/${encodeURIComponent(id)}`, input)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsDisable, async (event, id: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('SKILL id 无效')
+    await serverSession.knowledgeJson('DELETE', `/api/v1/skills/${encodeURIComponent(id)}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsUpload, async (event, id: unknown, fileName: unknown, mimeType: unknown, bytes: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string' || typeof fileName !== 'string' || typeof bytes !== 'string') throw new Error('资源文件参数无效')
+    return serverSession.skillUpload(id, fileName, typeof mimeType === 'string' ? mimeType : 'application/octet-stream',
+      Uint8Array.from(Buffer.from(bytes, 'base64')))
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsDeleteResource, async (event, id: unknown, resourceId: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string' || typeof resourceId !== 'string') throw new Error('资源 id 无效')
+    await serverSession.knowledgeJson('DELETE', `/api/v1/skills/${encodeURIComponent(id)}/resources/${encodeURIComponent(resourceId)}`)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsReview, async (event, id: unknown, decision: unknown, comment: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string' || typeof decision !== 'string') throw new Error('审核参数无效')
+    return serverSession.knowledgeJson('POST', `/api/v1/skills/${encodeURIComponent(id)}/review`,
+      { decision, comment: typeof comment === 'string' ? comment : '' })
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsSync, async (event) => {
+    assertDesktopSender(event, ['app'])
+    const value: unknown = await serverSession.knowledgeJson('GET', '/api/v1/skills/sync')
+    const entries = Array.isArray(value) ? value : []
+    const home = process.env.DEEPERSONAL_HOME ?? resolveDeepersonalHome()
+    const root = join(home, 'skills')
+    const manifestPath = join(root, '.managed-skills.json')
+    let previous: string[] = []
+    try {
+      const parsed: unknown = JSON.parse(await readFile(manifestPath, 'utf8'))
+      if (Array.isArray(parsed)) previous = parsed.filter((item): item is string => typeof item === 'string')
+    } catch { /* first sync has no manifest */ }
+    await mkdir(root, { recursive: true })
+    for (const name of previous) {
+      if (name !== '' && !name.includes('/') && !name.includes('\\')) await rm(join(root, name), { recursive: true, force: true })
+    }
+    const names: string[] = []
+    for (const entry of entries) {
+      if (typeof entry !== 'object' || entry === null) continue
+      const skill = entry as Record<string, unknown>
+      const name = typeof skill.name === 'string' ? skill.name : ''
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) continue
+      const dir = join(root, name)
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'SKILL.md'), typeof skill.content === 'string' ? skill.content : '', 'utf8')
+      if (Array.isArray(skill.resources)) {
+        for (const raw of skill.resources) {
+          if (typeof raw !== 'object' || raw === null) continue
+          const resource = raw as Record<string, unknown>
+          const fileName = typeof resource.path === 'string' ? resource.path.replace(/^\.\//, '') : ''
+          if (fileName === '' || fileName.includes('..') || fileName.includes('/') || fileName.includes('\\')) continue
+          if (typeof resource.base64 !== 'string') continue
+          await writeFile(join(dir, fileName), Buffer.from(resource.base64, 'base64'))
+        }
+      }
+      names.push(name)
+    }
+    await writeFile(manifestPath, `${JSON.stringify(names)}\n`, 'utf8')
+    return { synced: names.length }
   })
 
   ipcMain.handle(DESKTOP_IPC.bootFailed, (event, message: unknown) => {

@@ -39,6 +39,17 @@ function createProductApi(): DeepersonalDesktopProductApi {
     workbench: {
       load: (from, to) => ipcRenderer.invoke(DESKTOP_IPC.workbench, from, to) as Promise<unknown>,
     },
+    skills: {
+      list: scope => ipcRenderer.invoke(DESKTOP_IPC.skillsList, scope) as Promise<unknown>,
+      detail: id => ipcRenderer.invoke(DESKTOP_IPC.skillsDetail, id) as Promise<unknown>,
+      create: input => ipcRenderer.invoke(DESKTOP_IPC.skillsCreate, input) as Promise<unknown>,
+      update: (id, input) => ipcRenderer.invoke(DESKTOP_IPC.skillsUpdate, id, input) as Promise<unknown>,
+      disable: id => ipcRenderer.invoke(DESKTOP_IPC.skillsDisable, id) as Promise<void>,
+      upload: (id, fileName, mimeType, bytes) => ipcRenderer.invoke(DESKTOP_IPC.skillsUpload, id, fileName, mimeType, bytes) as Promise<unknown>,
+      deleteResource: (id, resourceId) => ipcRenderer.invoke(DESKTOP_IPC.skillsDeleteResource, id, resourceId) as Promise<void>,
+      review: (id, decision, comment) => ipcRenderer.invoke(DESKTOP_IPC.skillsReview, id, decision, comment) as Promise<unknown>,
+      sync: () => ipcRenderer.invoke(DESKTOP_IPC.skillsSync) as Promise<unknown>,
+    },
     fileDrag: {
       prepare: (source, requestId) => ipcRenderer.invoke(DESKTOP_IPC.fileDragPrepare, source, requestId) as
         Promise<FileDragHandle | undefined>,

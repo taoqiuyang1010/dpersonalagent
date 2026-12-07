@@ -30,6 +30,15 @@ export const DESKTOP_IPC = {
   knowledgeDeleteDocument: 'deepersonal-desktop:knowledge-delete-document',
   knowledgeReparse: 'deepersonal-desktop:knowledge-reparse',
   workbench: 'deepersonal-desktop:workbench',
+  skillsList: 'deepersonal-desktop:skills-list',
+  skillsDetail: 'deepersonal-desktop:skills-detail',
+  skillsCreate: 'deepersonal-desktop:skills-create',
+  skillsUpdate: 'deepersonal-desktop:skills-update',
+  skillsDisable: 'deepersonal-desktop:skills-disable',
+  skillsUpload: 'deepersonal-desktop:skills-upload',
+  skillsDeleteResource: 'deepersonal-desktop:skills-delete-resource',
+  skillsReview: 'deepersonal-desktop:skills-review',
+  skillsSync: 'deepersonal-desktop:skills-sync',
   enterWorkspace: 'deepersonal-desktop:enter-workspace',
   onboardingActive: 'deepersonal-desktop:onboarding-active',
   onboardingApiKey: 'deepersonal-desktop:onboarding-api-key',
@@ -131,6 +140,17 @@ export interface DeepersonalDesktopProductApi {
   }
   readonly workbench: {
     load(from: string, to: string): Promise<unknown>
+  }
+  readonly skills: {
+    list(scope?: string): Promise<unknown>
+    detail(id: string): Promise<unknown>
+    create(input: unknown): Promise<unknown>
+    update(id: string, input: unknown): Promise<unknown>
+    disable(id: string): Promise<void>
+    upload(id: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
+    deleteResource(id: string, resourceId: string): Promise<void>
+    review(id: string, decision: string, comment: string): Promise<unknown>
+    sync(): Promise<unknown>
   }
   /**
    * Local machine description for the feedback questionnaire.

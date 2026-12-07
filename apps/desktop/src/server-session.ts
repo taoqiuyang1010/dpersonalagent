@@ -200,6 +200,30 @@ export class DesktopServerSession {
   }
 
   /**
+   * Uploads one SKILL resource through the signed-in server session.
+   *
+   * @param skillId SKILL id
+   * @param fileName resource file name
+   * @param mimeType resource media type
+   * @param bytes resource bytes
+   * @returns the stored resource metadata
+   */
+  async skillUpload(skillId: string, fileName: string, mimeType: string, bytes: Uint8Array): Promise<unknown> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const form = new FormData()
+    const copy = new Uint8Array(bytes.byteLength)
+    copy.set(bytes)
+    form.append('file', new Blob([copy.buffer as ArrayBuffer], { type: mimeType || 'application/octet-stream' }), fileName)
+    const response = await fetch(`${this.baseUrl}/api/v1/skills/${encodeURIComponent(skillId)}/resources`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${this.session.accessToken}` },
+      body: form,
+    })
+    if (!response.ok) throw new Error(await problemMessage(response))
+    return response.json()
+  }
+
+  /**
    * Read the signed-in user's display profile.
    * @returns profile data, or undefined without a valid session.
    */

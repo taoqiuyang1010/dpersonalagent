@@ -15,6 +15,7 @@ const nav = [
   { title: '人员管理', path: '/users', icon: 'mdi-account-group-outline' },
   { title: '模型管理', path: '/models', icon: 'mdi-robot-outline' },
   { title: '知识库设置', path: '/rag-settings', icon: 'mdi-database-cog-outline' },
+  { title: 'SKILL 审核', path: '/skills', icon: 'mdi-shield-check-outline' },
   { title: '监控', path: '/monitoring', icon: 'mdi-chart-line' },
 ]
 const titleOf: Record<string, string> = Object.fromEntries(nav.map(item => [item.path, item.title]))

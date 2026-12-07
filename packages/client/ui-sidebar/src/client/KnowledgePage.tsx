@@ -92,7 +92,7 @@ function ScopeIcon({ scope }: { scope: KnowledgeBase['visibility'] }) {
 }
 
 /** Knowledge base workspace rendered inside the existing shell overlay. */
-export function KnowledgePage({ onClose }: { onClose: () => void }) {
+export function KnowledgePage() {
   const knowledge = api()
   const [bases, setBases] = useState<KnowledgeBase[]>([])
   const [filter, setFilter] = useState('ALL')
@@ -305,11 +305,9 @@ export function KnowledgePage({ onClose }: { onClose: () => void }) {
       setDragActive(false)
       void uploadSelectedFiles([...(event.dataTransfer.files ?? [])])
     }}>
-    <div className={css.topbar}>
-      {selected !== null && <button type="button" className={css.back} onClick={() => { setSelected(null); setCitationNote('') }}>‹ 返回知识库</button>}
-      <span className={css.topPath}>知识库</span>
-      {selected === null && <button type="button" className={css.closePage} aria-label="关闭知识库" onClick={onClose}>×</button>}
-    </div>
+    {selected !== null && <div className={css.topbar}>
+      <button type="button" className={css.back} onClick={() => { setSelected(null); setCitationNote('') }}>‹ 返回知识库</button>
+    </div>}
     <div className={css.page}>
       {selected === null ? <KnowledgeList
         bases={bases} filter={filter} query={query} loading={loading} error={error}
@@ -366,6 +364,9 @@ function KnowledgeList(props: {
       <div className={css.filterTabs}>{FILTERS.map(item => <button key={item.value} type="button"
         className={props.filter === item.value ? css.filterTabActive : css.filterTab} onClick={() => props.onFilter(item.value)}>{item.label}</button>)}</div>
     </div>
+    <div className={css.searchTools}>
+      <label className={css.searchField}><span className={css.searchGlyph}>⌕</span><input value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索知识库" /></label>
+    </div>
     {props.error !== '' && <div className={css.error}>{props.error}</div>}
     {props.loading ? <div className={css.empty}>正在加载知识库…</div>
       : props.bases.length === 0 ? <div className={css.empty}><b>还没有知识库</b><span>创建第一个知识库，上传文档后即可让智能体基于它回答。</span><button type="button" className={css.primary} onClick={props.onCreate}>＋ 新建知识库</button></div>
@@ -378,9 +379,6 @@ function KnowledgeList(props: {
             {base.canEdit && <button type="button" className={css.cardActionDanger} onClick={(event) => { event.stopPropagation(); void props.onDelete(base) }}>删除</button>}
           </div>
         </div>)}</div>}
-    <div className={css.searchTools}>
-      <label className={css.searchField}><span className={css.searchGlyph}>⌕</span><input value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索知识库" /></label>
-    </div>
   </>
 }
 

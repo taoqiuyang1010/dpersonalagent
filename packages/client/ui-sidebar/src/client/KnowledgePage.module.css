@@ -1,5 +1,5 @@
-.root { position: fixed; inset: 0 0 0 260px; z-index: 90; display: flex; flex-direction: column; background: #fff; color: var(--dsw-alias-label-primary); overflow: hidden; }
-.topbar { height: 46px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 32px; border-bottom: 1px solid var(--dsw-alias-border-l4); background: #fff; }
+﻿.root { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 90; display: flex; flex-direction: column; background: #fff; color: var(--dsw-alias-label-primary); overflow: hidden; }
+.topbar { height: 42px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 32px; background: #fff; }
 .back { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
 .back:hover { color: var(--brand, #1677ff); }
 .topPath { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
@@ -17,7 +17,7 @@
 .filterTab, .filterTabActive { display: inline-flex; flex: none; align-items: center; height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; font-size: 14px; line-height: 22px; white-space: nowrap; cursor: pointer; }
 .filterTab:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .filterTabActive { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); font-weight: 400; }
-.searchTools { display: flex; align-items: center; margin-top: 16px; }
+.searchTools { display: flex; align-items: center; margin: 0 0 18px; }
 .searchField { box-sizing: border-box; display: flex; flex: 1; align-items: center; height: 36px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 8px; color: var(--dsw-alias-label-tertiary); background: #fff; }
 .searchField:focus-within { border-color: var(--dsw-alias-state-business-primary); }
 .searchGlyph { flex: none; margin-right: 8px; font-size: 16px; line-height: 1; }
@@ -99,4 +99,5 @@
 .back { position: relative; z-index: 2; }
 
 .citationNote { padding: 9px 12px; margin-bottom: 12px; border: 1px solid #bae0ff; border-radius: 6px; background: #f0f7ff; color: #175cd3; font-size: 12px; }
+
 

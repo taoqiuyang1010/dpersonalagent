@@ -1,4 +1,4 @@
-/* Sidebar column: vertical stack, padding 8/6, sidebar
+﻿/* Sidebar column: vertical stack, padding 8/6, sidebar
    fill and desktop divider painted by the layout column. Collapse is a
    slide + crossfade, not a morph: the content holds its frozen expanded
    layout (inline width set by the component) and fades in place (.fading)
@@ -126,7 +126,7 @@
 /* Scrollbars in the column are a pointer affordance: the shell adds this
    class whenever the pointer is not inside (SidebarRoot.tsx tracks it),
    and rebinding ui-theme's indirection pair to `transparent` takes the thumb
-   out of every scroll region nested under it — the workspace browser's
+   out of every scroll region nested under it 鈥?the workspace browser's
    session list. `transparent` rather than `display: none` on the bar:
    the reservation (`scrollbar-gutter: stable` on the list) stays in force, so
    revealing the thumb never reflows a row. Rebinding contract and the two
@@ -234,8 +234,8 @@
    right edge; the rail gives every control the same base left anchor before
    the shared entry translation is applied. macOS hiddenInset titlebar: the row
    is marked `data-window-drag` in markup (SidebarRoot), so ui-web base.css's
-   single darwin rule carries the drag over its own box — below the top strip
-   (40–100px: the strip's 52px foot with the row's -12px tuck). The brand rides
+   single darwin rule carries the drag over its own box 鈥?below the top strip
+   (40鈥?00px: the strip's 52px foot with the row's -12px tuck). The brand rides
    that box (SidebarRoot renders the wordmark as a plain span there, so the
    drag-row controls rule never subtracts it; only the local-build
    fallbacks opt out through .copyVersion); the dedicated New
@@ -268,7 +268,7 @@
 /* Brand group (figma I133:7632): the full wordmark rides the text ink
    (figma flows: the main-screen instance is black; blue is brand
    emphasis only). A button only in behavior (New Session shortcut): the
-   pointer cursor is the sole affordance — no hover chrome on the mark. */
+   pointer cursor is the sole affordance 鈥?no hover chrome on the mark. */
 .brand {
   flex: 1;
   min-width: 0;
@@ -385,7 +385,7 @@
 }
 
 /* Rail logo swap: collapsed, the toggle rests as the whale mark (brand ink,
-   no hover circle) and hovering reveals the panel icon — the expand
+   no hover circle) and hovering reveals the panel icon 鈥?the expand
    affordance (figma sidebar-hover flow). Expanded it is a plain panel icon. */
 .collapsed .toggle .panelIcon {
   display: none;
@@ -903,7 +903,7 @@
 .officeItemActive { background: #eef6ff; color: #1677ff; font-weight: 500; box-shadow: inset -3px 0 0 #1677ff; }
 .officeDot { display: none; }
 .legacyPanelList { display: none; }
-.officeOverlay { position: fixed; inset: 0 0 0 260px; z-index: 120; display: flex; align-items: stretch; justify-content: center; padding: 48px; background: var(--dsw-alias-bg-l1); }
+.officeOverlay { position: fixed; inset: 0 0 0 var(--deepersonal-windows-sidebar-width, 260px); z-index: 120; display: flex; align-items: stretch; justify-content: center; padding: 48px; background: var(--dsw-alias-bg-l1); }
 .officeOverlayCard { position: relative; width: min(880px, 100%); padding: 48px; border: 1px solid var(--dsw-alias-border-l4); border-radius: 20px; background: var(--dsw-alias-bg-l1); box-shadow: var(--dsw-shadow-lg); }
 .officeOverlayClose { position: absolute; top: 16px; right: 18px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--dsw-alias-label-tertiary); font-size: 22px; cursor: pointer; }
 .officeOverlayClose:hover { background: var(--dsw-alias-interactive-bg-hover); }
@@ -913,7 +913,7 @@
 .officePlaceholder { display: flex; flex-direction: column; gap: 6px; margin-top: 40px; padding: 48px; border: 1px dashed var(--dsw-alias-border-l3); border-radius: 14px; color: var(--dsw-alias-label-secondary); text-align: center; }
 .officePlaceholder small { color: var(--dsw-alias-label-tertiary); }
 
-.officeSessionSlot { margin: 2px 0 8px 8px; padding-left: 0; min-width: 0; }
+.officeSessionSlot { margin: 2px 0 8px 0; padding-left: 0; min-width: 0; }
 .officeSessionSlot [data-sidebar-workspace-header] { display: none; }
 
 .officeNav { width: 100%; min-width: 0; box-sizing: border-box; grid-column: 1 / -1; }
@@ -926,3 +926,4 @@
 .officeStandalone.officeItemActive { background: #eef6ff; color: #1677ff; box-shadow: inset -3px 0 0 #1677ff; }
 .officeStandaloneIcon { display: flex; align-items: center; justify-content: center; width: 20px; color: #6b7280; flex: none; }
 .officeStandalone.officeItemActive .officeStandaloneIcon { color: #1677ff; }
+

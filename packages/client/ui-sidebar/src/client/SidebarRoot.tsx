@@ -302,6 +302,10 @@ export function SidebarRoot({
   const [settled, setSettled] = useState(collapsed)
   const [officePage, setOfficePage] = useState<OfficePage | null>(null)
   useEffect(() => {
+    const bridge = (globalThis as { deepersonalDesktop?: { skills?: { sync?: () => Promise<unknown> } } }).deepersonalDesktop?.skills
+    void bridge?.sync?.().catch(() => undefined)
+  }, [])
+  useEffect(() => {
     const openKnowledgeLink = (): void => {
       if (!window.location.hash.startsWith('#knowledge?')) return
       const params = new URLSearchParams(window.location.hash.slice('#knowledge?'.length))

@@ -478,7 +478,6 @@ onMounted(async () => {
                 <option value="ACTIVE">启用</option>
                 <option value="DISABLED">禁用</option>
               </select>
-              <span class="count">{{ users.length }} 位成员</span>
               <span class="grow" />
               <button class="btn sm" type="button" @click="loadUsers">搜索</button>
             </div>
@@ -661,7 +660,7 @@ onMounted(async () => {
 .member-tools .check input { width: 16px; height: 16px; accent-color: #1677ff; }
 .member-tools .btn.sm { height: 38px; box-sizing: border-box; padding: 0 16px; font-size: 13px; color: #475467; background: #fff; border-color: #e6ebf2; }
 
-.member-toolbar { display: flex; gap: 12px; align-items: center; padding: 14px 16px 10px; }
+.member-toolbar { display: flex; gap: 20px; align-items: center; padding: 14px 16px 10px; }
 .member-toolbar .search { flex: 1; max-width: 340px; position: relative; }
 .member-toolbar .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
 .member-toolbar .search input { width: 100%; box-sizing: border-box; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; font-size: 13px; }

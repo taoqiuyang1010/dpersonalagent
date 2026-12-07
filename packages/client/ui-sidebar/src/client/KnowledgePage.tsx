@@ -371,13 +371,17 @@ function KnowledgeList(props: {
     {props.loading ? <div className={css.empty}>正在加载知识库…</div>
       : props.bases.length === 0 ? <div className={css.empty}><b>还没有知识库</b><span>创建第一个知识库，上传文档后即可让智能体基于它回答。</span><button type="button" className={css.primary} onClick={props.onCreate}>＋ 新建知识库</button></div>
         : <div className={css.grid}>{props.bases.map(base => <div key={base.id} className={css.card} onClick={() => props.onOpen(base)}>
-          <div className={css.cardTitle}><ScopeIcon scope={base.visibility} /><span>{base.name}</span></div>
-          <div className={css.cardMeta}>{base.documentCount} 个文件</div>
-          <div className={css.cardTime}>更新于 {relTime(base.updatedAt)}</div>
-          <div className={css.cardActions}>
-            {base.canEdit && <button type="button" className={css.cardAction} onClick={(event) => { event.stopPropagation(); props.onEdit(base) }}>编辑</button>}
-            {base.canEdit && <button type="button" className={css.cardActionDanger} onClick={(event) => { event.stopPropagation(); void props.onDelete(base) }}>删除</button>}
+          <div className={css.cardHead}>
+            <span className={css.cardIcon}><ScopeIcon scope={base.visibility} /></span>
+            <div className={css.cardHeading}><div className={css.cardTitle}>{base.name}</div><div className={css.cardScope}>{VISIBILITY_LABEL[base.visibility]}</div></div>
+            <div className={css.cardActions}>
+              {base.canEdit && <button type="button" className={css.cardAction} onClick={(event) => { event.stopPropagation(); props.onEdit(base) }}>编辑</button>}
+              {base.canEdit && <button type="button" className={css.cardActionDanger} onClick={(event) => { event.stopPropagation(); void props.onDelete(base) }}>删除</button>}
+            </div>
           </div>
+          <div className={css.cardDesc}>{base.description || '暂无说明'}</div>
+          <div className={css.cardChips}><span className={css.cardChip}>{base.documentCount} 个文件</span></div>
+          <div className={css.cardFooter}><span>更新于 {relTime(base.updatedAt)}</span><span className={css.cardOpen}>打开 ›</span></div>
         </div>)}</div>}
   </>
 }

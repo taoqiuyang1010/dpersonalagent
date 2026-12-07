@@ -24,16 +24,22 @@
 .searchField input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; }
 .searchField input::placeholder { color: var(--dsw-alias-label-tertiary); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.card { position: relative; min-height: 128px; padding: 17px 18px 14px; border: 1px solid var(--dsw-alias-border-l4); border-radius: 9px; background: #fff; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
-.card:hover { border-color: #bcd5fb; box-shadow: 0 4px 14px rgba(22,119,255,.08); }
-.cardTitle { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; }
-.cardTitle > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scopeIcon { color: #5b6472; font-size: 16px; line-height: 1; flex: none; }
-.cardMeta { margin-top: 12px; color: var(--dsw-alias-label-tertiary); font-size: 11px; }
-.cardTime { margin-top: 5px; color: #98a2b3; font-size: 11px; }
-.cardActions { display: none; position: absolute; right: 10px; bottom: 10px; gap: 8px; }
+.card { position: relative; display: flex; flex-direction: column; min-height: 168px; padding: 16px; border: 1px solid var(--dsw-alias-border-l4); border-radius: 10px; background: #fff; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+.card:hover { border-color: #9cc4ff; box-shadow: 0 8px 22px rgba(22,119,255,.08); }
+.cardHead { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.cardIcon { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none; background: #eef6ff; color: #1677ff; }
+.cardHeading { flex: 1; min-width: 0; }
+.cardTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-primary); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.cardScope { margin-top: 2px; color: #98a2b3; font-size: 10px; }
+.scopeIcon { color: #1677ff; font-size: 16px; line-height: 1; flex: none; }
+.cardDesc { display: -webkit-box; min-height: 34px; max-height: 34px; margin: 10px 0 0; overflow: hidden; color: #667085; font-size: 11px; line-height: 17px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cardChips { display: flex; gap: 6px; margin-top: 12px; }
+.cardChip { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 7px; background: #f2f4f7; color: #475467; font-size: 10px; }
+.cardFooter { display: flex; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid #f1f4f8; color: #98a2b3; font-size: 10px; }
+.cardOpen { margin-left: auto; color: #1677ff; }
+.cardActions { display: none; position: absolute; top: 12px; right: 12px; gap: 5px; padding: 2px 0 2px 6px; background: #fff; }
 .card:hover .cardActions { display: flex; }
-.cardAction, .cardActionDanger { border: 0; background: transparent; color: var(--brand, #1677ff); font: inherit; font-size: 11px; cursor: pointer; padding: 2px; }
+.cardAction, .cardActionDanger { border: 0; background: transparent; color: var(--brand, #1677ff); font: inherit; font-size: 10px; cursor: pointer; padding: 2px; }
 .cardActionDanger { color: #d92d20; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 80px 20px; border: 1px dashed var(--dsw-alias-border-l3); border-radius: 8px; background: #fff; color: var(--dsw-alias-label-tertiary); font-size: 12px; }
 .empty b { color: var(--dsw-alias-label-primary); font-size: 15px; font-weight: 500; }

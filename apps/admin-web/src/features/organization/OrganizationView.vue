@@ -436,8 +436,6 @@ onMounted(async () => {
                   :aria-label="expanded.has(row.node.id) ? '收起部门' : '展开部门'"
                   @click.stop="toggleDepartment(row.node)"
                 />
-                <v-icon v-else size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
-                <v-icon v-if="row.hasChildren" size="18" class="mr-1 text-medium-emphasis">mdi-folder-outline</v-icon>
               </template>
               <v-list-item-title class="text-body-2">{{ row.node.name }}</v-list-item-title>
               <template #append>

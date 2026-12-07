@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>知识库卡片方案</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F9FAFB;color:#1f2937;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;padding:28px}
+  h1{font-size:20px;font-weight:500;margin:0 0 6px}
+  .sub{color:#667085;font-size:12px;margin-bottom:22px}
+  .section{background:#fff;border:1px solid #e6ebf2;border-radius:12px;padding:22px;margin-bottom:18px}
+  .section h2{font-size:14px;margin:0 0 4px;font-weight:600}
+  .section p{margin:0 0 18px;color:#98a2b3;font-size:11px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .card{background:#fff;border:1px solid #e6ebf2;border-radius:10px;padding:16px;min-height:170px;position:relative;transition:.15s}
+  .card:hover{border-color:#9cc4ff;box-shadow:0 8px 22px rgba(22,119,255,.08)}
+  .head{display:flex;gap:10px;align-items:flex-start}
+  .ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#eef6ff;color:#1677ff;flex:none;font-size:15px}
+  .name{font-size:14px;font-weight:600;line-height:1.35}
+  .id{font-size:10px;color:#98a2b3;margin-top:2px}
+  .desc{margin:10px 0 0;color:#667085;font-size:11px;line-height:1.6;min-height:34px}
+  .meta{display:flex;align-items:center;gap:8px;margin-top:14px;color:#98a2b3;font-size:10px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 7px;background:#f2f4f7;color:#475467;font-size:10px}
+  .chip.blue{background:#eef6ff;color:#175cd3}
+  .chip.green{background:#ecfdf3;color:#067647}
+  .foot{display:flex;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #f1f4f8;color:#98a2b3;font-size:10px}
+  .foot b{color:#475467;font-weight:600}
+  .action{margin-left:auto;color:#1677ff;font-size:10px;cursor:pointer}
+  /* B */
+  .card.b{display:flex;gap:12px;padding:15px}
+  .b .ico{width:42px;height:42px;border-radius:10px;background:#f4f7fb;font-size:18px}
+  .b-body{flex:1;min-width:0}
+  .b .name{margin-top:1px}
+  .b .desc{min-height:0;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b .meta{margin-top:9px}
+  .b .foot{margin-top:10px;padding-top:8px}
+  .ellipsis{position:absolute;right:12px;top:12px;color:#98a2b3;letter-spacing:2px;font-size:16px;cursor:pointer}
+  /* C */
+  .card.c{padding:0;overflow:hidden}
+  .c-top{height:4px;background:linear-gradient(90deg,#1677ff,#79b3ff)}
+  .c-body{padding:16px}
+  .c .topline{display:flex;align-items:center;gap:8px;color:#667085;font-size:10px}
+  .c .name{font-size:15px;margin-top:9px}
+  .c .count{display:flex;align-items:baseline;gap:5px;margin-top:12px}
+  .c .count b{font-size:26px;line-height:1;font-weight:600}
+  .c .count span{font-size:10px;color:#98a2b3}
+  .c .progress{height:5px;border-radius:99px;background:#eef2f6;margin-top:12px;overflow:hidden}
+  .c .progress i{display:block;height:100%;width:64%;border-radius:99px;background:#1677ff}
+  .c .bottom{display:flex;align-items:center;margin-top:11px;color:#98a2b3;font-size:10px}
+  .c .bottom .action{margin-left:auto}
+  .label{display:inline-flex;align-items:center;gap:5px;color:#667085;font-size:10px;margin-bottom:8px}
+  .label i{width:6px;height:6px;border-radius:50%;background:#1677ff;display:block}
+  .note{color:#98a2b3;font-size:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>知识库卡片设计方案</h1>
+<div class="sub">三种可落地的卡片风格，均支持 hover 操作、可见范围和更新时间。</div>
+
+<div class="section">
+  <h2>方案 A：信息增强卡</h2>
+  <p>在现有卡片上补充图标、描述、可见范围标签和底部统计，信息层级最完整。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="head"><div class="ico">◎</div><div><div class="name">运维管理平台操作手册</div><div class="id">ops-handbook</div></div></div>
+      <div class="desc">平台日常操作、告警处理与常见问题说明。</div>
+      <div class="meta"><span class="chip blue">组织</span><span class="chip">1 个文件</span></div>
+      <div class="foot"><span>更新于 <b>4 天前</b></span><span class="action">打开 ›</span></div>
+    </div>
+    <div class="card">
+      <div class="head"><div class="ico">◎</div><div><div class="name">运维管理流程</div><div class="id">ops-process</div></div></div>
+      <div class="desc">故障响应、升级、复盘与交接的标准流程。</div>
+      <div class="meta"><span class="chip blue">组织</span><span class="chip">1 个文件</span></div>
+      <div class="foot"><span>更新于 <b>4 天前</b></span><span class="action">打开 ›</span></div>
+    </div>
+    <div class="card">
+      <div class="head"><div class="ico">◎</div><div><div class="name">联系方式</div><div class="id">contacts</div></div></div>
+      <div class="desc">项目、运维和客户对接人的联系方式。</div>
+      <div class="meta"><span class="chip">个人</span><span class="chip">1 个文件</span></div>
+      <div class="foot"><span>更新于 <b>5 天前</b></span><span class="action">打开 ›</span></div>
+    </div>
+  </div>
+  <div class="note">适合作为默认方案：信息完整，但卡片高度略高。</div>
+</div>
+
+<div class="section">
+  <h2>方案 B：横向紧凑卡</h2>
+  <p>左侧大图标，标题与描述同行，元信息集中在底部；适合知识库数量多时快速浏览。</p>
+  <div class="grid">
+    <div class="card b">
+      <div class="ico">▤</div>
+      <div class="b-body">
+        <div class="name">运维管理平台操作手册</div>
+        <div class="desc">平台日常操作、告警处理与常见问题说明。</div>
+        <div class="meta"><span class="chip blue">组织</span><span class="chip">1 个文件</span></div>
+        <div class="foot"><span>更新于 4 天前</span><span class="action">打开 ›</span></div>
+      </div>
+      <span class="ellipsis">⋯</span>
+    </div>
+    <div class="card b">
+      <div class="ico">▤</div>
+      <div class="b-body">
+        <div class="name">运维管理流程</div>
+        <div class="desc">故障响应、升级、复盘与交接的标准流程。</div>
+        <div class="meta"><span class="chip blue">组织</span><span class="chip">1 个文件</span></div>
+        <div class="foot"><span>更新于 4 天前</span><span class="action">打开 ›</span></div>
+      </div>
+      <span class="ellipsis">⋯</span>
+    </div>
+    <div class="card b">
+      <div class="ico">▤</div>
+      <div class="b-body">
+        <div class="name">联系方式</div>
+        <div class="desc">项目、运维和客户对接人的联系方式。</div>
+        <div class="meta"><span class="chip">个人</span><span class="chip">1 个文件</span></div>
+        <div class="foot"><span>更新于 5 天前</span><span class="action">打开 ›</span></div>
+      </div>
+      <span class="ellipsis">⋯</span>
+    </div>
+  </div>
+  <div class="note">适合追求紧凑和操作效率；视觉上比当前卡片更有层次。</div>
+</div>
+
+<div class="section">
+  <h2>方案 C：数据概览卡</h2>
+  <p>突出文档数量与完整度，顶部色条区分状态；适合后续扩展“知识覆盖率”等指标。</p>
+  <div class="grid">
+    <div class="card c">
+      <div class="c-top"></div>
+      <div class="c-body">
+        <div class="topline"><span class="chip blue">组织</span><span>运维手册</span></div>
+        <div class="name">运维管理平台操作手册</div>
+        <div class="count"><b>1</b><span>个文件</span></div>
+        <div class="progress"><i></i></div>
+        <div class="bottom"><span>4 天前更新</span><span class="action">打开 ›</span></div>
+      </div>
+    </div>
+    <div class="card c">
+      <div class="c-top" style="background:linear-gradient(90deg,#7c3aed,#c4b5fd)"></div>
+      <div class="c-body">
+        <div class="topline"><span class="chip blue">组织</span><span>流程规范</span></div>
+        <div class="name">运维管理流程</div>
+        <div class="count"><b>1</b><span>个文件</span></div>
+        <div class="progress"><i style="width:42%;background:#7c3aed"></i></div>
+        <div class="bottom"><span>4 天前更新</span><span class="action">打开 ›</span></div>
+      </div>
+    </div>
+    <div class="card c">
+      <div class="c-top" style="background:linear-gradient(90deg,#12b76a,#6ce9a6)"></div>
+      <div class="c-body">
+        <div class="topline"><span class="chip">个人</span><span>联系信息</span></div>
+        <div class="name">联系方式</div>
+        <div class="count"><b>1</b><span>个文件</span></div>
+        <div class="progress"><i style="width:28%;background:#12b76a"></i></div>
+        <div class="bottom"><span>5 天前更新</span><span class="action">打开 ›</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note">视觉最丰富；如果暂时没有“完整度/覆盖率”数据，进度条需要先省略。</div>
+</div>
+</body>
+</html>

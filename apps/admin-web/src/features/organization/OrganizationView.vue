@@ -234,7 +234,9 @@ function openDepartmentDialog(node: DepartmentNode | null, parentId?: string | n
   editingDepartment.value = node
   departmentError.value = ''
   departmentForm.name = node?.name ?? ''
-  departmentForm.parentId = parentId ?? node?.parentId ?? selectedId.value ?? null
+  departmentForm.parentId = parentId !== undefined
+    ? parentId
+    : (node !== null ? node.parentId : null)
   departmentForm.code = node?.code ?? ''
   departmentForm.sortOrder = node?.sortOrder ?? 100
   departmentForm.status = node?.status ?? 'ACTIVE'

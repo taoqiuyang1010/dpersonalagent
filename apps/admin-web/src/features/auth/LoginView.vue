@@ -75,7 +75,7 @@ async function submit() {
             </button>
           </form>
 
-          <p class="form-footer">登录即表示同意企业内部使用规范</p>
+          <p class="form-footer">苏州诺玛智能科技有限公司</p>
         </div>
       </section>
     </div>

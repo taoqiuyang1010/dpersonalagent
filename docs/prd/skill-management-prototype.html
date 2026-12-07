@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SKILL 管理原型 · Deepersonal</title>
+<style>
+  :root { --blue:#1677ff; --soft:#eef6ff; --ink:#1f2937; --muted:#667085; --line:#e6ebf2; --bg:#f5f7fb; --green:#12b76a; --red:#f04438; --amber:#f79009; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif; }
+  .shell { display:flex; min-height:100vh; }
+  .side { width:224px; background:#fff; border-right:1px solid var(--line); padding:18px 10px; flex:0 0 224px; }
+  .brand { display:flex; gap:9px; align-items:center; padding:4px 12px 20px; border-bottom:1px solid #f1f4f8; margin-bottom:10px; }
+  .brand-mark { width:32px; height:32px; border-radius:8px; background:linear-gradient(145deg,#1677ff,#0b4fd6); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .brand-name { font-weight:600; font-size:15px; }
+  .brand-sub { color:#98a2b3; font-size:9px; letter-spacing:.1em; }
+  .nav-group { margin:14px 8px 5px; color:#98a2b3; font-size:10px; }
+  .nav-item { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:7px; color:#4b5563; font-size:13px; }
+  .nav-item.active { background:var(--soft); color:#175cd3; font-weight:600; }
+  .nav-icon { width:16px; color:#667085; text-align:center; }
+  .nav-item.active .nav-icon { color:#1677ff; }
+  .main { flex:1; min-width:0; }
+  .topbar { height:52px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 24px; color:#475467; font-size:12px; }
+  .topbar .spacer { flex:1; }
+  .avatar { width:26px; height:26px; border-radius:50%; background:var(--soft); color:#175cd3; display:grid; place-items:center; font-size:11px; font-weight:600; }
+  .page { padding:22px 26px 70px; max-width:1480px; }
+  .page-head { display:flex; align-items:flex-start; gap:18px; margin-bottom:18px; }
+  .page-head h1 { margin:0 0 5px; font-size:24px; font-weight:650; letter-spacing:-.2px; }
+  .page-head p { margin:0; color:var(--muted); font-size:13px; }
+  .head-actions { margin-left:auto; display:flex; gap:8px; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:7px; padding:7px 11px; cursor:pointer; font-size:12px; }
+  .btn:hover { border-color:#c7d7ee; }
+  .btn.primary { border-color:var(--blue); background:var(--blue); color:#fff; }
+  .btn.sm { padding:5px 9px; font-size:11px; border-radius:6px; }
+  .btn.danger { color:var(--red); }
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:9px; padding:14px 16px; }
+  .stat-label { color:#475467; font-size:12px; }
+  .stat-value { margin-top:5px; font-size:26px; font-weight:650; line-height:1.1; }
+  .stat-meta { color:#98a2b3; font-size:10px; margin-top:5px; }
+  .toolbar { display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px 10px 0 0; padding:12px 16px; flex-wrap:wrap; }
+  .search { flex:1; max-width:320px; position:relative; }
+  .search::before { content:"⌕"; position:absolute; left:10px; top:5px; color:#98a2b3; font-size:18px; }
+  .search input { width:100%; border:1px solid var(--line); border-radius:7px; padding:8px 11px 8px 31px; outline:none; }
+  .search input:focus { border-color:#9cc4ff; box-shadow:0 0 0 3px var(--soft); }
+  select { border:1px solid var(--line); border-radius:7px; padding:8px 10px; background:#fff; color:#475467; font-size:12px; }
+  .count { color:var(--muted); font-size:12px; }
+  .grow { flex:1; }
+  .panel { background:#fff; border:1px solid var(--line); border-top:0; border-radius:0 0 10px 10px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:11px; font-weight:600; color:var(--muted); background:#fafbfd; padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:12px 14px; border-bottom:1px solid #f1f4f8; vertical-align:middle; }
+  tbody tr { cursor:pointer; transition:background .12s; }
+  tbody tr:hover { background:#f8fbff; }
+  tbody tr:last-child td { border-bottom:0; }
+  .skill-name { display:flex; align-items:center; gap:10px; }
+  .skill-icon { width:32px; height:32px; border-radius:8px; background:var(--soft); color:#175cd3; display:grid; place-items:center; font-size:14px; flex:none; }
+  .skill-title { font-weight:600; font-size:13px; }
+  .skill-id { color:#98a2b3; font-size:10px; font-family:ui-monospace,Consolas,monospace; margin-top:1px; }
+  .desc { color:#667085; font-size:11px; max-width:330px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip { display:inline-flex; align-items:center; border-radius:999px; padding:3px 8px; font-size:10px; background:#f2f4f7; color:#475467; margin-right:3px; white-space:nowrap; }
+  .chip.green { color:#067647; background:#ecfdf3; }
+  .chip.blue { color:#175cd3; background:#eef6ff; }
+  .chip.amber { color:#b54708; background:#fffaeb; }
+  .chip.red { color:#b42318; background:#fef3f2; }
+  .row-actions { display:flex; gap:2px; justify-content:flex-end; }
+  .empty { padding:42px; text-align:center; color:#98a2b3; font-size:12px; }
+  .footnote { color:#98a2b3; font-size:10px; margin-top:10px; }
+  .drawer-backdrop { position:fixed; inset:0; background:rgba(16,24,40,.36); z-index:20; display:none; }
+  .drawer-backdrop.open { display:block; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(820px,calc(100vw - 64px)); background:#fff; box-shadow:-18px 0 50px rgba(16,24,40,.16); z-index:21; transform:translateX(102%); transition:transform .22s; display:flex; flex-direction:column; }
+  .drawer.open { transform:none; }
+  .drawer-head { padding:20px 24px 0; border-bottom:1px solid var(--line); }
+  .drawer-top { display:flex; align-items:flex-start; gap:13px; }
+  .drawer-top h2 { margin:0 0 4px; font-size:19px; font-weight:650; }
+  .drawer-top .sub { color:#667085; font-size:11px; }
+  .close { margin-left:auto; border:0; background:transparent; font-size:22px; color:#98a2b3; cursor:pointer; padding:2px 4px; }
+  .tabs { display:flex; gap:20px; margin-top:16px; }
+  .tab { border:0; background:transparent; padding:0 0 11px; color:#667085; cursor:pointer; border-bottom:2px solid transparent; font-size:12px; }
+  .tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+  .drawer-body { padding:18px 24px 26px; overflow:auto; flex:1; }
+  .summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .summary-item { border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
+  .summary-item label { color:#98a2b3; font-size:10px; display:block; }
+  .summary-item b { display:block; margin-top:4px; font-size:13px; font-weight:600; }
+  .section { margin-top:16px; }
+  .section h3 { font-size:12px; margin:0 0 7px; color:#475467; }
+  .paragraph { border:1px solid var(--line); border-radius:8px; padding:12px; color:#475467; font-size:12px; line-height:1.7; background:#fff; }
+  .code { border:1px solid var(--line); border-radius:8px; background:#0f172a; color:#dbeafe; padding:13px; font:11px/1.6 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow:auto; max-height:300px; }
+  .version { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f1f4f8; font-size:11px; }
+  .version:last-child { border-bottom:0; }
+  .version b { font-size:12px; }
+  .version .date { color:#98a2b3; margin-left:auto; }
+  .danger-zone { border:1px solid #fecdca; background:#fffbfa; border-radius:9px; padding:13px; margin-top:20px; }
+  .danger-zone b { color:#b42318; }
+  .dialog-backdrop { position:fixed; inset:0; background:rgba(16,24,40,.36); display:none; align-items:center; justify-content:center; z-index:30; padding:24px; }
+  .dialog-backdrop.open { display:flex; }
+  .dialog { width:min(780px,100%); max-height:calc(100vh - 48px); overflow:auto; background:#fff; border-radius:12px; box-shadow:0 24px 70px rgba(16,24,40,.24); }
+  .dialog-head { padding:18px 20px 0; }
+  .dialog-head h3 { margin:0 0 4px; font-size:18px; }
+  .dialog-head p { margin:0; color:#98a2b3; font-size:11px; }
+  .dialog-body { padding:16px 20px; }
+  .dialog-actions { padding:0 20px 18px; display:flex; justify-content:flex-end; gap:8px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; color:#475467; font-size:11px; margin-bottom:5px; }
+  .field input, .field textarea, .field select { width:100%; border:1px solid var(--line); border-radius:7px; padding:8px 10px; outline:none; font:12px/1.5 inherit; }
+  .field textarea { min-height:80px; resize:vertical; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color:#9cc4ff; box-shadow:0 0 0 3px var(--soft); }
+  .hint { color:#98a2b3; font-size:10px; margin-top:4px; }
+  .warn { border:1px solid #fedf89; background:#fffaeb; color:#93370d; border-radius:8px; padding:9px 11px; font-size:11px; margin-bottom:12px; }
+  .toast { position:fixed; right:24px; bottom:24px; background:#101828; color:#fff; border-radius:8px; padding:9px 13px; font-size:12px; opacity:0; transform:translateY(8px); transition:.2s; z-index:50; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; }
+  @media(max-width:1050px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .drawer{width:100vw} }
+  @media(max-width:760px){ .side{display:none} .page{padding:16px 14px 50px} .page-head{flex-wrap:wrap} .head-actions{width:100%;margin-left:0} .summary-grid,.form-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark">D</div><div><div class="brand-name">Deepersonal</div><div class="brand-sub">ADMIN CONSOLE</div></div></div>
+    <div class="nav-item"><span class="nav-icon">▦</span> 工作台</div>
+    <div class="nav-group">核心功能</div>
+    <div class="nav-item"><span class="nav-icon">▤</span> 知识库</div>
+    <div class="nav-item active"><span class="nav-icon">◇</span> SKILL管理</div>
+    <div class="nav-item"><span class="nav-icon">◈</span> 数字员工</div>
+    <div class="nav-item"><span class="nav-icon">◷</span> 自动化任务</div>
+    <div class="nav-group">会话管理</div>
+    <div class="nav-item"><span class="nav-icon">▱</span> 默认工作区</div>
+    <div class="nav-item"><span class="nav-icon">▱</span> 学习区</div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><span>SKILL管理</span><span class="spacer"></span><span class="avatar">L</span></div>
+    <div class="page">
+      <div class="page-head"><div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载。</p></div><div class="head-actions"><button class="btn" onclick="toast('原型：打开导入 SKILL')">↥ 导入</button><button class="btn primary" onclick="openCreate()">＋ 新建 SKILL</button></div></div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-label">全部 SKILL</div><div class="stat-value">8</div><div class="stat-meta">组织 5 · 个人 3</div></div>
+        <div class="stat"><div class="stat-label">已发布</div><div class="stat-value">5</div><div class="stat-meta">可被会话加载</div></div>
+        <div class="stat"><div class="stat-label">草稿</div><div class="stat-value">2</div><div class="stat-meta">等待测试或发布</div></div>
+        <div class="stat"><div class="stat-label">本周调用</div><div class="stat-value">128</div><div class="stat-meta">较上周 ↑ 18.2%</div></div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search"><input id="search" placeholder="搜索 SKILL 名称、显示名或描述" oninput="renderSkills()" /></label>
+        <select id="sourceFilter" onchange="renderSkills()"><option value="">全部来源</option><option>组织</option><option>个人</option></select>
+        <select id="statusFilter" onchange="renderSkills()"><option value="">全部状态</option><option>已发布</option><option>草稿</option><option>已停用</option></select>
+        <span class="count" id="count">8 个 SKILL</span>
+        <span class="grow"></span>
+        <span class="count">点击 SKILL 查看详情</span>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>SKILL</th><th>描述</th><th>来源</th><th>分类</th><th>状态</th><th>版本</th><th>调用</th><th></th></tr></thead>
+          <tbody id="body"></tbody>
+        </table>
+        <div class="empty" id="empty" style="display:none">没有匹配的 SKILL。</div>
+      </div>
+      <div class="footnote">组织 SKILL 由管理员发布；个人 SKILL 仅自己可见。已发布 SKILL 修改时自动创建新草稿版本。</div>
+    </div>
+  </main>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-top"><span class="skill-icon" id="drawerIcon">◇</span><div><h2 id="drawerTitle">质量评审助手</h2><div class="sub" id="drawerSub">quality-review · 组织 SKILL</div></div><button class="close" onclick="closeDrawer()">×</button></div>
+    <div class="tabs"><button class="tab active" data-tab="overview" onclick="switchTab('overview')">概览</button><button class="tab" data-tab="instructions" onclick="switchTab('instructions')">指令内容</button><button class="tab" data-tab="versions" onclick="switchTab('versions')">版本</button><button class="tab" data-tab="usage" onclick="switchTab('usage')">使用情况</button><button class="tab" data-tab="permissions" onclick="switchTab('permissions')">权限</button></div>
+  </div>
+  <div class="drawer-body">
+    <div id="tab-overview">
+      <div class="summary-grid">
+        <div class="summary-item"><label>状态</label><b><span class="chip green">已发布</span></b></div>
+        <div class="summary-item"><label>当前版本</label><b>v1.4</b></div>
+        <div class="summary-item"><label>可见范围</label><b>全组织</b></div>
+        <div class="summary-item"><label>调用方式</label><b>模型 + 用户</b></div>
+      </div>
+      <div class="section"><h3>描述</h3><div class="paragraph">按照公司质量标准评审文档和交付物，指出缺失项、风险等级与修改建议。</div></div>
+      <div class="section"><h3>使用场景</h3><div class="paragraph">当用户要求“评审质量”“检查交付物”“生成质量报告”时使用。</div></div>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="btn sm primary" onclick="toast('原型：打开测试会话')">测试 SKILL</button><button class="btn sm" onclick="toast('原型：创建新草稿版本')">编辑为新版本</button><button class="btn sm" onclick="toast('原型：导出 SKILL.zip')">导出</button></div>
+    </div>
+    <div id="tab-instructions" style="display:none">
+      <div class="section"><h3>SKILL.md 指令</h3><div class="code"># 质量评审助手
+
+## 目标
+按照公司质量标准评审交付物，识别缺失项和风险。
+
+## 使用步骤
+1. 读取待评审内容。
+2. 对照质量标准检查完整性。
+3. 输出问题清单，标注严重等级。
+4. 给出可执行的修改建议。
+
+## 输出格式
+- 结论
+- 问题列表（严重 / 一般 / 建议）
+- 修改建议
+</div></div>
+      <div class="section"><h3>资源文件</h3><div class="paragraph">quality-checklist.md · 12 KB<br />review-template.docx · 48 KB</div></div>
+    </div>
+    <div id="tab-versions" style="display:none">
+      <div class="section"><h3>版本记录</h3>
+        <div class="version"><b>v1.4</b><span class="chip green">当前</span><span class="date">2026-12-01 10:20</span></div>
+        <div class="version"><b>v1.3</b><span class="chip">已归档</span><span class="date">2026-11-20 14:02</span></div>
+        <div class="version"><b>v1.2</b><span class="chip">已归档</span><span class="date">2026-11-08 09:30</span></div>
+      </div>
+      <div class="hint">回滚会以历史内容创建新的发布版本，不覆盖已有版本。</div>
+    </div>
+    <div id="tab-usage" style="display:none">
+      <div class="summary-grid"><div class="summary-item"><label>本周调用</label><b>42 次</b></div><div class="summary-item"><label>使用用户</label><b>7 人</b></div></div>
+      <div class="section"><h3>最近调用</h3><div class="paragraph">12-05 14:12 · 张伟 · 会话“质量评审”<br />12-05 11:30 · 李娜 · 会话“合同评审”<br />12-04 17:20 · 王强 · 会话“交付检查”</div></div>
+    </div>
+    <div id="tab-permissions" style="display:none">
+      <div class="section"><h3>可见范围</h3><div class="paragraph">全组织成员可见，仅管理员可编辑和发布。</div></div>
+      <div class="section"><h3>调用策略</h3><div class="paragraph">模型可调用：开<br />用户可通过 /quality-review 调用：开</div></div>
+      <div class="danger-zone"><b>停用 SKILL</b><div class="hint" style="margin:5px 0 9px">停用后将不再被新会话加载，历史版本保留。</div><button class="btn sm danger" onclick="toast('原型：确认停用')">停用</button></div>
+    </div>
+  </div>
+</aside>
+
+<div class="dialog-backdrop" id="createDialog">
+  <div class="dialog">
+    <div class="dialog-head"><h3>新建 SKILL</h3><p>创建后先保存为草稿，测试通过后再发布。</p></div>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <div class="field"><label>名称（kebab-case）</label><input id="newName" placeholder="quality-review" /><div class="hint">创建后不可修改</div></div>
+        <div class="field"><label>显示名</label><input id="newTitle" placeholder="质量评审助手" /></div>
+      </div>
+      <div class="field"><label>描述</label><textarea id="newDesc" placeholder="给模型路由使用的简短描述"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label>可见范围</label><select><option>组织</option><option>个人</option><option>部门</option></select></div>
+        <div class="field"><label>调用方式</label><select><option>模型 + 用户</option><option>仅模型</option><option>仅用户</option></select></div>
+      </div>
+      <div class="field"><label>SKILL.md 指令</label><textarea style="min-height:150px;font-family:ui-monospace,Consolas,monospace"># 技能名称
+
+## 目标
+
+## 使用步骤
+
+## 输出格式
+</textarea></div>
+      <div class="warn">名称在组织内必须唯一；已发布 SKILL 不能直接改内容，只能创建新版本。</div>
+    </div>
+    <div class="dialog-actions"><button class="btn" onclick="closeCreate()">取消</button><button class="btn primary" onclick="createSkill()">保存草稿</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+  let skills = [
+    { id:'quality', name:'质量评审助手', code:'quality-review', desc:'按照公司质量标准评审文档和交付物', source:'组织', category:'质量', status:'已发布', version:'v1.4', invoke:'模型 + 用户' },
+    { id:'contract', name:'合同条款审查', code:'contract-review', desc:'审查合同条款风险、缺失项和修改建议', source:'组织', category:'合同', status:'草稿', version:'v0.3', invoke:'模型 + 用户' },
+    { id:'meeting', name:'会议纪要整理', code:'meeting-notes', desc:'把会议内容整理成结构化纪要', source:'个人', category:'办公', status:'已发布', version:'v1.1', invoke:'模型' },
+    { id:'excel', name:'Excel 数据清洗', code:'excel-clean', desc:'清洗表格中的重复、空值和格式问题', source:'组织', category:'办公', status:'已停用', version:'v1.0', invoke:'用户' },
+    { id:'ops', name:'运维故障排查', code:'ops-troubleshoot', desc:'按运维手册排查故障并输出处理步骤', source:'组织', category:'运维', status:'已发布', version:'v1.2', invoke:'模型 + 用户' },
+    { id:'kb', name:'知识库巡检', code:'kb-audit', desc:'检查知识库文档完整性和过期内容', source:'个人', category:'知识库', status:'草稿', version:'v0.2', invoke:'模型' },
+    { id:'quote', name:'报价单生成', code:'quote-generator', desc:'根据产品清单生成标准报价单', source:'个人', category:'销售', status:'已发布', version:'v1.0', invoke:'模型 + 用户' },
+    { id:'onboard', name:'新人入职指引', code:'onboarding-guide', desc:'回答新员工入职流程和常见问题', source:'组织', category:'人事', status:'已发布', version:'v1.3', invoke:'模型 + 用户' },
+  ];
+  let active = null;
+  function statusClass(status){ return status==='已发布'?'green':status==='草稿'?'amber':'red'; }
+  function renderSkills(){
+    const q=document.getElementById('search').value.trim().toLowerCase();
+    const source=document.getElementById('sourceFilter').value;
+    const status=document.getElementById('statusFilter').value;
+    const list=skills.filter(s=>(!q||`${s.name} ${s.code} ${s.desc}`.toLowerCase().includes(q))&&(!source||s.source===source)&&(!status||s.status===status));
+    document.getElementById('body').innerHTML=list.map(s=>`<tr onclick="openSkill('${s.id}')"><td><div class="skill-name"><span class="skill-icon">◇</span><div><div class="skill-title">${s.name}</div><div class="skill-id">${s.code}</div></div></div></td><td><div class="desc">${s.desc}</div></td><td><span class="chip ${s.source==='组织'?'blue':''}">${s.source}</span></td><td>${s.category}</td><td><span class="chip ${statusClass(s.status)}">${s.status}</span></td><td>${s.version}</td><td><span class="chip">${s.invoke}</span></td><td><div class="row-actions" onclick="event.stopPropagation()"><button class="btn sm" onclick="openSkill('${s.id}')">查看</button></div></td></tr>`).join('');
+    document.getElementById('count').textContent=`${list.length} 个 SKILL`;
+    document.getElementById('empty').style.display=list.length?'none':'block';
+  }
+  function openSkill(id){
+    active=skills.find(s=>s.id===id);
+    document.getElementById('drawerTitle').textContent=active.name;
+    document.getElementById('drawerSub').textContent=`${active.code} · ${active.source} SKILL`;
+    document.getElementById('drawerBackdrop').classList.add('open');
+    document.getElementById('drawer').classList.add('open');
+    switchTab('overview');
+  }
+  function closeDrawer(){ document.getElementById('drawerBackdrop').classList.remove('open'); document.getElementById('drawer').classList.remove('open'); }
+  function switchTab(name){
+    document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));
+    for(const key of ['overview','instructions','versions','usage','permissions']) document.getElementById('tab-'+key).style.display=key===name?'block':'none';
+  }
+  function openCreate(){ document.getElementById('createDialog').classList.add('open'); }
+  function closeCreate(){ document.getElementById('createDialog').classList.remove('open'); }
+  function createSkill(){
+    const name=document.getElementById('newName').value.trim();
+    const title=document.getElementById('newTitle').value.trim();
+    if(!name||!title){ toast('请填写名称和显示名'); return; }
+    if(skills.some(s=>s.code===name)){ toast('SKILL 名称已存在'); return; }
+    skills.push({id:'new'+Date.now(),name:title,code:name,desc:document.getElementById('newDesc').value||'新建 SKILL',source:'个人',category:'未分类',status:'草稿',version:'v0.1',invoke:'模型 + 用户'});
+    closeCreate(); renderSkills(); toast('原型：SKILL 已保存为草稿');
+  }
+  let timer;
+  function toast(message){
+    const el=document.getElementById('toast'); el.textContent=message; el.classList.add('show');
+    clearTimeout(timer); timer=setTimeout(()=>el.classList.remove('show'),1800);
+  }
+  renderSkills();
+  if (location.hash === '#drawer') openSkill('quality');
+</script>
+</body>
+</html>

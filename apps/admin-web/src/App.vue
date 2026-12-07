@@ -138,3 +138,18 @@ async function signOut() {
 .page-tab-close { color: #98a2b3; font-size: 15px; line-height: 1; padding: 1px 3px; border-radius: 4px; }
 .page-tab-close:hover { color: #b42318; background: #fef3f2; }
 </style>
+
+<style>
+/* Shared admin controls: every management page uses the same radii and typography. */
+.v-btn { border-radius: 7px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500; }
+.v-btn--size-small { border-radius: 6px !important; }
+.v-card { border-radius: 10px !important; }
+.v-field { border-radius: 7px !important; }
+.v-data-table { background: #fff; }
+.v-data-table th { background: #fafbfd !important; color: #667085 !important; font-size: 12px !important; font-weight: 600 !important; }
+.v-data-table td { font-size: 13px; }
+.v-data-table-footer { display: none !important; }
+.v-tabs { --v-tabs-height: 42px; }
+.v-tab { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; }
+.v-dialog .v-card { border-radius: 12px !important; }
+</style>

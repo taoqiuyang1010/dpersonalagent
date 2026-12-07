@@ -363,9 +363,8 @@ function KnowledgeList(props: {
   return <>
     <div className={css.head}><div><h1>知识库管理</h1><p>管理和组织您的知识库文件</p></div><button type="button" className={css.primary} onClick={props.onCreate}>＋ 新建知识库</button></div>
     <div className={css.toolbar}>
-      <div className={css.filters}>{FILTERS.map(item => <button key={item.value} type="button"
-        className={props.filter === item.value ? css.filterActive : css.filter} onClick={() => props.onFilter(item.value)}>{item.label}</button>)}</div>
-      <input className={css.search} value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索知识库" />
+      <div className={css.filterTabs}>{FILTERS.map(item => <button key={item.value} type="button"
+        className={props.filter === item.value ? css.filterTabActive : css.filterTab} onClick={() => props.onFilter(item.value)}>{item.label}</button>)}</div>
     </div>
     {props.error !== '' && <div className={css.error}>{props.error}</div>}
     {props.loading ? <div className={css.empty}>正在加载知识库…</div>
@@ -379,6 +378,9 @@ function KnowledgeList(props: {
             {base.canEdit && <button type="button" className={css.cardActionDanger} onClick={(event) => { event.stopPropagation(); void props.onDelete(base) }}>删除</button>}
           </div>
         </div>)}</div>}
+    <div className={css.searchTools}>
+      <label className={css.searchField}><span className={css.searchGlyph}>⌕</span><input value={props.query} onChange={(event) => props.onQuery(event.target.value)} placeholder="搜索知识库" /></label>
+    </div>
   </>
 }
 

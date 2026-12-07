@@ -471,17 +471,20 @@ onMounted(async () => {
             </div>
           </v-card-title>
           <v-card-text>
-            <div class="member-tools">
+            <div class="member-toolbar">
               <label class="search"><input v-model="search" placeholder="搜索账号或显示名" @keyup.enter="loadUsers" /></label>
               <select v-model="status" class="select" @change="loadUsers">
                 <option :value="null">全部状态</option>
                 <option value="ACTIVE">启用</option>
                 <option value="DISABLED">禁用</option>
               </select>
-              <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
-              <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
+              <span class="count">{{ users.length }} 位成员</span>
               <span class="grow" />
               <button class="btn sm" type="button" @click="loadUsers">搜索</button>
+            </div>
+            <div class="member-options">
+              <label class="check"><input v-model="includeSub" type="checkbox" @change="loadUsers" /> 包含子部门</label>
+              <label class="check"><input v-model="includeDeleted" type="checkbox" @change="loadUsers" /> 显示已删除</label>
             </div>
 
             <v-alert v-if="loadingUsers" type="info" variant="tonal" class="mb-4">正在加载成员…</v-alert>
@@ -657,3 +660,16 @@ onMounted(async () => {
 .member-tools .check { display: inline-flex; align-items: center; gap: 8px; color: #475467; font-size: 13px; white-space: nowrap; }
 .member-tools .check input { width: 16px; height: 16px; accent-color: #1677ff; }
 .member-tools .btn.sm { height: 38px; box-sizing: border-box; padding: 0 16px; font-size: 13px; color: #475467; background: #fff; border-color: #e6ebf2; }
+
+.member-toolbar { display: flex; gap: 12px; align-items: center; padding: 14px 16px 10px; }
+.member-toolbar .search { flex: 1; max-width: 340px; position: relative; }
+.member-toolbar .search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
+.member-toolbar .search input { width: 100%; box-sizing: border-box; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; background: #fff; font-size: 13px; }
+.member-toolbar .search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
+.member-toolbar .select { border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 10px; background: #fff; color: #475467; font-size: 13px; }
+.member-toolbar .count { color: #667085; font-size: 13px; }
+.member-toolbar .grow { flex: 1; }
+.member-toolbar .btn.sm { padding: 7px 12px; font-size: 12px; color: #475467; background: #fff; border-color: #e6ebf2; }
+.member-options { display: flex; align-items: center; gap: 16px; padding: 0 16px 12px; }
+.member-options .check { display: inline-flex; align-items: center; gap: 7px; color: #475467; font-size: 12px; }
+.member-options .check input { width: 15px; height: 15px; accent-color: #1677ff; }

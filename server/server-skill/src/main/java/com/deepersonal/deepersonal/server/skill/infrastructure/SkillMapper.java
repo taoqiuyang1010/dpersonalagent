@@ -22,7 +22,7 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId} AND owner_id = #{ownerId}
+      WHERE org_id = #{orgId} AND owner_id = #{ownerId} AND status <> 'DELETED'
       ORDER BY updated_at DESC
       """)
   List<SkillRow> findByOwner(@Param("orgId") String orgId, @Param("ownerId") String ownerId);
@@ -34,7 +34,7 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId}
+      WHERE org_id = #{orgId} AND status &lt;&gt; 'DELETED'
       <if test="status != null and status != ''">AND status = #{status}</if>
       ORDER BY updated_at DESC
       </script>
@@ -47,8 +47,8 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId}
-        AND ((owner_id = #{ownerId} AND status <> 'DISABLED')
+      WHERE org_id = #{orgId} AND status <> 'DELETED'
+        AND ((owner_id = #{ownerId} AND status != 'DISABLED')
           OR (visibility = 'PUBLIC' AND status = 'PUBLISHED'))
       ORDER BY name
       """)
@@ -63,7 +63,7 @@ public interface SkillMapper {
       """)
   SkillRow findById(@Param("id") String id);
 
-  @Select("SELECT COUNT(*) FROM skill_definition WHERE org_id = #{orgId} AND name = #{name}")
+  @Select("SELECT COUNT(*) FROM skill_definition WHERE org_id = #{orgId} AND name = #{name} AND status <> 'DELETED'")
   long countName(@Param("orgId") String orgId, @Param("name") String name);
 
   @Insert("""
@@ -94,6 +94,9 @@ public interface SkillMapper {
 
   @Update("UPDATE skill_definition SET status = 'DISABLED', updated_at = #{now} WHERE id = #{id}")
   void disable(@Param("id") String id, @Param("now") LocalDateTime now);
+
+  @Update("UPDATE skill_definition SET status = 'DELETED', updated_at = #{now} WHERE id = #{id}")
+  void markDeleted(@Param("id") String id, @Param("now") LocalDateTime now);
 
   @Select("""
       SELECT id, skill_id AS skillId, version, content, change_note AS changeNote, status,

@@ -184,6 +184,15 @@ public interface DirectoryRepository {
   int updateStatus(String id, String status);
 
   /**
+   * Replaces a user's password hash.
+   *
+   * @param id user id
+   * @param passwordHash encoded password
+   * @return rows updated
+   */
+  int updatePassword(String id, String passwordHash);
+
+  /**
    * Lists role codes assigned to a user.
    *
    * @param userId user id

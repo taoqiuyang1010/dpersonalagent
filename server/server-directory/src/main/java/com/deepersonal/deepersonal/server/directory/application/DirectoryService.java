@@ -208,6 +208,23 @@ public class DirectoryService {
    * @return the updated user
    */
   @Transactional
+  /**
+   * Resets a user's password; an administrator sets the new value.
+   *
+   * @param orgId organization id
+   * @param id user id
+   * @param newPassword the replacement password
+   * @return the updated user
+   */
+  public UserSummary resetPassword(String orgId, String id, String newPassword) {
+    UserSummary current = requireUser(id);
+    if ("DELETED".equals(current.status())) throw conflict("已删除用户不能重置密码");
+    if (newPassword == null || newPassword.length() < 8) throw conflict("密码至少 8 位");
+    if (repository.updatePassword(id, passwordEncoder.encode(newPassword)) == 0) {
+      throw new UserNotFoundException();
+    }
+    return repository.findUserById(id);
+  }
   public UserSummary updateStatus(String id, String status) {
     String normalized = normalizeStatus(status);
     UserSummary current = requireUser(id);

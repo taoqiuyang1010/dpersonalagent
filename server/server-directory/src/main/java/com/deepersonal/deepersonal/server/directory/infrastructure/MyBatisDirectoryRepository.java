@@ -136,6 +136,11 @@ public class MyBatisDirectoryRepository implements DirectoryRepository {
   }
 
   @Override
+  public int updatePassword(String id, String passwordHash) {
+    return users.updatePassword(id, passwordHash);
+  }
+
+  @Override
   public List<String> findRoleCodes(String userId) {
     return userRoles.findRoleCodes(userId);
   }

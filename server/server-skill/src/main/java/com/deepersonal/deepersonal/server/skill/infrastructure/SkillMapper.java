@@ -22,7 +22,7 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId} AND owner_id = #{ownerId} AND status <> 'DELETED'
+      WHERE org_id = #{orgId} AND owner_id = #{ownerId} AND deleted_at IS NULL
       ORDER BY updated_at DESC
       """)
   List<SkillRow> findByOwner(@Param("orgId") String orgId, @Param("ownerId") String ownerId);
@@ -34,7 +34,7 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId} AND status &lt;&gt; 'DELETED'
+      WHERE org_id = #{orgId} AND deleted_at IS NULL
       <if test="status != null and status != ''">AND status = #{status}</if>
       ORDER BY updated_at DESC
       </script>
@@ -47,7 +47,7 @@ public interface SkillMapper {
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
       FROM skill_definition
-      WHERE org_id = #{orgId} AND status <> 'DELETED'
+      WHERE org_id = #{orgId} AND deleted_at IS NULL
         AND ((owner_id = #{ownerId} AND status != 'DISABLED')
           OR (visibility = 'PUBLIC' AND status = 'PUBLISHED'))
       ORDER BY name
@@ -59,11 +59,11 @@ public interface SkillMapper {
              description, when_to_use AS whenToUse, category, visibility, status,
              current_version AS currentVersion, pending_version AS pendingVersion,
              created_at AS createdAt, updated_at AS updatedAt
-      FROM skill_definition WHERE id = #{id}
+      FROM skill_definition WHERE id = #{id} AND deleted_at IS NULL
       """)
   SkillRow findById(@Param("id") String id);
 
-  @Select("SELECT COUNT(*) FROM skill_definition WHERE org_id = #{orgId} AND name = #{name} AND status <> 'DELETED'")
+  @Select("SELECT COUNT(*) FROM skill_definition WHERE org_id = #{orgId} AND name = #{name} AND deleted_at IS NULL")
   long countName(@Param("orgId") String orgId, @Param("name") String name);
 
   @Insert("""
@@ -95,7 +95,7 @@ public interface SkillMapper {
   @Update("UPDATE skill_definition SET status = 'DISABLED', updated_at = #{now} WHERE id = #{id}")
   void disable(@Param("id") String id, @Param("now") LocalDateTime now);
 
-  @Update("UPDATE skill_definition SET status = 'DELETED', updated_at = #{now} WHERE id = #{id}")
+  @Update("UPDATE skill_definition SET status = 'DELETED', deleted_at = #{now}, updated_at = #{now} WHERE id = #{id}")
   void markDeleted(@Param("id") String id, @Param("now") LocalDateTime now);
 
   @Select("""

@@ -66,10 +66,16 @@ public class SkillController {
     return skills.update(id, jwt.getSubject(), admin(jwt), request);
   }
 
-  /** Disables an owned SKILL. */
+  /** Disables an owned SKILL; it no longer appears in the runtime catalog. */
   @DeleteMapping("/{id}")
   public void disable(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
     skills.disable(id, jwt.getSubject(), admin(jwt));
+  }
+
+  /** Deletes an owned SKILL; creator or administrator only. */
+  @DeleteMapping("/{id}/permanent")
+  public void remove(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    skills.remove(id, jwt.getSubject(), admin(jwt));
   }
 
   /** Uploads one resource to the current editing version. */

@@ -137,6 +137,17 @@ public class SkillService {
     skills.disable(id, LocalDateTime.now());
   }
 
+  /**
+   * Archives a SKILL: it leaves every listing, its versions and resources stay for audit,
+   * and the organization's name becomes reusable. The creator or an administrator may do it.
+   */
+  @Transactional
+  public void remove(String id, String userId, boolean admin) {
+    SkillRow row = require(id);
+    if (!row.getOwnerId().equals(userId) && !admin) throw forbidden("只能删除自己的 SKILL");
+    skills.markDeleted(id, LocalDateTime.now());
+  }
+
   /** Approves or rejects the pending public version. */
   @Transactional
   public SkillDto.Summary review(String id, String adminId, SkillDto.ReviewRequest request) {

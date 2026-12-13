@@ -142,6 +142,16 @@ public interface UserMapper {
   int updateStatus(@Param("id") String id, @Param("status") String status);
 
   /**
+   * Replaces a user's password hash.
+   *
+   * @param id user id
+   * @param passwordHash encoded password
+   * @return affected row count
+   */
+  @Update("UPDATE app_user SET password_hash = #{passwordHash} WHERE id = #{id} AND status <> 'DELETED'")
+  int updatePassword(@Param("id") String id, @Param("passwordHash") String passwordHash);
+
+  /**
    * Soft-deletes a user.
    *
    * @param id user id

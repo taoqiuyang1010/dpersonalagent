@@ -171,6 +171,21 @@ public class AdminDirectoryController {
   }
 
   /**
+   * Resets a user's password.
+   *
+   * @param id user id
+   * @param request new password payload
+   * @param jwt authenticated administrator
+   * @return the updated user
+   */
+  @PostMapping("/users/{id}/password")
+  public UserSummary resetPassword(
+      @PathVariable String id,
+      @Valid @RequestBody ResetPasswordRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return directoryService.resetPassword(jwt.getClaimAsString("org_id"), id, request.password());
+  }
+  /**
    * Soft-deletes a user while retaining history.
    *
    * @param id user id

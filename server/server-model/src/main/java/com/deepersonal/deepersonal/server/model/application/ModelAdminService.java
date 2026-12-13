@@ -4,6 +4,7 @@ import com.deepersonal.deepersonal.server.model.domain.ClientModel;
 import com.deepersonal.deepersonal.server.model.domain.ClientModelCatalog;
 import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
 import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
+import com.deepersonal.deepersonal.server.model.domain.OrgModelSummary;
 import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelAccessRuleMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
@@ -214,6 +215,26 @@ public class ModelAdminService {
   }
 
   /**
+   * Lists every catalog model of an organization for access-rule editing.
+   *
+   * <p>The result spans providers and includes disabled models, because an
+   * administrator grants a model before enabling it.</p>
+   *
+   * @param orgId organization id
+   * @return models ordered by provider then display name
+   */
+  public List<OrgModelSummary> listOrgModels(String orgId) {
+    return models.findByOrg(orgId).stream()
+        .map(row -> new OrgModelSummary(
+            row.getId(),
+            row.getProviderId(),
+            row.getProviderName(),
+            row.getDisplayName(),
+            row.isEnabled()))
+        .toList();
+  }
+
+  /**
    * Creates one catalog model.
    *
    * @param orgId organization id
@@ -337,12 +358,12 @@ public class ModelAdminService {
    * @param orgId organization id
    * @param userId user id
    * @param roles role codes
-   * @return enabled models after access-rule filtering
+   * @return enabled models the user holds an access rule for
    */
   public List<ClientModel> listClientModels(String orgId, String userId, List<String> roles) {
     Set<String> allowed = accessService.allowedModelIds(orgId, userId, roles);
     return models.findEnabledByOrg(orgId).stream()
-        .filter(row -> allowed == null || allowed.contains(row.getId()))
+        .filter(row -> allowed.contains(row.getId()))
         .map(row -> new ClientModel(
             row.getId(),
             row.getProviderName(),

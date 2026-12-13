@@ -1,6 +1,7 @@
 package com.deepersonal.deepersonal.server.model.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,12 +12,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
+import com.deepersonal.deepersonal.server.model.infrastructure.ModelAccessRuleMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ModelRow;
 import com.deepersonal.deepersonal.server.model.infrastructure.ProviderMapper;
 import com.deepersonal.deepersonal.server.model.infrastructure.ProviderRow;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import tools.jackson.databind.ObjectMapper;
@@ -28,8 +31,9 @@ class ModelAdminServiceTest {
   private final SecretCipher cipher = mock(SecretCipher.class);
   private final ProviderConnectionTester connectionTester = mock(ProviderConnectionTester.class);
   private final ModelAccessService accessService = mock(ModelAccessService.class);
+  private final ModelAccessRuleMapper accessRules = mock(ModelAccessRuleMapper.class);
   private final ModelAdminService service =
-      new ModelAdminService(providers, models, cipher, new ObjectMapper(), connectionTester, accessService);
+      new ModelAdminService(providers, models, cipher, new ObjectMapper(), connectionTester, accessService, accessRules);
 
   @Test
   void createsProviderWithEncryptedSecret() {
@@ -84,13 +88,49 @@ class ModelAdminServiceTest {
     row.setMaxOutputTokens(8192);
     row.setCapabilities("[\"text\",\"tools\"]");
     when(models.findEnabledByOrg(anyString())).thenReturn(List.of(row));
-    when(accessService.allowedModelIds("o1", "u1", List.of("USER"))).thenReturn(null);
+    when(accessService.allowedModelIds("o1", "u1", List.of("USER"))).thenReturn(Set.of("m1"));
 
     var result = service.listClientModels("o1", "u1", List.of("USER"));
 
     assertEquals(1, result.size());
     assertEquals("DeepSeek", result.get(0).providerName());
     assertEquals(List.of("text", "tools"), result.get(0).capabilities());
+  }
+
+  @Test
+  void hidesClientModelsWithoutAnAccessRule() {
+    ModelRow granted = new ModelRow();
+    granted.setId("m1");
+    granted.setDisplayName("Granted");
+    granted.setCapabilities("[\"text\"]");
+    ModelRow ungranted = new ModelRow();
+    ungranted.setId("m2");
+    ungranted.setDisplayName("Ungranted");
+    ungranted.setCapabilities("[\"text\"]");
+    when(models.findEnabledByOrg(anyString())).thenReturn(List.of(granted, ungranted));
+    when(accessService.allowedModelIds("o1", "u1", List.of("USER"))).thenReturn(Set.of("m1"));
+
+    var result = service.listClientModels("o1", "u1", List.of("USER"));
+
+    assertEquals(1, result.size());
+    assertEquals("m1", result.get(0).id());
+  }
+
+  @Test
+  void listsOrganizationModelsForAccessRuleEditing() {
+    ModelRow row = new ModelRow();
+    row.setId("m1");
+    row.setProviderId("p1");
+    row.setProviderName("DeepSeek");
+    row.setDisplayName("DeepSeek Chat");
+    row.setEnabled(false);
+    when(models.findByOrg("o1")).thenReturn(List.of(row));
+
+    var result = service.listOrgModels("o1");
+
+    assertEquals(1, result.size());
+    assertEquals("DeepSeek", result.get(0).providerName());
+    assertFalse(result.get(0).enabled());
   }
 
   @Test

@@ -51,6 +51,12 @@ public class ChatGatewayService {
       "GLM",
       "QWEN",
       "OPENAI_COMPATIBLE");
+  /** Marker the Client appends to a prompt that must answer without knowledge retrieval. */
+  private static final String KNOWLEDGE_OFF_MARKER = "KNOWLEDGE_OFF";
+  /** Request header value that disables knowledge retrieval for one call. */
+  private static final String RETRIEVAL_OFF = "off";
+  /** Lead of an answer produced with knowledge retrieval disabled. */
+  private static final String RETRIEVAL_OFF_PREFIX = "> 【来源：大模型（知识库检索已关闭）】\n\n";
 
   private final ModelMapper models;
   private final ProviderMapper providers;
@@ -104,10 +110,11 @@ public class ChatGatewayService {
    * Validates a request and starts an SSE stream.
    *
    * @param body OpenAI-compatible request body
+   * @param knowledgeRetrieval optional {@code X-Knowledge-Retrieval} header; {@code off} answers without retrieval
    * @param jwt authenticated client token
    * @return SSE emitter
    */
-  public SseEmitter stream(JsonNode body, Jwt jwt) {
+  public SseEmitter stream(JsonNode body, String knowledgeRetrieval, Jwt jwt) {
     if (body == null || !body.isObject()) {
       throw new GatewayException(HttpStatus.BAD_REQUEST, "chat_body_invalid", "Request body must be an object");
     }
@@ -137,7 +144,7 @@ public class ChatGatewayService {
       throw new GatewayException(HttpStatus.NOT_FOUND, "chat_provider_not_found", "Provider not found");
     }
     Set<String> allowed = accessService.allowedModelIds(orgId, userId, roles);
-    if (allowed != null && !allowed.contains(modelId)) {
+    if (!allowed.contains(modelId)) {
       throw new GatewayException(HttpStatus.FORBIDDEN, "chat_model_forbidden", "Model is not allowed");
     }
     Long quota = accessService.effectiveQuota(orgId, userId, roles, modelId);
@@ -158,15 +165,20 @@ public class ChatGatewayService {
 
     String apiKey = secretCipher.decrypt(provider.getApiKeyCiphertext());
     ObjectNode upstream = ((ObjectNode) body).deepCopy();
+    // The switch is addressed to this gateway; the upstream provider rejects unknown fields.
+    upstream.remove("knowledgeEnabled");
     upstream.put("model", model.getUpstreamName());
     upstream.put("stream", true);
     ObjectNode streamOptions = upstream.get("stream_options") instanceof ObjectNode existing
         ? existing
         : upstream.putObject("stream_options");
     streamOptions.put("include_usage", true);
-    String rawQuery = lastUserText(upstream.path("messages"));
-    boolean knowledgeOff = rawQuery.contains("KNOWLEDGE_OFF");
-    if (knowledgeOff) stripKnowledgeMarker(upstream.path("messages"));
+    boolean knowledgeOff = retrievalDisabled(body, knowledgeRetrieval);
+    stripGatewayNotices(upstream.path("messages"));
+    if (knowledgeOff) {
+      stripKnowledgeMarker(upstream.path("messages"));
+      augmentKnowledgeOff(upstream);
+    }
     String query = lastUserText(upstream.path("messages"));
     boolean supplement = isSupplementRequest(query);
     List<KnowledgeSearchHit> hits = supplement || knowledgeOff ? List.of() : retrieve(query, orgId, userId);
@@ -177,7 +189,7 @@ public class ChatGatewayService {
     }
     String sourcePrefix = supplement
         ? "> 【AI补充内容，非内部规范】\n\n"
-        : knowledgeOff ? "> 【来源：大模型（知识库检索已关闭）】\n\n" : sourcePrefix(hits);
+        : knowledgeOff ? RETRIEVAL_OFF_PREFIX : sourcePrefix(hits);
     boolean knowledgeHit = hits.stream().anyMatch(KnowledgeSearchHit::baseAccessible);
     String answerSource = supplement ? "SUPPLEMENT" : knowledgeOff ? "MODEL_DISABLED" : knowledgeHit ? "KNOWLEDGE" : "MODEL";
     try {
@@ -243,13 +255,33 @@ public class ChatGatewayService {
     return "";
   }
 
+  /**
+   * Whether this call must answer without knowledge retrieval.
+   *
+   * <p>The Client states the per-Session switch in the {@code X-Knowledge-Retrieval}
+   * header, as a {@code knowledgeEnabled: false} body field, or as the composer's
+   * inline marker. Any of them disables retrieval for the whole call.</p>
+   */
+  private static boolean retrievalDisabled(JsonNode body, String knowledgeRetrieval) {
+    if (knowledgeRetrieval != null && RETRIEVAL_OFF.equalsIgnoreCase(knowledgeRetrieval.trim())) {
+      return true;
+    }
+    JsonNode enabled = body.get("knowledgeEnabled");
+    if (enabled != null && !enabled.asBoolean(true)) {
+      return true;
+    }
+    return lastUserText(body.path("messages")).contains(KNOWLEDGE_OFF_MARKER);
+  }
+
   private static void stripKnowledgeMarker(JsonNode messages) {
     if (!messages.isArray()) return;
     for (JsonNode message : messages) {
       if (!(message instanceof ObjectNode object)) continue;
       JsonNode content = object.get("content");
       if (content != null && content.isString()) {
-        object.put("content", content.asString().replace("\u200B[KNOWLEDGE_OFF]\u200B", "").replace("KNOWLEDGE_OFF", ""));
+        object.put("content", content.asString()
+            .replace("\u200B[" + KNOWLEDGE_OFF_MARKER + "]\u200B", "")
+            .replace(KNOWLEDGE_OFF_MARKER, ""));
       }
     }
   }
@@ -265,6 +297,29 @@ public class ChatGatewayService {
         不得声称公司制度、内部规范或标准要求；不得编造内部人员、联系方式或文档。
         所有内容都是 AI 补充，不是内部规范。
         如果涉及推测，使用“可能”“通常”“建议确认”等措辞。
+        """;
+    JsonNode original = upstream.get("messages");
+    var messages = objectMapper.createArrayNode();
+    messages.addObject().put("role", "system").put("content", instructions);
+    if (original != null && original.isArray()) {
+      for (JsonNode message : original) messages.add(message);
+    }
+    upstream.set("messages", messages);
+  }
+
+  /**
+   * Tell the model that this answer is not grounded in enterprise knowledge.
+   *
+   * <p>Earlier grounded answers in the session opened with source blockquotes, so
+   * without this instruction the model imitates them and repeats the gateway's own
+   * notice, the unmatched-knowledge line, and the generic-reference disclaimer.</p>
+   */
+  private void augmentKnowledgeOff(ObjectNode upstream) {
+    String instructions = """
+        本次回答不使用企业知识库：用户已关闭知识库检索。
+        直接使用通用知识回答，并从正文开始。
+        不要输出任何来源、引用或检索状态标注（例如【来源：…】），不要提及知识库是否检索到内容。
+        不要照抄历史回答里的来源行。
         """;
     JsonNode original = upstream.get("messages");
     var messages = objectMapper.createArrayNode();
@@ -301,6 +356,65 @@ public class ChatGatewayService {
       for (JsonNode message : original) messages.add(message);
     }
     upstream.set("messages", messages);
+  }
+
+  /**
+   * Remove the gateway's own notice lines from earlier assistant turns before forwarding.
+   *
+   * <p>The gateway prepends source labels and retrieval notices to answers, and those
+   * answers become conversation history. A model treats that block as the answer format
+   * and repeats it, so every grounded answer bred another copy in later answers. The
+   * notices are transport metadata that the client already received; the forwarded
+   * conversation keeps only the answer body.</p>
+   */
+  private static void stripGatewayNotices(JsonNode messages) {
+    if (!messages.isArray()) return;
+    for (JsonNode message : messages) {
+      if (!(message instanceof ObjectNode object)) continue;
+      if (!"assistant".equals(message.path("role").asString(""))) continue;
+      JsonNode content = object.get("content");
+      if (content != null && content.isString()) {
+        object.put("content", withoutNotices(content.asString()));
+      }
+    }
+  }
+
+  /** Drop the leading notice block and the trailing supplement offer from one answer. */
+  private static String withoutNotices(String text) {
+    String[] lines = text.split("\n", -1);
+    int start = 0;
+    while (start < lines.length) {
+      String line = lines[start].trim();
+      if (line.isEmpty() || isNoticeLine(line)) {
+        start++;
+        continue;
+      }
+      break;
+    }
+    int end = lines.length;
+    while (end > start) {
+      String line = lines[end - 1].trim();
+      if (line.isEmpty() || line.startsWith("以上回答来自知识库")) {
+        end--;
+        continue;
+      }
+      break;
+    }
+    if (start == 0 && end == lines.length) return text;
+    return String.join("\n", java.util.Arrays.copyOfRange(lines, start, end));
+  }
+
+  /** Whether one blockquote line belongs to a gateway notice rather than to the answer. */
+  private static boolean isNoticeLine(String line) {
+    if (!line.startsWith(">")) return false;
+    String body = line.substring(1).trim();
+    return body.startsWith("【来源")
+        || body.startsWith("【AI补充内容")
+        || body.equals("当前知识库未检索到匹配规范。")
+        || body.startsWith("以下内容仅为通用参考")
+        || body.startsWith("本次未使用知识库内容")
+        || body.contains("（无访问权限，仅显示来源）")
+        || body.startsWith("[") && body.contains("](#knowledge?");
   }
 
   private String sourcePrefix(List<KnowledgeSearchHit> hits) {

@@ -1,8 +1,8 @@
 package com.deepersonal.deepersonal.server.model.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,10 +22,10 @@ class ModelAccessServiceTest {
   private final ModelAccessService service = new ModelAccessService(rules, models, providers);
 
   @Test
-  void noRulesMeansUnrestricted() {
+  void noRulesGrantNothing() {
     when(rules.findEnabledByOrg("o1")).thenReturn(List.of());
 
-    assertNull(service.allowedModelIds("o1", "u1", List.of("USER")));
+    assertTrue(service.allowedModelIds("o1", "u1", List.of("USER")).isEmpty());
   }
 
   @Test

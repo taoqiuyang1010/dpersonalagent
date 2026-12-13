@@ -4,6 +4,7 @@ import com.deepersonal.deepersonal.server.model.application.ModelAdminService;
 import com.deepersonal.deepersonal.server.model.domain.AccessRuleSummary;
 import com.deepersonal.deepersonal.server.model.domain.ConnectionTestResult;
 import com.deepersonal.deepersonal.server.model.domain.ModelSummary;
+import com.deepersonal.deepersonal.server.model.domain.OrgModelSummary;
 import com.deepersonal.deepersonal.server.model.domain.ProviderSummary;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -219,6 +220,20 @@ public class AdminModelController {
       @AuthenticationPrincipal Jwt jwt) {
     return modelAdminService.setModelEnabled(
         jwt.getClaimAsString("org_id"), id, request.enabled());
+  }
+
+  /**
+   * Lists every catalog model in the administrator's organization.
+   *
+   * <p>Access-rule editing needs one list across providers, including disabled
+   * models, so an administrator can grant a model before enabling it.</p>
+   *
+   * @param jwt administrator token
+   * @return models ordered by provider then display name
+   */
+  @GetMapping("/models")
+  public List<OrgModelSummary> orgModels(@AuthenticationPrincipal Jwt jwt) {
+    return modelAdminService.listOrgModels(jwt.getClaimAsString("org_id"));
   }
 
   /**

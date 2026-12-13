@@ -114,20 +114,20 @@ public class ModelAccessService {
   }
 
   /**
-   * Resolves the allowed model ids for a user.
+   * Resolves the model ids a user may call.
+   *
+   * <p>A model is available only through an enabled rule that names the user or one of
+   * their roles; configuring a model grants nobody access. An organization with no
+   * matching rule therefore yields an empty set.</p>
    *
    * @param orgId organization id
    * @param userId user id
    * @param roles role codes
-   * @return null when no rule restricts the organization, otherwise allowed model ids
+   * @return allowed model ids, empty when no rule grants one
    */
   public Set<String> allowedModelIds(String orgId, String userId, List<String> roles) {
-    List<AccessRuleRow> active = rules.findEnabledByOrg(orgId);
-    if (active.isEmpty()) {
-      return null;
-    }
     Set<String> allowed = new LinkedHashSet<>();
-    for (AccessRuleRow rule : active) {
+    for (AccessRuleRow rule : rules.findEnabledByOrg(orgId)) {
       if (matches(rule, userId, roles)) {
         allowed.add(rule.getModelId());
       }

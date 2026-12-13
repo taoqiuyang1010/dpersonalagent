@@ -27,6 +27,24 @@ public interface ModelMapper {
   List<ModelRow> findByProvider(@Param("providerId") String providerId);
 
   /**
+   * Lists every model of one organization through its providers.
+   *
+   * @param orgId organization id
+   * @return models including disabled ones, ordered by provider then display name
+   */
+  @Select("""
+      SELECT m.id, m.provider_id, m.upstream_name, m.display_name, m.context_window,
+             m.max_output_tokens, m.capabilities, m.enabled, m.created_at,
+             p.name AS provider_name
+      FROM model m
+      JOIN model_provider p ON p.id = m.provider_id
+      WHERE p.org_id = #{orgId}
+        AND m.deleted_at IS NULL
+      ORDER BY p.name, m.display_name
+      """)
+  List<ModelRow> findByOrg(@Param("orgId") String orgId);
+
+  /**
    * Lists enabled models for an organization through enabled providers.
    *
    * @param orgId organization id

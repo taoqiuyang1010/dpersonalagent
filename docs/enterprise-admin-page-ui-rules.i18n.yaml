@@ -1,0 +1,97 @@
+# Bilingual-pair consistency record for enterprise-admin-page-ui-rules.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/enterprise-admin-page-ui-rules.md
+/admin-console-page-ui-rules:
+  en: 963c33ede5204b7a
+  zh: bf0926ae2b39b635
+/admin-console-page-ui-rules/rule-source-and-scope:
+  en: 83bca51f94d7dc6b
+  zh: 0095e32bb52bef9a
+/admin-console-page-ui-rules/color:
+  en: 0732e463a505f5d1
+  zh: 16e74c3019dd5f10
+/admin-console-page-ui-rules/color/surfaces-and-text:
+  en: d97933415b9c730f
+  zh: 7e084efb082eab53
+/admin-console-page-ui-rules/color/accent:
+  en: 8cd67103573a1a83
+  zh: ec54cf17762b4989
+/admin-console-page-ui-rules/color/semantic-status:
+  en: 68214ddb26ac6169
+  zh: 9feb7680669c830f
+/admin-console-page-ui-rules/type-and-weight:
+  en: d063bb44445568f7
+  zh: 21544af4fa5abba3
+/admin-console-page-ui-rules/spacing-and-rhythm:
+  en: b2e43691cb7d5d7b
+  zh: af1f0a9bab34442b
+/admin-console-page-ui-rules/radius-strokes-and-elevation:
+  en: 92db8d837167ebd7
+  zh: b0dde07bed5ac9cf
+/admin-console-page-ui-rules/radius-strokes-and-elevation/radius:
+  en: d319ce6ed9f270d4
+  zh: 2ab4f0ed6edd7410
+/admin-console-page-ui-rules/radius-strokes-and-elevation/strokes:
+  en: be087e128192c42c
+  zh: 587c56a74180bd61
+/admin-console-page-ui-rules/radius-strokes-and-elevation/elevation:
+  en: 61462d3fde880817
+  zh: 697b499214337610
+/admin-console-page-ui-rules/page-skeleton:
+  en: 6e1a042e215e2bb7
+  zh: 21e1f97d9e7e0966
+/admin-console-page-ui-rules/page-skeleton/page-head:
+  en: 00a2dd2d7e9d5308
+  zh: dcbff4f79d79d728
+/admin-console-page-ui-rules/page-skeleton/tabs:
+  en: 21722607579d04c1
+  zh: 5fc0518d48a22502
+/admin-console-page-ui-rules/page-skeleton/toolbar:
+  en: 891f3a74362bbdd4
+  zh: 0922f3064cd44de9
+/admin-console-page-ui-rules/page-skeleton/data-table:
+  en: abcef64d628be682
+  zh: bc074a0508e41d43
+/admin-console-page-ui-rules/page-skeleton/pagination-and-footer:
+  en: aa2156e3d90e12a8
+  zh: 7ba4113027e1b0c7
+/admin-console-page-ui-rules/page-skeleton/empty-state:
+  en: 7e54ce79115a107c
+  zh: fcfc2a3ed4ce4f86
+/admin-console-page-ui-rules/drawer-and-dialog:
+  en: 7a0507e963f9b276
+  zh: ec106b644bd6544e
+/admin-console-page-ui-rules/drawer-and-dialog/drawer:
+  en: 8997dbe80c59a1bc
+  zh: 599007f7872832fa
+/admin-console-page-ui-rules/drawer-and-dialog/dialog:
+  en: 73dd8615c1a6f8f7
+  zh: 302281b7ddd4dce3
+/admin-console-page-ui-rules/status-and-tags:
+  en: 939ed29be5629090
+  zh: 2268cb454797b164
+/admin-console-page-ui-rules/interaction-feedback:
+  en: f4a4efc14d97b1f5
+  zh: 3fa40b1c18b46ed3
+/admin-console-page-ui-rules/responsive-behavior:
+  en: b0efcd433f14b0a6
+  zh: b37ad643cedf5ea1
+/admin-console-page-ui-rules/accessibility:
+  en: 156674ec672aabab
+  zh: 0f082b50565f48ef
+/admin-console-page-ui-rules/implementation:
+  en: 5cc8f1322eef9128
+  zh: 7278a5c57002232a
+/admin-console-page-ui-rules/acceptance-checklist:
+  en: d0d8045d327b61c9
+  zh: b86c780b6d6de1be
+/admin-console-page-ui-rules/prohibitions:
+  en: b56982fd6d62ec13
+  zh: 3e423da2946b3672
+/admin-console-page-ui-rules/divergence-from-the-visual-contract:
+  en: 8e76994452a7b2fc
+  zh: 5f5d81bdcf3c7b3d
+/admin-console-page-ui-rules/what-these-rules-do-not-cover:
+  en: fd5de0bf2f17c54d
+  zh: 721d15bbcfb9f356

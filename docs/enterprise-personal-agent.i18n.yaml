@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/enterprise-personal-agent.md
 /enterprise-personal-agent-three-tier-architecture:
-  en: 1acb31f53eb5fb25
-  zh: 9fd8905b3dbb4dba
+  en: ee1f8e8795389fb6
+  zh: d2c95961af802896
 /enterprise-personal-agent-three-tier-architecture/goals-and-constraints:
   en: 64ff6b2e9645f012
   zh: fda61da09dfbf0fc
@@ -12,35 +12,35 @@
   en: 70888cda7cb908b0
   zh: 6a68a18f98834728
 /enterprise-personal-agent-three-tier-architecture/goals-and-constraints/constraints:
-  en: 142bc11afb7b665f
-  zh: 0ce4f2c24ab39324
+  en: b2e465d64eef6240
+  zh: 746d1a440e593ce0
 /enterprise-personal-agent-three-tier-architecture/three-tier-topology:
-  en: 2b621abe5ea5b060
-  zh: 8d29ff5d8c538d05
+  en: 09f2ef421e92ea8a
+  zh: 16a1dd9641383f54
 /enterprise-personal-agent-three-tier-architecture/three-tier-topology/trust-boundaries:
   en: 4e935b43ac6395dc
   zh: 1e72825e677645b3
 /enterprise-personal-agent-three-tier-architecture/client-architecture:
-  en: 599fd1463c693652
-  zh: 2171c29b5245fadf
+  en: c3d694e1da85d600
+  zh: 6b0f0ab6bc3c2b70
 /enterprise-personal-agent-three-tier-architecture/client-architecture/plugin-composition:
-  en: f6a36a5cea2ad692
-  zh: de086d7e4d21389e
+  en: 257e986041fc7e2c
+  zh: 1e24ad9a2b88dee4
 /enterprise-personal-agent-three-tier-architecture/client-architecture/login-and-session-lifecycle:
   en: 30683098bd052859
   zh: 282c0cf8481f9665
 /enterprise-personal-agent-three-tier-architecture/client-architecture/model-catalog-and-model-calls:
-  en: 11663793b01e6181
-  zh: c107e33de64a7039
+  en: 92b773cf236c2a0b
+  zh: 4f262e9e8d84ee96
 /enterprise-personal-agent-three-tier-architecture/client-architecture/execution-telemetry:
   en: f433ff3e20e7adff
   zh: ce7f027817d17902
 /enterprise-personal-agent-three-tier-architecture/client-architecture/local-state-and-offline-behavior:
-  en: f0b25787d6ebcf38
-  zh: 02c3ba095772d33a
+  en: 3925a11a6215d5cf
+  zh: 59e1fc5eed760134
 /enterprise-personal-agent-three-tier-architecture/client-architecture/everything-is-a-plugin:
-  en: c48bb049825cdd96
-  zh: 100b2d47b90dc6f0
+  en: 6ab7cb3278ef5b82
+  zh: 9843ec631535d27b
 /enterprise-personal-agent-three-tier-architecture/server-architecture:
   en: 8e83265f49463019
   zh: cd69f26575b07ea3
@@ -72,8 +72,8 @@
   en: 528494e0c2bc8f2c
   zh: 70440b19f50daf50
 /enterprise-personal-agent-three-tier-architecture/admin-console/personnel-management:
-  en: 5d225df96f584a32
-  zh: ffeab1f42b23c319
+  en: 1436d110dba95487
+  zh: 212676b73aa6c47a
 /enterprise-personal-agent-three-tier-architecture/admin-console/monitoring:
   en: b7475f04fc033494
   zh: 6c930704b971e25c
@@ -89,6 +89,9 @@
 /enterprise-personal-agent-three-tier-architecture/contracts-and-protocols/model-catalog:
   en: 1a1cd3a3767f055f
   zh: 3ec1523a21925e9a
+/enterprise-personal-agent-three-tier-architecture/contracts-and-protocols/knowledge-retrieval-switch:
+  en: aaac4c9b12fa5ba6
+  zh: 67869dcd6a6d6e21
 /enterprise-personal-agent-three-tier-architecture/contracts-and-protocols/telemetry-envelope:
   en: d76d31c90f7fb2b8
   zh: da75ef760a510690
@@ -132,5 +135,5 @@
   en: 97d2ed27ec84dc0d
   zh: ffe0a18ff8c0a6ce
 /enterprise-personal-agent-three-tier-architecture/open-decisions:
-  en: 46818a39622460d6
-  zh: 8076a8135d4d1bbf
+  en: bd4b0f22341b6905
+  zh: 767177fd187fdb08

@@ -88,6 +88,8 @@ The Host enforces the gate as well as the UI: the gateway adapter and the policy
 
 The catalog service pulls `GET /api/v1/client/models` with the user's access token, caches the response by `ETag`, and refreshes at startup, after login, every five minutes, and on a server `304`. A catalog update publishes `enterprise/models/updated`, and the model picker renders only models the server allows for the user's groups.
 
+Model access is explicit. The catalog contains a model only when an enabled access rule names the user or one of their role codes, so configuring a provider and its models grants nobody access, and an account without a rule receives an empty catalog.
+
 The LLM adapter registers the provider route `enterprise` on `ctx.llm` and implements the same `stream(options)` contract as every other adapter. It sends the assembled `GenerateOptions` to `POST /v1/chat/completions` and translates the gateway's server-sent events into `StreamChunk` values: text, reasoning, tool calls, usage, and finish reasons. The adapter resolves the model's context window and capabilities from the catalog before a request; a model removed from the catalog rejects the next request with a typed `model-unavailable` error while the session remains intact.
 
 The server maps the provider-neutral request to the configured provider, injects the provider credential, enforces access policy and quotas, and streams the provider response back. Provider credentials never leave the server, and the client never needs a provider-specific adapter.
@@ -215,6 +217,7 @@ The admin console is a Vue 3.5 single-page application built with Node.js toolin
 ### Personnel management
 
 - Create, disable, and delete users, and assign organizations, groups, roles, and quotas.
+- Edit a member's model grants: the member drawer lists every model the organization configured, grants a model by `POST /api/admin/v1/access-rules`, and removes the grant when the model is unselected. Models granted through the member's roles appear as inherited and remain read-only there.
 - Reset MFA, revoke devices and refresh tokens, and inspect active sessions.
 - Import users from CSV for the first release and expose SCIM as a later extension.
 - Show the effective permissions for a user before an administrator saves a role change.
@@ -262,6 +265,10 @@ The admin console is a Vue 3.5 single-page application built with Node.js toolin
 ```
 
 The `revision` value is the `ETag`, and a `304` keeps the cached catalog. The catalog excludes providers and models the user cannot access, so the client cannot enumerate the full registry.
+
+### Knowledge retrieval switch
+
+The gateway grounds an answer in enterprise knowledge unless the request disables retrieval for that call. A client states the per-session switch as the `X-Knowledge-Retrieval: off` header or as `knowledgeEnabled: false` in the request body; the bundled client has no per-session header, so it appends an inline marker to the prompt text and the gateway strips that marker before dispatch. A disabled request performs no search, records no knowledge retrieval usage, keeps every citation out of the answer, and prefixes the answer with a notice that knowledge retrieval is turned off. The switch belongs to one session, so one conversation can answer from the model while another keeps grounding answers in knowledge.
 
 ### Telemetry envelope
 

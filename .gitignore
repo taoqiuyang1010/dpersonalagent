@@ -68,3 +68,13 @@ server/backend-*.log
 server/server-*-build.log
 
 server/server-app/data/
+
+# Local build, packaging and debug output that must never be published.
+/.tmp-*
+/.electron-*.log
+/.package-win.log
+/.skill-btn.png
+/.packaging-config/
+/release/
+/apps/admin-web/admin-dev-err.log
+/server/backend-jar.err

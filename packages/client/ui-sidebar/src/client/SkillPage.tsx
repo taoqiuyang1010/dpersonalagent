@@ -1,56 +1,46 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  IconChevronDownOutlineRegular, IconPlusOutlineRegular,
+  SkillFormDialog, SkillImportDialog, SkillUrlDialog,
+  type SkillFormLabels, type SkillFormValues, type SkillImportLabels, type SkillUrlLabels,
+} from '@deepersonal/client-ui-primitives'
 import css from './SkillPage.module.css'
+import { EMPTY_SKILL_FORM, skillBridge, toBase64, type SkillDetail, type SkillSummary } from './skillModel.ts'
 
-interface SkillSummary {
-  id: string
-  name: string
-  displayName: string
-  description: string
-  whenToUse?: string
-  category?: string
-  visibility: 'PRIVATE' | 'PUBLIC'
-  status: string
-  currentVersion: number | null
-  pendingVersion: number | null
-  ownerId: string
-  canManage: boolean
-  canReview: boolean
-  updatedAt: string
-}
-interface SkillVersion { version: number; status: string; changeNote?: string; reviewComment?: string; createdAt: string; publishedAt?: string }
-interface SkillResource { id: string; fileName: string; mimeType: string; sizeBytes: number }
-interface SkillDetail { summary: SkillSummary; editingVersion: number | null; body: string; versions: SkillVersion[]; resources: SkillResource[] }
-interface SkillApi {
-  list(scope?: string): Promise<unknown>
-  detail(id: string): Promise<unknown>
-  create(input: unknown): Promise<unknown>
-  update(id: string, input: unknown): Promise<unknown>
-  disable(id: string): Promise<void>
-  upload(id: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
-  importFile(fileName: string, bytes: string, visibility: string): Promise<unknown>
-  deleteResource(id: string, resourceId: string): Promise<void>
-  review(id: string, decision: string, comment: string): Promise<unknown>
-  sync(): Promise<unknown>
-}
-interface FormState {
-  name: string
-  displayName: string
-  description: string
-  whenToUse: string
-  category: string
-  visibility: 'PRIVATE' | 'PUBLIC'
-  body: string
-  changeNote: string
+const FORM_LABELS: Omit<SkillFormLabels, 'title'> = {
+  close: '关闭', name: '名称（kebab-case）', namePlaceholder: 'quality-review',
+  displayName: '显示名', displayNamePlaceholder: '质量评审助手',
+  description: '描述', descriptionPlaceholder: '给模型路由使用的简短描述',
+  whenToUse: '使用场景', whenToUsePlaceholder: '什么时候应该调用该 SKILL',
+  category: '分类', categoryPlaceholder: '质量 / 运维 / 办公',
+  visibility: '可见范围', visibilityPrivate: '私有（仅自己）', visibilityPublic: '公开（管理员审核）',
+  body: 'SKILL.md 指令', changeNote: '变更说明（可选）', changeNotePlaceholder: '本次修改了什么',
+  cancel: '取消', save: '保存', saving: '保存中…',
 }
 
-const EMPTY: FormState = {
-  name: '', displayName: '', description: '', whenToUse: '', category: '',
-  visibility: 'PRIVATE', body: '# 技能名称\n\n## 目标\n\n## 使用步骤\n\n## 输出格式\n', changeNote: '',
+const IMPORT_LABELS: SkillImportLabels = {
+  title: '导入 SKILL', close: '关闭',
+  dropTitle: '拖拽 SKILL 包到这里', dropHint: '或点击选择文件，支持 ZIP / SKILL.md',
+  remove: '移除', kilobytes: 'KB', importedAs: '导入为',
+  visibilityPrivate: '私有', visibilityPrivateHint: '仅自己可见，立即可用',
+  visibilityPublic: '公开', visibilityPublicHint: '提交管理员审核',
+  unsupported: '只支持 .zip 或 .md 文件',
+  reviewCancel: '取消安装', reviewContinue: '继续安装',
+  cancel: '取消', start: '开始导入', importing: '导入中…',
 }
 
-function api(): SkillApi | undefined {
-  return (globalThis as { deepersonalDesktop?: { skills?: SkillApi } }).deepersonalDesktop?.skills
+const URL_LABELS: SkillUrlLabels = {
+  title: '从链接导入 SKILL', close: '关闭',
+  url: 'SKILL 地址', urlPlaceholder: 'https://raw.githubusercontent.com/acme/skills/main/SKILL.md',
+  choose: '选择要导入的 SKILL',
+  hint: '支持 raw SKILL.md 或 ZIP 包地址；GitHub 仓库页会自动指向根目录的 SKILL.md。',
+  importedAs: '导入为',
+  visibilityPrivate: '私有', visibilityPrivateHint: '仅自己可见，立即可用',
+  visibilityPublic: '公开', visibilityPublicHint: '提交管理员审核',
+  unsupported: '请输入 http 或 https 链接',
+  cancel: '取消', start: '拉取并导入', importing: '拉取中…',
 }
+
 function statusLabel(skill: SkillSummary): string {
   if (skill.pendingVersion !== null) return '待审核'
   if (skill.status === 'PUBLISHED') return '已发布'
@@ -68,11 +58,6 @@ function formatDate(value: string): string {
   const date = new Date(value)
   return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
-function toBase64(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary)
-}
 
 /** User-facing managed SKILL library. */
 export function SkillPage() {
@@ -84,31 +69,34 @@ export function SkillPage() {
   const [detail, setDetail] = useState<SkillDetail>()
   const [dialog, setDialog] = useState(false)
   const [editing, setEditing] = useState<SkillDetail>()
-  const [form, setForm] = useState<FormState>(EMPTY)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState('')
   const [reviewComment, setReviewComment] = useState('')
   const [notice, setNotice] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
-  const [importFile, setImportFile] = useState<File>()
-  const [importVisibility, setImportVisibility] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE')
-  const [importing, setImporting] = useState(false)
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [urlError, setUrlError] = useState('')
+  const [urlBusy, setUrlBusy] = useState(false)
+  const [urlCandidates, setUrlCandidates] = useState<Array<{ path: string; name: string }>>([])
+  const [formError, setFormError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [importError, setImportError] = useState('')
-  const [dragImport, setDragImport] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [packageReview, setPackageReview] = useState<{ title: string; summary: string; risk: string; capabilities: string[] }>()
   const fileInput = useRef<HTMLInputElement>(null)
-  const importInput = useRef<HTMLInputElement>(null)
-  const bridge = api()
+  const bridge = skillBridge()
 
-  const load = (): void => {
-    if (bridge === undefined) { setError('当前客户端不支持 SKILL 管理'); setLoading(false); return }
+  const load = async (): Promise<SkillSummary[]> => {
+    if (bridge === undefined) { setError('当前客户端不支持 SKILL 管理'); setLoading(false); return [] }
     setLoading(true)
     setError('')
-    void bridge.list('all').then((value) => {
-      setItems(Array.isArray(value) ? value as SkillSummary[] : [])
+    let loaded: SkillSummary[] = []
+    await bridge.list('all').then((value) => {
+      loaded = Array.isArray(value) ? value as SkillSummary[] : []
+      setItems(loaded)
     }).catch((reason: unknown) => {
       setError(reason instanceof Error ? reason.message : 'SKILL 加载失败')
     }).finally(() => { setLoading(false) })
+    return loaded
   }
   useEffect(() => { load(); void bridge?.sync().catch(() => undefined) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -127,29 +115,17 @@ export function SkillPage() {
       setError(reason instanceof Error ? reason.message : 'SKILL 详情加载失败')
     })
   }
-  const openCreate = (): void => { setEditing(undefined); setForm(EMPTY); setFormError(''); setDialog(true) }
+  const openCreate = (): void => { setEditing(undefined); setDialog(true) }
   const openEdit = (): void => {
     if (detail === undefined) return
     setEditing(detail)
-    setForm({
-      name: detail.summary.name,
-      displayName: detail.summary.displayName,
-      description: detail.summary.description,
-      whenToUse: detail.summary.whenToUse ?? '',
-      category: detail.summary.category ?? '',
-      visibility: detail.summary.visibility,
-      body: detail.body,
-      changeNote: '',
-    })
-    setFormError('')
     setDialog(true)
   }
-  const save = (): void => {
+  const submitForm = (values: SkillFormValues): void => {
     if (bridge === undefined) return
     setSaving(true)
     setFormError('')
-    const payload = { ...form }
-    const request = editing === undefined ? bridge.create(payload) : bridge.update(editing.summary.id, payload)
+    const request = editing === undefined ? bridge.create(values) : bridge.update(editing.summary.id, values)
     void request.then(async () => {
       setDialog(false)
       setNotice(editing === undefined ? 'SKILL 已创建' : '新版本已保存')
@@ -193,20 +169,48 @@ export function SkillPage() {
       load()
     }).catch((reason: unknown) => { setNotice(reason instanceof Error ? reason.message : '停用失败') })
   }
-  const chooseImport = (file: File): void => {
-    if (!/\.(zip|md)$/i.test(file.name)) {
-      setImportError('只支持 .zip 或 .md 文件')
-      return
-    }
-    setImportFile(file)
-    setImportError('')
+  const removeSkill = (skill: SkillSummary): void => {
+    if (bridge === undefined) return
+    if (!window.confirm(`确定删除 SKILL“${skill.displayName}”吗？删除后不可恢复。`)) return
+    void bridge.remove(skill.id).then(async () => {
+      const remaining = await load()
+      setNotice(remaining.some(entry => entry.id === skill.id) ? '删除未生效：请确认你是否有删除该 SKILL 的权限' : 'SKILL 已删除')
+      await bridge.sync().catch(() => undefined)
+    }).catch((reason: unknown) => { setNotice(reason instanceof Error ? reason.message : '删除失败') })
   }
-  const runImport = (): void => {
-    if (bridge === undefined || importFile === undefined) return
+  const remove = (): void => {
+    if (bridge === undefined || detail === undefined) return
+    const target = detail.summary
+    if (!window.confirm(`确定删除 SKILL“${target.displayName}”吗？删除后不可恢复。`)) return
+    void bridge.remove(target.id).then(async () => {
+      const remaining = await load()
+      if (remaining.some(entry => entry.id === target.id)) {
+        setNotice('删除未生效：请确认你是否有删除该 SKILL 的权限')
+        return
+      }
+      setDetail(undefined)
+      setNotice('SKILL 已删除')
+      await bridge.sync().catch(() => undefined)
+    }).catch((reason: unknown) => { setNotice(reason instanceof Error ? reason.message : '删除失败') })
+  }
+
+  const inspectFile = (file: File): void => {
+    if (bridge === undefined) return
+    setPackageReview(undefined)
+    void file.arrayBuffer().then(async (buffer) => {
+      const analysis = await bridge.inspect(file.name, toBase64(new Uint8Array(buffer))) as {
+        title: string; summary: string; risk: string; capabilities: string[]
+      }
+      setPackageReview(analysis)
+    }).catch(() => undefined)
+  }
+
+  const submitImport = (file: File, visibility: 'PRIVATE' | 'PUBLIC'): void => {
+    if (bridge === undefined) return
     setImporting(true)
     setImportError('')
-    void importFile.arrayBuffer().then(async (buffer) => {
-      const created = await bridge.importFile(importFile.name, toBase64(new Uint8Array(buffer)), importVisibility) as SkillSummary
+    void file.arrayBuffer().then(async (buffer) => {
+      const created = await bridge.importFile(file.name, toBase64(new Uint8Array(buffer)), visibility) as SkillSummary
       setImportOpen(false)
       setNotice(`已导入 ${created.displayName}`)
       await bridge.sync().catch(() => undefined)
@@ -217,20 +221,46 @@ export function SkillPage() {
     }).finally(() => { setImporting(false) })
   }
 
+  const submitUrl = (url: string, visibility: 'PRIVATE' | 'PUBLIC', path?: string): void => {
+    if (bridge === undefined) return
+    setUrlBusy(true)
+    setUrlError('')
+    void (async () => {
+      try {
+        if (path === undefined) {
+          const list = await bridge.candidates(url)
+          if (list.length > 1) { setUrlCandidates(list); return }
+        }
+        const created = await bridge.importUrl(url, visibility, path) as SkillSummary
+        setUrlOpen(false)
+        setUrlCandidates([])
+        setNotice(`已导入 ${created.displayName}`)
+        await bridge.sync().catch(() => undefined)
+        load()
+        openDetail(created.id)
+      } catch (reason) {
+        setUrlError(reason instanceof Error ? reason.message : '拉取失败')
+      } finally {
+        setUrlBusy(false)
+      }
+    })()
+  }
+
   return <div className={css.root}>
-    <div className={css.page}>
+    {detail === undefined ? <div className={css.page}>
       <div className={css.head}>
         <div><h1>SKILL 管理</h1><p>把可复用的工作方法沉淀成 SKILL，供智能会话按需加载</p></div>
         <div className={css.createWrap}>
           <div className={css.createGroup}>
-            <button className={`${css.primary} ${css.createPrimary}`} onClick={openCreate}>＋ 新建</button>
-            <button className={css.primaryMore} aria-label="新建方式" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>⌄</button>
+            <button className={`${css.primary} ${css.createPrimary}`} onClick={openCreate}><IconPlusOutlineRegular size={13} /><span>新建</span></button>
+            <button className={css.primaryMore} aria-label="新建方式" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><IconChevronDownOutlineRegular size={12} /></button>
           </div>
           {menuOpen && <>
             <div className={css.menuBackdrop} onClick={() => setMenuOpen(false)} />
             <div className={css.createMenu}>
               <button onClick={() => { setMenuOpen(false); openCreate() }}>创建技能</button>
-              <button onClick={() => { setMenuOpen(false); setImportFile(undefined); setImportError(''); setImportVisibility('PRIVATE'); setImportOpen(true) }}>导入技能</button>
+              <button onClick={() => { setMenuOpen(false); setImportError(''); setImportOpen(true) }}>导入技能</button>
+              <button onClick={() => { setMenuOpen(false); setUrlError(''); setUrlCandidates([]); setUrlOpen(true) }}>远程链接</button>
             </div>
           </>}
         </div>
@@ -261,21 +291,24 @@ export function SkillPage() {
             <td><span className={`${css.chip} ${statusClass(item)}`}>{statusLabel(item)}</span></td>
             <td>v{item.pendingVersion ?? item.currentVersion ?? 1}</td>
             <td>{formatDate(item.updatedAt)}</td>
-            <td><button className={css.link} onClick={(event) => { event.stopPropagation(); openDetail(item.id) }}>查看</button></td>
+            <td><button className={css.link} onClick={(event) => { event.stopPropagation(); openDetail(item.id) }}>查看</button>{item.canManage && <button className={css.linkDanger} onClick={(event) => { event.stopPropagation(); removeSkill(item) }}>删除</button>}</td>
           </tr>)}</tbody>
         </table>
         {loading && <div className={css.empty}>正在加载 SKILL…</div>}
         {!loading && filtered.length === 0 && <div className={css.empty}>没有匹配的 SKILL。</div>}
       </div>
-    </div>
-
-    {detail !== undefined && <div className={css.drawerMask} onClick={() => setDetail(undefined)}>
-      <aside className={css.drawer} onClick={(event) => event.stopPropagation()}>
-        <div className={css.drawerHead}><div className={css.drawerTitle}><span className={css.icon}>◇</span><div><h2>{detail.summary.displayName}</h2><small>{detail.summary.name} · {detail.summary.visibility === 'PRIVATE' ? '私有' : '公开'}</small></div></div><button className={css.close} onClick={() => setDetail(undefined)}>×</button></div>
-        <div className={css.drawerBody}>
+    </div> : <>
+      <div className={css.topbar}>
+        <button type="button" className={css.back} onClick={() => setDetail(undefined)}>‹ 返回SKILL管理</button>
+      </div>
+      <div className={css.page}>
+        <div className={css.head}>
+          <div><h1>{detail.summary.displayName}</h1><p>{detail.summary.name} · {detail.summary.visibility === 'PRIVATE' ? '私有' : '公开'}</p></div>
+        </div>
+        <div className={css.detailBody}>
           <div className={css.detailChips}><span className={`${css.chip} ${statusClass(detail.summary)}`}>{statusLabel(detail.summary)}</span><span className={css.chip}>v{detail.editingVersion ?? 1}</span><span className={css.chip}>{detail.summary.category || '未分类'}</span></div>
           <p className={css.detailDesc}>{detail.summary.description}</p>
-          {detail.summary.canManage && <div className={css.actions}><button className={css.secondary} onClick={openEdit}>编辑为新版本</button><button className={css.secondary} onClick={() => fileInput.current?.click()}>上传资源</button>{detail.summary.pendingVersion === null && detail.summary.status !== 'DISABLED' && <button className={css.danger} onClick={disable}>停用</button>}</div>}
+          {detail.summary.canManage && <div className={css.actions}><button className={css.secondary} onClick={openEdit}>编辑为新版本</button><button className={css.secondary} onClick={() => fileInput.current?.click()}>上传资源</button>{detail.summary.pendingVersion === null && detail.summary.status !== 'DISABLED' && <button className={css.secondary} onClick={disable}>停用</button>}<button className={css.danger} onClick={remove}>删除</button></div>}
           <h3>指令内容</h3><pre className={css.code}>{detail.body}</pre>
           <h3>资源文件</h3>
           {detail.resources.length === 0 ? <div className={css.muted}>暂无资源文件</div> : detail.resources.map(resource => <div className={css.resource} key={resource.id}><span>▤ {resource.fileName}</span><small>{(resource.sizeBytes / 1024).toFixed(0)} KB</small>{detail.summary.canManage && <button className={css.linkDanger} onClick={() => removeResource(resource.id)}>删除</button>}</div>)}
@@ -283,64 +316,49 @@ export function SkillPage() {
           {detail.versions.map(version => <div className={css.version} key={version.version}><b>v{version.version}</b><span className={css.chip}>{version.status}</span><span>{version.changeNote || '—'}</span><time>{formatDate(version.createdAt)}</time></div>)}
           {detail.summary.canReview && <div className={css.reviewBox}><h3>公开 SKILL 审核</h3><textarea value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} placeholder="审核意见（驳回时必填）" /><div className={css.actions}><button className={css.secondary} onClick={() => review('REJECT')}>驳回</button><button className={css.primary} onClick={() => review('APPROVE')}>通过</button></div></div>}
         </div>
-      </aside>
-    </div>}
+      </div>
+    </>}
 
-    {dialog && <div className={css.modalMask} onClick={() => setDialog(false)}>
-      <div className={css.modal} onClick={(event) => event.stopPropagation()}>
-        <div className={css.modalHead}><h2>{editing === undefined ? '新建 SKILL' : '编辑 SKILL'}</h2><button className={css.close} onClick={() => setDialog(false)}>×</button></div>
-        <div className={css.modalBody}>
-          {formError !== '' && <div className={css.error}>{formError}</div>}
-          <div className={css.formGrid}>
-            <label><span>名称（kebab-case）</span><input value={form.name} disabled={editing !== undefined} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="quality-review" /></label>
-            <label><span>显示名</span><input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} placeholder="质量评审助手" /></label>
-          </div>
-          <label><span>描述</span><textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="给模型路由使用的简短描述" /></label>
-          <label><span>使用场景</span><input value={form.whenToUse} onChange={(event) => setForm({ ...form, whenToUse: event.target.value })} placeholder="什么时候应该调用该 SKILL" /></label>
-          <div className={css.formGrid}>
-            <label><span>分类</span><input value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} placeholder="质量 / 运维 / 办公" /></label>
-            <label><span>可见范围</span><select value={form.visibility} onChange={(event) => setForm({ ...form, visibility: event.target.value as 'PRIVATE' | 'PUBLIC' })}><option value="PRIVATE">私有（仅自己）</option><option value="PUBLIC">公开（管理员审核）</option></select></label>
-          </div>
-          <label><span>SKILL.md 指令</span><textarea className={css.bodyInput} value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} /></label>
-          <label><span>变更说明（可选）</span><input value={form.changeNote} onChange={(event) => setForm({ ...form, changeNote: event.target.value })} placeholder="本次修改了什么" /></label>
-        </div>
-        <div className={css.modalFoot}><button className={css.secondary} onClick={() => setDialog(false)}>取消</button><button className={css.primary} disabled={saving} onClick={save}>{saving ? '保存中…' : '保存'}</button></div>
-      </div>
-    </div>}
-    {importOpen && <div className={css.modalMask} onClick={() => setImportOpen(false)}>
-      <div className={css.importModal} onClick={(event) => event.stopPropagation()}>
-        <div className={css.modalHead}><h2>导入 SKILL</h2><button className={css.close} onClick={() => setImportOpen(false)}>×</button></div>
-        <div className={css.modalBody}>
-          {importError !== '' && <div className={css.error}>{importError}</div>}
-          <div className={dragImport ? css.importDropActive : css.importDrop}
-            onClick={() => importInput.current?.click()}
-            onDragOver={(event) => { event.preventDefault(); setDragImport(true) }}
-            onDragLeave={() => setDragImport(false)}
-            onDrop={(event) => {
-              event.preventDefault()
-              setDragImport(false)
-              const file = event.dataTransfer.files?.[0]
-              if (file !== undefined) chooseImport(file)
-            }}>
-            <span className={css.importIcon}>↥</span>
-            <b>拖拽 SKILL 包到这里</b>
-            <small>或点击选择文件，支持 ZIP / SKILL.md</small>
-          </div>
-          {importFile !== undefined && <div className={css.selectedFile}>
-            <span className={css.importIcon}>▤</span>
-            <div><b>{importFile.name}</b><small>{(importFile.size / 1024).toFixed(0)} KB</small></div>
-            <button type="button" onClick={() => setImportFile(undefined)}>移除</button>
-          </div>}
-          <div className={css.importFieldLabel}>导入为</div>
-          <div className={css.visibilityOptions}>
-            <button type="button" className={importVisibility === 'PRIVATE' ? css.visibilityActive : css.visibilityOption} onClick={() => setImportVisibility('PRIVATE')}><b>私有</b><small>仅自己可见，立即可用</small></button>
-            <button type="button" className={importVisibility === 'PUBLIC' ? css.visibilityActive : css.visibilityOption} onClick={() => setImportVisibility('PUBLIC')}><b>公开</b><small>提交管理员审核</small></button>
-          </div>
-        </div>
-        <div className={css.modalFoot}><button className={css.secondary} onClick={() => setImportOpen(false)}>取消</button><button className={css.primary} disabled={importing || importFile === undefined} onClick={runImport}>{importing ? '导入中…' : '开始导入'}</button></div>
-      </div>
-    </div>}
+    {dialog && <SkillFormDialog
+      open
+      labels={{ ...FORM_LABELS, title: editing === undefined ? '新建 SKILL' : '编辑 SKILL' }}
+      initial={editing === undefined ? EMPTY_SKILL_FORM : {
+        name: editing.summary.name,
+        displayName: editing.summary.displayName,
+        description: editing.summary.description,
+        whenToUse: editing.summary.whenToUse ?? '',
+        category: editing.summary.category ?? '',
+        visibility: editing.summary.visibility,
+        body: editing.body,
+        changeNote: '',
+      }}
+      lockName={editing !== undefined}
+      error={formError}
+      submitting={saving}
+      onSubmit={submitForm}
+      onClose={() => setDialog(false)}
+    />}
+    {importOpen && <SkillImportDialog
+      open
+      labels={IMPORT_LABELS}
+      error={importError}
+      submitting={importing}
+      review={packageReview}
+      onReview={inspectFile}
+      onSubmit={submitImport}
+      onEdit={() => { setImportError(''); setPackageReview(undefined) }}
+      onClose={() => { setImportOpen(false); setImportError(''); setPackageReview(undefined) }}
+    />}
+    {urlOpen && <SkillUrlDialog
+      open
+      labels={URL_LABELS}
+      error={urlError}
+      submitting={urlBusy}
+      candidates={urlCandidates}
+      onSubmit={submitUrl}
+      onEdit={() => { setUrlError(''); setUrlCandidates([]) }}
+      onClose={() => { setUrlOpen(false); setUrlError(''); setUrlCandidates([]) }}
+    />}
     <input ref={fileInput} type="file" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) upload(file); event.target.value = '' }} />
-    <input ref={importInput} type="file" hidden accept=".zip,.md" onChange={(event) => { const file = event.target.files?.[0]; if (file) chooseImport(file); event.target.value = '' }} />
   </div>
 }

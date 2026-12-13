@@ -33,6 +33,8 @@ import type { ChatSnapshot } from './contract/snapshot.ts'
 import { EMPTY_CHAT_SNAPSHOT } from './contract/snapshot.ts'
 import { ApprovalCommand } from './chat/ApprovalCommand.tsx'
 import { KnowledgeToggle } from './chat/KnowledgeToggle.tsx'
+import type { KnowledgeToggleInjected } from './chat/KnowledgeToggle.tsx'
+import { SkillPicker } from './chat/SkillPicker.tsx'
 import { sessionFilePath } from './file-path.ts'
 import { ChatView } from './chat/ChatView.tsx'
 import { ChatFlow } from './chat/ChatFlow.tsx'
@@ -80,7 +82,7 @@ export const CHAT_NODE_INJECT: ChatNodeInjected = {
 
 /** Services required by the Chat target and its presentation registrations. */
 export const inject = [
-  'slots', 'sessions', 'uiWorkspace', 'uiSession', 'uiConversation', 'locale',
+  'slots', 'sessions', 'conversation', 'uiWorkspace', 'uiSession', 'uiConversation', 'locale',
   'configForms', 'connection', 'remote', 'remote.session', 'sidebarRight', 'fileDrag',
 ]
 
@@ -369,9 +371,21 @@ export function apply(ctx: Context): void {
 
   // One dock entry per pill, so a plugin replaces or adds a single pill by id.
   const statPillInject = () => ({ hooks: { performanceUsage } })
+  // The knowledge switch reads and writes the Session's value through the
+  // Conversation service, which also stamps the gateway's retrieval-off signal
+  // on the prompts this switch affects.
   ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
     name: 'conversation.input.left', id: 'knowledge-toggle', order: -10, locale: NS,
+    inject: (): KnowledgeToggleInjected => ({
+      knowledgeEnabled: sessionId => ctx.conversation.knowledgeEnabled(sessionId),
+      setKnowledgeEnabled: (sessionId, enabled) => { ctx.conversation.setKnowledgeEnabled(sessionId, enabled) },
+    }),
   }, KnowledgeToggle))
+
+  // The skill picker follows the knowledge switch in the same composer row.
+  ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+    name: 'conversation.input.left', id: 'skill-picker', order: -9, locale: NS,
+  }, SkillPicker))
 
   ctx.slots.inject('conversation.composer.dock', function* () {    yield ctx.slots.register({
       name: 'conversation.composer.dock', id: 'activity', order: 0, locale: NS, inject: statPillInject,

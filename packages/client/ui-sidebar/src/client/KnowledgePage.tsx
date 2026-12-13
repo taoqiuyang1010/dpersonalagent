@@ -35,6 +35,7 @@ interface KnowledgeApi {
   upload(baseId: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
   deleteDocument(baseId: string, documentId: string): Promise<void>
   reparse(baseId: string, documentId: string): Promise<unknown>
+  download(baseId: string, documentId: string, fileName: string, mode: 'open' | 'save'): Promise<unknown>
 }
 
 const VISIBILITY_LABEL: Record<KnowledgeBase['visibility'], string> = {
@@ -47,7 +48,6 @@ const VISIBILITY_LABEL: Record<KnowledgeBase['visibility'], string> = {
 const FILTERS = [
   { value: 'ALL', label: '全部' },
   { value: 'PUBLIC', label: '公开' },
-  { value: 'ORGANIZATION', label: '组织' },
   { value: 'DEPARTMENT', label: '部门' },
   { value: 'PRIVATE', label: '个人' },
 ] as const
@@ -251,6 +251,26 @@ export function KnowledgePage() {
     }
   }
 
+  async function openDocument(document: KnowledgeDocument): Promise<void> {
+    if (knowledge === undefined || selected === null) return
+    setError('')
+    try {
+      await knowledge.download(selected.id, document.id, document.fileName, 'open')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '预览失败')
+    }
+  }
+
+  async function saveDocument(document: KnowledgeDocument): Promise<void> {
+    if (knowledge === undefined || selected === null) return
+    setError('')
+    try {
+      await knowledge.download(selected.id, document.id, document.fileName, 'save')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '下载失败')
+    }
+  }
+
   useEffect(() => {
     // Clear any conversation drop overlay left active before this page opened.
     window.dispatchEvent(new DragEvent('dragend'))
@@ -319,7 +339,7 @@ export function KnowledgePage() {
         dragActive={dragActive} onDragActive={setDragActive}
         onBack={() => setSelected(null)} onEdit={() => openEdit(selected)} onUpload={() => fileInput.current?.click()}
         onDropFiles={(files) => { setDragActive(false); void uploadSelectedFiles(files) }}
-        onDeleteDocument={removeDocument} onReparse={reparse}
+        onDeleteDocument={removeDocument} onReparse={reparse} onPreview={openDocument} onDownload={saveDocument}
       />}
     </div>
     <input ref={fileInput} type="file" multiple hidden
@@ -400,6 +420,8 @@ function KnowledgeDetail(props: {
   onUpload: () => void
   onDeleteDocument: (document: KnowledgeDocument) => Promise<void>
   onReparse: (document: KnowledgeDocument) => Promise<void>
+  onPreview: (document: KnowledgeDocument) => Promise<void>
+  onDownload: (document: KnowledgeDocument) => Promise<void>
 }) {
   return <>
     <div className={css.detailHead}>
@@ -419,11 +441,11 @@ function KnowledgeDetail(props: {
       : props.documents.length === 0 ? <div className={css.empty}><b>这个知识库还没有文件</b><span>上传 PDF、Word、Excel、PPT 或文本文件开始构建知识。</span><button type="button" className={css.primary} onClick={props.onUpload}>＋ 上传文档</button></div>
         : <div className={css.tableWrap}><table><thead><tr><th>文件名</th><th>类型</th><th>大小</th><th>状态</th><th>分块</th><th>上传人</th><th>更新时间</th><th>操作</th></tr></thead>
           <tbody>{props.documents.map(document => <tr key={document.id}>
-            <td><div className={css.file}><span className={css.fileIcon}>{extension(document.fileName)}</span><span>{document.fileName}</span></div></td>
+            <td><div className={css.file}><span className={css.fileIcon}>{extension(document.fileName)}</span><button type="button" className={css.fileButton} onClick={() => { void props.onPreview(document) }}>{document.fileName}</button></div></td>
             <td>{extension(document.fileName)}</td><td>{sizeText(document.sizeBytes)}</td>
             <td><span className={document.status === 'READY' ? css.stateReady : document.status === 'FAILED' ? css.stateFailed : css.stateParsing}>{document.status === 'READY' ? '可用' : document.status === 'FAILED' ? '解析失败' : '解析中'}</span>{document.failureReason !== null && <div className={css.failure}>{document.failureReason}</div>}</td>
             <td>{document.chunkCount}</td><td>{document.uploaderName}</td><td>{relTime(document.updatedAt)}</td>
-            <td><div className={css.rowActions}>{document.status === 'FAILED' && <button type="button" onClick={() => { void props.onReparse(document) }}>重新解析</button>}<button type="button" className={css.danger} onClick={() => { void props.onDeleteDocument(document) }}>删除</button></div></td>
+            <td><div className={css.rowActions}><button type="button" onClick={() => { void props.onPreview(document) }}>预览</button><button type="button" onClick={() => { void props.onDownload(document) }}>下载</button>{document.status === 'FAILED' && <button type="button" onClick={() => { void props.onReparse(document) }}>重新解析</button>}<button type="button" className={css.danger} onClick={() => { void props.onDeleteDocument(document) }}>删除</button></div></td>
           </tr>)}</tbody></table></div>}
   </>
 }

@@ -37,6 +37,9 @@ export function installDocumentDropEvents(
   readFileDrag: (transfer: DataTransfer) => File | undefined,
 ): () => void {
   const fileTransfer = (event: globalThis.DragEvent): DataTransfer | null => {
+    // An open dialog owns file drops: it covers the composer, and its own drop
+    // target must receive the file instead of becoming a conversation attachment.
+    if (document.querySelector('[aria-modal="true"]') !== null) return null
     const dataTransfer = event.dataTransfer
     if (dataTransfer === null || (!dataTransfer.types.includes('Files') && !dataTransfer.types.includes(FILE_DRAG_TOKEN_TYPE))) return null
     if (dataTransfer.types.includes(FILE_DRAG_TOKEN_TYPE)

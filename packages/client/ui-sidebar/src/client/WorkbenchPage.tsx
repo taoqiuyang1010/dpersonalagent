@@ -41,7 +41,7 @@ function delta(value: number | null): string {
 }
 
 /** Personal workbench for the signed-in Desktop account. */
-export function WorkbenchPage({ onClose }: { onClose: () => void }) {
+export function WorkbenchPage() {
   const today = new Date()
   const [from, setFrom] = useState(iso(addDays(today, -6)))
   const [to, setTo] = useState(iso(today))
@@ -85,14 +85,6 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
     load(draftFrom, draftTo)
   }
   return <div className={css.root}>
-    <div className={css.topbar}>
-      <span className={css.path}>工作台</span>
-      <div className={css.actions}>
-        <button type="button" className={css.rangeButton} onClick={openRange}>▣ {rangeLabel} ▾</button>
-        <button type="button" className={css.refresh} onClick={() => load()}>刷新</button>
-        <button type="button" className={css.close} onClick={onClose} aria-label="关闭工作台">×</button>
-      </div>
-    </div>
     {rangeOpen && <div className={css.rangeBackdrop} onClick={() => setRangeOpen(false)}>
       <div className={css.rangePanel} onClick={(event) => { event.stopPropagation() }}>
         <div className={css.rangePresets}>
@@ -114,17 +106,32 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
       </div>
     </div>}
     <div className={css.page}>
+      <div className={css.pageHead}>
+        <div>
+          <h1 className={css.title}>工作台</h1>
+          <p className={css.subtitle}>知识库、问答与成员使用的整体概览。</p>
+        </div>
+        <div className={css.actions}>
+          <button type="button" className={css.rangeButton} onClick={openRange}>▣ {rangeLabel} ▾</button>
+          <button type="button" className={css.refresh} disabled={loading} aria-busy={loading} onClick={() => load()}>
+            <span className={loading ? `${css.refreshGlyph} ${css.refreshSpinning}` : css.refreshGlyph} aria-hidden="true">↻</span> 刷新
+          </button>
+        </div>
+      </div>
       {error !== '' && <div className={css.error}>{error}</div>}
       {loading && data === undefined && <div className={css.empty}>正在加载工作台…</div>}
       {data !== undefined && <>
         <div className={css.kpis}>
-          <div className={css.kpi}><span>知识库文档</span><b>{data.summary.documents}</b><small>{delta(data.summary.documentsDelta)} 较上期</small></div>
-          <div className={css.kpi}><span>问答数量</span><b>{data.summary.questions.toLocaleString()}</b><small>{delta(data.summary.questionsDelta)} 较上期</small></div>
-          <div className={css.kpi}><span>本期评价</span><b>{data.summary.feedbackCount}</b><small>共 {data.summary.feedbackCount} 条</small></div>
-          <div className={css.kpi}><span>回答有用率</span><b>{data.summary.usefulRate === null ? '—' : `${data.summary.usefulRate.toFixed(1)}%`}</b><small>{data.summary.feedbackCount ? `基于 ${data.summary.feedbackCount} 条评价` : '暂无评价'}</small></div>
+          <div className={css.kpi}><i className={css.kpiIcon} aria-hidden="true">▤</i><span>知识库文档</span><b>{data.summary.documents}</b><small>{delta(data.summary.documentsDelta)} 较上期</small></div>
+          <div className={css.kpi}><i className={css.kpiIcon} aria-hidden="true">◌</i><span>问答数量</span><b>{data.summary.questions.toLocaleString()}</b><small>{delta(data.summary.questionsDelta)} 较上期</small></div>
+          <div className={css.kpi}><i className={css.kpiIcon} aria-hidden="true">♧</i><span>本期评价</span><b>{data.summary.feedbackCount}</b><small>共 {data.summary.feedbackCount} 条</small></div>
+          <div className={css.kpi}><i className={css.kpiIcon} aria-hidden="true">◔</i><span>回答有用率</span><b>{data.summary.usefulRate === null ? '—' : `${data.summary.usefulRate.toFixed(1)}%`}</b><small>{data.summary.feedbackCount ? `基于 ${data.summary.feedbackCount} 条评价` : '暂无评价'}</small></div>
         </div>
         <div className={css.card}>
-          <div className={css.cardHead}><b>问答趋势</b><span>近 8 周问答、评价与未命中知识库次数</span></div>
+          <div className={css.cardHead}>
+            <b>问答趋势</b><span>近 8 周问答、评价与未命中知识库次数</span>
+            <div className={css.legend}><span>问答数量</span><span>评价数量</span><span>未命中知识库</span></div>
+          </div>
           <div className={css.chart}>
             <div className={css.bars}>{data.trend.map(point => <div className={css.group} key={point.weekStart}>
               <i className={css.questionBar} style={{ height: `${Math.max(1, point.questions / maxTrend * 100)}%` }} />
@@ -132,7 +139,6 @@ export function WorkbenchPage({ onClose }: { onClose: () => void }) {
               <i className={css.missBar} style={{ height: `${Math.max(1, point.misses / maxTrend * 100)}%` }} />
               <span>{weekLabel(point.weekStart)}</span>
             </div>)}</div>
-            <div className={css.legend}><span>问答数量</span><span>评价数量</span><span>未命中知识库</span></div>
           </div>
         </div>
         <div className={css.bottom}>

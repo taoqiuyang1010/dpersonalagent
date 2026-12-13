@@ -116,6 +116,26 @@ describe('ComposerAttachments', () => {
     expect(view.queryByRole('status')).toBeNull()
   })
 
+  it('ignores a file drop while a dialog covers the composer', () => {
+    const onAddFiles = vi.fn()
+    const view = render(<ComposerAttachments {...props({
+      onAddFiles,
+      dropLimits: { count: 20, size: '5MB' },
+    })} />)
+
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    document.body.append(dialog)
+    const image = attachment('dialog-covered').file
+    const dataTransfer = { types: ['Files'], files: [image], items: [], dropEffect: 'none' }
+
+    expect(fireEvent.dragEnter(document.body, { dataTransfer })).toBe(true)
+    expect(fireEvent.drop(document.body, { dataTransfer })).toBe(true)
+    expect(onAddFiles).not.toHaveBeenCalled()
+    expect(view.queryByRole('status')).toBeNull()
+    dialog.remove()
+  })
+
   it('reports dropped directories from the entry API beside the dropped files', () => {
     const onAddFiles = vi.fn()
     render(<ComposerAttachments {...props({ onAddFiles })} />)

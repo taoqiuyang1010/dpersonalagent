@@ -15,7 +15,7 @@
  * shares — zero cordis or framework imports, zero self-made hooks.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepersonal/client-ui-slots'
@@ -285,16 +285,19 @@ export function AppFrame({
   const leading = useMemo(() => renderSlot('shell.leading', {}), [renderSlot])
   const leadingMounted = drawer || darwin && sidebarCollapsed
 
+  // Fixed overlay pages start beside the sidebar track, so the frame publishes
+  // its width for them on every platform.
+  const frameStyle: CSSProperties & { '--deepersonal-frame-sidebar-width': string } = {
+    '--deepersonal-frame-sidebar-width': `${cols.sidebar}px`,
+    gridTemplateColumns:
+      `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
+  }
+
   return (
     <div
       ref={frameRef}
       className={css.frame}
-      style={{
-        ...(windowsTitlebar
-          ? { '--deepersonal-windows-sidebar-width': `${cols.sidebar}px` } : {}),
-        gridTemplateColumns:
-          `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
-      }}
+      style={frameStyle}
       data-sidebar-collapsed={sidebarCollapsed || undefined}
       data-sidebar-drawer={drawer || undefined}
       data-sidebar-instant={drawer && sidebarCollapsed && sidebarTransition.instant || undefined}

@@ -168,7 +168,7 @@ function OfficeNav({
 }
 
 function OfficePageOverlay({ page, onClose }: { page: OfficePage; onClose: () => void }) {
-  if (page === 'workbench') return <WorkbenchPage onClose={onClose} />
+  if (page === 'workbench') return <WorkbenchPage />
   if (page === 'knowledge') return <KnowledgePage />
   if (page === 'skills') return <SkillPage />
   const info = OFFICE_PAGES[page]

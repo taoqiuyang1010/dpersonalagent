@@ -1,13 +1,18 @@
 /** Electron shell: desktop project ownership, custom protocol, windows, and lifecycle. */
 
 import { installFileActions } from './file-actions.ts'
+import { reviewSkillPackage } from './skill-review.ts'
+import { ensureProviderBlock } from './model-catalog.ts'
+import { logCatalog } from './model-catalog-log.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepersonal/client-ui-settings-general/types'
 import { DesktopUpdateSettings } from './update-settings.ts'
 import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepersonal/client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
+import { randomUUID } from 'node:crypto'
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -27,6 +32,7 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron'
 import { resolveDesktopPaths } from './paths.ts'
+import { previewFilePath, prunePreviewFiles, safePreviewName } from './preview-files.ts'
 import { resolveDeepersonalHome } from '@deepersonal/home-paths'
 import { DesktopProjectManager } from './project-manager.ts'
 import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError } from './host-process.ts'
@@ -411,7 +417,9 @@ function bytePayload(value: unknown): Uint8Array | undefined {
   return undefined
 }
 
-async function main(): Promise<void> {  const serverSession = new DesktopServerSession(app.getPath('userData'))
+async function main(): Promise<void> {
+  void prunePreviewFiles(tmpdir(), Date.now())
+  const serverSession = new DesktopServerSession(app.getPath('userData'))
   const configuredHome = process.env.DEEPERSONAL_HOME
   const baseHome = configuredHome === undefined
     ? resolveDeepersonalHome()
@@ -419,6 +427,26 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
   const activeServerProfile = serverSession.cachedProfile()
   if (activeServerProfile !== undefined) {
     process.env.DEEPERSONAL_HOME = join(baseHome, 'users', activeServerProfile.id)
+  // Refresh the gateway provider's model list after the session is restored, so
+  // models an administrator added since the last login appear without a re-login.
+  void (async () => {
+    try {
+      const started = Date.now()
+      const models = await serverSession.modelCatalog()
+      await logCatalog(process.env.DEEPERSONAL_HOME ?? '', `GET /api/v1/client/model-catalog -> ok models=${models.length} ${Date.now() - started}ms`)
+      if (models.length === 0) return
+      const patchPath = join(process.env.DEEPERSONAL_HOME ?? '', 'profiles', 'desktop', 'deepersonal.patch.yml')
+      const patch = await readFile(patchPath, 'utf8').catch(() => '')
+      const next = ensureProviderBlock(patch, models)
+      if (next === undefined || next === patch) return
+      await writeFile(patchPath, next)
+      await logCatalog(process.env.DEEPERSONAL_HOME ?? '', `patch updated models=${models.length}`)
+      console.warn(`[model-catalog] refreshed ${models.length} models`)
+    } catch (error) {
+      await logCatalog(process.env.DEEPERSONAL_HOME ?? '', `GET /api/v1/client/model-catalog failed: ${error instanceof Error ? error.message : String(error)}`)
+      console.warn(`[model-catalog] refresh skipped: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  })()
   }
   const desktopSettings = await readDesktopSettings(app.getPath('userData'))
   void pruneCrashReports(app.getPath('logs'))
@@ -941,6 +969,26 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
     return serverSession.knowledgeJson('POST',
       `/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents/${encodeURIComponent(documentId)}/reparse`)
   })
+  ipcMain.handle(DESKTOP_IPC.knowledgeDocumentDownload, async (event, baseId: unknown, documentId: unknown, fileName: unknown, mode: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof baseId !== 'string' || typeof documentId !== 'string') throw new Error('文档 id 无效')
+    const file = await serverSession.knowledgeDownload(baseId, documentId)
+    const name = safePreviewName(
+      typeof fileName === 'string' && fileName !== '' ? fileName : file.fileName ?? 'document',
+    )
+    if (mode === 'save') {
+      const target = await dialog.showSaveDialog({ defaultPath: name })
+      if (target.canceled || target.filePath === undefined) return { saved: false, path: null }
+      await writeFile(target.filePath, file.bytes)
+      return { saved: true, path: target.filePath }
+    }
+    // Preview reuses the platform's own viewer instead of rendering formats here.
+    const target = previewFilePath(tmpdir(), randomUUID(), name)
+    await writeFile(target, file.bytes)
+    const failure = await shell.openPath(target)
+    if (failure !== '') throw new Error(failure)
+    return { saved: false, path: target }
+  })
   ipcMain.handle(DESKTOP_IPC.workbench, async (event, from: unknown, to: unknown) => {
     assertDesktopSender(event, ['app'])
     const params = new URLSearchParams()
@@ -973,6 +1021,16 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
     if (typeof id !== 'string') throw new Error('SKILL id 无效')
     await serverSession.knowledgeJson('DELETE', `/api/v1/skills/${encodeURIComponent(id)}`)
   })
+  ipcMain.handle(DESKTOP_IPC.skillsDelete, async (event, id: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof id !== 'string') throw new Error('SKILL id 无效')
+    const path = `/api/v1/skills/${encodeURIComponent(id)}/permanent`
+    const result = await serverSession.knowledgeRaw('DELETE', path)
+    console.warn(`[skill-delete] DELETE ${path} -> ${result.status} body=${result.text}`)
+    if (result.status < 200 || result.status >= 300) {
+      throw new Error(result.text === '' ? `删除失败（HTTP ${result.status}）` : result.text)
+    }
+  })
   ipcMain.handle(DESKTOP_IPC.skillsUpload, async (event, id: unknown, fileName: unknown, mimeType: unknown, bytes: unknown) => {
     assertDesktopSender(event, ['app'])
     if (typeof id !== 'string' || typeof fileName !== 'string' || typeof bytes !== 'string') throw new Error('资源文件参数无效')
@@ -985,6 +1043,23 @@ async function main(): Promise<void> {  const serverSession = new DesktopServerS
       throw new Error('导入参数无效')
     }
     return serverSession.skillImport(fileName, Uint8Array.from(Buffer.from(bytes, 'base64')), visibility)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsImportUrl, async (event, url: unknown, visibility: unknown, path: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof url !== 'string' || url.trim() === '' || typeof visibility !== 'string') {
+      throw new Error('远程链接参数无效')
+    }
+    return serverSession.skillImportUrl(url, visibility, typeof path === 'string' && path !== '' ? path : undefined)
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsInspect, async (event, fileName: unknown, bytes: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof fileName !== 'string' || typeof bytes !== 'string') throw new Error('技能包参数无效')
+    return reviewSkillPackage(fileName, Uint8Array.from(Buffer.from(bytes, 'base64')))
+  })
+  ipcMain.handle(DESKTOP_IPC.skillsCandidates, async (event, url: unknown) => {
+    assertDesktopSender(event, ['app'])
+    if (typeof url !== 'string' || url.trim() === '') throw new Error('远程链接参数无效')
+    return serverSession.skillCandidates(url)
   })
   ipcMain.handle(DESKTOP_IPC.skillsDeleteResource, async (event, id: unknown, resourceId: unknown) => {
     assertDesktopSender(event, ['app'])

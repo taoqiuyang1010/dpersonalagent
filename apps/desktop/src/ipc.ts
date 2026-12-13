@@ -29,16 +29,21 @@ export const DESKTOP_IPC = {
   knowledgeUpload: 'deepersonal-desktop:knowledge-upload',
   knowledgeDeleteDocument: 'deepersonal-desktop:knowledge-delete-document',
   knowledgeReparse: 'deepersonal-desktop:knowledge-reparse',
+  knowledgeDocumentDownload: 'deepersonal-desktop:knowledge-document-download',
   workbench: 'deepersonal-desktop:workbench',
   skillsList: 'deepersonal-desktop:skills-list',
   skillsDetail: 'deepersonal-desktop:skills-detail',
   skillsCreate: 'deepersonal-desktop:skills-create',
   skillsUpdate: 'deepersonal-desktop:skills-update',
   skillsDisable: 'deepersonal-desktop:skills-disable',
+  skillsDelete: 'deepersonal-desktop:skills-delete',
   skillsUpload: 'deepersonal-desktop:skills-upload',
   skillsImport: 'deepersonal-desktop:skills-import',
-  skillsDeleteResource: 'deepersonal-desktop:skills-delete-resource',
+  skillsImportUrl: 'deepersonal-desktop:skills-import-url',
+  skillsCandidates: 'deepersonal-desktop:skills-candidates',
   skillsReview: 'deepersonal-desktop:skills-review',
+  skillsDeleteResource: 'deepersonal-desktop:skills-delete-resource',
+  skillsInspect: 'deepersonal-desktop:skills-inspect',
   skillsSync: 'deepersonal-desktop:skills-sync',
   enterWorkspace: 'deepersonal-desktop:enter-workspace',
   onboardingActive: 'deepersonal-desktop:onboarding-active',
@@ -138,6 +143,7 @@ export interface DeepersonalDesktopProductApi {
     upload(baseId: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
     deleteDocument(baseId: string, documentId: string): Promise<void>
     reparse(baseId: string, documentId: string): Promise<unknown>
+    download(baseId: string, documentId: string, fileName: string, mode: 'open' | 'save'): Promise<{ saved: boolean; path: string | null }>
   }
   readonly workbench: {
     load(from: string, to: string): Promise<unknown>
@@ -148,8 +154,12 @@ export interface DeepersonalDesktopProductApi {
     create(input: unknown): Promise<unknown>
     update(id: string, input: unknown): Promise<unknown>
     disable(id: string): Promise<void>
+    remove(id: string): Promise<void>
     upload(id: string, fileName: string, mimeType: string, bytes: string): Promise<unknown>
     importFile(fileName: string, bytes: string, visibility: string): Promise<unknown>
+    importUrl(url: string, visibility: string, path?: string): Promise<unknown>
+    candidates(url: string): Promise<Array<{ path: string; name: string }>>
+    inspect(fileName: string, bytes: string): Promise<unknown>
     deleteResource(id: string, resourceId: string): Promise<void>
     review(id: string, decision: string, comment: string): Promise<unknown>
     sync(): Promise<unknown>

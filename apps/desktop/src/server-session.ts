@@ -1,8 +1,10 @@
 /** Desktop session backed by the Deepersonal server's username/password login. */
 
-import { safeStorage } from 'electron'
+import { net, safeStorage } from 'electron'
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fetchSkillSource, listSkillCandidates, parseSkillMarkdown } from './skill-source.ts'
+import { zipSkillPackage } from './skill-package.ts'
 
 /** Outcome returned to the welcome renderer without exposing server diagnostics. */
 export type ServerLoginResult = { readonly ok: true } | { readonly ok: false; readonly message: string }
@@ -62,16 +64,63 @@ function isTokenPair(value: unknown): value is TokenPair {
 }
 
 async function problemMessage(response: Response): Promise<string> {
-  try {
-    const value: unknown = await response.json()
-    if (typeof value === 'object' && value !== null) {
-      const detail = (value as Record<string, unknown>).detail
-      if (typeof detail === 'string' && detail !== '') return detail
-    }
-  } catch {
-    // Fall through to the status-only message.
+  const status = String(response.status)
+  const conflict = response.status === 409
+    ? '同名 SKILL 已存在：请换一个名称，或先删除已有条目'
+    : `服务端请求失败（${status}）`
+  const detail = await responseDetail(response)
+  if (conflict !== '' && response.status === 409) {
+    return detail === '' ? conflict : `同名 SKILL 已存在：${detail}`
   }
-  return `服务端请求失败（${String(response.status)}）`
+  if (detail === '') return `服务端请求失败（${status}）`
+  const friendly = /^[A-Za-z]/.test(detail) ? `服务端请求失败（${status}）：${detail}` : detail
+  return friendly
+}
+
+/**
+ * Read the most specific message a failed response carries.
+ * @param response the failed response
+ * @returns the JSON detail, message, title, or error field, else the trimmed body
+ */
+async function responseDetail(response: Response): Promise<string> {
+  try {
+    const text = (await response.text()).trim()
+    if (text === '') return ''
+    try {
+      const value: unknown = JSON.parse(text)
+      if (typeof value === 'object' && value !== null) {
+        const record = value as Record<string, unknown>
+        for (const key of ['detail', 'message', 'title', 'error']) {
+          const candidate = record[key]
+          if (typeof candidate === 'string' && candidate !== '' && candidate !== 'Conflict') return candidate
+        }
+        return JSON.stringify(record).slice(0, 300)
+      }
+    } catch {
+      // Not JSON: report the body text itself below.
+    }
+    return text.slice(0, 300)
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Read the file name a download response declares.
+ * @param disposition the response's `content-disposition` header
+ * @returns the decoded name, or null when the header names none
+ */
+function downloadFileName(disposition: string | null): string | null {
+  if (disposition === null) return null
+  const encoded = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(disposition)?.[1]
+  const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1]
+  const value = encoded ?? plain
+  if (value === undefined) return null
+  try {
+    return decodeURIComponent(value.trim())
+  } catch {
+    return value.trim()
+  }
 }
 
 /**
@@ -171,9 +220,34 @@ export class DesktopServerSession {
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
-    if (!response.ok) throw new Error(await problemMessage(response))
+    if (!response.ok) {
+      const message = await problemMessage(response)
+      console.warn(`[knowledge-json] ${method} ${path} -> ${response.status} ${message}`)
+      throw new Error(message)
+    }
     if (response.status === 204) return undefined
-    return response.json()
+    const text = (await response.text()).trim()
+    if (text === '') return undefined
+    return JSON.parse(text)
+  }
+
+  /**
+   * Download one knowledge document's original file.
+   * @param baseId knowledge base id
+   * @param documentId document id
+   * @returns file bytes with the server-reported media type and file name
+   */
+  async knowledgeDownload(baseId: string, documentId: string): Promise<{ bytes: Uint8Array; contentType: string; fileName: string | null }> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const response = await fetch(`${this.baseUrl}/api/v1/knowledge/bases/${encodeURIComponent(baseId)}/documents/${encodeURIComponent(documentId)}/download`, {
+      headers: { authorization: `Bearer ${this.session.accessToken}` },
+    })
+    if (!response.ok) throw new Error(await problemMessage(response))
+    return {
+      bytes: new Uint8Array(await response.arrayBuffer()),
+      contentType: response.headers.get('content-type') ?? 'application/octet-stream',
+      fileName: downloadFileName(response.headers.get('content-disposition')),
+    }
   }
 
   /**
@@ -237,13 +311,122 @@ export class DesktopServerSession {
     const copy = new Uint8Array(bytes.byteLength)
     copy.set(bytes)
     form.append('file', new Blob([copy.buffer as ArrayBuffer], { type: 'application/octet-stream' }), fileName)
-    const response = await fetch(`${this.baseUrl}/api/v1/skills/import?visibility=${encodeURIComponent(visibility)}`, {
+    const response = await net.fetch(`${this.baseUrl}/api/v1/skills/import?visibility=${encodeURIComponent(visibility)}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${this.session.accessToken}` },
       body: form,
     })
-    if (!response.ok) throw new Error(await problemMessage(response))
+    if (!response.ok) {
+      const message = await problemMessage(response)
+      console.warn(`[skill-import] POST /api/v1/skills/import file=${fileName} size=${bytes.byteLength} -> ${response.status} ${message} headers=${JSON.stringify(Object.fromEntries(response.headers))}`)
+      throw new Error(message)
+    }
     return response.json()
+  }
+
+  /**
+   * Pulls a public SKILL URL and imports what it serves.
+   * The multipart import endpoint rejects chunked uploads behind some
+   * gateways, so a markdown SKILL falls back to the JSON create endpoint.
+   *
+   * @param url public raw `SKILL.md` or package URL
+   * @param visibility PRIVATE or PUBLIC
+   * @returns the created SKILL summary
+   */
+  async skillImportUrl(url: string, visibility: string, path?: string): Promise<unknown> {
+    const source = await fetchSkillSource(url, undefined, path)
+    const markdown = /\.md$/i.test(source.fileName)
+    // The import endpoint accepts archives only, and reads `SKILL.md` at the
+    // archive root, so a fetched SKILL.md is packaged that way before upload.
+    const upload = markdown
+      ? { fileName: `${source.fileName.replace(/\.md$/i, '')}.zip`, bytes: zipSkillPackage('', 'SKILL.md', source.bytes) }
+      : { fileName: source.fileName, bytes: source.bytes }
+    try {
+      const created = await this.skillImport(upload.fileName, upload.bytes, visibility)
+      console.warn(`[skill-import] import ok file=${upload.fileName} size=${upload.bytes.byteLength}`)
+      return created
+    } catch (importError) {
+      const importMessage = importError instanceof Error ? importError.message : String(importError)
+      console.warn(`[skill-import] import failed file=${upload.fileName} message=${importMessage}`)
+      if (!markdown) throw importError
+      try {
+        const created = await this.createFromMarkdown(source.bytes, visibility)
+        console.warn('[skill-import] create ok')
+        return created
+      } catch (createError) {
+        const createMessage = createError instanceof Error ? createError.message : String(createError)
+        console.warn(`[skill-import] create failed message=${createMessage}`)
+        throw new Error(`导入接口：${importMessage}；创建接口：${createMessage}`)
+      }
+    }
+  }
+
+  /**
+   * Lists the SKILLs a repository URL offers so the operator can choose one.
+   *
+   * @param url public repository or directory URL
+   * @returns the candidate paths with their identifying directory names
+   */
+  async skillCandidates(url: string): Promise<Array<{ path: string; name: string }>> {
+    return listSkillCandidates(url)
+  }
+
+  /**
+   * Create a SKILL from markdown through the JSON endpoint the SKILL page uses.
+   *
+   * @param bytes the markdown file bytes
+   * @param visibility PRIVATE or PUBLIC
+   * @returns the created SKILL summary
+   */
+  private async createFromMarkdown(bytes: Uint8Array, visibility: string): Promise<unknown> {
+    const parsed = parseSkillMarkdown(new TextDecoder().decode(bytes))
+    const name = parsed.name ?? 'skill'
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
+      throw new Error(`SKILL 名称不合法：${name}（需要 kebab-case）`)
+    }
+    return this.knowledgeJson('POST', '/api/v1/skills', {
+      name,
+      displayName: parsed.displayName ?? name,
+      description: parsed.description ?? '',
+      whenToUse: parsed.whenToUse ?? '',
+      category: parsed.category ?? '',
+      visibility,
+      body: parsed.body,
+      changeNote: '从链接导入',
+    })
+  }
+
+  /**
+   * Reads the model catalog the signed-in user may use.
+   * @returns the models the server advertises for this account
+   */
+  async modelCatalog(): Promise<Array<{ id: string; displayName: string; contextWindow: number; maxOutputTokens: number }>> {
+    const value = await this.knowledgeJson('GET', '/api/v1/client/model-catalog')
+    const models = (value as { models?: unknown }).models
+    if (!Array.isArray(models)) return []
+    return models.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+      .map(entry => ({
+        id: String(entry.id ?? ''),
+        displayName: String(entry.displayName ?? entry.id ?? ''),
+        contextWindow: Number(entry.contextWindow ?? 0),
+        maxOutputTokens: Number(entry.maxOutputTokens ?? 0),
+      }))
+      .filter(model => model.id !== '')
+  }
+
+  /**
+   * Send one request and report its status and raw body without interpreting it.
+   * @param method HTTP method
+   * @param path API path below the server origin
+   * @returns the status code and response text
+   */
+  async knowledgeRaw(method: string, path: string): Promise<{ status: number; text: string }> {
+    if (!(await this.ensureAccess()) || this.session === undefined) throw new Error('未登录')
+    const response = await net.fetch(`${this.baseUrl}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${this.session.accessToken}` },
+    })
+    return { status: response.status, text: (await response.text()).slice(0, 300) }
   }
 
   /**

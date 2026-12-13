@@ -41,6 +41,8 @@ beforeEach(() => { electron.create.mockReset(); electron.handlers.clear() })
 
 const operations = {
   analyticsEnabled: async () => true,
+    login: vi.fn(async () => ({ ok: true as const })),
+    history: vi.fn(async () => []),
   takeNotice: async () => undefined,
   startSignIn: async () => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out' as const, attempt: null }),
   cancelSignIn: async () => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out' as const, attempt: null }),

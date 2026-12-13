@@ -89,7 +89,7 @@ async function submit() {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: #f7f9fc;
+  background-color: var(--adm-bg);
   background-image:
     radial-gradient(circle at 18% 12%, rgba(22, 119, 255, 0.07), transparent 42%),
     radial-gradient(circle at 82% 88%, rgba(22, 119, 255, 0.05), transparent 40%),
@@ -102,43 +102,44 @@ async function submit() {
   min-height: 560px;
   display: flex;
   overflow: hidden;
-  border: 1px solid #e6ebf2;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 22px 60px rgba(16, 24, 40, 0.12);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-dialog);
+  background: var(--adm-surface);
+  box-shadow: var(--adm-shadow-popover);
 }
 .login-brand {
   width: 44%;
   display: flex;
   flex-direction: column;
   padding: 32px 30px;
-  color: #fff;
-  background: linear-gradient(155deg, #0b4fd6 0%, #1677ff 58%, #5bacff 100%);
+  color: var(--adm-on-primary);
+  background: linear-gradient(155deg, var(--adm-primary-deep) 0%, var(--adm-primary) 58%, var(--adm-primary-light) 100%);
 }
 .brand-lockup { display: flex; align-items: center; gap: 11px; }
-.brand-mark { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 21px; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3); }
-.brand-name { font-size: 19px; font-weight: 600; line-height: 1.2; }
-.brand-caption { margin-top: 2px; font-size: 10px; letter-spacing: 0.14em; color: #dbeafe; }
+.brand-mark { width: 40px; height: 40px; border-radius: var(--adm-radius-xl); display: grid; place-items: center; font-size: 21px; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.3); }
+.brand-name { font-size: 19px; font-weight: var(--adm-weight-strong); line-height: 1.2; }
+.brand-caption { margin-top: 2px; font-size: var(--adm-font-sub); letter-spacing: 0.14em; color: var(--adm-primary-soft); }
 .brand-message { margin-top: 74px; }
-.brand-message h1 { margin: 0 0 12px; font-size: 29px; line-height: 1.35; font-weight: 600; }
-.brand-message p { margin: 0; max-width: 290px; color: #e0edff; font-size: 12px; line-height: 1.85; }
+.brand-message h1 { margin: 0 0 12px; font-size: 29px; line-height: 1.35; font-weight: var(--adm-weight-strong); }
+.brand-message p { margin: 0; max-width: 290px; color: var(--adm-primary-soft); font-size: var(--adm-font-sub); line-height: 1.85; }
 .brand-dots { display: flex; gap: 6px; margin-top: auto; }
 .brand-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
-.login-form { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 44px; background: #fff; }
+.login-form { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 44px; background: var(--adm-surface); }
 .form-inner { width: 100%; max-width: 320px; }
-.form-inner h2 { margin: 0 0 4px; color: #1f2937; font-size: 24px; font-weight: 600; }
-.form-hint { margin: 0 0 24px; color: #98a2b3; font-size: 12px; }
-.login-error { margin-bottom: 14px; padding: 9px 12px; border: 1px solid #fecdca; border-radius: 7px; background: #fef3f2; color: #b42318; font-size: 12px; }
+.form-inner h2 { margin: 0 0 4px; color: var(--adm-text); font-size: 24px; font-weight: var(--adm-weight-strong); }
+.form-hint { margin: 0 0 24px; color: var(--adm-text-muted); font-size: var(--adm-font-sub); }
+.login-error { margin-bottom: 14px; padding: 9px 12px; border: 1px solid var(--adm-danger-line); border-radius: var(--adm-radius-sm); background: var(--adm-danger-soft); color: var(--adm-danger); font-size: var(--adm-font-sub); }
 .field { display: block; margin-bottom: 15px; }
-.field-label { display: block; margin-bottom: 7px; color: #344054; font-size: 12px; }
-.input-wrap { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 1px solid #dfe5ee; border-radius: 8px; background: #fff; color: #98a2b3; transition: border-color .15s, box-shadow .15s; }
-.input-wrap:focus-within { border-color: #1677ff; box-shadow: 0 0 0 3px #eef6ff; }
-.input-wrap input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: #1f2937; font: inherit; font-size: 14px; }
-.input-wrap input::placeholder { color: #98a2b3; }
-.login-submit { width: 100%; height: 44px; margin-top: 8px; border: 1px solid #1677ff; border-radius: 8px; background: #1677ff; color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.login-submit:hover { background: #0e66df; }
-.login-submit:disabled { opacity: .65; cursor: default; }
-.form-footer { margin: 18px 0 0; color: #98a2b3; font-size: 10px; text-align: center; }
+.field-label { display: block; margin-bottom: 7px; color: var(--adm-text-label); font-size: var(--adm-font-sub); }
+.input-wrap { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-md); background: var(--adm-surface); color: var(--adm-text-muted); transition: border-color .15s, box-shadow .15s; }
+.input-wrap:focus-within { border-color: var(--adm-primary); box-shadow: 0 0 0 3px var(--adm-primary-soft); }
+.input-wrap input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--adm-text); font: inherit; font-size: var(--adm-font-body); }
+.input-wrap input::placeholder { color: var(--adm-text-muted); }
+.login-submit { width: 100%; height: 44px; margin-top: 8px; border: 1px solid var(--adm-primary); border-radius: var(--adm-radius-md); background: var(--adm-primary); color: var(--adm-on-primary); font: inherit; font-size: var(--adm-font-body); font-weight: var(--adm-weight-medium); cursor: pointer; }
+.login-submit:hover { background: var(--adm-primary-deep); }
+.login-submit:focus-visible { outline: 2px solid var(--adm-primary); outline-offset: 2px; }
+.login-submit:disabled { opacity: .45; cursor: default; }
+.form-footer { margin: 18px 0 0; color: var(--adm-text-muted); font-size: var(--adm-font-sub); text-align: center; }
 @media (max-width: 760px) {
   .login-shell { min-height: 0; }
   .login-brand { display: none; }

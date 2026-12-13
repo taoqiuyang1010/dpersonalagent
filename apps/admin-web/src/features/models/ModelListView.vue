@@ -32,9 +32,43 @@ import {
   type ReindexProgress,
 } from '../../api/rag'
 import { fetchRoles, fetchUsers, type RoleSummary, type UserSummary } from '../../api/users'
+import ActionMenu from '../../components/ActionMenu.vue'
+import RefreshButton from '../../components/RefreshButton.vue'
+import ResizableHead from '../../components/ResizableHead.vue'
+import SkeletonRows from '../../components/SkeletonRows.vue'
+import type { RowAction } from '../../components/rowActions'
+import type { HeadColumn } from '../../components/tableColumns'
+import { askConfirm } from '../../composables/useConfirm'
 
 const queryClient = useQueryClient()
+const supplierColumns: HeadColumn[] = [
+  { key: 'provider', label: '供应商', min: 180 },
+  { key: 'kind', label: '类型', min: 96 },
+  { key: 'baseUrl', label: 'Base URL', min: 160 },
+  { key: 'key', label: '密钥', min: 96 },
+  { key: 'models', label: '模型数', min: 80, class: 'num' },
+  { key: 'status', label: '状态', min: 80 },
+  { key: 'actions', label: '', min: 96 },
+]
+const modelColumns: HeadColumn[] = [
+  { key: 'displayName', label: '显示名', min: 140 },
+  { key: 'upstreamName', label: '上游模型名', min: 140 },
+  { key: 'context', label: '上下文', min: 96, class: 'num' },
+  { key: 'maxOutput', label: '最大输出', min: 96, class: 'num' },
+  { key: 'capabilities', label: '能力', min: 96 },
+  { key: 'status', label: '状态', min: 80 },
+  { key: 'actions', label: '', min: 96 },
+]
+const embeddingColumns: HeadColumn[] = [
+  { key: 'model', label: '模型', min: 160 },
+  { key: 'provider', label: 'Provider', min: 96 },
+  { key: 'dimensions', label: '向量维度', min: 96 },
+  { key: 'status', label: '状态', min: 80 },
+  { key: 'chunks', label: '已向量化分块', min: 120 },
+  { key: 'actions', label: '操作', min: 96 },
+]
 const providersQuery = useQuery({ queryKey: ['providers'], queryFn: fetchProviders })
+const refreshing = ref(false)
 const providers = computed(() => providersQuery.data.value ?? [])
 const selectedProviderId = ref<string | null>(null)
 const selectedProvider = computed(() => providers.value.find(item => item.id === selectedProviderId.value) ?? null)
@@ -231,11 +265,16 @@ function openCatalog(provider: ProviderSummary) {
   catalogOpen.value = true
 }
 async function refreshProviders() {
-  await providersQuery.refetch()
-  const list = providers.value
-  await Promise.all(list.map(async (provider) => {
-    try { modelCounts[provider.id] = (await fetchModels(provider.id)).length } catch { modelCounts[provider.id] = 0 }
-  }))
+  refreshing.value = true
+  try {
+    await providersQuery.refetch()
+    const list = providers.value
+    await Promise.all(list.map(async (provider) => {
+      try { modelCounts[provider.id] = (await fetchModels(provider.id)).length } catch { modelCounts[provider.id] = 0 }
+    }))
+  } finally {
+    refreshing.value = false
+  }
 }
 function openEdit(provider: ProviderSummary) {
   editingId.value = provider.id; editingName.value = provider.name
@@ -266,9 +305,36 @@ function submitEditModel() {
   editModelMutation.mutate({ ...editModelForm, upstreamName: editModelForm.upstreamName.trim(), displayName: editModelForm.displayName.trim() })
 }
 function toggleModel(model: ModelSummary) { modelStatusMutation.mutate({ id: model.id, enabled: !model.enabled }) }
-function removeModel(model: ModelSummary) {
-  if (!window.confirm(`确定删除模型“${model.displayName}”吗？`)) return
+async function removeModel(model: ModelSummary) {
+  const confirmed = await askConfirm({ title: '删除模型', message: `确定删除模型“${model.displayName}”吗？`, confirmLabel: '删除' })
+  if (!confirmed) return
   deleteModelMutation.mutate(model.id)
+}
+function providerActions(provider: ProviderSummary): RowAction[] {
+  return [
+    { key: 'catalog', label: '查看模型' },
+    { key: 'edit', label: '编辑' },
+    { key: 'test', label: '测试', disabled: testProviderMutation.isPending.value },
+    { key: 'toggle', label: provider.enabled ? '停用' : '启用', tone: provider.enabled ? 'danger' : 'ok' },
+  ]
+}
+function onProviderAction(provider: ProviderSummary, key: string) {
+  if (key === 'catalog') openCatalog(provider)
+  else if (key === 'edit') openEdit(provider)
+  else if (key === 'test') testProviderMutation.mutate(provider.id)
+  else if (key === 'toggle') toggleProvider(provider)
+}
+function modelActions(): RowAction[] {
+  return [
+    { key: 'edit', label: '编辑' },
+    { key: 'rules', label: '规则' },
+    { key: 'delete', label: '删除', tone: 'danger' },
+  ]
+}
+function onModelAction(model: ModelSummary, key: string) {
+  if (key === 'edit') openEditModel(model)
+  else if (key === 'rules') openRules(model)
+  else if (key === 'delete') void removeModel(model)
 }
 function openRules(model: ModelSummary) {
   rulesModel.value = model; ruleForm.subjectType = 'USER'; ruleForm.subjectId = ''; ruleForm.tokenQuota = null
@@ -296,7 +362,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
         <p>管理模型供应商、模型目录与知识库 Embedding 配置。</p>
       </div>
       <div class="head-actions">
-        <button class="btn" type="button" @click="refreshProviders">↻ 刷新</button>
+        <RefreshButton :loading="refreshing" @refresh="refreshProviders" />
         <button class="btn primary" type="button" @click="providerOpen = true">＋ 新建供应商</button>
       </div>
     </div>
@@ -310,11 +376,10 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
 
     <div class="panel">
       <table class="supplier-table">
-        <thead>
-          <tr><th>供应商</th><th>类型</th><th>Base URL</th><th>密钥</th><th>模型数</th><th>状态</th><th></th></tr>
-        </thead>
+        <ResizableHead storage-key="admin.models.columns" :columns="supplierColumns" />
         <tbody>
-          <tr v-for="provider in filteredProviders" :key="provider.id" class="supplier" @click="openCatalog(provider)">
+          <SkeletonRows v-if="providersQuery.isPending.value" :rows="5" :cols="7" />
+          <tr v-for="provider in filteredProviders" v-else :key="provider.id" class="row" tabindex="0" @click="openCatalog(provider)" @keydown.enter.prevent="openCatalog(provider)">
             <td>
               <div class="name">
                 <span class="mark">{{ provider.name.slice(0, 2).toUpperCase() }}</span>
@@ -324,24 +389,17 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
             <td><span class="chip blue">{{ provider.kind }}</span></td>
             <td class="base-url"><span class="sub">{{ provider.baseUrl }}</span></td>
             <td><span class="chip" :class="provider.hasApiKey ? 'green' : 'red'">{{ provider.hasApiKey ? '已配置' : '缺失' }}</span></td>
-            <td>{{ modelCounts[provider.id] ?? '—' }}</td>
+            <td class="num">{{ modelCounts[provider.id] ?? '—' }}</td>
             <td><span class="chip" :class="provider.enabled ? 'green' : 'red'">{{ provider.enabled ? '启用' : '停用' }}</span></td>
-            <td>
-              <div class="row-actions" @click.stop>
-                <button class="btn sm" type="button" @click="openCatalog(provider)">查看模型</button>
-                <button class="btn sm" type="button" @click="openEdit(provider)">编辑</button>
-                <button class="btn sm" type="button" :disabled="testProviderMutation.isPending.value" @click="testProviderMutation.mutate(provider.id)">测试</button>
-                <button class="btn sm" type="button" :class="provider.enabled ? 'danger' : 'ok'" @click="toggleProvider(provider)">{{ provider.enabled ? '停用' : '启用' }}</button>
-              </div>
-            </td>
+            <td><ActionMenu :actions="providerActions(provider)" :inline="2" @select="key => onProviderAction(provider, key)" /></td>
           </tr>
         </tbody>
       </table>
-      <div v-if="filteredProviders.length === 0" class="empty">没有匹配的供应商。</div>
+      <div v-if="!providersQuery.isPending.value && filteredProviders.length === 0" class="empty">没有匹配的供应商。</div>
     </div>
 
     <div v-if="catalogOpen" class="backdrop" @click.self="catalogOpen = false">
-      <aside class="drawer" aria-label="模型目录" @click.stop>
+      <aside class="drawer drawer--wide" aria-label="模型目录" @click.stop>
         <div class="drawer-head">
           <div class="drawer-top">
             <span class="mark big">{{ selectedProvider?.name.slice(0, 2).toUpperCase() }}</span>
@@ -367,24 +425,21 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>显示名</th><th>上游模型名</th><th>上下文</th><th>最大输出</th><th>能力</th><th>状态</th><th>操作</th></tr></thead>
+                <ResizableHead storage-key="admin.models.catalog.columns" :columns="modelColumns" />
                 <tbody>
-                  <tr v-for="model in models" :key="model.id">
+                  <SkeletonRows v-if="modelsQuery.isPending.value" :rows="4" :cols="7" />
+                  <tr v-for="model in models" v-else :key="model.id">
                     <td><b>{{ model.displayName }}</b></td>
                     <td><code>{{ model.upstreamName }}</code></td>
-                    <td>{{ model.contextWindow.toLocaleString() }}</td>
-                    <td>{{ model.maxOutputTokens.toLocaleString() }}</td>
+                    <td class="num">{{ model.contextWindow.toLocaleString() }}</td>
+                    <td class="num">{{ model.maxOutputTokens.toLocaleString() }}</td>
                     <td><span v-for="capability in model.capabilities" :key="capability" class="chip" :class="capability === 'text' ? 'blue' : ''">{{ capability }}</span></td>
                     <td><span class="chip" :class="model.enabled ? 'green' : 'red'">{{ model.enabled ? '启用' : '停用' }}</span></td>
-                    <td><div class="row-actions">
-                      <button class="btn sm" type="button" @click="openEditModel(model)">编辑</button>
-                      <button class="btn sm danger" type="button" @click="removeModel(model)">删除</button>
-                      <button class="btn sm" type="button" @click="openRules(model)">规则</button>
-                    </div></td>
+                    <td><ActionMenu :actions="modelActions()" :inline="3" @select="key => onModelAction(model, key)" /></td>
                   </tr>
                 </tbody>
               </table>
-              <div v-if="models.length === 0" class="empty">该供应商还没有模型。</div>
+              <div v-if="!modelsQuery.isPending.value && models.length === 0" class="empty">该供应商还没有模型。</div>
             </div>
           </div>
 
@@ -395,7 +450,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>模型</th><th>Provider</th><th>向量维度</th><th>状态</th><th>已向量化分块</th><th>操作</th></tr></thead>
+                <ResizableHead storage-key="admin.models.embedding.columns" :columns="embeddingColumns" />
                 <tbody>
                   <tr>
                     <td><b>{{ embeddingForm.model }}</b><div class="sub">Qwen3-Embedding 系列</div></td>
@@ -408,8 +463,7 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
                       <button class="btn sm" type="button" :disabled="reindexMutation.isPending.value || reindexState?.running" @click="reindexMutation.mutate()">
                         {{ reindexState?.running ? `重建中 ${reindexState.processed}/${reindexState.total}` : '重建索引' }}
                       </button>
-                    </div></td>
-                  </tr>
+                    </div></td>                  </tr>
                 </tbody>
               </table>
             </div>
@@ -524,67 +578,15 @@ function saveEmbedding() { embeddingSaved.value = false; embeddingSave.mutate() 
 </template>
 
 <style scoped>
-.model-page { color: #1f2937; }
-.page-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 22px; }
-.page-head h1 { margin: 0 0 6px; font-size: 26px; font-weight: 650; letter-spacing: -.2px; }
-.page-head p { margin: 0; color: #667085; font-size: 14px; }
-.head-actions { margin-left: auto; display: flex; gap: 10px; }
-.btn { border: 1px solid #e6ebf2; background: #fff; color: #1f2937; border-radius: 7px; padding: 8px 13px; cursor: pointer; }
-.btn:hover { border-color: #c7d7ee; }
-.btn.primary { border-color: #1677ff; background: #1677ff; color: #fff; }
-.btn.primary:hover { filter: brightness(.96); }
-.btn.sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
-.btn.danger { color: #f04438; }
-.btn.ok { color: #067647; }
-.btn:disabled { opacity: .55; cursor: default; }
-.toolbar { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e6ebf2; border-radius: 10px 10px 0 0; padding: 14px 16px; }
-.search { flex: 1; max-width: 340px; position: relative; }
-.search::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: #98a2b3; font-size: 18px; }
-.search input { width: 100%; border: 1px solid #e6ebf2; border-radius: 7px; padding: 8px 11px 8px 31px; outline: none; }
-.search input:focus { border-color: #9cc4ff; box-shadow: 0 0 0 3px #eef6ff; }
-.count { color: #667085; font-size: 13px; }
-.grow { flex: 1; }
-.panel { background: #fff; border: 1px solid #e6ebf2; border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; }
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 12px; font-weight: 600; color: #667085; background: #fafbfd; padding: 10px 16px; border-bottom: 1px solid #e6ebf2; white-space: nowrap; }
-td { padding: 13px 16px; border-bottom: 1px solid #f1f4f8; vertical-align: middle; }
-tbody tr:last-child td { border-bottom: 0; }
-.supplier { cursor: pointer; transition: background .12s; }
-.supplier:hover { background: #f8fbff; }
-.name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.mark { width: 30px; height: 30px; border-radius: 8px; background: #eef6ff; color: #1677ff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
-.mark.big { width: 38px; height: 38px; font-size: 13px; }
-.sub { color: #667085; font-size: 12px; margin-top: 2px; font-weight: 400; }
+.model-page { color: var(--adm-text); }
 .base-url { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 12px; background: #f2f4f7; color: #475467; margin-right: 4px; }
-.chip.green { color: #067647; background: #ecfdf3; }
-.chip.red { color: #b42318; background: #fef3f2; }
-.chip.blue { color: #175cd3; background: #eef6ff; }
-.row-actions { display: flex; gap: 2px; justify-content: flex-end; }
-.empty { padding: 46px; text-align: center; color: #667085; }
-.backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.38); z-index: 1200; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(980px, calc(100vw - 64px)); background: #fff; box-shadow: -18px 0 50px rgba(16,24,40,.16); z-index: 1201; display: flex; flex-direction: column; }
-.drawer-head { padding: 20px 24px 0; border-bottom: 1px solid #e6ebf2; }
-.drawer-top { display: flex; align-items: flex-start; gap: 14px; }
-.drawer-top h2 { margin: 0 0 5px; font-size: 20px; font-weight: 650; }
-.close { margin-left: auto; border: 0; background: transparent; font-size: 22px; color: #98a2b3; cursor: pointer; line-height: 1; padding: 2px 4px; }
-.close:hover { color: #1f2937; }
-.tabs { display: flex; gap: 24px; margin-top: 18px; }
-.tab { border: 0; background: transparent; padding: 0 0 12px; color: #667085; cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; }
-.tab.active { color: #1677ff; border-bottom-color: #1677ff; }
-.tab-count { margin-left: 6px; font-size: 11px; background: #f2f4f7; color: #667085; border-radius: 999px; padding: 1px 6px; }
-.drawer-body { padding: 20px 24px 26px; overflow: auto; flex: 1; }
-.drawer-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.desc { color: #667085; font-size: 12px; margin-right: auto; }
-.table-wrap { border: 1px solid #e6ebf2; border-radius: 9px; overflow: hidden; }
-.table-wrap td { padding: 11px 13px; }
-.warn { border: 1px solid #fedf89; background: #fffaeb; color: #93370d; border-radius: 8px; padding: 9px 11px; font-size: 12px; margin-top: 12px; }
-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.drawer-head .tabs { margin-top: var(--adm-space-18); margin-bottom: 0; }
+.drawer-tools { display: flex; align-items: center; gap: var(--adm-space-10); margin-bottom: var(--adm-space-14); }
+.desc { color: var(--adm-text-secondary); font-size: var(--adm-font-sub); margin-right: auto; }
+.table-wrap { margin-bottom: var(--adm-space-12); }
 @media (max-width: 760px) {
-  .page-head { flex-wrap: wrap; }
-  .head-actions { width: 100%; margin-left: 0; }
-  .drawer { width: 100vw; }
   .base-url { max-width: 180px; }
-  .tabs { gap: 16px; overflow: auto; }
+  .drawer-head .tabs { overflow: auto; }
+  .drawer--wide { width: 100vw; }
 }
 </style>

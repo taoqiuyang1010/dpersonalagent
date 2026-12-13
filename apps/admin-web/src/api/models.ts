@@ -53,6 +53,24 @@ export interface CreateModelInput {
   capabilities: string[]
 }
 
+/** One catalog entry as access-rule editing lists it. */
+export interface OrgModelSummary {
+  id: string
+  providerId: string
+  providerName: string
+  displayName: string
+  enabled: boolean
+}
+
+/**
+ * Lists every model of the administrator's organization, disabled ones included.
+ * @returns models ordered by provider then display name
+ */
+export async function fetchOrgModels(): Promise<OrgModelSummary[]> {
+  const { data } = await api.get<OrgModelSummary[]>('/admin/v1/models')
+  return data
+}
+
 export async function fetchProviders(): Promise<ProviderSummary[]> {
   const { data } = await api.get<ProviderSummary[]>('/admin/v1/providers')
   return data

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -106,6 +107,7 @@ async function signOut() {
           <span class="page-tab-close" role="button" aria-label="关闭页面" @click.stop="closeTab(tab)">×</span>
         </button>
       </div>
+      <div v-if="tabs.length" class="page-tabs-gap" aria-hidden="true" />
       <v-container class="pa-6" max-width="1600">
         <router-view v-slot="{ Component }">
           <keep-alive>
@@ -114,43 +116,46 @@ async function signOut() {
         </router-view>
       </v-container>
     </v-main>
+    <ConfirmDialog />
   </v-app>
 </template>
 
 <style scoped>
-.admin-app { background: #f5f7fb; }
-.admin-drawer { background: #fff !important; border-right: 1px solid #e8edf3; }
-.admin-brand { display: flex; align-items: center; gap: 10px; padding: 22px 20px 24px; border-bottom: 1px solid #f1f4f8; }
-.admin-brand-mark { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 700; background: linear-gradient(145deg, #1677ff, #0b4fd6); }
-.admin-brand-name { color: #1f2937; font-size: 20px; font-weight: 600; line-height: 1.2; }
-.admin-brand-sub { margin-top: 2px; color: #98a2b3; font-size: 10px; letter-spacing: .1em; }
-.admin-nav { padding: 10px 10px; }
-.admin-nav :deep(.v-list-item) { min-height: 46px; border-radius: 8px; color: #4b5563; font-size: 15px; margin-bottom: 3px; }
-.admin-nav :deep(.v-list-item:hover) { background: #f5f7fa; }
-.admin-nav :deep(.v-list-item--active) { color: #1677ff; background: #eef6ff; font-weight: 500; }
-.admin-nav :deep(.v-list-item--active .v-icon) { color: #1677ff; }
-.admin-user { display: flex; align-items: center; gap: 9px; padding: 14px 18px; border-top: 1px solid #f1f4f8; color: #4b5563; font-size: 13px; }
-.admin-topbar { background: #fff !important; border-bottom: 1px solid #e8edf3; }
-.admin-main { background: #f5f7fb; }
-.page-tabs { display: flex; align-items: stretch; gap: 4px; padding: 0 24px; background: #fff; border-bottom: 1px solid #e6ebf2; min-height: 42px; overflow-x: auto; }
-.page-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #667085; padding: 10px 12px 9px; cursor: pointer; white-space: nowrap; font-size: 13px; }
-.page-tab:hover { color: #175cd3; background: #f8fbff; }
-.page-tab.active { color: #1677ff; border-bottom-color: #1677ff; font-weight: 500; }
-.page-tab-close { color: #98a2b3; font-size: 15px; line-height: 1; padding: 1px 3px; border-radius: 4px; }
-.page-tab-close:hover { color: #b42318; background: #fef3f2; }
+.admin-app { background: var(--adm-bg); }
+.admin-drawer { background: var(--adm-surface) !important; border-right: 1px solid var(--adm-border); }
+.admin-brand { display: flex; align-items: center; gap: var(--adm-space-10); padding: 22px 20px 24px; border-bottom: 1px solid var(--adm-divider); }
+.admin-brand-mark { width: 38px; height: 38px; border-radius: var(--adm-radius-xl); display: grid; place-items: center; color: var(--adm-on-primary); font-size: 22px; font-weight: 700; background: linear-gradient(145deg, var(--adm-primary), var(--adm-primary-deep)); }
+.admin-brand-name { color: var(--adm-text); font-size: var(--adm-font-drawer-title); font-weight: var(--adm-weight-strong); line-height: 1.2; }
+.admin-brand-sub { margin-top: 2px; color: var(--adm-text-muted); font-size: var(--adm-font-sub); letter-spacing: .1em; }
+.admin-nav { padding: var(--adm-space-10); }
+.admin-nav :deep(.v-list-item) { min-height: 46px; border-radius: var(--adm-radius-md); color: var(--adm-text-label); font-size: var(--adm-font-body); margin-bottom: 3px; }
+.admin-nav :deep(.v-list-item:hover) { background: var(--adm-surface-fill); }
+.admin-nav :deep(.v-list-item--active) { color: var(--adm-primary); background: var(--adm-primary-soft); font-weight: var(--adm-weight-medium); }
+.admin-nav :deep(.v-list-item--active .v-icon) { color: var(--adm-primary); }
+.admin-user { display: flex; align-items: center; gap: 9px; padding: 14px 18px; border-top: 1px solid var(--adm-divider); color: var(--adm-text-label); font-size: var(--adm-font-cell); }
+.admin-topbar { background: var(--adm-surface) !important; border-bottom: 1px solid var(--adm-border); }
+.admin-main { background: var(--adm-surface); }
+.page-tabs { display: flex; align-items: stretch; gap: 4px; padding: 0 24px; background: var(--adm-surface); min-height: var(--adm-page-tabs-height); overflow-x: auto; }
+.page-tabs-gap { height: var(--adm-space-10); background: var(--adm-bg); }
+.page-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--adm-text-secondary); padding: 10px 12px 9px; cursor: pointer; white-space: nowrap; font: inherit; font-size: var(--adm-font-cell); }
+.page-tab:hover { color: var(--adm-primary-strong); background: var(--adm-surface-hover); }
+.page-tab.active { color: var(--adm-primary); border-bottom-color: var(--adm-primary); font-weight: var(--adm-weight-medium); }
+.page-tab:focus-visible, .page-tab-close:focus-visible { outline: 2px solid var(--adm-primary); outline-offset: -2px; }
+.page-tab-close { color: var(--adm-text-muted); font-size: 15px; line-height: 1; padding: 1px 3px; border-radius: var(--adm-radius-xs); }
+.page-tab-close:hover { color: var(--adm-danger); background: var(--adm-danger-soft); }
 </style>
 
 <style>
 /* Shared admin controls: every management page uses the same radii and typography. */
-.v-btn { border-radius: 7px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; }
-.v-btn--size-small { border-radius: 6px !important; }
-.v-card { border-radius: 10px !important; }
-.v-field { border-radius: 7px !important; }
-.v-data-table { background: #fff; }
-.v-data-table th { background: #fafbfd !important; color: #667085 !important; font-size: 12px !important; font-weight: 600 !important; }
-.v-data-table td { font-size: 13px; }
+.v-btn { border-radius: var(--adm-radius-sm) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: var(--adm-weight-body) !important; }
+.v-btn--size-small { border-radius: var(--adm-radius-xs) !important; }
+.v-card { border-radius: var(--adm-radius-xl) !important; }
+.v-field { border-radius: var(--adm-radius-sm) !important; }
+.v-data-table { background: var(--adm-surface); }
+.v-data-table th { background: var(--adm-surface-head) !important; color: var(--adm-text-secondary) !important; font-size: var(--adm-font-sub) !important; font-weight: var(--adm-weight-strong) !important; }
+.v-data-table td { font-size: var(--adm-font-cell); }
 .v-data-table-footer { display: none !important; }
 .v-tabs { --v-tabs-height: 42px; }
-.v-tab { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; }
-.v-dialog .v-card { border-radius: 12px !important; }
+.v-tab { text-transform: none !important; letter-spacing: 0 !important; font-size: var(--adm-font-cell) !important; }
+.v-dialog .v-card { border-radius: var(--adm-radius-dialog) !important; }
 </style>

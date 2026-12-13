@@ -116,6 +116,17 @@ export async function updateUserStatus(id: string, status: string): Promise<User
   return data
 }
 
+/**
+ * Sets a new password for one user.
+ * @param id user id
+ * @param password the replacement password, at least 8 characters
+ * @returns the updated user
+ */
+export async function resetUserPassword(id: string, password: string): Promise<UserSummary> {
+  const { data } = await api.post<UserSummary>(`/admin/v1/users/${id}/password`, { password })
+  return data
+}
+
 export async function fetchUserRoles(id: string): Promise<string[]> {
   const { data } = await api.get<string[]>(`/admin/v1/users/${id}/roles`)
   return data

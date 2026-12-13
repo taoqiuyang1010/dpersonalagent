@@ -2,6 +2,7 @@
 import { reactive, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { fetchRagSettings, updateRagSettings } from '../../api/rag'
+import RefreshButton from '../../components/RefreshButton.vue'
 
 const queryClient = useQueryClient()
 const error = ref('')
@@ -30,7 +31,7 @@ const save = useMutation({
   <div class="rag-page">
     <div class="page-head">
       <div><h1>知识库设置</h1><p>控制智能对话检索企业知识库时的全局行为。</p></div>
-      <div class="head-actions"><button class="btn" type="button" :disabled="settingsQuery.isFetching.value" @click="settingsQuery.refetch()">↻ 刷新</button></div>
+      <div class="head-actions"><RefreshButton :loading="settingsQuery.isFetching.value" @refresh="settingsQuery.refetch()" /></div>
     </div>
     <div class="card">
       <div class="card-title">检索命中阈值</div>
@@ -45,24 +46,16 @@ const save = useMutation({
 </template>
 
 <style scoped>
-.rag-page { color:#1f2937; }
-.page-head { display:flex; align-items:flex-start; gap:20px; margin-bottom:22px; }
-.head-actions { margin-left:auto; }
-.btn { border:1px solid #e6ebf2; background:#fff; border-radius:7px; padding:8px 14px; cursor:pointer; }
-.page-head h1 { margin:0 0 6px; font-size:26px; font-weight:650; letter-spacing:-.2px; }
-.page-head p { margin:0; color:#667085; font-size:14px; }
-.card { background:#fff; border:1px solid #e6ebf2; border-radius:10px; padding:22px; max-width:720px; }
-.card-title { font-size:17px; font-weight:600; margin-bottom:6px; }
-.card-desc { color:#667085; font-size:13px; margin-bottom:20px; }
-.field { display:block; max-width:280px; }
-.field span { display:block; color:#475467; font-size:12px; margin-bottom:6px; }
-.field input { width:100%; border:1px solid #e6ebf2; border-radius:7px; padding:9px 11px; outline:none; }
-.field input:focus { border-color:#9cc4ff; box-shadow:0 0 0 3px #eef6ff; }
-.hint { color:#98a2b3; font-size:12px; margin:6px 0 18px; }
-.btn { border:1px solid #e6ebf2; background:#fff; border-radius:7px; padding:8px 14px; cursor:pointer; }
-.btn.primary { background:#1677ff; border-color:#1677ff; color:#fff; }
-.btn:disabled { opacity:.6; cursor:default; }
-.alert { border-radius:8px; padding:10px 12px; font-size:13px; margin-bottom:16px; }
-.alert.error { background:#fef3f2; border:1px solid #fecdca; color:#b42318; }
-.alert.success { background:#ecfdf3; border:1px solid #abefc6; color:#067647; }
+.rag-page { color: var(--adm-text); }
+.card { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: var(--adm-radius-xl); padding: var(--adm-space-24); max-width: 720px; }
+.card-title { font-size: var(--adm-font-body); font-weight: var(--adm-weight-strong); margin-bottom: var(--adm-space-6); }
+.card-desc { color: var(--adm-text-secondary); font-size: var(--adm-font-cell); margin-bottom: var(--adm-space-20); }
+.field { display: block; max-width: 280px; }
+.field span { display: block; color: var(--adm-text-label); font-size: var(--adm-font-sub); margin-bottom: var(--adm-space-6); }
+.field input { width: 100%; box-sizing: border-box; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-sm); padding: 9px 11px; outline: none; font: inherit; font-size: var(--adm-font-body); color: var(--adm-text); background: var(--adm-surface); }
+.field input:focus { border-color: var(--adm-primary-focus); box-shadow: 0 0 0 3px var(--adm-primary-soft); }
+.hint { color: var(--adm-text-muted); font-size: var(--adm-font-sub); margin: var(--adm-space-6) 0 var(--adm-space-18); }
+.alert { border-radius: var(--adm-radius-md); padding: 10px 12px; font-size: var(--adm-font-cell); margin-bottom: var(--adm-space-16); }
+.alert.error { background: var(--adm-danger-soft); border: 1px solid var(--adm-danger-line); color: var(--adm-danger); }
+.alert.success { background: var(--adm-success-soft); border: 1px solid var(--adm-success-line); color: var(--adm-success); }
 </style>

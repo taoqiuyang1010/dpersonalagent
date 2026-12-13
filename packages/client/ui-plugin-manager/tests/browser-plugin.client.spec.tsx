@@ -201,6 +201,28 @@ describe('ui-plugin-manager browser plugin', () => {
     logged.mockRestore()
   })
 
+  it('registers no Settings entry inside the desktop shell', async () => {
+    const b = await bench()
+    const removeRoot = b.slots.register({
+      name: 'root',
+      children: {
+        'main': { kind: 'keyed', scope: 'root' },
+        'sidebar.panellist': { kind: 'list', scope: 'root' },
+        'settings.section': { kind: 'list', scope: 'root' },
+      },
+    } as never, () => null)
+    Object.defineProperty(globalThis, 'deepersonalDesktop', { value: { protocolVersion: 1 }, configurable: true })
+    try {
+      await b.ctx.plugin({ inject: [...inject], apply }).await()
+      // The desktop chrome opens the Plugins page itself, so Settings lists only the other sections.
+      expect(b.slots.entries('settings.section')).toEqual([])
+      expect(b.slots.entries('main')).toHaveLength(1)
+    } finally {
+      delete (globalThis as { deepersonalDesktop?: unknown }).deepersonalDesktop
+      removeRoot()
+    }
+  })
+
   it('shares refresh failures with the overlay after navigation and releases both registrations across reloads', async () => {
     const b = await bench()
     const fiber = b.ctx.plugin({ inject: [...inject], apply })

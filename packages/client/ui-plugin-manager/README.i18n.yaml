@@ -5,63 +5,63 @@
 /:
   en: 65c981be6a40344b
   zh: 468873de4e2db85f
-/deepseek-ai-deepersonal-client-ui-plugin-manager:
-  en: 719d90bd71d7b957
-  zh: 492767e7ea9f88f8
-/deepseek-ai-deepersonal-client-ui-plugin-manager/summary:
-  en: 3c168fb38c18d523
-  zh: 13c37617819af3fe
-/deepseek-ai-deepersonal-client-ui-plugin-manager/table-of-contents:
+/deepersonal-client-ui-plugin-manager:
+  en: 2f0afb5387310b10
+  zh: 14159a2a4a945b6d
+/deepersonal-client-ui-plugin-manager/summary:
+  en: 367b22c3e86a9f41
+  zh: 9191f2e31e5955a4
+/deepersonal-client-ui-plugin-manager/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package:
-  en: ee6b2fa96adc6fdb
-  zh: ef9a0371db1b78a7
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/installing-a-bundle:
-  en: 1fc6c5c2a54d8db4
-  zh: 9e53f5164e2b7161
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/updating-a-bundle:
-  en: 2a44a378364912db
-  zh: 8c514ce17469747f
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/switching-a-bundle:
-  en: 76b0e8af85db92f7
-  zh: 3bb566e8f3c6c80b
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/switching-one-row-of-a-bundle:
-  en: 2c338faf806bd469
-  zh: fe947a1b27382e5d
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/configuration-pages:
-  en: 501cc3aaee34ea6c
-  zh: 36599c3a716fb4f2
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/detail-page-extension-points:
+/deepersonal-client-ui-plugin-manager/use-this-package:
+  en: 0b79ee9f4129d2f8
+  zh: 5cb70318be5e62a0
+/deepersonal-client-ui-plugin-manager/use-this-package/installing-a-bundle:
+  en: 56a96dca0e126d04
+  zh: 191572f98350d541
+/deepersonal-client-ui-plugin-manager/use-this-package/updating-a-bundle:
+  en: 527796c528cccdf1
+  zh: 59291a21297aa936
+/deepersonal-client-ui-plugin-manager/use-this-package/switching-a-bundle:
+  en: 839a022de6b6926f
+  zh: 4dadf068e4584791
+/deepersonal-client-ui-plugin-manager/use-this-package/switching-one-row-of-a-bundle:
+  en: a92c80bea045af1a
+  zh: b948c17306f41ecc
+/deepersonal-client-ui-plugin-manager/use-this-package/configuration-pages:
+  en: d8743d8a1d4bb690
+  zh: 48614555ad3f68d2
+/deepersonal-client-ui-plugin-manager/use-this-package/detail-page-extension-points:
   en: 16dbfb0ab558c951
   zh: adf098c0751a7144
-/deepseek-ai-deepersonal-client-ui-plugin-manager/use-this-package/page-tabs:
-  en: 99c06790c2163746
-  zh: daa87ad1ce9a76ae
-/deepseek-ai-deepersonal-client-ui-plugin-manager/understand-the-implementation:
+/deepersonal-client-ui-plugin-manager/use-this-package/page-tabs:
+  en: ae23236a8f566b0b
+  zh: fbb0b5e1999dd2b9
+/deepersonal-client-ui-plugin-manager/understand-the-implementation:
   en: 203168fc87e939bd
   zh: 72d0ccd2c54f3f44
-/deepseek-ai-deepersonal-client-ui-plugin-manager/understand-the-implementation/registration:
+/deepersonal-client-ui-plugin-manager/understand-the-implementation/registration:
   en: 93871919adaf1082
   zh: 67c9ef0b500e6917
-/deepseek-ai-deepersonal-client-ui-plugin-manager/understand-the-implementation/the-store:
+/deepersonal-client-ui-plugin-manager/understand-the-implementation/the-store:
   en: ef7ab41b4119c7b9
   zh: 3166661bf84415e5
-/deepseek-ai-deepersonal-client-ui-plugin-manager/understand-the-implementation/configuration-slots:
-  en: a8efaca9e2f9616b
-  zh: cb42a9279f723bc2
-/deepseek-ai-deepersonal-client-ui-plugin-manager/further-exploration:
-  en: f9a42dfed0360d6a
-  zh: 455a70bcb6c69624
-/deepseek-ai-deepersonal-client-ui-plugin-manager/model-experience:
+/deepersonal-client-ui-plugin-manager/understand-the-implementation/configuration-slots:
+  en: 5da72229b8048c63
+  zh: 28f1c2ac8e58f796
+/deepersonal-client-ui-plugin-manager/further-exploration:
+  en: dd6929abcb0a08fd
+  zh: 363375f9d80349d3
+/deepersonal-client-ui-plugin-manager/model-experience:
   en: 8dcc6c6fbfb567d2
   zh: 43690ae350f1d6a7
-/deepseek-ai-deepersonal-client-ui-plugin-manager/model-experience/kv-cache-effect:
+/deepersonal-client-ui-plugin-manager/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 2064958b0754647e
-/deepseek-ai-deepersonal-client-ui-plugin-manager/known-limitations-and-deferred-work:
-  en: 59bdd1e0bab0001a
-  zh: e3c96402be2e0687
-/deepseek-ai-deepersonal-client-ui-plugin-manager/known-limitations-and-deferred-work/dev-note:
+/deepersonal-client-ui-plugin-manager/known-limitations-and-deferred-work:
+  en: df7ae8b9b46c1d89
+  zh: 00ca2606f1e883a1
+/deepersonal-client-ui-plugin-manager/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

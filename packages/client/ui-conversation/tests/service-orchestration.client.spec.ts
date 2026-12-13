@@ -108,6 +108,50 @@ describe('ConversationController', () => {
     await b.runtime.dispose()
   })
 
+  it('stamps the retrieval-off marker only for the Session whose switch is off', async () => {
+    const b = await bench()
+    try {
+      const offId = await b.runtime.sessions.add({ id: 'knowledge-off', session: { prompt: b.prompt } })
+      const onId = await b.runtime.sessions.add({ id: 'knowledge-on', session: { prompt: b.prompt } })
+      const offReference = b.runtime.sessions.retain(offId)
+      const onReference = b.runtime.sessions.retain(onId)
+      await offReference.ready
+      await onReference.ready
+      const off = b.runtime.sessions.scope(offId)!.get('conversation') as ConversationController
+      const on = b.runtime.sessions.scope(onId)!.get('conversation') as ConversationController
+
+      b.root.setKnowledgeEnabled(offId, false)
+      await off.send('甲')
+      expect(b.prompt).toHaveBeenCalledWith([{ type: 'text', text: '甲\u200B[KNOWLEDGE_OFF]\u200B' }], 'queue')
+
+      await on.send('乙')
+      expect(b.prompt).toHaveBeenCalledWith([{ type: 'text', text: '乙' }], 'queue')
+      offReference.release()
+      onReference.release()
+    } finally {
+      localStorage.clear()
+      await b.runtime.dispose()
+    }
+  })
+
+  it('reads a persisted Session switch when the next prompt is sent', async () => {
+    localStorage.setItem('deepersonal.knowledge.persisted-off', 'false')
+    const b = await bench()
+    try {
+      const id = await b.runtime.sessions.add({ id: 'persisted-off', session: { prompt: b.prompt } })
+      const reference = b.runtime.sessions.retain(id)
+      await reference.ready
+      const conversation = b.runtime.sessions.scope(id)!.get('conversation') as ConversationController
+      expect(conversation.knowledgeEnabled(id)).toBe(false)
+      await conversation.send('丙')
+      expect(b.prompt).toHaveBeenCalledWith([{ type: 'text', text: '丙\u200B[KNOWLEDGE_OFF]\u200B' }], 'queue')
+      reference.release()
+    } finally {
+      localStorage.clear()
+      await b.runtime.dispose()
+    }
+  })
+
   it('folds Session business failures into callback rejections', async () => {
     const b = await bench()
     b.prompt.mockResolvedValueOnce({ ok: false, error: new RemoteError('session/agent-busy', 'busy', { reason: 'busy' }) } as never)

@@ -1,10 +1,31 @@
-/** Browser-owned knowledge switch; appended as an invisible marker and removed by the gateway. */
+/**
+ * Inline marker that tells the enterprise gateway this prompt must answer without
+ * knowledge retrieval. The gateway strips it before the provider sees the text, and
+ * the Conversation's user-text rules hide it from the rendered prompt.
+ */
 const KNOWLEDGE_OFF_MARKER = '\u200B[KNOWLEDGE_OFF]\u200B'
+/** Storage prefix of one Session's knowledge switch; the Session id is appended. */
+const KNOWLEDGE_SWITCH_PREFIX = 'deepersonal.knowledge'
 
-function withKnowledgeFlag(text: string): string {
-  return (globalThis as { __deepersonalKnowledgeEnabled?: boolean }).__deepersonalKnowledgeEnabled === false
-    ? `${text}${KNOWLEDGE_OFF_MARKER}`
-    : text
+/** Read one Session's persisted knowledge switch; an absent or unreadable value stays enabled. */
+function readKnowledgeSwitch(sessionId: SessionId): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(`${KNOWLEDGE_SWITCH_PREFIX}.${sessionId}`) !== 'false'
+  } catch (_unavailableStorage) {
+    // Unreadable browser storage leaves the Session on its default: enabled.
+    return true
+  }
+}
+
+/** Persist one Session's knowledge switch; an unwritable store keeps the in-memory value. */
+function writeKnowledgeSwitch(sessionId: SessionId, enabled: boolean): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(`${KNOWLEDGE_SWITCH_PREFIX}.${sessionId}`, String(enabled))
+  } catch (_unavailableStorage) {
+    // A Session that cannot persist its switch still honors it for this browser lifetime.
+  }
 }
 
 /**
@@ -60,6 +81,18 @@ export interface IConversation {
    * @returns completion; business failures reject (and land in promptError).
    */
   send(text: string): Promise<void>
+  /**
+   * Whether one Session answers with knowledge retrieval.
+   * @param sessionId - Session whose switch is read; an unset switch is on.
+   * @returns false after the Session's composer switch was turned off.
+   */
+  knowledgeEnabled(sessionId: SessionId): boolean
+  /**
+   * Turn one Session's knowledge retrieval on or off and persist the choice.
+   * @param sessionId - Session the switch belongs to.
+   * @param enabled - next switch value; it applies to prompts sent afterwards.
+   */
+  setKnowledgeEnabled(sessionId: SessionId, enabled: boolean): void
   /**
    * Apply one edit, remove, or Steer operation to a pending queue occurrence.
    * @param itemId - agent-owned inbox occurrence identity.
@@ -170,6 +203,8 @@ export class ConversationController extends Service implements IConversation {
   /** Live upload state per draft that uploads when added: every file draft and every uploaded image draft. */
   readonly fileUploads: SnapshotStore<Record<string, DraftFileUpload>> = createSnapshotStore<Record<string, DraftFileUpload>>({})
   private readonly draftAttachments = new Map<DraftAttachmentId, ComposerAttachment>()
+  /** Per-Session knowledge switches, seeded from browser storage on first read. */
+  private readonly knowledgeSwitches = new Map<SessionId, boolean>()
   private readonly fileUploadOperations = new Map<DraftAttachmentId, {
     readonly controller: AbortController
     readonly done: Promise<void>
@@ -211,6 +246,7 @@ export class ConversationController extends Service implements IConversation {
       }
       this.draftAttachments.clear()
       this.fileUploads.set({})
+      this.knowledgeSwitches.clear()
     }, 'conversation draft attachments')
   }
 
@@ -222,8 +258,33 @@ export class ConversationController extends Service implements IConversation {
    */
   async send(text: string): Promise<void> {
     const session = this.scopedSession('send')
-    const result = await session.prompt([{ type: 'text', text: withKnowledgeFlag(text) }], 'queue')
+    const result = await session.prompt([{ type: 'text', text: this.annotateKnowledge(text, session.sessionId) }], 'queue')
     if (!result.ok) throw new Error(`conversation.send failed: ${result.error.code}: ${result.error.message}`)
+  }
+
+  /** Whether one Session answers with knowledge retrieval. */
+  knowledgeEnabled(sessionId: SessionId): boolean {
+    const cached = this.knowledgeSwitches.get(sessionId)
+    if (cached !== undefined) return cached
+    const stored = readKnowledgeSwitch(sessionId)
+    this.knowledgeSwitches.set(sessionId, stored)
+    return stored
+  }
+
+  /** Turn one Session's knowledge retrieval on or off and persist the choice. */
+  setKnowledgeEnabled(sessionId: SessionId, enabled: boolean): void {
+    this.knowledgeSwitches.set(sessionId, enabled)
+    writeKnowledgeSwitch(sessionId, enabled)
+  }
+
+  /**
+   * Append the gateway's retrieval-off marker when this Session answers from the model alone.
+   * @param text - prompt text the caller submitted.
+   * @param sessionId - Session receiving the prompt.
+   * @returns the text to send, unchanged while retrieval stays on.
+   */
+  private annotateKnowledge(text: string, sessionId: SessionId): string {
+    return text !== '' && !this.knowledgeEnabled(sessionId) ? `${text}${KNOWLEDGE_OFF_MARKER}` : text
   }
 
   /**
@@ -294,7 +355,7 @@ export class ConversationController extends Service implements IConversation {
     // The composer owns the attachments until the Host accepts the prompt.
     const ownership = { accepted: false, retiredUnobserved: false }
     const acceptance = Promise.withResolvers<undefined>()
-    const flaggedText = withKnowledgeFlag(text)
+    const flaggedText = this.annotateKnowledge(text, session.sessionId)
     const submission = session.beginSubmission({
       mode,
       text: flaggedText,

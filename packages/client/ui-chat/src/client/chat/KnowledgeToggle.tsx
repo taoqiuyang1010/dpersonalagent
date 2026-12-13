@@ -1,22 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useReducer } from 'react'
+import type { InjectFace, PropsRuntime } from '@deepersonal/client-ui-slots'
+import type { SessionId } from '@deepersonal/session/types'
 
-const STORAGE_KEY = 'deepersonal.knowledge.enabled'
+/** Registration-side knowledge switch address; ui-conversation owns the per-Session value. */
+export interface KnowledgeToggleInjected {
+  /** Whether one Session answers with knowledge retrieval. */
+  knowledgeEnabled: (sessionId: SessionId) => boolean
+  /** Turn one Session's knowledge retrieval on or off, persisting the choice. */
+  setKnowledgeEnabled: (sessionId: SessionId, enabled: boolean) => void
+}
 
-/** Composer switch that gates knowledge retrieval for subsequent messages. */
-export function KnowledgeToggle() {
-  const [enabled, setEnabled] = useState(() => localStorage.getItem(STORAGE_KEY) !== 'false')
-  useEffect(() => {
-    ;(globalThis as { __deepersonalKnowledgeEnabled?: boolean }).__deepersonalKnowledgeEnabled = enabled
-  }, [enabled])
+/** Composer pill props: the Session scope plus the switch callbacks. */
+export type KnowledgeToggleProps = PropsRuntime<'conversation.input.left'> & InjectFace<KnowledgeToggleInjected>
+
+/** Composer switch that gates knowledge retrieval for the current Session's prompts. */
+export function KnowledgeToggle({ sessionId, knowledgeEnabled, setKnowledgeEnabled }: KnowledgeToggleProps) {
+  const [, repaint] = useReducer((version: number) => version + 1, 0)
+  const enabled = knowledgeEnabled(sessionId)
   return (
     <button
       type="button"
       aria-pressed={enabled}
       title={enabled ? '知识库检索已开启' : '知识库检索已关闭，直接使用大模型'}
       onClick={() => {
-        const next = !enabled
-        setEnabled(next)
-        localStorage.setItem(STORAGE_KEY, String(next))
+        setKnowledgeEnabled(sessionId, !enabled)
+        repaint()
       }}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid #d8e3f2',

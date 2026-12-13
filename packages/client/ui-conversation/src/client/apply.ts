@@ -19,6 +19,7 @@ import type { ShortcutCommandId, ShortcutFixedCommand } from '@deepersonal/clien
 import { UiConversation } from './conversation/assembly.ts'
 import { UserText, PlainUserText, SessionReference } from './user-text/UserText.tsx'
 import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
+import { knowledgeMarkerRule } from './user-text/knowledge-marker-rule.ts'
 import { collapseWhitespaceRule, trimWhitespaceRule } from './user-text/whitespace-rules.ts'
 import type { ViewTab } from './contract/views.ts'
 import { inputBarChildren } from './contract/slots.ts'
@@ -159,6 +160,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
   const workspaceNavigation = ctx.get('uiWorkspace') as WorkspaceNavigation
   const uiConversation = new UiConversation(ctx, sessions)
   uiConversation.userText.register(sessionReferenceRule)
+  uiConversation.userText.register(knowledgeMarkerRule)
   uiConversation.userText.register(collapseWhitespaceRule)
   uiConversation.userText.register(trimWhitespaceRule)
   slots.registerFactory({

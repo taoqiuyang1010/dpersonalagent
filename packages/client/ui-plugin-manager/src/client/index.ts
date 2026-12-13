@@ -172,14 +172,17 @@ export function apply(ctx: ClientContext): void {
         },
       })
       yield () => { void disposeNavigation() }
-      // Settings lists one entry that leads here.
-      yield ctx.slots.inject('settings.section', () => ctx.slots.register({
-        name: 'settings.section',
-        id: PANEL_ID,
-        order: 15,
-        label: () => t('settingsEntry'),
-        inject: (): PluginsSettingsLinkInjected => ({ openPlugins: openList }),
-      }, PluginsSettingsLink))
+      // The desktop shell opens this page from its own plugin entry, so only the
+      // served Web application lists it in Settings.
+      if (!('deepersonalDesktop' in globalThis)) {
+        yield ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: PANEL_ID,
+          order: 15,
+          label: () => t('settingsEntry'),
+          inject: (): PluginsSettingsLinkInjected => ({ openPlugins: openList }),
+        }, PluginsSettingsLink))
+      }
     })
     yield ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
       name: 'sidebar.panellist',
